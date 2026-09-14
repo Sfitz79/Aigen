@@ -1,10 +1,10 @@
 {
   "version": "1.7.1",
-  "lastUpdated": "2026-09-14T20:00:00.000Z",
+  "lastUpdated": "2026-09-14T21:00:00.000Z",
   "session": {
     "id": "session-007",
     "startedAt": "2026-09-08T16:50:00Z",
-    "lastActivity": "2026-09-14T20:00:00.000Z",
+    "lastActivity": "2026-09-14T21:00:00.000Z",
     "status": "active"
   },
   "priorities": [
@@ -87,6 +87,13 @@
     }
   ],
   "completedTasks": [
+    {
+      "id": "lead-quality-gates-hardened-20260914",
+      "task": "LEAD QUALITY GATES HARDENED: NON-PC OVERRIDE + BULK-EMAIL FILTER + CSV NEWLINE SANITISATION + 34 CONTAMINATED OUTREACH ITEMS PURGED (2026-09-14)",
+      "status": "done",
+      "doneAt": "2026-09-14T21:00:00.000Z",
+      "note": "INCIDENT CAUGHT: a VapeClub.co.uk Mailchimp newsletter was filed as an 80-score PC lead + staged an auto-outreach build pitch ('Re: IVG Pro Big Puff & Important Vaping News') — a brand-integrity violation (would have pitched a vape company a PC build). ROOT CAUSE: (1) PC_RELEVANCE_RE has broad tokens (steam/kit/case/fan/monitor) that appear all over non-PC marketing copy; (2) emailScan's classifyLeadIntent generic buyer fallback matches 'offer'/'discount' in any newsletter; (3) leads.csv has NO newline sanitisation so a multi-line MIME snippet corrupts the store (reads split on lines -> orphan fragments). FIXES SHIPPED: (1) src/lib/pcIntent.js NEW NON_PC_SIGNALS override (vape/e-cig/nicotine/tobacco, blenders/toasters/kettles/microwaves, furniture/bedding, fashion/footwear/beauty, food/groceries/diets, pharmacy/supplements, gambling, pet supplies, etc) — wins ALWAYS over any PC token (same pattern as NON_UK_SIGNALS); (2) src/lib/emailScan.js NEW isBulkEmail() gate before classification — blocks Mailchimp (mc_cid/mc_eid), unsubscribe/preferences links, newsletter subjects, no-reply/biweekly/digest markers, 3+ commercial links with zero PC tokens; counted as 'marketing' in scan summary; (3) src/lib/leads.js NEW sanitizeSnippet() — collapses CR/LF at write time in appendLead + updateLead so the CSV always stays an exact N-row single-line store. CLEANUP EXECUTED: VapeClub lead deleted from leads.csv + 5 orphan MIME fragment lines healed (store now clean 14 rows); 34 contaminated items purged from .local/outreach.json (vape club pitch, Overclockers 'Sim racers' newsletter, Reddit Devvit auto-notification, Stripe security notice, TrustedSite/Shopify summary, ebay promos, Callaway Golf, Prem/Reddit/gamesplanet newsletters, loans spam (nationwidefinance/oceanfinance), IKEA bookcase + TCL TV + BrewDog beer + Nintendo Switch deals (non-PC), non-UK Kuwait WTB) — 44 legit UK PC deals/leads remain. VERIFIED: node --check clean; lint only pre-existing warnings; npm run build OK; gate tests vape=rejected + legit PC mail=accepted on both new gates. COMMIT eb90e95 pushed to git (after repo init)."
+    },
     {
       "id": "owner-portal-lead-categories-manual-actions-20260914",
       "task": "OWNER PORTAL UPGRADED: LEADS NOW CATEGORISED (New PC build / PCTG local service / PC optimizer / PCTG Business / Crimson OS), NEW MANUAL ACTIONS NEEDED SECTION + COMPLETED FUNCTIONS CLICKABLE TO SHOW WHAT WAS ACTUALLY DONE (2026-09-14)",

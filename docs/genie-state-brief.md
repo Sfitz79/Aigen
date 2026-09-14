@@ -8,8 +8,8 @@
 ## Session Status
 - **Status:** active
 - **Session id:** session-007
-- **Last activity (state file):** 2026-09-14T20:00:00.000Z
-- **State last written:** 2026-09-14T20:00:00.000Z
+- **Last activity (state file):** 2026-09-14T21:00:00.000Z
+- **State last written:** 2026-09-14T21:00:00.000Z
 
 ## Current Focus
 - **Task:** OWNER PORTAL UPGRADED — LEADS CATEGORISED + MANUAL ACTIONS NEEDED + COMPLETED CLICKABLE (2026-09-14): leads now sorted/displayed in 5 business categories (New PC build / PCTG local service / PC optimizer / PCTG Business / Crimson OS) via new src/lib/leadCategories.js; new 'Manual actions needed' section in Owner Portal aggregates outreach leads needing a human send + OEM/partnership applications needing Simon's sign-up + open blockers, ordered priority HIGH->LOW (27 items live); completed functi...
@@ -73,10 +73,10 @@
 - selfHostedStack: DEPLOYED 2026-09-09, 13/13 containers up. Matomo :8080 (installed, admin verified), Listmonk :9000 (superadmin created), Activepieces :8081 (admin verified), Mixpost :8082 (admin created, migrations run), LinkStack :8090 (setup complete, site live), Aigen prod :3000 (NOT recreated - compose explicit service list). 5 containers healthy. Credentials in stack-secrets.env.
 
 ## Recent Completed (latest first)
+- **LEAD QUALITY GATES HARDENED: NON-PC OVERRIDE + BULK-EMAIL FILTER + CSV NEWLINE SANITISATION + 34 CONTAMINATED OUTREACH ITEMS PURGED (2026-09-14)** (?): 
 - **OWNER PORTAL UPGRADED: LEADS NOW CATEGORISED (New PC build / PCTG local service / PC optimizer / PCTG Business / Crimson OS), NEW MANUAL ACTIONS NEEDED SECTION + COMPLETED FUNCTIONS CLICKABLE TO SHOW WHAT WAS ACTUALLY DONE (2026-09-14)** (?): 
 - **KEYWORD LEAD SEARCH ENGINE QUALITY-FIXED + UNIVERSAL /api/ingest + BOTS + LEADS DATA-LOSS MITIGATED (2026-09-14): RSS sweep false-positives stopped (word-boundary matching, minHits gate, rss requireTitlePc title-PC gate — 23 feed titles rejected, 14 quality UK/Eire PC leads filed on real sweep); universal POST /api/ingest endpoint + bots/shared/sendToAiGen.js + bots/reddit-finder.cjs shipped; CRITICAL: 784 stored leads in public/leads/leads.csv wiped by a PS5.1 Set-Content UTF-8 BOM breaking appendLead's header-exact check — leads.js now strips/heals BOM + NEVER discards rows; store rebuilt to 14 leads.** (?): 
 - **THREADS LIVE TOKEN WIRED + CONNECTED (2026-09-14): Simon supplied a Threads long-lived access token for info@pctechguyonline** (?): 
-- **THREADS NOW AUTHS VIA THE SAME META (FACEBOOK/INSTAGRAM) APP CREDENTIALS + WIRED INTO PUBLISH PIPELINE (2026-09-14)** (?): 
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
