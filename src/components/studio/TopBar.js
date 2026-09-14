@@ -17,7 +17,8 @@ export default function TopBar() {
   const [portal, setPortal] = useState(null);
   const [workforce, setWorkforce] = useState(null);
   const mounted = useRef(true);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
+  const [ready, setReady] = useState(false);
 
   const load = async () => {
     try {
@@ -33,6 +34,7 @@ export default function TopBar() {
 
   useEffect(() => {
     mounted.current = true;
+    setReady(true);
     load();
     const t = setInterval(load, 30000);
     const clock = setInterval(() => { if (mounted.current) setNow(Date.now()); }, 1000);
@@ -75,7 +77,7 @@ export default function TopBar() {
           </button>
           <div className="flex items-center gap-1 rounded-full border border-[#D1D5DB] bg-[#F5F5F7] px-2.5 py-1.5 text-[11px] font-medium text-[#111827]">
             <Clock className="w-3.5 h-3.5 text-[var(--pctg-text-muted)]" />
-            {new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            <span suppressHydrationWarning>{ready ? new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '\u00a0'}</span>
           </div>
           <button
             type="button"

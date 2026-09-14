@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Activity, Boxes, Brain, Briefcase, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Crown, Download,
+  Activity, Boxes, Brain, Briefcase, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Copy, Crown, Download,
   Gauge, HeartPulse, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquareReply,
   Moon, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, Sunrise, Target, TrendingUp,
   Users, VideoOff, Wrench, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink,
@@ -303,15 +303,42 @@ export default function OwnerPortalPanel() {
                     <span className="ml-auto text-[10px] text-slate-500">{a.kind}</span>
                   </div>
                   {a.detail && <div className="mt-1 whitespace-pre-wrap text-[11px] leading-relaxed text-slate-400">{a.detail.slice(0, 200)}{a.detail.length > 200 ? '…' : ''}</div>}
-                  <div className="mt-1.5 flex items-center gap-3 text-[10px] text-slate-500">
-                    {a.at && <span>{relativeTime(a.at)}</span>}
-                    <span>{a.action}</span>
-                    {a.url && (
-                      <a href={a.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300">
-                        <ExternalLink className="h-3 w-3" /> Open
+                  <div className="mt-2 flex items-center gap-3">
+                    {a.at && <span className="text-[10px] text-slate-500">{relativeTime(a.at)}</span>}
+                    {a.url ? (
+                      <a
+                        href={a.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" /> {a.action || 'Open source'}
                       </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedTasks((prev) => ({ ...prev, [`action:${a.id || i}`]: !prev[`action:${a.id || i}`] }))}
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                      >
+                        {expandedTasks[`action:${a.id || i}`] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                        {expandedTasks[`action:${a.id || i}`] ? 'Hide' : 'Recommended action'}
+                      </button>
                     )}
                   </div>
+                  {!a.url && expandedTasks[`action:${a.id || i}`] && (
+                    <div className="mt-2 rounded-lg border border-cyan-500/20 bg-slate-950/60 p-3">
+                      <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Recommended action</div>
+                      <div className="mt-1 text-sm font-medium text-white">{a.action}</div>
+                      {a.detail && <div className="mt-2 whitespace-pre-wrap rounded-md border border-slate-800 bg-slate-900/70 p-2 text-[11px] leading-relaxed text-slate-300">{a.detail}</div>}
+                      <button
+                        type="button"
+                        onClick={() => navigator.clipboard?.writeText(`${a.title}\n\n${a.action}\n\n${a.detail || ''}`).catch(() => {})}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:border-[var(--pctg-primary)]/50"
+                      >
+                        <Copy className="h-3 w-3" /> Copy to clipboard
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -540,13 +567,32 @@ export default function OwnerPortalPanel() {
                   </div>
                   {cat.leads && cat.leads.length > 0 && (
                     <div className="border-t border-slate-800/60 px-3 py-2 space-y-1.5">
-                      {cat.leads.slice(0, 4).map((l, i) => (
-                        <div key={i} className="flex items-center gap-2 text-[11px]">
-                          <span className="font-mono text-slate-500">{l.date}</span>
-                          <span className="truncate text-slate-300">{l.platform}</span>
-                          <span className="ml-auto text-slate-500">{l.score != null ? `score ${l.score}` : ''}</span>
-                        </div>
-                      ))}
+                      {cat.leads.slice(0, 4).map((l, i) => {
+                        const row = (
+                          <>
+                            <span className="font-mono text-slate-500">{l.date}</span>
+                            <span className="truncate text-slate-300">{l.platform}</span>
+                            <span className="truncate text-slate-400">{l.leadName}</span>
+                            {l.score != null && <span className="ml-auto shrink-0 text-slate-500">score {l.score}</span>}
+                            {l.url && <ExternalLink className="ml-auto h-3 w-3 shrink-0 text-cyan-400" />}
+                          </>
+                        );
+                        return l.url ? (
+                          <a key={i} href={l.url} target="_blank" rel="noreferrer" className="block rounded-md px-1 py-0.5 text-[11px] hover:bg-slate-800/60">
+                            <div className="flex items-center gap-2">
+                              {row}
+                            </div>
+                            <div className="mt-0.5 flex items-center gap-2">
+                              <span className="truncate font-mono text-[10px] text-cyan-500/80 hover:text-cyan-300" title={l.url}>{l.url}</span>
+                              {l.groupName && <span className="ml-auto truncate text-[10px] text-slate-500">{l.groupName}</span>}
+                            </div>
+                          </a>
+                        ) : (
+                          <div key={i} className="flex items-center gap-2 px-1 py-0.5 text-[11px]">
+                            {row}
+                          </div>
+                        );
+                      })}
                       {cat.leads.length > 4 && <div className="text-[10px] text-slate-500">+{cat.leads.length - 4} more</div>}
                     </div>
                   )}
