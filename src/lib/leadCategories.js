@@ -33,16 +33,16 @@ const RULES = [
     re: /(business\s*(pc|computer|laptop|desktop|workstation)|office\s*(pc|computer|laptop|desktop)|small\s*business|company\s*(pc|computers|workstations)|accounting|trading\s*pc|stock\s*(market|trading)|editor\s*pcs?|render\s*workstation|production\s*pc|work[\s-]*pc|commercial|for\s*work\b)/i,
   },
   {
-    id: 'new-pc-build',
-    re: /(gaming\s*(pc|desktop|rig|computer|build)|build(ing)?\s*(a\s*)?(pc|rig|desktop|system)|new\s*(gaming\s*)?pc|first\s*pc|pc\s*for\s*(gaming|editing|streaming|school|uni|studying|3d|work)|pre[\s-]?built|trade\s*pc|upgrad(e|ing)|recommend|which\s*(one|cpu|gpu|monitor)|\b(psu|gpu|cpu|ram|ssd|motherboard|mobo|monitor|cooler|rtx|g[rt]x|radeon|ryzen)\b|core\s*i\d|ddr[45]\b)/i,
-  },
-  {
     id: 'pc-optimizer',
-    re: /(slow\s*(pc|computer|windows|startup|boot|performance)|lag(g(ing|y)?)?\b|fps|stutter(ing)?|freeze(s|ing)?|optimiz(e|ing|ation)|speed\s*up|startup\s*(times?|speed)|boot\s*(time|loop)|bloatware|performance\s*(issue|problem|boost))/i,
+    re: /(slow\s*(pc|computer|windows|startup|boot|performance)|running\s*slow|slow\s*startup|speed\s*up|optimiz(e|ing|ation|er)?\b|sluggish|bloatware|startup\s*(times?|slow)|lag(g(ing|y|s)?)?\b(?!\s*behind)|stutter(ing)?|freez(e|es|ing|es)?\b|fps\s*(drop|stutter|low)|low\s*fps|high\s*cpu(?:\s*usage)?(?:\s*during|\s*while|\s*on)?|high\s*ram\s*usage|performance\s*(issue|problem|boost))/i,
   },
   {
     id: 'pctg-local-service',
-    re: /(repair|fix(ing)?\s*(my\s*|this\s*|the\s*|it\b)?|cleaning|clean\s*(pc|case|fan)|dust|thermal\s*paste|virus|malware|diagnos|wont\s*(turn\s*on|boot|start)|no\s*(boot|display|signal|post)|overheat|data\s*(recovery|transfer|backup)|reinstall\s*windows|setup\s*(a\s*)?(pc|computer|wifi|printer)|near\s*me|call[\s-]?out|local|pickup|delivery|stripdown)/i,
+    re: /(repair|fix(ing)?\s*(my\s*|this\s*|the\s*|it\b)?|cleaning|clean\s*(pc|case|fan)|dust|thermal\s*paste|virus|malware|diagnos|wont\s*(turn\s*on|boot|start)|won't\s*(turn\s*on|boot|start)|no\s*(boot|display|signal|post)|overheat|data\s*(recovery|transfer|backup)|reinstall\s*windows|setup\s*(a\s*)?(pc|computer|wifi|printer)|near\s*me|call[\s-]?out|local\s*(repair|fix|pc|computer|tech|shop|service|engineer)|(pc|computer|laptop)\s*(delivery|pickup|collection))/i,
+  },
+  {
+    id: 'new-pc-build',
+    re: /(gaming\s*(pc|desktop|rig|computer|build)|build(ing)?\s*(a\s*)?(pc|rig|desktop|system)|new\s*(gaming\s*)?pc|first\s*pc|pc\s*for\s*(gaming|editing|streaming|school|uni|studying|3d|work)|pre[\s-]?built|trade\s*pc|upgrad(e|ing)|recommend|which\s*(one|cpu|gpu|monitor)|\b(psu|gpu|cpu|ram|ssd|motherboard|mobo|monitor|cooler|rtx|g[rt]x|radeon|ryzen|case|tower)\b|core\s*i\d|ddr[45]\b)/i,
   },
 ];
 

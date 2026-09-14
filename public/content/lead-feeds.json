@@ -39,5 +39,75 @@
       "budget",
       "under"
     ]
+  },
+  {
+    "id": "lf-1786294947071",
+    "name": "Reddit r/techsupport",
+    "url": "https://www.reddit.com/r/techsupport/.rss",
+    "keywords": [
+      "pc",
+      "computer",
+      "gpu",
+      "windows",
+      "freezing",
+      "wont boot",
+      "blue screen",
+      "overheating",
+      "slow",
+      "fps",
+      "stutter",
+      "virus",
+      "no display",
+      "driver",
+      "software"
+    ]
+  },
+  {
+    "id": "lf-1786294947072",
+    "name": "Reddit r/smallbusiness",
+    "url": "https://www.reddit.com/r/smallbusiness/.rss",
+    "keywords": [
+      "business computers",
+      "office computers",
+      "workstation",
+      "it support",
+      "it services",
+      "company computers",
+      "managed",
+      "cybersecurity"
+    ]
+  },
+  {
+    "id": "lf-1786294947073",
+    "name": "Reddit r/msp",
+    "url": "https://www.reddit.com/r/msp/.rss",
+    "keywords": [
+      "rmm",
+      "endpoints",
+      "managed service",
+      "it support",
+      "it provider",
+      "deployment",
+      "patch management",
+      "mdm",
+      "fleet",
+      "cybersecurity"
+    ]
+  },
+  {
+    "id": "lf-1786294947074",
+    "name": "Reddit r/sysadmin",
+    "url": "https://www.reddit.com/r/sysadmin/.rss",
+    "keywords": [
+      "windows deployment",
+      "intune",
+      "imaging",
+      "patch management",
+      "endpoints",
+      "rmm",
+      "rollout",
+      "fleet",
+      "devices"
+    ]
   }
 ]

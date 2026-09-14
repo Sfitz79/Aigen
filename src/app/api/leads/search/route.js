@@ -6,7 +6,7 @@ import { leadsSummary } from '@/lib/leads';
 
 export const dynamic = 'force-dynamic';
 
-const DEFAULT_SUBREDDITS = ['buildapc', 'buildapcforme', 'buildapcsalesuk', 'GamingPCBuildHelp', 'PC_Builders', 'pcmasterrace'];
+const DEFAULT_SUBREDDITS = ['buildapc', 'buildapcforme', 'buildapcsalesuk', 'GamingPCBuildHelp', 'PC_Builders', 'pcmasterrace', 'UK_PC', 'techsupport', 'pchelp', 'windows', 'windowshelp', 'smallbusiness', 'SysAdmin', 'msp'];
 
 function fillDefaults(json) {
   const cfg = json || {};
@@ -15,7 +15,7 @@ function fillDefaults(json) {
     : LEAD_KEYWORD_CATALOG;
   const sources = cfg.sources || {};
   return {
-    version: 2,
+    version: 3,
     minScore: Number(cfg.minScore ?? 45),
     autoFile: cfg.autoFile !== false,
     keywords,
