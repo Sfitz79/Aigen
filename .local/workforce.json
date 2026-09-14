@@ -295,8 +295,8 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:57:46.256Z",
-      "lastRunAtMs": 1789412266256,
+      "lastRunAt": "2026-09-14T19:18:42.792Z",
+      "lastRunAtMs": 1789413522792,
       "lastResult": {
         "status": "ok",
         "attempted": 0,
@@ -304,6 +304,12 @@
         "note": "No staged outreach to send right now."
       },
       "history": [
+        {
+          "at": "2026-09-14T19:18:42.792Z",
+          "mode": "active",
+          "status": "done",
+          "note": "No staged outreach to send right now."
+        },
         {
           "at": "2026-09-14T18:57:46.256Z",
           "mode": "idle",
@@ -342,12 +348,6 @@
         },
         {
           "at": "2026-09-14T16:58:42.957Z",
-          "mode": "active",
-          "status": "done",
-          "note": "No staged outreach to send right now."
-        },
-        {
-          "at": "2026-09-14T16:38:42.796Z",
           "mode": "active",
           "status": "done",
           "note": "No staged outreach to send right now."
@@ -438,8 +438,8 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:57:46.258Z",
-      "lastRunAtMs": 1789412266258,
+      "lastRunAt": "2026-09-14T19:13:42.810Z",
+      "lastRunAtMs": 1789413222810,
       "lastResult": {
         "status": "ok",
         "generated": [
@@ -457,6 +457,12 @@
         "note": "Owner brief check: morning cached, evening cached."
       },
       "history": [
+        {
+          "at": "2026-09-14T19:13:42.810Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Owner brief check: morning cached, evening cached."
+        },
         {
           "at": "2026-09-14T18:57:46.258Z",
           "mode": "idle",
@@ -495,12 +501,6 @@
         },
         {
           "at": "2026-09-14T17:28:42.814Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Owner brief check: morning cached."
-        },
-        {
-          "at": "2026-09-14T17:13:42.813Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached."
@@ -905,50 +905,50 @@
     }
   },
   "mode": "active",
-  "modeReason": "CPU at 77% - owner busy",
-  "modeStreak": 5,
+  "modeReason": "CPU at 63% - owner busy",
+  "modeStreak": 20,
   "modeChangedAt": "2026-09-14T18:58:43.019Z",
   "probe": {
-    "cpuPct": 77,
-    "ramUsedGB": 35.37,
+    "cpuPct": 63,
+    "ramUsedGB": 35.68,
     "ramTotalGB": 63.93,
-    "uptimeMin": 1954,
+    "uptimeMin": 1969,
     "top": [
       {
-        "cpu": 19631.9,
+        "cpu": 20553.2,
         "name": "webstorm64",
-        "memMB": 4638.9
+        "memMB": 4679.4
       },
       {
-        "cpu": 17851,
+        "cpu": 18021.1,
         "name": "SignalRgb",
-        "memMB": 237.5
+        "memMB": 236.4
       },
       {
-        "cpu": 7434.5,
+        "cpu": 7505.2,
         "name": "TRCC",
-        "memMB": 42.5
+        "memMB": 48.6
       },
       {
-        "cpu": 5247.9,
+        "cpu": 5295.7,
         "name": "HWINFO",
-        "memMB": 10.1
+        "memMB": 9.7
       },
       {
-        "cpu": 975.6,
+        "cpu": 977.8,
         "name": "mscopilot",
-        "memMB": 959.4
+        "memMB": 973.9
       }
     ],
     "foreground": "webstorm64",
     "gpu": {
-      "utilPct": 31,
+      "utilPct": 20,
       "memTotalMB": 16311,
-      "memUsedMB": 2064,
+      "memUsedMB": 2060,
       "tempC": 40
     },
-    "at": 1789412621040
+    "at": 1789413521053
   },
-  "lastTickAt": "2026-09-14T19:03:43.125Z",
-  "tickCount": 5166
+  "lastTickAt": "2026-09-14T19:18:42.792Z",
+  "tickCount": 5181
 }

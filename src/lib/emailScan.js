@@ -23,13 +23,33 @@ import { isPcLead } from './pcIntent';
 const MAX_SCAN = 80;
 
 /**
+ * Bulletproof the inbox gate against mass marketing/nurturing blasts.
+ * A VapeClub Mailchimp newsletter once scored 80 as a PC lead — broad PC
+ * tokens ("steam", "fan", "case") appear all over non-PC copy, and generic
+ * buyer phrases ("offer", "discount") are marketing table-stakes. Bulk-send
+ * markers win outright: they are never classified, never filed, never staged.
+ */
+export function isBulkEmail(text, subject = '') {
+  const t = String(text || '');
+  const s = String(subject || '');
+  const bulk =
+    /(mc_cid=|mc_eid=|sendinblue|mailchimp|unsubscribe|update your (email )?preferences|view (this|the) .* in (your )?browser|forward to a friend|no longer (wish|want) to|stop (receiving|getting) these|questions@|newsletters?@|biweekly|weekly digest|daily digest)/i;
+  const subjectBulk = /(newsletter|digest|weekly|monthly|promo|sale now|new arrivals|deals? round|top pics?|featured|update from)/i;
+  if (bulk.test(t) || subjectBulk.test(s)) return true;
+  // Emails with 3+ commercial links but zero PC/vertical intent are blasts.
+  const links = (t.match(/https?:\/\//g) || []).length;
+  if (links >= 3 && !/pc\b|gaming|computer|build|gpu|cpu|rtx|ryzen|intel|ssd|repair|fps/i.test(t)) return true;
+  return false;
+}
+
+/**
  * Run one inbox lead-scan pass. Idempotent + brand-safe.
- * @returns {Promise<{status, configured:boolean, scanned, filed, replied, staged, skippedDupes, clean, note}>}
+ * @returns {Promise<{status, configured:boolean, scanned, filed, replied, staged, skippedDupes, clean, marketing, note}>}
  */
 export async function runEmailScan({ force = false } = {}) {
   const cfg = mailConfig();
   if (!cfg.configured) {
-    return { status: 'ok', configured: false, scanned: 0, filed: 0, replied: 0, staged: 0, skippedDupes: 0, clean: 0, note: 'Mailbox not configured yet — add a mail account on the Mail tab.' };
+    return { status: 'ok', configured: false, scanned: 0, filed: 0, replied: 0, staged: 0, skippedDupes: 0, clean: 0, marketing: 0, note: 'Mailbox not configured yet — add a mail account on the Mail tab.' };
   }
 
   const st = mailState();
@@ -38,7 +58,7 @@ export async function runEmailScan({ force = false } = {}) {
     msgs = await readInbox({ max: MAX_SCAN, sinceDays: cfg.scanSinceDays });
   } catch (error) {
     updateMailState({ lastError: String(error?.message || error).slice(0, 300), lastScanAt: new Date().toISOString(), lastNote: 'connect failed', key: cfg.user });
-    return { status: 'error', configured: true, scanned: 0, filed: 0, replied: 0, staged: 0, skippedDupes: 0, clean: 0, error: String(error?.message || error).slice(0, 300), note: 'Email scan failed to connect: ' + String(error?.message || error).slice(0, 200) };
+    return { status: 'error', configured: true, scanned: 0, filed: 0, replied: 0, staged: 0, skippedDupes: 0, clean: 0, marketing: 0, error: String(error?.message || error).slice(0, 300), note: 'Email scan failed to connect: ' + String(error?.message || error).slice(0, 200) };
   }
 
   const seenSet = new Set(st.seen);
@@ -47,6 +67,7 @@ export async function runEmailScan({ force = false } = {}) {
   let staged = 0;
   let skippedDupes = 0;
   let clean = 0;
+  let marketing = 0;
   const handledKeys = [];
 
   for (const msg of msgs) {
@@ -57,6 +78,11 @@ export async function runEmailScan({ force = false } = {}) {
     }
     seenSet.add(key);
     handledKeys.push(key);
+
+    if (isBulkEmail(msg.text, msg.subject)) {
+      marketing++;
+      continue;
+    }
 
     const hasIntent = classifyLeadIntent(msg.text);
     if (!hasIntent || !hasIntent.intent) {
@@ -135,6 +161,7 @@ export async function runEmailScan({ force = false } = {}) {
   if (filed) parts.push(`filed ${filed} email lead(s)`);
   if (replied) parts.push(`auto-replied ${replied}`);
   if (staged) parts.push(`staged ${staged} for review`);
+  if (marketing) parts.push(`${marketing} marketing/newsletter skipped`);
   if (clean) parts.push(`${clean} non-PC/no-intent skipped`);
   if (skippedDupes) parts.push(`${skippedDupes} already seen`);
   return {
@@ -146,6 +173,7 @@ export async function runEmailScan({ force = false } = {}) {
     staged,
     skippedDupes,
     clean,
+    marketing,
     note: parts.length ? `Email scan: ${parts.join('; ')}.` : 'Email scan: no new buyer-intent mail found.',
   };
 }

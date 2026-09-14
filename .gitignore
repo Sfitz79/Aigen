@@ -12,6 +12,7 @@ ffmpeg/
 deployment/self-hosted/.env
 deployment/self-hosted/activepieces.env
 deployment/self-hosted/mixpost.env
+deployment/self-hosted/stack-secrets.env
 
 # Version business data but never credentials/token stores
 .local/*

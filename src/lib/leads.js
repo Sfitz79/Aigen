@@ -104,6 +104,17 @@ export function parseLeadRow(line) {
   };
 }
 
+/**
+ * Collapse CR/LF to a single space BEFORE a snippet is written to the CSV.
+ * Embedded newlines inside a quoted field make the file multi-line — readLeads
+ * splits on lines, so a multi-line row corrupts parses, breaks dedupe and
+ * leaves orphan fragments if the row is ever removed. Every snippet we store
+ * is single-line so the store stays an exact N-row CSV.
+ */
+export function sanitizeSnippet(s) {
+  return String(s || '').replace(/\r\n|[\r\n]/g, ' ').replace(/[ \t]+/g, ' ').trim();
+}
+
 export function appendLead(lead) {
   if (!lead || (!lead.leadName && !lead.groupName && !lead.url && !lead.messageSnippet)) {
     return { ok: false, error: 'A lead with a name, group, URL or message is required.' };
@@ -123,7 +134,7 @@ export function appendLead(lead) {
     lead.url || '',
     lead.groupId || '',
     lead.groupName || '',
-    (lead.messageSnippet || '').slice(0, 300),
+    sanitizeSnippet(lead.messageSnippet).slice(0, 300),
     lead.status || 'new',
     lead.phone || '',
     lead.followup || '',
@@ -166,6 +177,7 @@ export function updateLead(rowIdx, patch) {
   if (rowIdx < 0 || rowIdx >= rows.leads.length) return { ok: false, error: 'Lead not found.' };
   const cur = parseLeadRow(rows.leads[rowIdx]);
   const next = { ...cur, ...patch };
+  if (next.messageSnippet) next.messageSnippet = sanitizeSnippet(next.messageSnippet);
   const vals = [
     next.date,
     next.platform,

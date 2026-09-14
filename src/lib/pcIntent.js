@@ -12,6 +12,16 @@
 
 export const PC_RELEVANCE_RE = /(gaming|gamer|pc\b|desktop|computer|build|rig|gpu|graphics|video card|cpu|processor|ram|memory|ssd|drive|motherboard|mobo|psu|power supply|cooler|fan|case\b|keyboard|mouse|monitor|display|headset|webcam|5700x3d|7800x3d|9800x3d|intel|amd|ryzen|core i\d|rtx|g?tx|radeon|vega|arc\b|ddr4|ddr5|pcie|windows 1[01]|fps|144hz|240hz|360hz|g-sync|free\s?sync|xbox|playstation|steam|esports|null\s?display)/i;
 
+/**
+ * Non-PC verticals that OVERRIDE any PC token hit. Broad PC tokens like
+ * "steam", "fan", "case", "kit", "monitor" or "display" appear all over
+ * non-PC marketing copy (vape shops, home goods, food deals), so a single
+ * "steam" in a vape newsletter must NEVER turn into a PC-build lead. These
+ * signals win regardless of anything else in the text — same rule as the
+ * NON_UK_SIGNALS override in isUkLead.
+ */
+export const NON_PC_SIGNALS = /(\bvape\w*|e-?cig\w*|e-?liquid|eliquid|nicotine|tobacco|cigg\w*|cigarette|shisha|hookah|bong\w*|\bcbd\b|hemp|blender\w*|toaster\w*|kettle\w*|microwave\w*|coffee\s?machin\w*|vacuum\w*|hoover\w*|dishwasher|washing\s?machin\w*|fridge|freezer\w*|air\s?fryer|furniture|mattress|sofa\w*|wardrobe|dining\s?table|office\s?chair|bedding|pillow\w*|duvet|towels?|clothing|fashion|shoes?|sneakers?|trainers?|boots?\b|jeans?\b|jewellery|jewelry|watches?\b|sunglasses|beauty|skincare|makeup|cosmetics|perfume|fragrance|shampoo|deodorant|toothpaste|toiletries|laundry|detergent|food\b|groceries|supermarket|recipe\w*|ingredients|meal\s?(delivery|plan|prep)|snack\w*|crisps?|chocolate|confectionery|candy\b|biscuits?|patisserie|bakery|garden\b|plants?\b|seeds?\b|flowers?\b|pet\s?(food|supplies|beds)|dog\s?food|cat\s?food|pharmacy|pharmac\w*|medicine|medication|prescription|vitamins?|supplements?|weight\s?loss|diet\s?(plan|pills?)|detox|protein\s?(powder|shake|bars?)|health\s?food|lottery|betting|gambling|casino\w*|poker|slots?\b|bingo|scratch\s?cards|we (deliver|stock)|new\s?arrivals\b|clearance\s?store)/i;
+
 /** UK + Eire identifying signals in a lead's text or source metadata. */
 const UK_SIGNALS = /(\u00a3|gbp|uk\b|united kingdom|britain|british|england|scotland|wales|london|manchester|birmingham|leeds|liverpool|bristol|sheffield|newcastle|nottingham|southampton|derby|coventry|norwich|york|cambridge|oxford|brighton|bath|edinburgh|glasgow|cardiff|belfast|northern ireland|eire|ireland|dublin|cork|galway|limerick|waterford|wexford|donegal|kilkenny|sligo|mayo|clare|kerry|tipperary|meath|kildare|wicklow|scan\.co\.uk|overclockers\.uk|cclonline|amazon\.co\.uk|currys\.co\.uk|very\.co\.uk|ao\.com|ebuyer\.com|aria\.co\.uk|palicomp|cyberpowersystem\.uk|gamingpc\.uk|dabs\.com|novatech\.co\.uk| komplett\.ie|harvey\.ie|powercity\.ie|shop\.ie)/i;
 
@@ -58,6 +68,9 @@ export function isUkLead(lead) {
 
 export function isPcLead(lead) {
   const text = `${lead.messageSnippet || ''} ${lead.leadName || ''} ${lead.groupName || ''}`;
+  // Non-PC verticals override ANY PC token hit — a "steam"/"case"/"fan" in a
+  // vape newsletter, grocery deal or fashion blast must never become a lead.
+  if (NON_PC_SIGNALS.test(text)) return false;
   return PC_RELEVANCE_RE.test(text);
 }
 
