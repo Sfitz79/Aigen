@@ -1,0 +1,22 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do you build custom gaming PCs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, we build custom gaming PCs tailored to your budget, performance needs, and preferred components."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you offer PC repair in Bristol?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, we provide PC repair, diagnostics, upgrades, and our PC Pitstop free-labour service for BS9-BS11 residents."
+      }
+    }
+  ]
+}

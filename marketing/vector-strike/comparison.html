@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Vector Strike - Side by Side 1920x1080</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; }
+  body {
+    background:#0A0A10;
+    font-family:'Montserrat',Arial,sans-serif;
+    color:#fff;
+    overflow:hidden;
+    position:relative;
+  }
+  .grid {
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:54px 54px;
+  }
+  .wrap { position:relative; height:100%; display:flex; flex-direction:column; padding:42px 60px 40px; }
+
+  .top { display:flex; align-items:center; justify-content:space-between; height:66px; }
+  .brand { display:flex; align-items:center; gap:22px; }
+  .strikeword { font-size:34px; font-weight:900; letter-spacing:5px; color:#fff; }
+  .strikeword span { color:#6C60F3; }
+  .brandlogo img { height:56px; }
+  .series {
+    font-size:24px; font-weight:800; letter-spacing:4px; color:#CFCFD8; text-transform:uppercase;
+  }
+  .series b { color:#fff; }
+
+  .cols { margin-top:34px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:26px; flex:1; }
+
+  .col {
+    position:relative; border-radius:26px; overflow:hidden; border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.03); display:flex; flex-direction:column; padding:30px 30px 26px;
+  }
+  .col .glow { position:absolute; top:-70px; right:-70px; width:300px; height:300px; border-radius:50%; filter:blur(70px); opacity:.45; pointer-events:none; }
+
+  .col-top { display:flex; align-items:center; gap:18px; }
+  .dot { width:30px; height:30px; border-radius:50%; box-shadow:0 0 18px currentColor; }
+  .dot.red { background:#ED1C24; color:#ED1C24; }
+  .dot.blue { background:#00AEEF; color:#00AEEF; }
+  .dot.green { background:#76B900; color:#76B900; }
+  .buildname { font-size:40px; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:#fff; }
+
+  .team {
+    margin-top:8px; display:inline-block; font-size:17px; font-weight:700; letter-spacing:2px;
+    padding:7px 16px; border-radius:30px;
+  }
+  .team.red { color:#ED1C24; border:1.5px solid rgba(237,28,36,.5); background:rgba(237,28,36,.12); }
+  .team.blue { color:#00AEEF; border:1.5px solid rgba(0,174,239,.5); background:rgba(0,174,239,.12); }
+  .team.green { color:#76B900; border:1.5px solid rgba(118,185,0,.5); background:rgba(118,185,0,.12); }
+
+  .tagline { margin-top:12px; font-size:21px; font-weight:600; color:#C5C5CE; }
+
+  .deck { margin-top:22px; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .spec { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-bottom:1px dashed rgba(255,255,255,.12); padding-bottom:12px; }
+  .spec:last-child { border-bottom:0; padding-bottom:0; }
+  .spec .k { font-size:14px; font-weight:700; color:#8E8E99; text-transform:uppercase; letter-spacing:1px; }
+  .spec .v { font-size:22px; font-weight:800; color:#fff; text-align:right; }
+
+  .feet { margin-top:auto; }
+  .price { display:flex; align-items:baseline; gap:10px; }
+  .price .from { font-size:15px; color:#8E8E99; font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+  .price .amt { font-size:48px; font-weight:900; line-height:1; }
+  .price .amt small { font-size:24px; }
+  .col.red .amt, .col.red .amt small { color:#ED1C24; }
+  .col.blue .amt, .col.blue .amt small { color:#00AEEF; }
+  .col.green .amt, .col.green .amt small { color:#76B900; }
+  .btn {
+    display:block; margin-top:18px; text-align:center; font-size:24px; font-weight:800; letter-spacing:1px;
+    padding:16px 0; border-radius:14px; text-decoration:none; color:#fff;
+  }
+  .col.red .btn { background:linear-gradient(90deg,#ED1C24,#C10E15); box-shadow:0 10px 34px rgba(237,28,36,.45); }
+  .col.blue .btn { background:linear-gradient(90deg,#00AEEF,#0071C5); box-shadow:0 10px 34px rgba(0,174,239,.45); }
+  .col.green .btn { background:linear-gradient(90deg,#76B900,#5A8F00); box-shadow:0 10px 34px rgba(118,185,0,.45); }
+
+  .bot { margin-top:30px; display:flex; align-items:center; justify-content:space-between; }
+  .bot .url { font-size:26px; font-weight:800; color:#CFCFD8; letter-spacing:2px; }
+  .bot .url b { color:#6C60F3; }
+  .bot .guarantee { display:flex; align-items:center; gap:16px; }
+  .bot .guarantee .g { font-size:20px; font-weight:700; color:#C5C5CE; letter-spacing:1px; }
+  .bot .guarantee .g b { color:#fff; }
+  .sep { width:2px; height:26px; background:rgba(255,255,255,.2); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="strikeword">VECTOR<span>STRIKE</span></div>
+        <div class="brandlogo"><img src="../../public/uploads/brandkit/retail/logos/1788781672447-pctg_no_back_white_out.png" alt="PCTechGuy"></div>
+      </div>
+      <div class="series">THE <b>1080p</b> SERIES &bull; PICK YOUR TEAM &bull; FROM <b>£1,758</b></div>
+    </div>
+
+    <div class="cols">
+      <!-- RED -->
+      <div class="col red">
+        <div class="glow" style="background:#ED1C24;"></div>
+        <div class="col-top"><div class="dot red"></div><div class="buildname">Strike Red</div></div>
+        <span class="team red">TEAM AMD &bull; ALL AMD</span>
+        <div class="tagline">All AMD. All out. 1080p maxed.</div>
+        <div class="deck">
+          <div class="spec"><span class="k">CPU</span><span class="v">Ryzen 7 7500X3D</span></div>
+          <div class="spec"><span class="k">GPU</span><span class="v">Radeon RX 9060 XT</span></div>
+          <div class="spec"><span class="k">MEMORY</span><span class="v">32GB DDR5</span></div>
+          <div class="spec"><span class="k">STORAGE</span><span class="v">500GB NVMe + 1TB</span></div>
+          <div class="spec"><span class="k">PSU</span><span class="v">750W 80+ Gold</span></div>
+        </div>
+        <div class="feet">
+          <div class="price"><span class="from">from</span><span class="amt"><small>£</small>1,835</span></div>
+          <a class="btn" href="#">BUILD RED</a>
+        </div>
+      </div>
+
+      <!-- BLUE -->
+      <div class="col blue">
+        <div class="glow" style="background:#00AEEF;"></div>
+        <div class="col-top"><div class="dot blue"></div><div class="buildname">Strike Blue</div></div>
+        <span class="team blue">TEAM INTEL &bull; ARC</span>
+        <div class="tagline">Pure Intel. Snappy &amp; silent.</div>
+        <div class="deck">
+          <div class="spec"><span class="k">CPU</span><span class="v">Core Ultra 225</span></div>
+          <div class="spec"><span class="k">GPU</span><span class="v">Intel Arc B580</span></div>
+          <div class="spec"><span class="k">MEMORY</span><span class="v">32GB DDR5</span></div>
+          <div class="spec"><span class="k">STORAGE</span><span class="v">500GB NVMe + 1TB</span></div>
+          <div class="spec"><span class="k">PSU</span><span class="v">750W 80+ Gold</span></div>
+        </div>
+        <div class="feet">
+          <div class="price"><span class="from">from</span><span class="amt"><small>£</small>1,777</span></div>
+          <a class="btn" href="#">BUILD BLUE</a>
+        </div>
+      </div>
+
+      <!-- GREEN -->
+      <div class="col green">
+        <div class="glow" style="background:#76B900;"></div>
+        <div class="col-top"><div class="dot green"></div><div class="buildname">Strike Green</div></div>
+        <span class="team green">NVIDIA + INTEL</span>
+        <div class="tagline">RTX power. Ray tracing dominates.</div>
+        <div class="deck">
+          <div class="spec"><span class="k">CPU</span><span class="v">Core Ultra 265</span></div>
+          <div class="spec"><span class="k">GPU</span><span class="v">RTX 5060 Ti 8GB</span></div>
+          <div class="spec"><span class="k">MEMORY</span><span class="v">32GB DDR5</span></div>
+          <div class="spec"><span class="k">STORAGE</span><span class="v">500GB NVMe + 1TB</span></div>
+          <div class="spec"><span class="k">PSU</span><span class="v">750W 80+ Gold</span></div>
+        </div>
+        <div class="feet">
+          <div class="price"><span class="from">from</span><span class="amt"><small>£</small>1,758</span></div>
+          <a class="btn" href="#">BUILD GREEN</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bot">
+      <div class="url">pctechguyonline<b>.com</b></div>
+      <div class="guarantee">
+        <span class="g"><b>HAND-BUILT</b> &amp; TESTED</span>
+        <span class="sep"></span>
+        <span class="g"><b>GUARANTEED</b> PERFORMANCE</span>
+        <span class="sep"></span>
+        <span class="g">100% <b>5-STAR</b> BUILDER</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

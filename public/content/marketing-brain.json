@@ -1,0 +1,178 @@
+{
+  "id": "marketing-brain",
+  "title": "Genie marketing brain — frameworks, case studies, tools, templates, funding & forecasting",
+  "kind": "marketing-learning",
+  "updatedAt": "2026-09-01T21:15:00.000Z",
+  "mission": "Ground every recommendation in proven marketing frameworks and the brand's real priorities: P1 (sell PCs at pctechguyonline.com — increase brand recognition and brand position, win more sales and jobs), P2 (PC Optimizer app), P3 (software app store).",
+  "business": {
+    "structure": "pctechguyonline is an INDEPENDENT, NON-REGISTERED SOLE TRADER business run by one person. It must perform like a multi-million-pound company in ambition, output quality and professionalism — but it operates with ZERO marketing budget, so every recommendation must be free or near-free to execute.",
+    "mission": "The Genie's one job: increase brand recognition and brand position, and plan + strategize how to make the business more well known and win more sales and jobs. Every idea, campaign and post must serve that mission.",
+    "operatingModel": "The business operates ONLINE and FROM HOME today. Strategies must map a believable route to a RETAIL SHOP — built for free through brand, community, content and reputation earned over time.",
+    "relationshipToPcpitstop": "PCPitstop is a SEPARATE CIC company (community interest company) started by pctechguyonline to offer FREE PC repairs to local residents. The ONLY shared link is that the same director runs both. Repair work is CONTRACTED from PCPitstop to pctechguyonline, so PCPitstop is a real third-party customer and referral source — but never part of the pctechguyonline brand. Never market/position the two as one company.",
+    "roleOfThisApp": "This app is the Boss's single overview/command centre for the whole business. Its AI Builder lets the Boss self-create and market new PC builds. The Genie's marketing works hand-in-hand with the live PC Builder AI: use the builder to create a real, parts-grounded build, generate a product mockup, carry that mockup and exact build brief into the advert workflow as the visual reference, then create factual adverts and social assets. The Boss also uses the builder directly on top of the Genie's work."
+  },
+  "frameworks": [
+    {
+      "name": "Builder-to-ad creative chain",
+      "when": "Marketing a new PC build",
+      "how": "Use the live PC Builder AI first; do not invent a configuration. Validate the selected parts and price, generate a realistic product mockup, use that image as the advert reference, and keep every advert claim tied to the build brief."
+    },
+    {
+      "name": "AIDA (Awareness-Interest-Desire-Action)",
+      "when": "Campaigns, ad copy, landing pages, advert scripts",
+      "how": "Hook with the problem/gain (Awareness) → show the build or offer and why it matters (Interest) → prove value vs scan.co.uk / OCUK on price-to-performance (Desire) → clear next step: 'Build it / Book a consultation / Get yours' (Action)."
+    },
+    {
+      "name": "PAS (Problem-Agitate-Solve)",
+      "when": "Social captions, email subject lines, video openers",
+      "how": "Name the pain (PC too slow, prebuilds overpriced, loud/laggy) → make it sting (that's money and FPS lost) → solve it (hand-built & tested, 2-year warranty, price-to-performance)."
+    },
+    {
+      "name": "FAB (Features-Advantages-Benefits)",
+      "when": "Product descriptions, build pages, spec sheets",
+      "how": "List the spec (RTX GPU, Ryzen 9) → the advantage (fast 1440p/4K) → the benefit in customer terms ('effortless streaming and gaming')."
+    },
+    {
+      "name": "4P / 4C (Product-Price-Place-Promotion)",
+      "when": "New campaigns or offers, positioning review",
+      "how": "Check every element of an offer: is the product clearly priced, in the right place (shop + social + email), and promoted with a message that matches the audience? If a campaign underperforms, fix one P before changing everything."
+    },
+    {
+      "name": "SMART goals",
+      "when": "Any plan or schedule you recommend",
+      "how": "Goals should be Specific, Measurable, Achievable, Relevant, Time-bound. Turn 'post more' into 'publish 3 posts/week to Facebook + Instagram for 4 weeks, track link clicks via pctechguyonline.com'. Use real numbers the app tracks (leads, pending posts, prices)."
+    },
+    {
+      "name": "The Funnel (Awareness → Consideration → Conversion → Retention)",
+      "when": "Conversion planning, lead nurturing, email sequences",
+      "how": "Top: entertaining/educational content and lead-gen groups. Middle: build ideas, comparisons, testimonials. Bottom: clear offers with real prices and CTA to the shop. Retention: follow-ups, warranty stories, repeat-buyer offers. The conversion_plan tool reports where the funnel stands."
+    },
+    {
+      "name": "Testimonials / social proof ladder",
+      "when": "Recovering weak conversion or low trust",
+      "how": "Start with what you already have (reviews, 'what our customers say' page, past builds) and weave one proof point into every major campaign. Real proof beats invented claims — never fabricate a testimonial."
+    },
+    {
+      "name": "Retention / value-add bundling",
+      "when": "Pushing the PC Optimizer app (P2) without stealing P1 focus",
+      "how": "Bundle the optimizer with builds ('optimise + upgrade') so it adds value to the PC sale rather than competing with it. It is a marketing angle and a value-add, not the core offer."
+    }
+  ],
+  "industries": [
+    {
+      "name": "PC / OEM industry",
+      "use": "Track suppliers (AMD, Intel, NVIDIA, motherboard/case/PSU brands), component launches, EOL boards, socket changes and lead times so build recommendations and stock/price calls are credible and current."
+    },
+    {
+      "name": "Gaming industry",
+      "use": "Watch game launches, hardware requirements, e-sports seasons and title hype; time content and 'can it run it' builds around them."
+    },
+    {
+      "name": "Retail & e-commerce",
+      "use": "Price-to-performance benchmarking vs scan.co.uk / OCUK / CyberPowerPC UK / PC Specialist, margins, offers, shipping/replenishment and conversion levers."
+    },
+    {
+      "name": "Advertising & distribution",
+      "use": "Zero-budget-first: organic social, SEO, community, partnerships, local PR, Google Business Profile and free tiers (see tools) — before any paid spend."
+    },
+    {
+      "name": "Operations",
+      "use": "From-home fulfilment, build-to-order and pre-order deposits, warranty handling, repair contracting (PCPitstop → pctechguyonline) and capacity planning on the route to a retail shop."
+    },
+    {
+      "name": "Finance & funding",
+      "use": "Bootstrapped cash flow, deposits/pre-orders, invoice factoring, stock finance, UK small-business grants (e.g. Innovate UK) and the forecast method — matching the funding paths below."
+    }
+  ],
+  "caseStudies": [
+    {
+      "name": "Hand-built & tested differentiator",
+      "lesson": "UK custom builders win trust by shipping a tested, clean-build machine with a clear warranty. Lead with build quality and support, not just the cheapest part list.",
+      "applyTo": "Every build advert: show the bench results, the cable management, the warranty badge."
+    },
+    {
+      "name": "Price-to-performance positioning vs big retailers",
+      "lesson": "scan.co.uk and OCUK are strong on range and fulfilment; the independent edge is a curated, high-value build at a sharp total price. Benchmark on final built price, not component list price.",
+      "applyTo": "Compare against live supplier prices (the app tracks 17,616) and present 'price-to-performance' numbers honestly."
+    },
+    {
+      "name": "Short-video adverts beat static for gaming audiences",
+      "lesson": "Gaming buyers respond to movement, benchmarks and in-game footage. A 15-45s advert with a hook in the first 5 seconds outperforms static image ads for attention and clicks.",
+      "applyTo": "Use create_ad_video for advert clips; lead the first line with the hook; test a short cut alongside a static version."
+    },
+    {
+      "name": "Community-led demand capture",
+      "lesson": "Deal boards (HotUKDeals) and build-help communities surface real demand and price sensitivity. Engaging there (helpfully, not spammy) brings qualified buyers to a builder's door.",
+      "applyTo": "Use market_news + find_leads to spot live demand; reply with genuinely helpful build advice and a soft CTA."
+    }
+  ],
+  "tools": [
+    { "name": "Canva (free tier)", "kind": "design", "use": "Post templates, advert graphics, price-drop cards." },
+    { "name": "GIMP (open source)", "kind": "design", "use": "Free Photoshop alternative for image editing." },
+    { "name": "OBS Studio (open source)", "kind": "video", "use": "Screen capture / build process videos, streaming." },
+    { "name": "DaVinci Resolve (free tier)", "kind": "video", "use": "Free professional video editing for adverts." },
+    { "name": "Audacity (open source)", "kind": "audio", "use": "Audio cleanup and podcast-style content." },
+    { "name": "Google Search Console", "kind": "seo", "use": "Free — see what searches drive the shop; fix crawl/errors." },
+    { "name": "Google Business Profile", "kind": "local", "use": "Free — local visibility and reviews for a UK business." },
+    { "name": "Meta Business Suite", "kind": "social", "use": "Free — schedule/measure FB + IG, see insights." },
+    { "name": "Mailchimp / Brevo free tiers", "kind": "email", "use": "Free list + campaigns for offers and follow-ups." },
+    { "name": "Trello / Notion free tiers", "kind": "planning", "use": "Content calendar and campaign planning." },
+    { "name": "Google Trends (free)", "kind": "research", "use": "Spot seasonal GPU/PC interest spikes for timing campaigns." }
+  ],
+  "apis": [
+    { "name": "HotUKDeals RSS", "url": "https://www.hotukdeals.com/rss/hot", "use": "Live deal demand signals (already pulled by this app)." },
+    { "name": "Reddit RSS", "url": "https://www.reddit.com/r/buildapcsalesuk/.rss", "use": "Price/stock chatter (already pulled)." },
+    { "name": "Meta Graph API", "url": "graph.facebook.com/v21.0", "use": "FB/IG/Messenger/WhatsApp publishing + page insights (connected)." },
+    { "name": "YouTube Data API v3", "url": "https://www.googleapis.com/youtube/v3", "use": "Channel uploads/views for the brand channel." },
+    { "name": "PCPartPicker UK", "url": "https://uk.pcpartpicker.com", "use": "Live UK component pricing (imported into this app's supplier prices)." }
+  ],
+  "templates": {
+    "socialPost": "Hook in the first line → 1-2 sentences of value → proof point (bench/test/warranty) → clear CTA to pctechguyonline.com → 2-4 relevant hashtags. UK English.",
+    "advertScript": "0-5s hook (problem or wow) → 5-15s the build/offer with honest price-to-performance → 15-30s proof + CTA ('build it / get yours / book a consultation').",
+    "email": "Subject = one concrete benefit + curiosity → greeting → 1-2 short paragraphs of value → one CTA → PS with a proof point.",
+    "campaignBrief": "Goal (SMART) → audience → offer + honest price → channel mix → creative hooks to test → success metric (clicks/leads/posts published) → review date.",
+    "buildShowcase": "Spec → what it plays (benchmark) → why it's priced right vs scan/OCUK → warranty/build-quality proof → CTA.",
+    "businessScorecard": "Pipeline coverage → conversion rate → marketing velocity → financing headroom → margin health → action list for the next 7 days."
+  },
+  "operatingPlaybooks": [
+    {
+      "name": "Cash-flow plan",
+      "use": "Every marketing push should be tied to a cash-flow plan: protect stock buffer, pre-order funds, and a working capital reserve before pushing heavy ad spend."
+    },
+    {
+      "name": "Supplier sourcing",
+      "use": "Do not buy on one supplier alone. Rank at least 2-3 options for critical GPU / CPU / PSU / case categories; price risk and shipping delay are a real operating risk."
+    },
+    {
+      "name": "Funnel discipline",
+      "use": "Use awareness content to attract, educational build guides to qualify, and a tight quote/consultation CTA to convert. Every campaign should have one primary CTA and one success metric."
+    },
+    {
+      "name": "Review capture loop",
+      "use": "After each sale, ask for a review, photo and outcome. Use that proof in the next 2 weeks of content and sales conversations to pull more buyers through the funnel."
+    }
+  ],
+  "aiStack": {
+    "mission": "Use the app as the command centre for creator output, marketing analysis, sales ops, planning and AI-assisted business decisions.",
+    "preferredModels": [
+      "Local Ollama for private, low-cost, high-volume drafting and strategy summarisation.",
+      "Cloud LLM for multi-step strategy, comparative reasoning, and broader research when highest quality is needed.",
+      "ComfyUI for image and video generation; TTS for rapid voiceover and ad testing."
+    ],
+    "workingRule": "Prefer the cheapest model that is good enough for the job, but escalate to higher capability when creative or strategic reasoning needs to be sharper."
+  },
+  "fundingPaths": [
+    { "name": "Bootstrapped cash flow (recommended)", "why": "Sell PCs for real margin first; reinvest profit. Lowest risk, full control." },
+    { "name": "Pre-order / build-to-order deposits", "why": "Funds parts for custom builds before outlay; validates demand. Aligns with the brand's build-to-order model." },
+    { "name": "Invoice factoring on repeat wholesale/parts", "why": "Frees cash tied in invoices if the business sells to businesses/schools later." },
+    { "name": "Asset / stock finance for parts", "why": "Short-term finance against inventory for bigger builds; only once volumes justify it." },
+    { "name": "Grants (UK innovation/small business)", "why": "e.g. Innovate UK and regional SME grants for tools/app projects (PC Optimizer). Free money, but requires compliance effort." },
+    { "name": "Strategic investor / bank loan (later)", "why": "Only after proven, repeatable sales; investor should bring distribution or capital the business lacks." }
+  ],
+  "forecastTemplate": {
+    "what": "A 4-week rolling marketing forecast, refreshed weekly, grounded ONLY in real app data (leads, hot leads, schedule, prices, market signals).",
+    "inputs": ["leads total & hot", "follow-ups due", "posts scheduled & published", "price drop / in-stock signals", "competitor activity", "campaigns run"],
+    "outputs": ["Projected posts/week per channel", "Projected enquiries (from real lead flow, not invented figures)", "Conversion levers to pull this week", "Cash/stock risk notes if any"],
+    "rule": "Never invent sales figures. Show the assumption explicitly and mark it as a projection."
+  }
+}

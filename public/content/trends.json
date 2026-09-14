@@ -1,0 +1,214 @@
+{
+  "keywords": [
+    {
+      "keyword": "gaming pc",
+      "geo": "GB",
+      "points": [],
+      "related": [
+        {
+          "query": "gaming pc",
+          "value": null
+        },
+        {
+          "query": "gaming pc price",
+          "value": null
+        },
+        {
+          "query": "gaming pc for sale",
+          "value": null
+        },
+        {
+          "query": "gaming pc deals",
+          "value": null
+        },
+        {
+          "query": "gaming pc setup",
+          "value": null
+        },
+        {
+          "query": "gaming pc cheap",
+          "value": null
+        },
+        {
+          "query": "gaming pc and monitor",
+          "value": null
+        },
+        {
+          "query": "gaming pc bristol",
+          "value": null
+        }
+      ],
+      "source": "autocomplete"
+    },
+    {
+      "keyword": "custom gaming pc",
+      "geo": "GB",
+      "points": [],
+      "related": [
+        {
+          "query": "custom gaming pc",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc builder",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc build",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc uk",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc case",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc australia",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc canada",
+          "value": null
+        },
+        {
+          "query": "custom gaming pc near me",
+          "value": null
+        }
+      ],
+      "source": "autocomplete"
+    },
+    {
+      "keyword": "rtx 5060 ti",
+      "geo": "GB",
+      "points": [],
+      "related": [
+        {
+          "query": "rtx 5060 ti",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti 16gb",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti 8gb",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti vs 5070",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti 16gb price in india",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti price",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti price in bd",
+          "value": null
+        },
+        {
+          "query": "rtx 5060 ti price in pakistan",
+          "value": null
+        }
+      ],
+      "source": "autocomplete"
+    },
+    {
+      "keyword": "budget gaming pc",
+      "geo": "GB",
+      "points": [],
+      "related": [
+        {
+          "query": "budget gaming pc",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc build",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc build 2026",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc 2026",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc prebuilt",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc australia",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc uk",
+          "value": null
+        },
+        {
+          "query": "budget gaming pc reddit",
+          "value": null
+        }
+      ],
+      "source": "autocomplete"
+    },
+    {
+      "keyword": "pc building",
+      "geo": "GB",
+      "points": [],
+      "related": [
+        {
+          "query": "pc building simulator",
+          "value": null
+        },
+        {
+          "query": "pc building simulator 2",
+          "value": null
+        },
+        {
+          "query": "pc building",
+          "value": null
+        },
+        {
+          "query": "pc building website",
+          "value": null
+        },
+        {
+          "query": "pc building simulator free",
+          "value": null
+        },
+        {
+          "query": "pc building simulator 2 steam",
+          "value": null
+        },
+        {
+          "query": "pc building simulator 2 system requirements",
+          "value": null
+        },
+        {
+          "query": "pc building guide",
+          "value": null
+        }
+      ],
+      "source": "autocomplete"
+    }
+  ],
+  "pulledAt": "2026-09-13T18:41:58.711Z",
+  "errors": {},
+  "lastKeywords": [
+    "gaming pc",
+    "custom gaming pc",
+    "rtx 5060 ti",
+    "budget gaming pc",
+    "pc building"
+  ],
+  "via": "scrape"
+}

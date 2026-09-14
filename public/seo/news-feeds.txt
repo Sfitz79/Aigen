@@ -1,0 +1,39 @@
+PC Component News Feed URLs (RSS)
+=================================
+
+MAIN PC COMPONENT NEWS FEEDS
+----------------------------
+https://www.tomshardware.com/feeds/all
+https://www.techpowerup.com/rss/
+https://www.anandtech.com/rss/
+https://www.kitguru.net/feed/
+https://www.guru3d.com/news_rss.html
+https://www.pcgamer.com/uk/rss/
+https://www.hardwaretimes.com/feed/
+https://www.notebookcheck.net/RSS.153.xml
+https://www.hexus.net/rss/
+https://www.digitaltrends.com/computing/feed/
+https://www.techspot.com/backend.xml
+https://www.engadget.com/rss.xml
+https://www.theverge.com/rss/index.xml
+https://www.pcgamesn.com/feed
+https://www.windowscentral.com/rss.xml
+https://www.trustedreviews.com/category/computing/feed
+https://www.techradar.com/rss
+
+SPECIALISED HARDWARE-ONLY FEEDS
+-------------------------------
+https://www.techpowerup.com/reviews/rss/
+https://www.techpowerup.com/gpu-specs/rss/
+https://www.techpowerup.com/cpu-specs/rss/
+https://www.anandtech.com/tag/cpus/rss
+https://www.anandtech.com/tag/gpus/rss
+
+INDUSTRY / SEMICONDUCTOR NEWS FEEDS
+-----------------------------------
+https://www.semiwiki.com/feed/
+https://www.eetimes.com/feed/
+https://www.tomshardware.com/news/rss
+https://www.anandtech.com/tag/tsmc/rss
+https://www.anandtech.com/tag/intel/rss
+https://www.anandtech.com/tag/amd/rss

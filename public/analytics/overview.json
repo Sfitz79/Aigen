@@ -1,0 +1,704 @@
+{
+  "configured": {
+    "google": true,
+    "gsc": true,
+    "ga4": true
+  },
+  "status": {
+    "method": "oauth",
+    "oauthConnected": true,
+    "connectedEmail": "",
+    "hasClientId": true,
+    "hasClientSecret": true,
+    "hasServiceAccount": false,
+    "redirectUri": "http://localhost:3000/api/google/callback"
+  },
+  "period": {
+    "startDate": "2026-08-23",
+    "endDate": "2026-09-06"
+  },
+  "googleConfigured": true,
+  "gsc": {
+    "totals": {
+      "clicks": 0,
+      "impressions": 136
+    },
+    "queries": [
+      {
+        "key": "ai pc maker",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7,
+        "prevPosition": 4,
+        "positionDelta": -3,
+        "prevClicks": 1,
+        "clicksDelta": -1,
+        "prevImpressions": 1,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "build computers online",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 55,
+        "prevPosition": 52,
+        "positionDelta": -3,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 1,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "build your pc",
+        "clicks": 0,
+        "impressions": 4,
+        "position": 63,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "computer guys",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 65.7,
+        "prevPosition": 69,
+        "positionDelta": 3.3,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 4,
+        "impressionsDelta": -1
+      },
+      {
+        "key": "computer system builder",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 48,
+        "prevPosition": 39,
+        "positionDelta": -9,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 1,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "custom pc builder",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 73,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "custom.pc.builder",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 74,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "gamers edge repair reviews",
+        "clicks": 0,
+        "impressions": 7,
+        "position": 9.3,
+        "prevPosition": 8.9,
+        "positionDelta": -0.4,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 7,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "gaming computer help",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "gaming computer service",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8,
+        "prevPosition": 19,
+        "positionDelta": 11,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 1,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "gaming pc bristol",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 16,
+        "prevPosition": 18,
+        "positionDelta": 2,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 1,
+        "impressionsDelta": 0
+      },
+      {
+        "key": "gaming pc tech",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10,
+        "prevPosition": 8.3,
+        "positionDelta": -1.7,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 3,
+        "impressionsDelta": -2
+      },
+      {
+        "key": "make your own pc",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 67,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc coaching",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 27,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc configurator",
+        "clicks": 0,
+        "impressions": 10,
+        "position": 34.3,
+        "prevPosition": 29.6,
+        "positionDelta": -4.7,
+        "prevClicks": 0,
+        "clicksDelta": 0,
+        "prevImpressions": 11,
+        "impressionsDelta": -1
+      },
+      {
+        "key": "pc configurator online",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 43,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc geek",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 46.3,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc guy",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc guy tottington",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 33,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc line",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 39.5,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc pitstop",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 32,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc tec",
+        "clicks": 0,
+        "impressions": 28,
+        "position": 29.3,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc tec uk",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 19,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc tech",
+        "clicks": 0,
+        "impressions": 61,
+        "position": 11.2,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      },
+      {
+        "key": "pc tech sniper website",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9,
+        "prevPosition": null,
+        "positionDelta": null,
+        "prevClicks": 0,
+        "clicksDelta": null,
+        "prevImpressions": 0,
+        "impressionsDelta": null
+      }
+    ],
+    "pages": [
+      {
+        "key": "https://pctechguyonline.com/design-my-own-pc",
+        "clicks": 2,
+        "impressions": 37,
+        "ctr": 0.05405405405405406,
+        "position": 31.83783783783784
+      },
+      {
+        "key": "https://pctechguyonline.com/services",
+        "clicks": 2,
+        "impressions": 38,
+        "ctr": 0.05263157894736842,
+        "position": 41.078947368421055
+      },
+      {
+        "key": "https://pctechguyonline.com/",
+        "clicks": 1,
+        "impressions": 211,
+        "ctr": 0.004739336492890996,
+        "position": 17.895734597156398
+      },
+      {
+        "key": "https://pctechguyonline.com/buying-guide",
+        "clicks": 1,
+        "impressions": 2,
+        "ctr": 0.5,
+        "position": 16.5
+      },
+      {
+        "key": "https://pctechguyonline.com/?gsas=1&ahbb=1&rwg_token=AE37R_hRj_8VmVBeuFHSAphkEXyJUPYjhoTPVsvRfJwHL59nnKLhEbAdEeCJ_MyHND9puQeuOkCeP3zA8J2E3EpZjSs5sD60_A%3D%3D",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 3
+      },
+      {
+        "key": "https://pctechguyonline.com/?rwg_token=AE37R_hTkGWF4GNwrOCZ-zPuwtPZ0OWrN_NziIJMilbYf5SIxgFcDkU8lCzk5R3K7mkAxS14kFvKUmN7WccWFyOVZjo_x3UMjA%3D%3D",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 10
+      },
+      {
+        "key": "https://pctechguyonline.com/about-us",
+        "clicks": 0,
+        "impressions": 6,
+        "ctr": 0,
+        "position": 21.833333333333332
+      },
+      {
+        "key": "https://pctechguyonline.com/delivery",
+        "clicks": 0,
+        "impressions": 5,
+        "ctr": 0,
+        "position": 8.4
+      },
+      {
+        "key": "https://pctechguyonline.com/pcpitstop-c-i-c",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 16.333333333333336
+      },
+      {
+        "key": "https://pctechguyonline.com/prebuilds",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 2
+      },
+      {
+        "key": "https://pctechguyonline.com/shop",
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 3.75
+      },
+      {
+        "key": "https://pctechguyonline.com/software",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 21.666666666666668
+      },
+      {
+        "key": "https://pctechguyonline.com/terms-and-conditions",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 3
+      },
+      {
+        "key": "https://pctechguyonline.com/warranty",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 9
+      },
+      {
+        "key": "https://pctechguyonline.com/what-our-customers-say",
+        "clicks": 0,
+        "impressions": 17,
+        "ctr": 0,
+        "position": 7
+      },
+      {
+        "key": "https://www.pctechguyonline.com/",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 6.5
+      }
+    ],
+    "countries": [
+      {
+        "key": "gbr",
+        "clicks": 5,
+        "impressions": 242,
+        "ctr": 0.02066115702479339,
+        "position": 23.206611570247933
+      },
+      {
+        "key": "chn",
+        "clicks": 1,
+        "impressions": 1,
+        "ctr": 1,
+        "position": 32
+      },
+      {
+        "key": "atg",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 1
+      },
+      {
+        "key": "aus",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 3.5
+      },
+      {
+        "key": "bel",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 9
+      },
+      {
+        "key": "bgd",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 54.666666666666664
+      },
+      {
+        "key": "cmr",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 9
+      },
+      {
+        "key": "cze",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 8.666666666666668
+      },
+      {
+        "key": "dza",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 8
+      },
+      {
+        "key": "esp",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 2
+      },
+      {
+        "key": "ggy",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 8
+      },
+      {
+        "key": "idn",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 39.5
+      },
+      {
+        "key": "ind",
+        "clicks": 0,
+        "impressions": 9,
+        "ctr": 0,
+        "position": 15.777777777777779
+      },
+      {
+        "key": "irl",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 15.5
+      },
+      {
+        "key": "isr",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 7
+      }
+    ],
+    "devices": [
+      {
+        "key": "MOBILE",
+        "clicks": 3,
+        "impressions": 135,
+        "ctr": 0.022222222222222223,
+        "position": 13.08148148148148
+      },
+      {
+        "key": "DESKTOP",
+        "clicks": 2,
+        "impressions": 170,
+        "ctr": 0.011764705882352941,
+        "position": 29.41764705882353
+      },
+      {
+        "key": "TABLET",
+        "clicks": 1,
+        "impressions": 5,
+        "ctr": 0.2,
+        "position": 11.8
+      }
+    ],
+    "dates": [
+      {
+        "date": "2026-08-23",
+        "clicks": 1,
+        "impressions": 14
+      },
+      {
+        "date": "2026-08-24",
+        "clicks": 0,
+        "impressions": 10
+      },
+      {
+        "date": "2026-08-25",
+        "clicks": 0,
+        "impressions": 27
+      },
+      {
+        "date": "2026-08-26",
+        "clicks": 0,
+        "impressions": 48
+      },
+      {
+        "date": "2026-08-27",
+        "clicks": 0,
+        "impressions": 24
+      },
+      {
+        "date": "2026-08-28",
+        "clicks": 0,
+        "impressions": 29
+      },
+      {
+        "date": "2026-08-29",
+        "clicks": 0,
+        "impressions": 25
+      },
+      {
+        "date": "2026-08-30",
+        "clicks": 0,
+        "impressions": 23
+      },
+      {
+        "date": "2026-08-31",
+        "clicks": 2,
+        "impressions": 27
+      },
+      {
+        "date": "2026-09-01",
+        "clicks": 1,
+        "impressions": 24
+      },
+      {
+        "date": "2026-09-02",
+        "clicks": 1,
+        "impressions": 21
+      },
+      {
+        "date": "2026-09-03",
+        "clicks": 0,
+        "impressions": 20
+      },
+      {
+        "date": "2026-09-04",
+        "clicks": 1,
+        "impressions": 18
+      }
+    ]
+  },
+  "ga4": {
+    "totals": {
+      "views": 9,
+      "sessions": 5
+    },
+    "channels": [
+      {
+        "key": "Organic Social",
+        "views": 5,
+        "sessions": 1
+      },
+      {
+        "key": "Organic Search",
+        "views": 4,
+        "sessions": 4
+      }
+    ],
+    "sources": [
+      {
+        "key": "facebook.com / referral",
+        "views": 5,
+        "sessions": 1
+      },
+      {
+        "key": "google / organic",
+        "views": 4,
+        "sessions": 4
+      }
+    ],
+    "countries": [
+      {
+        "key": "United Kingdom",
+        "views": 9,
+        "sessions": 5,
+        "users": 5
+      }
+    ],
+    "ages": [],
+    "genders": []
+  },
+  "errors": {
+    "pagespeed": "Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'."
+  },
+  "pagespeed": {
+    "configured": false,
+    "error": "Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'."
+  },
+  "facebook": {
+    "configured": true,
+    "pageId": "26724532677",
+    "pageName": "Pctechguyonline",
+    "followers": 82,
+    "viewsTotal": 3,
+    "series": [
+      {
+        "date": "2026-09-04",
+        "views": 0
+      },
+      {
+        "date": "2026-09-05",
+        "views": 3
+      }
+    ]
+  }
+}

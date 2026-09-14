@@ -1,0 +1,29 @@
+{
+  "id": "pcpitstop",
+  "title": "PCPitstop — community proofing & self-improvement layer",
+  "kind": "pcpitstop",
+  "updatedAt": "2026-08-14T00:00:00.000Z",
+  "role": "PCPitstop is a SEPARATE community interest company (CIC) started by pctechguyonline to offer FREE PC repairs to local residents. The ONLY shared link is that the same director runs both companies; repair work is CONTRACTED from PCPitstop to pctechguyonline, so PCPitstop is a real third-party customer and referral source — never market the two as one brand. Within this app, PCPitstop also acts as the community proofing & self-improvement layer: it proofs information (prices, claims, competitor data, market data), verifies functions are working, and proposes improvements so the app keeps getting better.",
+  "dataSources": {
+    "pcpitstopUrl": "Community site/data feed. Set in Settings (PCPITSTOP_URL).",
+    "pcpitstopDir": "Local folder with community docs/reports. Set in Settings (PCPITSTOP_DIR).",
+    "generated": "app_health self-tests every module and pcpitstop_brief turns the results into a proofing + improvement report."
+  },
+  "proofingChecks": [
+    "LLM reachable (Ollama/cloud) and generation works",
+    "ComfyUI reachable and image/video/audio checkpoints configured",
+    "TTS available (Kokoro local models present, and/or Fish Audio key configured)",
+    "Social channels connected (Facebook page, Instagram, Messenger, WhatsApp, X, LinkedIn)",
+    "Supplier prices loaded and parseable (GBP)",
+    "Competitor data present and current",
+    "Market data present and current",
+    "Knowledge base populated (brand brief, past marketing, capabilities, projects, codebase)",
+    "Scheduler + published-post store intact",
+    "Core API endpoints responding"
+  ],
+  "improvementAgenda": [
+    "Each report ends with concrete improvement suggestions tagged by module (e.g. knowledge.js, social.js) and effort.",
+    "Suggestions are proposed to the Boss for approval — PCPitstop never edits code on its own without approval.",
+    "Priority order: correctness & proofing first, then new capability, then polish."
+  ]
+}

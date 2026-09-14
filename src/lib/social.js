@@ -1,0 +1,435 @@
+const FB = 'https://graph.facebook.com/v21.0';
+const X_API = 'https://api.x.com';
+const LI_API = 'https://api.linkedin.com/v2';
+const REDDIT_API = 'https://oauth.reddit.com';
+const TIKTOK_API = 'https://open.tiktokapis.com/v2';
+
+function qs(params) {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') s.set(k, v);
+  return s.toString();
+}
+
+async function graph(token, path, method = 'GET', body = null) {
+  const { fetchWithRetry } = await import('./utils');
+  const url = `${FB}${path}${method === 'GET' && token ? (path.includes('?') ? '&' : '?') + `access_token=${encodeURIComponent(token)}` : ''}`;
+  const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000) };
+  if (method === 'GET') {
+    if (!token) throw new Error('Facebook access token is required.');
+  } else {
+    const form = body ? { ...body, access_token: token } : { access_token: token };
+    opts.body = JSON.stringify(form);
+  }
+  const res = await fetchWithRetry(url, opts, { retries: 2, delayMs: 1000 });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) {
+    const msg = data?.error?.error_user_msg || data?.error?.message || `Facebook HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+export function postUrl(pageId, post) {
+  if (post?.permalink_url) return post.permalink_url;
+  const id = String(post?.id || '');
+  const p = id.includes('_') ? id.split('_').pop() : id;
+  return p ? `https://www.facebook.com/${pageId}/posts/${p}` : `https://www.facebook.com/${pageId}/posts`;
+}
+
+export function groupPostUrl(groupId, post) {
+  if (post?.permalink_url) return post.permalink_url;
+  const id = String(post?.id || '');
+  const p = id.includes('_') ? id.split('_').pop() : id;
+  return p ? `https://www.facebook.com/groups/${groupId}/permalink/${p}/` : '';
+}
+
+export async function fbPagePosts(pageId, token, limit = 15) {
+  const rich = `message,permalink_url,created_time,full_picture,reactions.summary(total_count),comments.summary(total_count),shares`;
+  try {
+    const d = await graph(token, `/${pageId}/posts?${qs({ fields: rich, limit })}`);
+    if (Array.isArray(d?.data)) return d.data;
+    return [];
+  } catch {
+    try {
+      const d = await graph(token, `/${pageId}/posts?${qs({ fields: 'message,permalink_url,created_time', limit })}`);
+      if (Array.isArray(d?.data)) return d.data;
+    } catch {}
+    return [];
+  }
+}
+
+export async function fbPageInfo(pageId, token) {
+  return graph(token, `/${pageId}?${qs({ fields: 'name,fan_count,link,about,website' })}`);
+}
+
+export async function fbPostInsights(postId, token, metrics = 'post_impressions_unique,post_engaged_users') {
+  const d = await graph(token, `/${postId}/insights?${qs({ metric: metrics })}`);
+  const out = {};
+  for (const m of d?.data || []) out[m.name] = m.values?.length ? m.values[m.values.length - 1].value : null;
+  return out;
+}
+
+export async function fbSearchGroups(q, token, limit = 25) {
+  return graph(token, `/search?${qs({ q, type: 'group', limit })}`).then((d) => d.data || []);
+}
+
+export async function fbGroupFeed(groupId, token, limit = 25) {
+  return graph(token, `/${groupId}/feed?${qs({ fields: 'message,permalink_url,created_time,from{id,name}', limit })}`).then((d) => d.data || []);
+}
+
+export async function fbMyGroups(token, limit = 500) {
+  return graph(token, `/me/groups?${qs({ fields: 'id,name,privacy,member_count', limit })}`).then((d) => d.data || []);
+}
+
+export async function fbGroupPosts(groupId, token, limit = 25) {
+  return graph(token, `/${groupId}/posts?${qs({ fields: 'message,permalink_url,created_time,from{id,name}', limit })}`).then((d) => d.data || []);
+}
+
+export async function fbPublishPage(pageId, message, token, imageUrl = '') {
+  if (imageUrl) return graph(token, `/${pageId}/photos`, 'POST', { url: imageUrl, message, published: true });
+  return graph(token, `/${pageId}/feed`, 'POST', { message });
+}
+
+export async function fbPublishGroup(groupId, message, token) {
+  return graph(token, `/${groupId}/feed`, 'POST', { message });
+}
+
+export async function igPublish(accountId, caption, imageUrl, token, videoUrl = '') {
+  if (!accountId) throw new Error('Instagram account ID is not configured.');
+  if (!imageUrl && !videoUrl) throw new Error('Instagram requires a public image or video URL.');
+  const media = videoUrl
+    ? await graph(token, `/${accountId}/media`, 'POST', { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: true })
+    : await graph(token, `/${accountId}/media`, 'POST', { image_url: imageUrl, caption });
+  const creationId = media?.id;
+  if (!creationId) throw new Error('Instagram returned no creation id.');
+  return graph(token, `/${accountId}/media_publish`, 'POST', { creation_id: creationId });
+}
+
+export async function messengerSend(pageId, recipientId, message, token, messagingType = 'RESPONSE') {
+  if (!pageId) throw new Error('Messenger page ID is not configured (connect Facebook).');
+  if (!recipientId) throw new Error('Messenger recipient (PSID) is required.');
+  if (!token) throw new Error('Messenger token is not configured.');
+  return graph(token, `/${pageId}/messages`, 'POST', {
+    recipient: { id: recipientId },
+    messaging_type: messagingType,
+    message: { text: message },
+  });
+}
+
+export async function messengerSubscribe(pageId, token) {
+  if (!pageId) throw new Error('Messenger page ID is not configured.');
+  if (!token) throw new Error('Messenger token is not configured.');
+  return graph(token, `/${pageId}/subscribed_apps`, 'POST', {
+    subscribed_fields: 'messages,message_reads,message_deliveries,messaging_postbacks,messaging_optins,messaging_referrals',
+  });
+}
+
+export async function messengerUserProfile(psid, token) {
+  if (!psid) throw new Error('Messenger user ID is required.');
+  return graph(token, `/${psid}?${qs({ fields: 'id,name,profile_pic' })}`);
+}
+
+export async function whatsappSubscribe(businessAccountId, token) {
+  if (!businessAccountId) throw new Error('WhatsApp business account ID is not configured.');
+  if (!token) throw new Error('WhatsApp API token is not configured.');
+  return graph(token, `/${businessAccountId}/subscribed_apps`, 'POST', {
+    subscribed_fields: 'messages,message_template_status_update',
+  });
+}
+
+export async function whatsappSend(phoneNumberId, to, message, token) {
+  if (!phoneNumberId) throw new Error('WhatsApp phone number ID is not configured (Settings → Social).');
+  if (!to) throw new Error('WhatsApp recipient phone number is required (include country code).');
+  if (!token) throw new Error('WhatsApp API token is not configured.');
+  return graph(token, `/${phoneNumberId}/messages`, 'POST', {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'text',
+    text: { body: message },
+  });
+}
+
+export async function whatsappSendTemplate(phoneNumberId, to, templateName, templateLanguage, token) {
+  if (!phoneNumberId) throw new Error('WhatsApp phone number ID is not configured (Settings → Social).');
+  if (!to) throw new Error('WhatsApp recipient phone number is required (include country code).');
+  if (!templateName) throw new Error('WhatsApp template name is required.');
+  if (!token) throw new Error('WhatsApp API token is not configured.');
+  return graph(token, `/${phoneNumberId}/messages`, 'POST', {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'template',
+    template: { name: templateName, language: { code: templateLanguage || 'en_US' } },
+  });
+}
+
+export async function whatsappTemplates(businessAccountId, token) {
+  if (!businessAccountId) throw new Error('WhatsApp business account ID is not configured.');
+  if (!token) throw new Error('WhatsApp API token is not configured.');
+  return graph(token, `/${businessAccountId}/message_templates?${qs({ fields: 'name,status,language' })}`).then((d) => d.data || []);
+}
+
+export async function xPublish(text, token) {
+  if (!token) throw new Error('X API token is not configured.');
+  const res = await fetch(`${X_API}/2/tweets`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ text }),
+    signal: AbortSignal.timeout(45000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.title || data?.detail || `X HTTP ${res.status}`);
+  return data?.data || {};
+}
+
+export async function linkedinPublish(author, text, token) {
+  if (!author) throw new Error('LinkedIn author URN is not configured (e.g. urn:li:person:xxxx).');
+  if (!token) throw new Error('LinkedIn API token is not configured.');
+  const res = await fetch(`${LI_API}/ugcPosts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      author,
+      lifecycleState: 'PUBLISHED',
+      specificContent: {
+        'com.linkedin.ugc.ShareContent': {
+          shareCommentary: { text },
+          shareMediaCategory: 'NONE',
+        },
+      },
+      visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' },
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || data?.error?.message || `LinkedIn HTTP ${res.status}`);
+  return data;
+}
+
+export async function redditSubmit({ subreddit, title, text, url, flair, nsfw = false }, token) {
+  if (!token) throw new Error('Reddit access token is not configured.');
+  if (!subreddit) throw new Error('Subreddit is required.');
+  if (!title) throw new Error('Post title is required.');
+  const body = {
+    sr: subreddit.replace(/^r\//, ''),
+    title,
+    nsfw,
+  };
+  if (url) {
+    body.kind = 'link';
+    body.url = url;
+  } else {
+    body.kind = 'self';
+    body.text = text || '';
+  }
+  if (flair) body.flair_id = flair;
+  const res = await fetch(`${REDDIT_API}/api/submit`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'aigen-studio/1.0',
+    },
+    body: new URLSearchParams(body).toString(),
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data?.error?.message || `Reddit HTTP ${res.status}`);
+  return { id: data?.data?.name || '', url: data?.data?.url || '' };
+}
+
+export async function redditSubredditInfo(subreddit, token) {
+  const sub = subreddit.replace(/^r\//, '');
+  const res = await fetch(`${REDDIT_API}/r/${sub}/about.json`, {
+    headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'aigen-studio/1.0' },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Reddit HTTP ${res.status}`);
+  const data = await res.json().catch(() => ({}));
+  return data?.data || {};
+}
+
+export async function tiktokCreatorInfo() {
+  const { getSocialToken } = await import('./socialAuth');
+  const { token } = await getSocialToken('tiktok');
+  if (!token) throw new Error('TikTok access token is not configured.');
+  const res = await fetch(`${TIKTOK_API}/post/publish/creator_info/query/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: '{}',
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error?.code !== 'ok') {
+    throw new Error(data?.error?.message || `TikTok creator info HTTP ${res.status}`);
+  }
+  return data?.data || {};
+}
+
+const TIKTOK_CHUNK_SIZE = 10 * 1024 * 1024; // 10MB chunks
+
+export async function tiktokPublish({
+  videoPath,
+  caption = '',
+  title = '',
+  privacyLevel = 'PUBLIC_TO_EVERYONE',
+  disableDuet = false,
+  disableComment = false,
+  disableStitch = false,
+  videoCoverTimestampMs = null,
+  brandContentToggle = false,
+  brandOrganicToggle = false,
+  isAigc = true,
+  videoUrl = null,
+}) {
+  const { getSocialToken } = await import('./socialAuth');
+  const { token } = await getSocialToken('tiktok');
+  if (!token) throw new Error('TikTok access token is not configured (Settings → Social → TikTok).');
+
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // Determine source type
+  const useFileUpload = !videoUrl;
+  if (useFileUpload && (!videoPath || !fs.default.existsSync(videoPath))) {
+    throw new Error('Video file not found: ' + videoPath);
+  }
+
+  const videoSize = useFileUpload ? fs.default.statSync(videoPath).size : 0;
+  const totalChunkCount = useFileUpload ? Math.ceil(videoSize / TIKTOK_CHUNK_SIZE) : undefined;
+
+  const postInfo = {
+    title: (title || caption || '').slice(0, 2200),
+    privacy_level: privacyLevel,
+    disable_duet: disableDuet,
+    disable_comment: disableComment,
+    disable_stitch: disableStitch,
+    brand_content_toggle: brandContentToggle,
+    brand_organic_toggle: brandOrganicToggle,
+    is_aigc: isAigc,
+  };
+  if (videoCoverTimestampMs != null) postInfo.video_cover_timestamp_ms = videoCoverTimestampMs;
+
+  const sourceInfo = useFileUpload
+    ? {
+        source: 'FILE_UPLOAD',
+        video_size: videoSize,
+        chunk_size: TIKTOK_CHUNK_SIZE,
+        total_chunk_count: totalChunkCount,
+      }
+    : {
+        source: 'PULL_FROM_URL',
+        video_url: videoUrl,
+      };
+
+  const initData = await fetch(`${TIKTOK_API}/post/publish/video/init/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: JSON.stringify({ post_info: postInfo, source_info: sourceInfo }),
+    signal: AbortSignal.timeout(30000),
+  });
+  const initDataRes = await initData.json().catch(() => ({}));
+  if (!initData.ok || initDataRes.error?.code !== 'ok') {
+    const errMsg = initDataRes?.error?.message || `TikTok init HTTP ${initData.status}`;
+    const errCode = initDataRes?.error?.code || '';
+    throw new Error(`${errMsg}${errCode ? ` (${errCode})` : ''}`);
+  }
+  const { upload_url, publish_id } = initDataRes.data || {};
+  if (!publish_id) throw new Error('TikTok did not return a publish_id.');
+
+  // If PULL_FROM_URL, TikTok handles the upload
+  if (!useFileUpload) {
+    return { publishId: publish_id, status: 'processing' };
+  }
+
+  // Chunked file upload
+  const videoBuf = fs.default.readFileSync(videoPath);
+  for (let chunkIndex = 0; chunkIndex < totalChunkCount; chunkIndex++) {
+    const start = chunkIndex * TIKTOK_CHUNK_SIZE;
+    const end = Math.min(start + TIKTOK_CHUNK_SIZE, videoSize) - 1;
+    const chunk = videoBuf.subarray(start, end + 1);
+
+    const chunkRes = await fetch(upload_url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'video/mp4',
+        'Content-Length': chunk.length.toString(),
+        'Content-Range': `bytes ${start}-${end}/${videoSize}`,
+      },
+      body: chunk,
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!chunkRes.ok) {
+      const chunkErr = await chunkRes.text().catch(() => '');
+      throw new Error(`TikTok chunk ${chunkIndex + 1}/${totalChunkCount} upload failed (HTTP ${chunkRes.status}): ${chunkErr}`);
+    }
+  }
+
+  return { publishId: publish_id, status: 'processing' };
+}
+
+export async function tiktokCheckStatus(publishId) {
+  const { getSocialToken } = await import('./socialAuth');
+  const { token } = await getSocialToken('tiktok');
+  if (!token) throw new Error('TikTok access token is not configured.');
+  const res = await fetch(`${TIKTOK_API}/post/publish/status/?publish_id=${publishId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`TikTok status HTTP ${res.status}`);
+  return data?.data || {};
+}
+
+const THREADS_HOST = 'https://graph.threads.net';
+const THREADS_GRAPH = `${THREADS_HOST}/v1.0`;
+
+async function threadsGraph(token, path, method = 'GET', body = null) {
+  const { fetchWithRetry } = await import('./utils');
+  const url = `${THREADS_GRAPH}${path}${method === 'GET' ? (path.includes('?') ? '&' : '?') + `access_token=${encodeURIComponent(token)}` : ''}`;
+  const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000) };
+  if (method !== 'GET') opts.body = JSON.stringify({ ...body, access_token: token });
+  const res = await fetchWithRetry(url, opts, { retries: 2, delayMs: 1000 });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) {
+    const msg = data?.error?.message || `Threads HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+export async function threadsPublishText(text, opts = {}) {
+  const { getSocialToken } = await import('./socialAuth');
+  const { token, userId } = await getSocialToken('threads');
+  if (!token) throw new Error('Threads access token is not configured.');
+  let uid = userId || '';
+  let username = '';
+  if (!uid) {
+    const me = await threadsGraph(token, `/me?fields=id,username`);
+    uid = me.id || '';
+    username = me.username || '';
+  }
+  if (!uid) throw new Error('Threads user ID was not resolved.');
+  // Threads posts are capped at 500 characters.
+  const bodyText = (text || '').length > 497 ? `${(text || '').slice(0, 497)}…` : (text || '');
+  const imageUrl = String(opts.imageUrl || '').trim();
+  // Threads fetches media from a PUBLIC https URL — a local path is only usable
+  // via the public base URL (ngrok), so we only attach truly absolute URLs.
+  if (imageUrl && /^https:\/\//i.test(imageUrl)) {
+    const container = await threadsGraph(token, `/${uid}/threads`, 'POST', { media_type: 'IMAGE', image_url: imageUrl, text: bodyText });
+    const publish = await threadsGraph(token, `/${uid}/threads_publish`, 'POST', { creation_id: container.id });
+    const handle = username ? `@${username}` : 'me';
+    return { id: publish.id, url: `https://www.threads.net/${handle}/post/${publish.id}` };
+  }
+  const container = await threadsGraph(token, `/${uid}/threads`, 'POST', { media_type: 'TEXT', text: bodyText });
+  const publish = await threadsGraph(token, `/${uid}/threads_publish`, 'POST', { creation_id: container.id });
+  const handle = username ? `@${username}` : 'me';
+  return { id: publish.id, url: `https://www.threads.net/${handle}/post/${publish.id}` };
+}

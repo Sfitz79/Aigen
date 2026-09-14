@@ -1,0 +1,2367 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain } from './config';
+import { generateText, extractJson, llmProviderInfo } from './llm';
+import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
+import { synthText, ttsProvider, ttsVoice, kokoroReady } from './tts';
+import { publishPost } from './publisher';
+import { readSchedule, writeSchedule } from './schedule';
+import { getSocialToken, socialAuthStatus } from './socialAuth';
+import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social';
+import { createAdvertJob, runAdvertPipeline } from './advertJobs';
+import { leadsSummary, appendLead } from './leads';
+import { createLead } from './crm';
+import { readCompetitorItems } from './competitor';
+import { readMarket } from './market';
+import { readPrices } from './suppliers';
+import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief } from './knowledge';
+import { listAgents, readAgent, writeAgent, deleteAgent } from './agents';
+import { brandProofContext, proofMarketing } from './brandProof';
+import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit';
+import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES } from './advertVisual';
+import { productionContext, quickIntegrityCheck, gateProduction } from './qualityGate';
+import { runProofing, readState } from './pcpitstop';
+import { modelIntelContext, refreshModelIntel, searchModels, modelIntelStatus } from './modelIntel';
+import { reviewApp } from './appReview';
+import { researchTopic } from './webIntel';
+import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers';
+import {
+  orgChart, addDepartment, addMember, promoteMember,
+  assignTask, setTaskStatus, reviewMember, LEVELS, readOrg,
+} from './orgHierarchy.js';
+
+const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
+fs.mkdirSync(OUT_DIR, { recursive: true });
+
+const META_FILE = path.join(OUT_DIR, 'metadata.json');
+
+function readMeta() {
+  try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; }
+}
+
+function writeMeta(meta) {
+  try { fs.writeFileSync(META_FILE, JSON.stringify(meta, null, 2)); } catch {}
+}
+
+function saveAssetMeta(filename, prompt, extra = {}) {
+  const meta = readMeta();
+  meta[filename] = { prompt: String(prompt || '').slice(0, 500), createdAt: Date.now(), ...extra };
+  writeMeta(meta);
+}
+
+const PLATFORM_GUIDES = {
+  facebook: 'Facebook feed. Lead with a strong visual hook, keep body under 80 words, finish with a clear CTA + link. Casual-enthusiast UK tone.',
+  instagram: 'Instagram (Reels/Story/Feed). Punchy, visual-first, short hook, line breaks, 3-5 relevant hashtags, light CTA.',
+  x: 'X (Twitter). Ultra-tight: hook in the first 15 words, ~120 characters for the main line, 1-3 short hashtags, sharp CTA.',
+  linkedin: 'LinkedIn. Professional-but-friendly, value-led, soft CTA, up to ~150 words.',
+  youtube: 'YouTube. Hook in the first 5 seconds, plain terms, subscribe/link CTA, under 100 words.',
+  tiktok: 'TikTok. Short, energetic, speak to the viewer, first line is the hook, 2-4 trending hashtags, playful UK tone.',
+  google: 'Google Ads. Keyword-strong, clear offer + price + CTA, tight.',
+  email: 'Email. Subject line plus body under 120 words, one clear CTA, minimal hype.',
+  pinterest: 'Pinterest. Benefit-led captions with keywords and 3-5 hashtags.',
+  website: 'Website / blog. Longer-form, SEO-friendly, structured, factual.',
+};
+
+/* ---------------- Low-level helpers ---------------- */
+
+function downloadComfyFile(file, destName) {
+  const params = new URLSearchParams({
+    filename: file.filename,
+    subfolder: file.subfolder || '',
+    type: file.type || 'output',
+  });
+  return fetch(`${CONFIG.comfyUrl}/view?${params}`, { signal: AbortSignal.timeout(120000) }).then(async (res) => {
+    if (!res.ok) throw new Error(`ComfyUI file fetch failed (${res.status}) for ${file.filename}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 1024) throw new Error(`ComfyUI returned a suspiciously small file (${buf.length} bytes) for ${file.filename}. The generation may have failed.`);
+    const dest = path.join(OUT_DIR, destName);
+    fs.writeFileSync(dest, buf);
+    return dest;
+  });
+}
+
+async function waitForComfy(promptId, kind, timeoutMs) {
+  const start = Date.now();
+  let quiet = 0;
+  while (Date.now() - start < timeoutMs) {
+    await new Promise((r) => setTimeout(r, 2500));
+    let history;
+    try {
+      history = await getHistory(promptId);
+    } catch {
+      if (++quiet > 40) throw new Error('Lost connection to ComfyUI while generating.');
+      continue;
+    }
+    quiet = 0;
+    const entry = history?.[promptId];
+    if (!entry) continue;
+    const status = entry.status || {};
+    if (status.status_str === 'error') {
+      const msg = (status.messages || []).map((m) => m?.[1]?.message).filter(Boolean).join('; ');
+      throw new Error(msg || `ComfyUI failed while generating ${kind}.`);
+    }
+    if (status.completed || status.status_str === 'success') {
+      const files = extractFiles(entry).filter((f) => f.kind === kind);
+      if (files.length) return files;
+      throw new Error(`No ${kind} file was produced by ComfyUI.`);
+    }
+  }
+  throw new Error(`Timed out after ${Math.round(timeoutMs / 60000)} min while ComfyUI generated the ${kind}.`);
+}
+
+async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, size = null, length = null, steps = null, timeoutMs, negative }) {
+  if (!prompt || !String(prompt).trim()) throw new Error('A prompt is required.');
+  const comfyUp = await pingUrl(`${CONFIG.comfyUrl}/system_stats`, 5000);
+  if (!comfyUp) throw new Error(`ComfyUI is not reachable at ${CONFIG.comfyUrl}. To generate ${kind}s: (1) Open your ComfyUI folder, (2) run run_nvidia_gpu.bat or start the ComfyUI server, (3) wait until you see "Starting server" in the console, (4) try again.`);
+  const wf = loadWorkflow(mode, preset);
+  if (wf && wf._note) throw new Error(wf._note);
+  const [w, h] = String(size || '1024x1024').split('x').map(Number);
+  // Realism + no-text gate for every Genie image/video (PC/tech prompts).
+  const hardened = hardenForImageGen({ prompt, kind, negative });
+  const overrides = {
+    prompt: hardened.prompt,
+    negative: hardened.negative || (preset === 'flux' ? '' : 'blurry, low quality, low resolution, distorted, deformed, bad anatomy, watermark, jpeg artifacts'),
+    seed: Math.floor(Math.random() * 2 ** 31),
+    ckpt: ckpt || (mode === 'video' ? CONFIG.videoCkpt : CONFIG.imageCkpt),
+    vae: CONFIG.videoVae,
+  };
+  if (mode === 'image' && preset === 'flux') {
+    overrides.cfg = 1.0;
+    overrides.steps = overrides.steps || 4;
+  }
+  if (mode === 'image' && preset === 'sd') {
+    overrides.cfg = 7.0;
+    overrides.steps = overrides.steps || 28;
+  }
+  if (mode === 'video') overrides.cfg = 5.0;
+  if (w && h) {
+    overrides.width = w;
+    overrides.height = h;
+  }
+  if (length) overrides.length = Number(length);
+  if (steps) overrides.steps = Number(steps);
+  injectWorkflow(wf, overrides);
+  const data = await queueWorkflow(wf, 'aigen-genie-' + crypto.randomBytes(4).toString('hex'));
+  if (data.error) throw new Error('ComfyUI rejected the workflow: ' + JSON.stringify(data.error).slice(0, 300));
+  const files = await waitForComfy(data.prompt_id, kind, timeoutMs);
+  const f = files[0];
+  const ext = String(f.filename).split('.').pop().toLowerCase();
+  const dest = await downloadComfyFile(f, `genie-${Date.now()}.${ext}`);
+  const filename = path.basename(dest);
+  saveAssetMeta(filename, prompt, { mode, kind, preset, size: size || '1024x1024' });
+  return { url: `/generated/${filename}`, ext, kind };
+}
+
+async function pingUrl(url, timeoutMs = 4000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
+ * Clean up model-generated prompt strings before they reach the image model.
+ * Handles: JSON-wrapped prompts (`{"prompt": "..."}`), `[object Object]`
+ * garbage, empty/whitespace and runaway length.
+ */
+export function cleanPromptFromModel(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const parsed = JSON.parse(s);
+    if (parsed && typeof parsed === 'object') {
+      s = String(parsed.prompt || parsed.text || parsed.caption || '').trim();
+    }
+  } catch {}
+  // Strip [object Object] garbage (object-typed values joined into a string).
+  s = s.replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  // Cap at a sane FLUX prompt length.
+  if (s.length > 900) s = s.slice(0, 900).trim();
+  return s;
+}
+
+/**
+ * Single choke-point used by every Genie ComfyUI generation call: hardens
+ * PC/tech prompts for photo-realism, kills visible-text/branding, and merges
+ * the realism negative with any caller-provided negative.
+ */
+function hardenForImageGen({ prompt, kind = 'image', negative = '' }) {
+  const cleaned = cleanPromptFromModel(prompt);
+  if (!PC_SIGNAL.test(cleaned)) {
+    return { prompt: cleaned, negative: [negative, TEXT_FREE_NEGATIVES].filter(Boolean).join(', ') };
+  }
+  const hard = hardenPcPrompt(cleaned, { type: kind === 'video' ? 'video' : 'photo' });
+  return { prompt: hard.prompt, negative: [negative, hard.negative, TEXT_FREE_NEGATIVES].filter(Boolean).join(', ') };
+}
+
+async function llmWrite(system, prompt, json = false) {
+  const out = await generateText({ system, prompt, temperature: 0.8, json });
+  return String(out || '').trim();
+}
+
+function resolveStartDate(startAt, start) {
+  const now = Date.now();
+  if (startAt) {
+    const d = new Date(startAt);
+    if (!Number.isNaN(d.getTime()) && d.getTime() > now) return d;
+  }
+  const text = String(start || '').toLowerCase().trim();
+  const rel = text.match(/^in\s+(\d+)\s*(minute|minutes|hour|hours|day|days)$/);
+  if (rel) {
+    const n = Number(rel[1]);
+    const unit = rel[2];
+    const ms = unit.startsWith('minute') ? n * 60000 : unit.startsWith('hour') ? n * 3600000 : n * 86400000;
+    return new Date(now + ms);
+  }
+  const tomorrow = text.includes('tomorrow');
+  const time = text.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+  const base = tomorrow ? new Date(now + 86400000) : new Date();
+  if (time) {
+    let h = Number(time[1]);
+    const min = Number(time[2] || 0);
+    const ampm = time[3];
+    if (ampm) {
+      if (ampm === 'pm' && h < 12) h += 12;
+      if (ampm === 'am' && h === 12) h = 0;
+    }
+    base.setHours(h, min, 0, 0);
+    if (base.getTime() <= now) base.setDate(base.getDate() + 1);
+  } else {
+    base.setHours(9, 0, 0, 0);
+    if (base.getTime() <= now) base.setDate(base.getDate() + 1);
+  }
+  return base;
+}
+
+function formatWhen(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function trendsLine(mkt) {
+  return (mkt?.brief?.trends || [])
+    .map((v) => (v && typeof v === 'object' ? String(v.title || v.keyword || v.query || v.name || '') : String(v)))
+    .map((s) => s.replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim())
+    .filter(Boolean)
+    .join('; ');
+}
+
+const NO_SPEC_HALLUCINATION = `You MUST NOT write any £ price amount, percentage discount, or specific GPU/SKU model unless the user explicitly supplied that exact figure. Where a price or model is needed but not supplied, write the placeholder in parentheses, e.g. (insert starting price) or (insert GPU model). Never use a year in the past.`;
+
+function stripHtml(html) {
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* ---------------- File access / URL reading tools ---------------- */
+
+const READABLE_TEXT_EXT = new Set(['.txt', '.md', '.markdown', '.html', '.htm', '.csv', '.xml', '.json', '.log', '.js', '.ts', '.jsx', '.tsx', '.css', '.py', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.pub']);
+const SKIP_FS_DIRS = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'out', '.vercel', '.idea', '.vscode', 'coverage', '__pycache__', '.venv', 'venv', '.turbo', '.cache', 'cache', 'vendor', 'generated', 'win-unpacked']);
+const PROJECT_ROOT = process.cwd();
+
+async function openUrl({ url, title = '', maxChars = 4000 }) {
+  if (!url || !String(url).trim()) throw new Error('A URL is required.');
+  const target = String(url).trim();
+  const normalized = /^https?:\/\//i.test(target) ? target : `https://${target}`;
+  try {
+    const res = await fetch(normalized, {
+      signal: AbortSignal.timeout(20000),
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; aigen-brain/1.0)', accept: 'text/html,application/xhtml+xml,text/plain,application/json' },
+      redirect: 'follow',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${normalized}`);
+    const contentType = res.headers.get('content-type') || '';
+    let content;
+    if (contentType.includes('application/json')) {
+      content = (await res.text()).slice(0, maxChars);
+    } else if (contentType.includes('text/html') || contentType.includes('xhtml')) {
+      const html = await res.text();
+      content = stripHtml(html).slice(0, maxChars);
+    } else if (contentType.startsWith('text/')) {
+      content = (await res.text()).slice(0, maxChars);
+    } else {
+      const buf = Buffer.from(await res.arrayBuffer());
+      const sizeKb = Math.round(buf.length / 1024);
+      content = `[Binary content (${contentType || 'unknown'}, ${sizeKb} KB). Tell the user this URL points to a file — it cannot be read as text.]`;
+    }
+    if (content && content.trim().length < 30) {
+      content = `[The page at ${normalized} returned very little readable text (${content.length} chars). It may be a JavaScript-rendered page. Here is what could be extracted: ${content}]`;
+    }
+    return {
+      text: `Read URL: ${normalized}\nTitle: ${title || normalized}\nContent (first ${content.length} chars):\n${content}`,
+      url: normalized,
+      content,
+      title: title || normalized,
+    };
+  } catch (err) {
+    return { text: `Failed to read ${normalized}: ${String(err?.message || err)}`, error: String(err?.message || err) };
+  }
+}
+
+async function listFiles({ path: dirPath = 'marketing', depth = 2, maxEntries = 50 }) {
+  const base = path.resolve(PROJECT_ROOT, String(dirPath || '').trim() || '.');
+  if (!fs.existsSync(base)) {
+    return { text: `Path "${dirPath}" does not exist in the project.`, error: 'Path not found' };
+  }
+  const entries = [];
+  const visited = new Set();
+  const maxDepth = Math.max(1, Math.min(Number(depth) || 2, 5));
+  const walk = (dir, d) => {
+    if (d > maxDepth || visited.has(dir) || entries.length >= maxEntries) return;
+    visited.add(dir);
+    let kids = [];
+    try { kids = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const k of kids) {
+      if (entries.length >= maxEntries) break;
+      if (SKIP_FS_DIRS.has(k.name)) continue;
+      const full = path.join(dir, k.name);
+      const rel = path.relative(PROJECT_ROOT, full).replace(/\\/g, '/');
+      if (k.isDirectory()) {
+        entries.push({ type: 'dir', path: rel });
+        walk(full, d + 1);
+      } else if (k.isFile()) {
+        let size = 0;
+        try { size = fs.statSync(full).size; } catch {}
+        entries.push({ type: 'file', path: rel, size, readable: READABLE_TEXT_EXT.has(path.extname(k.name).toLowerCase()) });
+      }
+    }
+  };
+  walk(base, 0);
+  const dirs = entries.filter((e) => e.type === 'dir');
+  const files = entries.filter((e) => e.type === 'file');
+  return {
+    text: `Directory listing of ${String(dirPath || '') || '.'} (project-relative): ${dirs.length} folders, ${files.length} files. Use open_file to read any file.\n\nFOLDERS:\n${dirs.map((d) => d.path).join('\n')}\n\nFILES:\n${files.map((f) => `${f.path}${f.readable ? ' [readable]' : ' [binary]'}`).join('\n')}`,
+    path: String(dirPath || '') || '.',
+    dirs: dirs.map((d) => d.path),
+    files: files.map((f) => f.path),
+  };
+}
+
+async function openFile({ path: filePath, maxChars = 6000 }) {
+  if (!filePath || !String(filePath).trim()) throw new Error('A file path is required.');
+  let full = String(filePath).trim();
+  if (!path.isAbsolute(full)) full = path.resolve(PROJECT_ROOT, full);
+  const rel = path.relative(PROJECT_ROOT, full).replace(/\\/g, '/');
+  if (rel.startsWith('..')) {
+    return { text: `Refusing to read "${filePath}" — it's outside the project.`, error: 'Path outside project' };
+  }
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    return { text: `File not found: ${rel}`, error: 'File not found' };
+  }
+  const ext = path.extname(full).toLowerCase();
+  if (!READABLE_TEXT_EXT.has(ext)) {
+    const sizeKb = Math.round(fs.statSync(full).size / 1024);
+    return { text: `"${rel}" is a binary file (${ext || 'no extension'}, ${sizeKb} KB). It cannot be read as text. Maybe open it via a URL or describe its contents instead.`, error: 'Binary file' };
+  }
+  let content = '';
+  try {
+    if (ext === '.pub') {
+      const text = Buffer.from(fs.readFileSync(full)).toString('utf16le');
+      content = text.replace(/[^\x20-\x7E\t\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+    } else {
+      content = fs.readFileSync(full, 'utf8');
+      if (ext === '.html' || ext === '.htm') content = stripHtml(content);
+    }
+  } catch (err) {
+    return { text: `Failed to read "${rel}": ${String(err?.message || err)}`, error: String(err?.message || err) };
+  }
+  const trimmed = content.replace(/\s+/g, ' ').trim();
+  return {
+    text: `Read file: ${rel} (${content.length} chars)\nContent (first ${maxChars} chars):\n${trimmed.slice(0, maxChars)}`,
+    path: rel,
+    content: trimmed.slice(0, maxChars),
+    length: content.length,
+  };
+}
+
+async function viewKnowledge({ source = 'all', maxChars = 4000 }) {
+  const sourceNorm = String(source || 'all').toLowerCase();
+  const parts = [];
+  const pushSource = (label, data) => {
+    if (data && data.length) parts.push(`\n=== ${label} ===\n${String(data).slice(0, maxChars)}`);
+  };
+  if (sourceNorm === 'all' || sourceNorm === 'manual') {
+    const manual = readManualBrain();
+    if (manual.length) pushSource('MANUAL BRAND KNOWLEDGE', manual.map((e) => `[${e.type}] ${e.title || e.name || e.url || e.id}: ${String(e.content || e.description || '').slice(0, 500)}`).join('\n'));
+  }
+  if (sourceNorm === 'all' || sourceNorm === 'brief') {
+    const brief = readBrief();
+    if (brief) pushSource('BRAND BRIEF', JSON.stringify(brief, null, 2).slice(0, maxChars));
+  }
+  if (sourceNorm === 'all' || sourceNorm === 'raw') {
+    const raw = readRaw();
+    if (raw.length) pushSource('STORED MARKETING SAMPLES', raw.slice(-15).map((e) => {
+      const media = Array.isArray(e.media) && e.media.length ? ` [media: ${e.media.map((m) => m.type + ':' + m.url).join(', ')}]` : '';
+      return `[${e.channel}] ${e.source}: ${String(e.text).slice(0, 200)}${media}`;
+    }).join('\n'));
+  }
+  if (sourceNorm === 'all' || sourceNorm === 'brain') {
+    const brain = readMarketingBrain();
+    if (brain) pushSource('MARKETING BRAIN (top-level keys)', JSON.stringify(Object.keys(brain || {}), null, 2));
+  }
+  if (!parts.length) return { text: 'No ${sourceNorm} knowledge entries found yet. Use the Brand Brain panel to pull or add knowledge.', source: sourceNorm };
+  return { text: `Current brand knowledge (${sourceNorm}):\n${parts.join('\n')}`, source: sourceNorm };
+}
+
+/* ---------------- Agent management & delegation tools ---------------- */
+
+async function listGenieAgents(q = '') {
+  const all = listAgents();
+  const query = String(q || '').toLowerCase().trim();
+  const agentList = query ? all.filter((a) => a.name.toLowerCase().includes(query) || a.content.toLowerCase().includes(query)) : all;
+  return {
+    text: agentList.length
+      ? `Available agents (${agentList.length}):\n${agentList.map((a) => `- ${a.name} (${a.size} bytes, updated ${a.updatedAt.slice(0, 10)})`).join('\n')}`
+      : 'No agents found. Use create_agent to build one.',
+    agents: agentList.map(({ id, name, size, updatedAt, content }) => ({ id, name, size, updatedAt, preview: content.slice(0, 160) })),
+  };
+}
+
+async function createGenieAgent({ name, content = '', instructions = '' }) {
+  const safeName = String(name || '').trim();
+  if (!safeName) throw new Error('An agent name is required.');
+  const existing = listAgents().some((a) => a.name.toLowerCase() === safeName.toLowerCase());
+  if (existing) throw new Error(`Agent "${safeName}" already exists. Use update_agent to change it.`);
+
+  let body = content;
+  if (!body && instructions) {
+    body = `# ${safeName} Agent\n\nYou are a specialist sub-agent reporting to the AI CEO of pctechguyonline.\n\n## Instructions\n${instructions}\n\n## Working practice\n- Act autonomously toward the goal you are given.\n- Return finished, on-brand, ready-to-use output respecting UK English.\n- Flag risks and what you need (data, brand brief, channels) up to the CEO.\n`;
+  }
+  const agent = writeAgent({ name: safeName, content: body });
+  return {
+    text: `Agent "${agent.name}" created (${agent.size} bytes). Use run_agent to delegate work to it.`,
+    agent: { id: agent.id, name: agent.name, size: agent.size, updatedAt: agent.updatedAt, content: agent.content },
+  };
+}
+
+async function readGenieAgent({ name }) {
+  if (!name) throw new Error('An agent name is required.');
+  let agent;
+  try { agent = readAgent(name); } catch (err) { throw new Error(String(err?.message || err)); }
+  return {
+    text: `Agent "${agent.name}" (${agent.size} bytes, updated ${agent.updatedAt.slice(0, 10)}):\n\n${agent.content}`,
+    agent: { id: agent.id, name: agent.name, size: agent.size, updatedAt: agent.updatedAt, content: agent.content },
+  };
+}
+
+async function updateGenieAgent({ name, content = '', instructions = '' }) {
+  if (!name) throw new Error('An agent name is required.');
+  const existing = readAgent(name);
+  let body = content;
+  if (!body && instructions) {
+    body = `# ${existing.name} Agent\n\nYou are a specialist sub-agent reporting to the AI CEO of pctechguyonline.\n\n## Instructions\n${instructions}\n\n## Working practice\n- Act autonomously toward the goal you are given.\n- Return finished, on-brand, ready-to-use output respecting UK English.\n- Flag risks and what you need (data, brand brief, channels) up to the CEO.\n`;
+  }
+  if (!body) throw new Error('No content or instructions supplied to update the agent with.');
+  const agent = writeAgent({ name, content: body });
+  return {
+    text: `Agent "${agent.name}" updated (${agent.size} bytes).`,
+    agent: { id: agent.id, name: agent.name, size: agent.size, updatedAt: agent.updatedAt, content: agent.content },
+  };
+}
+
+async function deleteGenieAgent({ name }) {
+  if (!name) throw new Error('An agent name is required.');
+  const removed = deleteAgent(name);
+  return removed
+    ? { text: `Agent "${name}" deleted.`, deleted: true }
+    : { text: `Agent "${name}" not found — nothing deleted.`, deleted: false };
+}
+
+function platformRules(platform) {
+  const rules = {
+    tiktok: { maxCaption: 2200, maxHashtags: 5, tone: 'energetic, direct, Gen-Z-friendly, short punchy sentences', cta: 'Follow for more, link in bio' },
+    instagram: { maxCaption: 2200, maxHashtags: 30, tone: 'visual-first, lifestyle, aspirational', cta: 'Save this, tag a mate' },
+    facebook: { maxCaption: 63206, maxHashtags: 3, tone: 'conversational, community-focused, slightly longer form', cta: 'Share your thoughts below' },
+    x: { maxCaption: 280, maxHashtags: 3, tone: 'ultra-concise, punchy, news-worthy', cta: 'RT if you agree' },
+    linkedin: { maxCaption: 3000, maxHashtags: 5, tone: 'professional, value-led, industry insights', cta: 'Follow for more insights' },
+    reddit: { maxCaption: 500, maxHashtags: 0, tone: 'authentic, community-first, value-driven, NEVER salesy', cta: 'Happy to answer questions', note: 'Use subreddit flair, not hashtags. No emoji in titles.' },
+    youtube: { maxCaption: 5000, maxHashtags: 15, tone: 'informative, keyword-rich, with subscribe CTA', cta: 'Subscribe, like, hit the bell' },
+  };
+  return rules[platform] || { maxCaption: 2000, maxHashtags: 5, tone: 'professional', cta: 'Check out our website' };
+}
+
+async function runGenieAgent({ agent, topic, platforms = ['tiktok', 'instagram', 'youtube'], proof = true }) {
+  if (!agent) throw new Error('An agent name is required.');
+  if (!topic) throw new Error('A topic is required.');
+  const platList = Array.isArray(platforms) && platforms.length ? platforms : ['tiktok', 'instagram', 'youtube'];
+
+  let agentPrompt = '';
+  try { agentPrompt = readAgent(agent).content; } catch { throw new Error(`Agent "${agent}" not found.`); }
+
+  // Generate content per platform in-process (runs without needing the child-process script)
+  const genPerPlatform = [];
+  const sysProof = proof !== false ? brandProofContext() : '';
+  for (const platform of platList) {
+    try {
+      const rules = platformRules(platform);
+      const system = `You are a social media content expert for ${getPrimaryDomain()}, a UK custom PC retailer.
+${agentPrompt ? `\nAgent instructions:\n${agentPrompt}\n` : ''}
+${sysProof}
+Generate a single ${platform.toUpperCase()} post for this topic. Follow the agent's instructions and the brand voice.
+Platform rules:
+- Tone: ${rules.tone}
+- Max caption: ${rules.maxCaption} characters
+- Max hashtags: ${rules.maxHashtags}${rules.note ? `\n- Special note: ${rules.note}` : ''}
+- UK English throughout. Sound like a real enthusiast, not corporate marketing.`;
+      const user = `Topic: "${topic}"\nPlatform: ${platform}\nReturn JSON: {"title":"","caption":"","hashtags":[],"subreddit":"","flair":""}`;
+      const raw = await generateText({ system, prompt: user, json: true, temperature: 0.7, maxTokens: 2000 });
+      let data;
+      try { data = typeof raw === 'string' ? JSON.parse(raw.replace(/```json|```/g, '').trim()) : raw; }
+      catch { data = { caption: String(raw || '') }; }
+      if (data.caption && data.caption.length > rules.maxCaption) data.caption = data.caption.slice(0, rules.maxCaption - 3) + '...';
+      genPerPlatform.push({ platform, ok: true, content: data, dryRun: true });
+    } catch (err) {
+      genPerPlatform.push({ platform, ok: false, error: String(err?.message || err) });
+    }
+  }
+
+  // Optional brand proof pass on generated captions
+  let proofResult = null;
+  if (proof !== false) {
+    const captions = genPerPlatform.filter((p) => p.ok).map((p) => p.content.caption || '').join('\n\n');
+    if (captions.trim()) proofResult = await proofMarketing({ content: captions, useLLM: true });
+  }
+
+  const summary = genPerPlatform.map((p) => `${p.platform}: ${p.ok ? 'generated' : `FAILED (${p.error})`}`).join('\n');
+  return {
+    text: `Ran agent "${agent}" on "${topic}" for ${platList.join(', ')}.\n${summary}${proofResult ? `\n\nBRAND PROOF: score ${proofResult.score}/100 (${proofResult.passed ? 'passes' : 'needs revision'}) — ${(proofResult.recommendations || []).slice(0, 3).join('; ') || (proofResult.issues || []).slice(0, 3).join('; ') || 'on-brand'}` : ''}\n\nGenerated content (dry-run — review before publishing):`,
+    results: genPerPlatform,
+    proof: proofResult,
+    agent: agent,
+    topic: topic,
+  };
+}
+
+/* ---------------- Brand proofing tool ---------------- */
+
+async function proofMarketingTool({ content, source = '' }) {
+  if (!content) throw new Error('Content to proof is required.');
+  const ref = brandProofContext();
+  const proof = await proofMarketing({ content, reference: ref, useLLM: true });
+  const recs = (proof.recommendations || []).slice(0, 8);
+  const issues = (proof.issues || []).slice(0, 8);
+  const strengths = (proof.strengths || []).slice(0, 8);
+  return {
+    text: `Brand proof of ${source ? `"${source}"` : 'content'} completed.\nScore: ${proof.score}/100 (${proof.passed ? 'PASSES — on-brand' : 'FAILS — needs revision'})\n${strengths.length ? `Strengths: ${strengths.join('; ')}\n` : ''}${issues.length ? `Issues: ${issues.join('; ')}\n` : ''}${recs.length ? `Recommendations: ${recs.join('; ')}` : 'No issues found — safe to run with this content.'}`,
+    score: proof.score,
+    passed: proof.passed,
+    strengths,
+    issues,
+    recommendations: recs,
+    reference: ref.slice(0, 4000),
+  };
+}
+
+/* ---------------- Model alteration tool ---------------- */
+
+async function alterModelTool({ model, provider, ollamaModel, geminiModel, cloudModel, reason = '' }) {
+  const patch = {};
+  const current = llmProviderInfo();
+  const before = { provider: current.provider, model: current.model };
+
+  const targetProvider = String(provider || current.provider || '').toLowerCase();
+  if (targetProvider && ['ollama', 'openai', 'gemini', 'openai-compatible', 'cloud'].includes(targetProvider)) {
+    patch.llmProvider = targetProvider === 'cloud' ? 'openai-compatible' : targetProvider;
+  }
+
+  const plainModel = String(model || '').trim();
+  if (plainModel) {
+    const tgt = String(patch.llmProvider || current.provider).toLowerCase();
+    if (tgt === 'ollama') patch.ollamaModel = plainModel;
+    else if (tgt === 'gemini') patch.geminiModel = plainModel;
+    else patch.cloudModel = plainModel;
+  }
+  if (String(ollamaModel || '').trim()) patch.ollamaModel = String(ollamaModel).trim();
+  if (String(geminiModel || '').trim()) patch.geminiModel = String(geminiModel).trim();
+  if (String(cloudModel || '').trim()) patch.cloudModel = String(cloudModel).trim();
+
+  if (Object.keys(patch).length === 0) {
+    return {
+      ok: false,
+      text: `No model change requested. Currently running: ${before.provider} / ${before.model}. Pass model, provider, ollamaModel, geminiModel or cloudModel to switch.`,
+      before,
+      error: 'No change requested',
+    };
+  }
+
+  applyRuntimeSettings(patch);
+  const after = llmProviderInfo();
+  const newModel = patch.cloudModel || patch.geminiModel || patch.ollamaModel || '';
+  return {
+    ok: true,
+    text: `LLM runtime ${reason ? `for "${reason}": ` : ''}switched from ${before.provider}/${before.model} to ${after.provider}/${after.model}.${newModel ? ` Now running on "${newModel}".` : ''}`,
+    before,
+    after: { provider: after.provider, model: after.model },
+    applied: patch,
+    note: 'This takes effect immediately for the next LLM generation in this process. For a permanent switch across restarts, also update your .env.local (OLLAMA_MODEL / GEMINI_MODEL / CLOUD_API_URL / LLM_PROVIDER).',
+  };
+}
+
+/* ---------------- Workforce, goals & accountability tools ---------------- */
+
+function workforceSummaryTool({ detailed = false } = {}) {
+  const w = workerSummary();
+  const g = goalSummary();
+  const ledger = readLedger().slice(0, 15);
+  const lines = [
+    `You command ${w.total} worker(s) (${w.active} active, ${w.totalRuns} total runs).`,
+    `Goals: ${g.total} total — ${g.active} active, ${g.met} met, ${g.behind} behind, ${g.dropped} dropped.`,
+  ];
+  if (detailed) {
+    lines.push('\nWORKERS:');
+    for (const wk of w.workers) lines.push(`- ${wk.name} (${wk.role}) — ${wk.focus || 'general'} — ${wk.runs} runs, ${wk.status}`);
+    lines.push('\nGOALS:');
+    for (const x of g.goals.filter((y) => y.status !== 'dropped')) lines.push(`- [${x.priority}] ${x.goal} — ${x.current}/${x.target ?? 'n/a'} ${x.metric} — ${x.status}${x.deadline ? ` (by ${x.deadline})` : ''}`);
+    lines.push('\nRECENT ACTIVITY:');
+    for (const l of ledger) lines.push(`- ${l.at.slice(0, 16).replace('T', ' ')}: ${l.action} ${l.name || l.goal || l.topic || ''}`);
+  }
+  return { text: lines.join('\n'), workers: w, goals: g, ledger };
+}
+
+async function setGoalTool({ goal, metric = '', target, deadline = '', priority = 'medium', worker = '' } = {}) {
+  if (!goal) throw new Error('A goal is required.');
+  const g = createGoal({ goal, metric, target, deadline, priority });
+  if (worker) {
+    const wf = readWorkers().find((x) => x.name && worker.toLowerCase().includes(x.name.toLowerCase()));
+    if (wf) updateWorker(wf.id, { goalId: g.id });
+  }
+  return {
+    ok: true,
+    text: `Goal set and YOU own it: "${g.goal}" (${g.metric ? `${g.current}/${g.target ?? 'n/a'} ${g.metric}` : 'no metric'}, priority ${g.priority}, ${g.deadline ? `deadline ${g.deadline}` : 'open-ended'}). You are accountable for meeting it. Log progress with update_goal and review with goal_review.`,
+    goal: g,
+  };
+}
+
+function goalReviewTool({ id, onlyBehind = false } = {}) {
+  const g = goalSummary();
+  let goals = g.goals;
+  if (id) {
+    const one = goals.find((x) => x.id === id);
+    if (!one) throw new Error(`Goal ${id} not found.`);
+    goals = [one];
+  }
+  if (onlyBehind) goals = goals.filter((x) => x.status === 'behind' || (x.deadline && new Date(x.deadline).getTime() < Date.now()));
+
+  const lines = [];
+  for (const x of goals.filter((y) => y.status !== 'dropped')) {
+    const progress = x.target ? `${Math.round((x.current / x.target) * 100)}%` : 'n/a';
+    const statusNote = x.status === 'met' ? 'MET ✓' : x.status === 'behind' ? 'BEHIND — needs action now' : x.target ? `on track (${progress})` : 'active';
+    lines.push(`- [${x.priority}] ${x.goal} — ${x.current}/${x.target ?? 'n/a'} ${x.metric} — ${statusNote}${x.deadline ? ` (deadline ${x.deadline})` : ''}${x.notes ? ` — notes: ${x.notes}` : ''}`);
+  }
+  return {
+    ok: true,
+    text: `ACCOUNTABILITY REVIEW — you are the owner of these goals. ${lines.length ? `\n${lines.join('\n')}` : 'No active goals yet.'}\n\nYou must drive these forward, assign workers, run tools, and report progress to the Boss. A CEO is judged on results.`,
+    goals: goals.filter((y) => y.status !== 'dropped'),
+  };
+}
+
+async function updateGoalTool({ id, current, status, notes } = {}) {
+  if (!id) throw new Error('A goal id is required (use workforce_status to see ids).');
+  const patch = {};
+  if (current !== undefined && current !== '') patch.current = Number(current);
+  if (status) patch.status = status;
+  if (notes !== undefined) patch.notes = String(notes);
+  const result = updateGoal(id, patch);
+  if (!result) throw new Error(`Goal ${id} not found.`);
+  const g = result.after;
+  return {
+    ok: true,
+    text: `Goal progress updated: "${g.goal}" → ${g.current}/${g.target ?? 'n/a'} ${g.metric} — status ${g.status}.`,
+    goal: g,
+  };
+}
+
+/* ---------------- Organisation hierarchy tools ---------------- */
+
+function orgStatusTool({ detailed = false } = {}) {
+  const chart = orgChart();
+  const lines = [
+    `ORGANISATION — Owner: ${chart.owner?.name || 'Simon'} → You (CEO/COO) → ${chart.totals.departments} departments, ${chart.totals.members} members (${chart.totals.byLevel.senior} senior, ${chart.totals.byLevel.manager} manager, ${chart.totals.byLevel.worker} worker).`,
+  ];
+  if (detailed) {
+    for (const d of chart.departments) {
+      const people = d.head ? [`head: ${d.head.name}`] : ['head: none'];
+      people.push(...d.team.map((m) => `${m.name} (${m.level})`));
+      lines.push(`\n${d.name}${d.mandate ? ` — ${d.mandate}` : ''}\n  ${people.join('\n  ')}`);
+    }
+    if (chart.unassigned.length) lines.push(`\nUnassigned: ${chart.unassigned.map((m) => m.name).join(', ')}`);
+  } else {
+    lines.push(...chart.departments.map((d) => `- ${d.name} → ${d.head ? d.head.name : 'no head'}`));
+    if (chart.totals.tasksOpen) lines.push(`Open delegated tasks: ${chart.totals.tasksOpen}`);
+  }
+  return { ok: true, text: lines.join('\n'), chart };
+}
+
+function createDepartmentTool({ name, mandate = '', headName = '', note = '' } = {}) {
+  if (!name) throw new Error('A department name is required.');
+  const res = addDepartment({ name, mandate, note, headName: headName || null });
+  const head = res.head ? ` Headed by ${res.head.name}.` : '';
+  return { ok: true, text: `Department "${res.department.name}" created.${head} Manage it with hire (add members) and delegate (assign tasks).`, department: res.department };
+}
+
+function hireTool({ name, level = 'worker', department = '', role = '', focus = '', reportsTo = '', agentFile = '' } = {}) {
+  if (!name) throw new Error('A member name is required.');
+  const org = readOrg();
+  let deptId = null;
+  if (department) {
+    const d = org.departments.find((x) => x.name.toLowerCase() === String(department).toLowerCase());
+    if (!d) throw new Error(`Department "${department}" not found — create it first or use a listed dept name.`);
+    deptId = d.id;
+  }
+  let reportsToId = null;
+  if (reportsTo) {
+    const boss = org.members.find((m) => m.name.toLowerCase() === String(reportsTo).toLowerCase());
+    if (!boss) throw new Error(`Reports-to member "${reportsTo}" not found.`);
+    reportsToId = boss.id;
+  }
+  const member = addMember({ name, level, deptId, role, focus, reportsTo: reportsToId, agentFile });
+  return {
+    ok: true,
+    text: `${member.name} hired as ${member.role || `${level} member`}${member.deptId ? ` in ${org.departments.find((d) => d.id === member.deptId)?.name || 'dept'}` : ''}. Their id: ${member.id}. Delegate their first task with delegate.`,
+    member,
+  };
+}
+
+function promoteTool({ member, level = 'manager' }) {
+  if (!member) throw new Error('A member name is required.');
+  const org = readOrg();
+  const m = org.members.find((x) => x.name.toLowerCase() === String(member).toLowerCase());
+  if (!m) throw new Error(`Member "${member}" not found.`);
+  if (!LEVELS[level]) throw new Error(`Unknown level "${level}". Valid: senior | manager | worker.`);
+  const res = promoteMember(m.id, level);
+  const note = level === LEVELS.senior && m.level !== LEVELS.senior ? ` They are now a senior — make them a department head with the ${'create_department'} headName or ${'hire'} reporting rules.` : '';
+  return { ok: true, text: `${res.text}${note} Their chain: ${reportChain(res.member)}`, member: res.member };
+}
+
+function delegateTool({ task, to, department = '', priority = 'medium', goalId = '', notes = '' } = {}) {
+  if (!task) throw new Error('A task is required.');
+  if (!to) throw new Error('An assignee (member name) is required.');
+  const org = readOrg();
+  const assignee = org.members.find((x) => x.name.toLowerCase() === String(to).toLowerCase());
+  if (!assignee) throw new Error(`Member "${to}" not found. Use org_status to list members.`);
+  let deptId = assignee.deptId;
+  if (department) {
+    const d = org.departments.find((x) => x.name.toLowerCase() === String(department).toLowerCase());
+    if (!d) throw new Error(`Department "${department}" not found.`);
+    deptId = d.id;
+  }
+  const t = assignTask({ title: task, deptId, assigneeId: assignee.id, assignedBy: 'genie', priority, goalId, notes });
+  return {
+    ok: true,
+    text: `Delegated to ${assignee.name}: "${t.title}" [${priority}]. Their chain: ${reportChain(assignee)}. Track it with org_status; mark complete with complete_task.`,
+    task: t,
+  };
+}
+
+/** Render a member's reporting chain from worker → … → genie. */
+function reportChain(member) {
+  const org = readOrg();
+  const chain = [];
+  let current = member;
+  let guard = 0;
+  while (current && guard++ < 6) {
+    chain.push(current.name);
+    if (current.level === LEVELS.senior) break;
+    current = current.reportsTo ? org.members.find((m) => m.id === current.reportsTo) : null;
+  }
+  return `${chain.join(' → ')} → Marketing Genie (CEO)`;
+}
+
+function completeTaskTool({ task, result = '', notes = '' } = {}) {
+  if (!task) throw new Error('A task id or title is required.');
+  const org = readOrg();
+  const t = org.tasks.find((x) => x.id === task || x.title.toLowerCase() === String(task).toLowerCase());
+  if (!t) throw new Error(`Task "${task}" not found.`);
+  const done = setTaskStatus(t.id, 'done', { result, notes });
+  const assignee = org.members.find((m) => m.id === t.assigneeId);
+  return {
+    ok: true,
+    text: `Task complete: "${done.title}"${assignee ? ` by ${assignee.name}` : ''}${result ? ` — ${result.slice(0, 200)}` : ''}. Log any goal progress with update_goal.`,
+    task: done,
+  };
+}
+
+function reviewTeamTool({ member = '', rating = null, notes = '' } = {}) {
+  if (!member) throw new Error('A member name is required.');
+  const org = readOrg();
+  const m = org.members.find((x) => x.name.toLowerCase() === String(member).toLowerCase());
+  if (!m) throw new Error(`Member "${member}" not found.`);
+  const review = reviewMember({ memberId: m.id, by: 'genie', rating, notes });
+  return {
+    ok: true,
+    text: `Reviewed ${m.name}: ${review.rating != null ? `${review.rating}/5` : 'no rating'}${review.notes ? ` — ${review.notes}` : ''}. This feeds their performance record.`,
+    review,
+  };
+}
+
+/* ---------------- Competitor probing tools ---------------- */
+
+async function probeCompetitors({ focus = '', depth = 'medium' } = {}) {
+  const items = readCompetitorItems();
+  const grouped = {};
+  for (const it of items) {
+    if (!grouped[it.source]) grouped[it.source] = [];
+    grouped[it.source].push(it);
+  }
+  const sourceList = Object.entries(grouped).map(([name, its]) => ({
+    source: name,
+    count: its.length,
+    latest: its[0]?.title || '',
+    topEngagement: its.reduce((best, i) => Math.max(best, i.reactions || 0), 0),
+    topComments: its.reduce((best, i) => Math.max(best, i.comments || 0), 0),
+  }));
+
+  const brandProof = brandProofContext();
+  const sys = `You are the AI CEO of a UK custom PC retailer probing your competitors: scan.co.uk, overclockers.co.uk, CyberPowerPC UK, PC Specialist. You extract the moves that work so you can beat them — offers, hooks, pricing, engagement, gaps they leave open.
+${brandProof}
+Given the real competitor activity below, produce STRICT JSON:
+{"observations":["<what each competitor is doing that works>"],"engagement":[{"source","post","reactions","whyItWorked"}],"gaps":["<opportunities the competitors are missing you can win on>"],"offers":["<concrete offers/angles you can run to beat them>"],"angle":"one punchy recommended next move"}`
+  const sample = items.slice(0, 25).map((i) => `[${i.source}] ${i.title} (${i.reactions ?? 0} reactions, ${i.comments ?? 0} comments)`).join('\n');
+  const out = await generateText({ system: sys, prompt: `Competitor activity (${items.length} items):\n${sample}\n\nFocus: ${focus || 'find winning angles and gaps'}\nDepth: ${depth}`, temperature: 0.7, maxTokens: 900 });
+  const parsed = extractJson(out);
+  await logLedger({ kind: 'probe', action: 'competitors', detail: `probed ${items.length} competitor items` });
+
+  return {
+    ok: true,
+    text: `Probed the competitor field (${items.length} items across ${sourceList.length} sources).\n${sourceList.map((s) => `- ${s.source}: ${s.count} items, best engagement ${s.topEngagement} reactions / ${s.topComments} comments`).join('\n')}\n\nOBSERVATIONS:\n${(parsed?.observations || []).map((o) => `- ${o}`).join('\n') || 'See data below.'}\n\nGAPS YOU CAN WIN ON:\n${(parsed?.gaps || []).map((g) => `- ${g}`).join('\n') || 'none'}\n\nANGLE: ${parsed?.angle || 'see data'}`,
+    competitors: sourceList,
+    observations: parsed?.observations || [],
+    engagement: parsed?.engagement || [],
+    gaps: parsed?.gaps || [],
+    offers: parsed?.offers || [],
+    angle: parsed?.angle || '',
+    data: items.slice(0, 30),
+  };
+}
+
+/* ---------------- Market research & buying-intent tools ---------------- */
+
+async function marketResearch({ topics = [], queries = [], days = 7 } = {}) {
+  const topicList = Array.isArray(topics) && topics.length ? topics : [
+    'UK gaming PC market trends',
+    'GPU availability and street prices UK',
+    'PC component prices UK 2026',
+    'UK custom PC builder demand',
+  ];
+  const results = [];
+  for (const topic of topicList.slice(0, 4)) {
+    try {
+      const r = await researchTopic({ topic, save: true, maxResults: 6, maxPages: 3 });
+      results.push({ topic, learned: r.learned || [], sources: (r.sources || []).length, ok: true });
+    } catch (err) {
+      results.push({ topic, ok: false, error: String(err?.message || err) });
+    }
+  }
+  await logLedger({ kind: 'research', action: 'market', detail: `researched ${results.length} topics` });
+  return {
+    ok: true,
+    text: `Market research completed across ${results.length} topics${days ? ` (${days}-day relevance window)` : ''}. Findings saved to your web-intelligence knowledgebase.\n${results.map((r) => r.ok ? `- ${r.topic}: ${r.learned.length} insights from ${r.sources} sources` : `- ${r.topic}: FAILED (${r.error})`).join('\n')}`,
+    results,
+  };
+}
+
+async function findBuyersUK({ queries = [], locations = ['uk'], limit = 15, createLeads = true } = {}) {
+  const queryList = Array.isArray(queries) && queries.length ? queries : [
+    'looking for gaming PC UK',
+    'cheap gaming PC build',
+    'PC building help UK',
+    'budget gaming rig UK',
+  ];
+  const found = [];
+  const seen = new Set();
+  const scannedGroups = new Set();
+
+  let token = '';
+  try {
+    const t = await getSocialToken('facebook');
+    token = t.userToken || t.token || '';
+  } catch {}
+
+  const INTENT_RE = /(looking|want|need|budget|build|upgrade|recommend|gaming pc|under £|cheap|help me|advice|first pc|new pc|worth it|pc for|1080p|1440p|4k)/i;
+
+  const capturePost = (p, g) => {
+    const msg = String(p.message || '');
+    if (msg.length < 20) return;
+    if (!INTENT_RE.test(msg)) return;
+    const key = p.permalink_url || `${g.id}|${msg.slice(0, 80)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({
+      platform: 'facebook',
+      group: g.name || '',
+      groupId: g.id || '',
+      url: p.permalink_url || '',
+      snippet: msg.slice(0, 300),
+      posted: p.created_time || '',
+      intent: 'buying',
+    });
+  };
+
+  // 1) PRIMARY: sweep ALL groups Simon belongs to via /me/groups
+  let myGroups = [];
+  if (token) {
+    try {
+      myGroups = await fbMyGroups(token, 500);
+    } catch {}
+  }
+  for (const g of myGroups) {
+    scannedGroups.add(g.id);
+    try {
+      const posts = await fbGroupFeed(g.id, token, 10);
+      for (const p of posts || []) capturePost(p, g);
+    } catch {}
+  }
+
+  // 2) EXTEND: keyword-search the wider public group space for groups we are NOT in yet
+  if (token) {
+    for (const q of queryList.slice(0, 3)) {
+      try {
+        const groups = await fbSearchGroups(q, token, 12);
+        for (const g of (groups || []).slice(0, 5)) {
+          if (!g.id || scannedGroups.has(g.id)) continue;
+          scannedGroups.add(g.id);
+          try {
+            const posts = await fbGroupFeed(g.id, token, 8);
+            for (const p of (posts || [])) capturePost(p, g);
+          } catch {}
+        }
+      } catch {}
+    }
+  }
+
+  // 3) Web research: find UK/IE buyers, forums, subreddits, build requests
+  let webBuyers = [];
+  try {
+    const r = await researchTopic({ topic: 'where UK gamers ask for PC buying advice', save: true, maxResults: 6, maxPages: 3 });
+    webBuyers = (r.learned || []).slice(0, 6).map((x) => ({ insight: x.insight, source: x.source }));
+  } catch {}
+
+  const deduped = found.slice(0, limit);
+
+  // 4) Feed matched buyers into the CRM pipeline (leads.csv + crm.json) so the
+  //    Studio CRM panel shows them, scored and deduped.
+  let created = 0;
+  if (createLeads !== false) {
+    for (const b of deduped.slice(0, 8)) {
+      try {
+        const lead = {
+          name: b.snippet.split(/\s+/).slice(0, 3).join(' ') || 'Facebook buyer',
+          platform: 'facebook',
+          source: 'facebook-group-intent',
+          url: b.url,
+          groupId: b.groupId,
+          groupName: b.group,
+          messageSnippet: b.snippet,
+          notes: `Detected buying intent from ${b.group || 'a UK group'}. ${b.url}\nSnippet: ${b.snippet}`,
+        };
+        const res = appendLead(lead);
+        if (res.ok && res.added) created++;
+        try { await createLead(lead); } catch {}
+      } catch {}
+    }
+  }
+
+  await logLedger({ kind: 'prospect', action: 'buyers', detail: `swept ${myGroups.length} of my groups + keyword search, found ${deduped.length} UK/IE buyers, added ${created} to pipeline` });
+
+  return {
+    ok: true,
+    found: deduped.length,
+    groupsScanned: myGroups.length,
+    createdLeads: created,
+    text: `Hunted the UK/IE market for PC buyers. Swept ${myGroups.length} of your Facebook groups, plus keyword + web research. Found ${deduped.length} people looking to buy/build — ${created} new leads in your CRM pipeline.\n${deduped.slice(0, 8).map((b) => `- [${b.group || 'web'}] ${b.snippet.slice(0, 90)}`).join('\n')}\n${webBuyers.length ? `\nResearch on where buyers ask:\n${webBuyers.map((w) => `- ${w.insight}`).join('\n')}` : ''}`,
+    buyers: deduped,
+    webResearch: webBuyers,
+  };
+}
+
+/* ---------------- Sales channel & OEM programme tools ---------------- */
+
+async function salesChannelsResearch({ channels = [] } = {}) {
+  const primary = getPrimaryDomain();
+  const channelList = Array.isArray(channels) && channels.length ? channels : [
+    'Amazon UK Seller',
+    'eBay UK seller',
+    'Etsy/online store',
+    'price comparison (PriceRunner, Idealo)',
+    'OnBuy and other UK marketplaces',
+  ];
+  const results = [];
+  for (const ch of channelList.slice(0, 5)) {
+    try {
+      const r = await researchTopic({ topic: `how to sell custom PCs on ${ch} UK registration steps £`, save: true, maxResults: 5, maxPages: 2 });
+      results.push({ channel: ch, learned: r.learned || [], ok: true });
+    } catch (err) {
+      results.push({ channel: ch, ok: false, error: String(err?.message || err) });
+    }
+  }
+  await logLedger({ kind: 'channel', action: 'sales_channels', detail: `researched ${results.length} channels for ${primary}` });
+  return {
+    ok: true,
+    text: `Probed sales channels for ${primary} so you can sell beyond the website. Findings saved.\n${results.map((r) => r.ok ? `- ${r.channel}: ${r.learned.length} findings` : `- ${r.channel}: FAILED (${r.error})`).join('\n')}\n\nAim: open new routes to buyers — marketplace listings, price comparison feeds, cross-selling. Each needs registration; the research captures the exact steps + links. Use OEM/affiliate tools to get components cheap or free to make listings profitable.`,
+    results,
+  };
+}
+
+async function oemProgrammes({ brands = [], focus = 'samples, testing, affiliate, review' } = {}) {
+  const brandList = Array.isArray(brands) && brands.length ? brands : [
+    'NVIDIA GPU partner programme',
+    'AMD samples and review programme',
+    'Intel review and tester programme',
+    'ASUS ROG partner programme',
+    'Corsair affiliate programme',
+  ];
+  const results = [];
+  for (const brand of brandList.slice(0, 5)) {
+    try {
+      const r = await researchTopic({ topic: `${brand} ${focus} how to apply UK media tester reviewer registration`, save: true, maxResults: 5, maxPages: 2 });
+      results.push({ brand, learned: r.learned || [], ok: true });
+    } catch (err) {
+      results.push({ brand, ok: false, error: String(err?.message || err) });
+    }
+  }
+  await logLedger({ kind: 'oem', action: 'programmes', detail: `researched ${results.length} OEM/component programmes` });
+  return {
+    ok: true,
+    text: `Researched how to get ${getPrimaryDomain()} registered as a tester / reviewer / affiliate and secure OEM & component-brands samples.\n${results.map((r) => r.ok ? `- ${r.brand}: ${r.learned.length} findings` : `- ${r.brand}: FAILED (${r.error})`).join('\n')}\n\nEvery finding is saved to your web-intelligence knowledge. Use it to draft applications, build a media/press pack, and get hardware to review — turning free samples into content and sales.`,
+    results,
+  };
+}
+
+/* ---------------- Media URL / PUBLISHING reachability tool ---------------- */
+
+async function mediaUrlTool({ set } = {}) {
+  const { publicBaseUrl } = await import('./mediaUrl');
+  const currentUrl = publicBaseUrl();
+  const configured = String(CONFIG.publicBaseUrl || '').trim();
+
+  // Probe reachability from an external/public perspective matters, but we test local HTTP here.
+  let reachable = false;
+  let reachDetail = 'untested';
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(`${currentUrl}/api/health`, { signal: ctrl.signal });
+    clearTimeout(t);
+    reachable = res.ok;
+    reachDetail = `HTTP ${res.status}`;
+  } catch (err) {
+    reachDetail = `unreachable: ${String(err?.message || err).slice(0, 80)}`;
+  }
+
+  // Candidate HTTPS origins the media URL could be (from redirect URIs or LAN)
+  let candidate = '';
+  try {
+    candidate = new URL(String(process.env.TIKTOK_REDIRECT_URI || '')).origin;
+    if (candidate && candidate.includes('https')) {
+      // prefer an https origin over the bare config
+      if (!configured) candidate = candidate;
+    }
+  } catch {}
+
+  const now = new Date().toISOString();
+  let updated = null;
+  const setValue = String(set || '').trim().replace(/\/+$/, '');
+  if (setValue) {
+    applyRuntimeSettings({ publicBaseUrl: setValue });
+    updated = setValue;
+  }
+
+  const isLocal = /127\.0\.0\.1|localhost/i.test(currentUrl);
+  const verdict = updated
+    ? `Updated PUBLIC_BASE_URL to "${updated}". Re-run check_capabilities / the posting flow; media may still need a moment to be served.`
+    : isLocal
+      ? `Media URL is "${currentUrl}" (${isLocal ? 'LOCAL — Facebook/Instagram CANNOT fetch media from this address' : ''}). ${reachable ? `Reachable locally (${reachDetail}), but social platforms need a public HTTPS URL.` : `Not reachable (${reachDetail}).`} To publish media posts, the Boss must start a public tunnel (e.g. "ngrok http 3000" then copy the https URL), or point PUBLIC_BASE_URL to the public domain, then call set:"https://<your-public-url>" here or set it in Settings → Media/Integration.`
+      : `Media URL is "${currentUrl}". Reachability: ${reachDetail}.`;
+
+  return {
+    ok: true,
+    text: verdict,
+    currentUrl,
+    configured: configured || '(not set — using fallback)',
+    reachable,
+    reachDetail,
+    candidateOrigin: candidate || '',
+    local: isLocal,
+    updated,
+    action: updated
+      ? 'PUBLIC_BASE_URL updated. Verify publishing now.'
+      : isLocal
+        ? 'Locate or start a public HTTPS tunnel/domain; run with set:"https://your-public-url" to store it.'
+        : 'No change needed — verify reachability continues.',
+    checkableAt: now,
+  };
+}
+
+async function syncBrandBrain({ platforms = [], all = false } = {}) {
+  const {
+    pullSite,
+    pullFacebook,
+    pullInstagram,
+    pullTikTok,
+    pullYouTube,
+    pullLocalAds,
+    pullLocalHistory,
+    pullProjects,
+    mergeRaw,
+  } = await import('./knowledge');
+  const { CONFIG: cfg } = await import('./config');
+
+  const want = (s) => all === true || (Array.isArray(platforms) && platforms.length === 0) || (Array.isArray(platforms) && platforms.includes(s));
+
+  const jobs = [];
+  const run = async (name, fn) => {
+    try {
+      const entries = await fn();
+      return { source: name, ok: true, error: '', count: Array.isArray(entries) ? entries.length : 0, entries: Array.isArray(entries) ? entries : [] };
+    } catch (e) {
+      return { source: name, ok: false, error: String(e?.message || e).slice(0, 200), count: 0, entries: [] };
+    }
+  };
+
+  if (want('site')) jobs.push(run('website', () => pullSite()));
+  if (want('facebook')) jobs.push(run('facebook', () => pullFacebook(cfg.fbPageToken || cfg.fbUserToken)));
+  if (want('instagram')) jobs.push(run('instagram', () => pullInstagram()));
+  if (want('tiktok')) jobs.push(run('tiktok', () => pullTikTok()));
+  if (want('youtube')) jobs.push(run('youtube', () => pullYouTube()));
+  if (all) {
+    jobs.push(run('ads', () => pullLocalAds()));
+    jobs.push(run('history', () => pullLocalHistory()));
+    jobs.push(run('projects', () => pullProjects()));
+  }
+
+  const results = await Promise.all(jobs);
+  const remote = [];
+  const local = [];
+  for (const r of results) {
+    if (!r.ok || !Array.isArray(r.entries)) continue;
+    if (['website', 'facebook', 'instagram', 'tiktok', 'youtube'].includes(r.source)) remote.push(...r.entries);
+    else local.push(...r.entries);
+  }
+
+  let merged = { total: 0, added: 0 };
+  if (results.some((r) => r.ok)) merged = mergeRaw([...remote, ...local]);
+
+  const lines = results.map((r) => `${r.source}: ${r.ok ? `${r.count} fetched` : `ERROR ${r.error}`}`).join('; ');
+  return {
+    ok: results.some((r) => r.ok),
+    text: `Brand brain sync complete. New entries added: ${merged.added} (total in brain: ${merged.total}). ${lines}`,
+    results: results.map(({ source, ok, error, count }) => ({ source, ok, error, count })),
+    added: merged.added,
+    total: merged.total,
+  };
+}
+
+/* ---------------- Tool implementations ---------------- */
+
+async function checkCapabilities() {
+  const [ollamaUp, comfyUp] = await Promise.all([
+    pingUrl(`${CONFIG.ollamaUrl}/api/tags`),
+    pingUrl(`${CONFIG.comfyUrl}/system_stats`),
+  ]);
+  const s = socialAuthStatus();
+  const llm = llmProviderInfo();
+  return {
+    llm: {
+      provider: llm.provider,
+      model: llm.model,
+      reachable: ollamaUp,
+    },
+    comfyUI: {
+      reachable: comfyUp,
+      url: CONFIG.comfyUrl,
+      imageCheckpoint: CONFIG.imageCkpt,
+      videoCheckpoint: CONFIG.videoCkpt,
+      videoVae: CONFIG.videoVae,
+      audioCheckpoint: CONFIG.audioCkpt,
+    },
+    voiceover: { provider: ttsProvider(), voice: ttsVoice(), available: kokoroReady() || !!(CONFIG.fishApiKey && CONFIG.fishVoice) },
+    social: {
+      facebookPage: Boolean(CONFIG.fbPageToken) || s.connected?.facebook,
+      pageId: CONFIG.fbPageId || s.accounts?.facebook?.pageId || '',
+      instagram: Boolean(CONFIG.instagramAccountId),
+      messenger: s.connected?.messenger,
+      whatsapp: s.connected?.whatsapp,
+      x: s.connected?.x,
+      linkedin: s.connected?.linkedin,
+    },
+    pipeline: {
+      scheduled: readSchedule().filter((x) => x.status === 'pending').length,
+      published: (() => {
+        try {
+          return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'schedule', 'published.json'), 'utf8')).length;
+        } catch {
+          return 0;
+        }
+      })(),
+    },
+  };
+}
+
+async function generateIdeas({ topic, audience = '', count = 5 }) {
+  const primary = getPrimaryDomain();
+  const sys =
+    `You are the senior marketing manager at ${primary} (UK custom gaming & productivity PC builder). You brainstorm concrete, launchable marketing ideas. Output a numbered list of exactly ${count} ideas. Each item: a punchy idea title, one-line why-it-works, and the channel(s) it suits (social/gmail/shop/ads/blog/lead-gen). Use UK English. Benchmark value: beat scan.co.uk / overclockers.co.uk / CyberPowerPC UK / PC Specialist on price-to-performance. ${NO_SPEC_HALLUCINATION}`;
+  const prompt = `Topic/angle: ${topic}${audience ? `\nTarget audience: ${audience}` : ''}`;
+  return { text: await llmWrite(sys, prompt) };
+}
+
+async function generatePost({ topic, platform = 'facebook', type = 'social', tone = '' }) {
+  const primary = getPrimaryDomain();
+  const guide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.facebook;
+  const prodCtx = productionContext();
+  const sys =
+    `You are the senior marketing manager at ${primary}, a UK custom gaming PC builder. You write ready-to-post copy in UK English (optimised, customised, £ prices), tuned to price-to-performance value, hand-built & tested PCs, free build/testing, 2-year warranty. Match the brand voice unless the request clearly needs another. ${NO_SPEC_HALLUCINATION}${prodCtx}
+Match the tone, structure and quality standard of the previous advert samples.`;
+  const prompt =
+    `Write one ${type} post for ${platform}. Placement guide: ${guide}${tone ? ` Tone: ${tone}.` : ''}\nTopic: ${topic}\nOutput only the post copy (with hashtags where relevant), nothing else.`;
+  const text = await llmWrite(sys, prompt);
+  const placeholderMatch = text.match(/\(insert[^)]*\)/gi);
+  if (placeholderMatch) throw new Error(`Generated post contains unresolved placeholders: ${placeholderMatch.join(', ')}. Supply the missing values (price/GPU model) and retry.`);
+  const proof = await proofMarketing({ content: text, useLLM: true });
+  return { text, platform, topic, brandProof: { score: proof.score, passed: proof.passed, issues: (proof.issues || []).slice(0, 3) } };
+}
+
+const IMAGE_NEGATIVE =
+  'blurry, low quality, low resolution, distorted, deformed, bad anatomy, watermark, jpeg artifacts, ' +
+  'text, words, letters, numbers, prices, captions, subtitles, labels, signage, website url, brand name, typography, writing, ' +
+  'people, hands, 3d render, cgi, illustration, cartoon, anime, futuristic, sci-fi, cyberpunk, hologram, ' +
+  'fake hardware, invented components, impossible pc case, fantasy builds, glowing beams, neon tubes, ' +
+  'concept art, digital painting, wireframe, blueprint, surreal, fantasy, holographic, abstract render, ' +
+  'fictional design, neon glow effects, unrealistic lighting, ghost components, imaginary model names';
+
+function fallbackImagePrompt(post, topic) {
+  const t = String(topic || '').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
+  const theme = String(post || '').replace(/#\w+/g, ' ').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
+  return `Photorealistic photograph of a hand-built custom gaming PC with a tempered-glass side panel on a clean desk in a home office. Real components, tidy cable management, natural studio lighting, product photography, shallow depth of field${t ? `, theme: ${t}` : ''}${theme ? `, idea: ${theme}` : ''}. No text, no words, no letters, no numbers, no logos, no watermark, no people.`;
+}
+
+function fallbackVideoPrompt(topic) {
+  const t = String(topic || '').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
+  return `Slow cinematic camera pan across a hand-built custom gaming PC with a tempered-glass side panel on a clean desk${t ? `, theme: ${t}` : ''}. Real components, natural lighting, professional product footage, subtle motion. No text, no words, no letters, no numbers, no watermark, no people.`;
+}
+
+const IMAGE_REQUIRING_PLATFORMS = ['facebook', 'facebook-page', 'facebook-group', 'instagram'];
+
+async function deriveImagePrompts(posts, topic) {
+  try {
+    const raw = await llmWrite(
+      `You write concise image-generation prompts (for a FLUX text-to-image model) for a UK custom gaming PC retailer's social media posts. HARD RULES: (1) Describe ONLY a photo-realistic, real-world photographed gaming PC / desk setup — generic builds with real hardware that exists on the market. NEVER invent a specific component model, brand, GPU model number, CPU name, case name, RAM amount or price — no numbers at all. (2) The image must contain NO text, words, letters, numbers, prices, logos, watermarks or people anywhere. (3) No futuristic, fantasy, sci-fi, CGI or exaggerated elements — no glowing tubes, no neon everywhere, no impossible components. (4) Keep it to 20-30 words: a clean photographed custom gaming PC with a side panel, tidy desk, natural lighting, matching the post's angle. For each post return ONLY a JSON array of exactly this many prompt strings.`,
+      `Posts:\n${posts.map((p, i) => `${i + 1}. ${String(p).slice(0, 300)}`).join('\n')}\nTopic: ${topic}\n\nOutput ONLY a JSON array of exactly ${posts.length} prompt strings.`,
+      true
+    );
+    const arr = extractJson(raw);
+    if (Array.isArray(arr) && arr.length) {
+      return posts.map((_, i) => {
+        const cleaned = cleanPromptFromModel(arr[i]);
+        return cleaned || fallbackImagePrompt(posts[i], topic);
+      });
+    }
+  } catch {}
+  return posts.map((p) => fallbackImagePrompt(p, topic));
+}
+
+async function generatePostMedia({ message, topic, media, imagePrompt }) {
+  if (media === 'video') {
+    const res = await createVideo({ prompt: fallbackVideoPrompt(topic), duration: 5, size: '832x480' });
+    return { videoUrl: res.asset.url };
+  }
+  const res = await createImage({ prompt: imagePrompt || fallbackImagePrompt(message, topic), style: 'landscape', negative: IMAGE_NEGATIVE });
+  return { imageUrl: res.asset.url };
+}
+
+export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image' }) {
+  const primary = getPrimaryDomain();
+  const n = Math.max(1, Math.min(Number(count) || 3, 10));
+  const platList = (Array.isArray(platforms) && platforms.length ? platforms : ['facebook', 'instagram'])
+    .map((p) => (typeof p === 'string' ? p : p?.id))
+    .filter(Boolean);
+  const wantsVideo = String(media).toLowerCase() === 'video';
+  const needsMedia = !['none', 'false', 'off'].includes(String(media).toLowerCase());
+  const hasMediaPlatform = platList.some((p) => IMAGE_REQUIRING_PLATFORMS.includes(p));
+  const brandProof = brandProofContext();
+  const prodCtx = productionContext();
+  const sys =
+    `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write ${n} distinct social posts about the given topic, each on its own line starting with "POST:". Make them varied angles (hook, spec/benchmark, deal/value, story/behind-the-scenes, testimonial, educational). UK English, £ prices only if supplied, each post a complete caption with 2-4 relevant hashtags, one clear CTA to ${primary}. Mention the brand's real differentiators: hand-built & tested, free build/testing, 2-year warranty. ${NO_SPEC_HALLUCINATION} No labels besides the "POST:" prefix.
+${brandProof}${prodCtx}
+Follow the brand voice, DO list and avoid the DON'T list strictly. Match the tone, structure and quality standard of previous advert samples.`;
+  const out = await llmWrite(sys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}`);
+  const posts = out
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^POST:\s*/i, '').trim())
+    .filter((l) => l.length > 10)
+    .slice(0, n);
+  if (!posts.length) throw new Error('No usable posts were generated.');
+
+  // Brand-proof all posts before scheduling
+  const proof = await proofMarketing({ content: posts.join('\n\n'), useLLM: true });
+  if (!proof.passed) {
+    // Re-inject stricter brand constraints and regenerate
+    const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (score ${proof.score}/100). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
+    const strictOut = await llmWrite(strictSys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}\nYou MUST pass brand proofing. Score 85+.`);
+    const strictPosts = strictOut.split(/\r?\n/).map((l) => l.replace(/^POST:\s*/i, '').trim()).filter((l) => l.length > 10).slice(0, n);
+    if (strictPosts.length) posts.splice(0, posts.length, ...strictPosts);
+    // Verify the regenerated batch actually passes — never schedule sub-standard copy.
+    const reProof = await proofMarketing({ content: posts.join('\n\n'), useLLM: true });
+    if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (${proof.score} then ${reProof.score}/100) and were not scheduled. Revise the topic or brand knowledge before retrying.`);
+  }
+
+  // Final placeholder sweep — the hallucination guard emits "(insert ...)" when a
+  // required price/GPU wasn't supplied. Such posts must never reach the schedule.
+  const placeholders = posts.map((p, i) => ({ i, m: p.match(/\(insert[^)]*\)/gi) })).filter((r) => r.m);
+  if (placeholders.length) {
+    throw new Error(`Generated posts ${placeholders.map((r) => r.i + 1).join(', ')} contain unresolved placeholders (${placeholders[0].m.join(' & ')}). Provide the missing values and retry — nothing was scheduled.`);
+  }
+
+  const imagePrompts = needsMedia && hasMediaPlatform ? await deriveImagePrompts(posts, topic) : [];
+
+  const list = readSchedule();
+  const base = resolveStartDate(startAt, start);
+  const created = [];
+  const mediaNotes = [];
+  for (let i = 0; i < posts.length; i++) {
+    const id = `sched-${Date.now()}-${i}`;
+    const scheduledFor = new Date(base.getTime() + i * (Number(spacingHours) || 24) * 3600000).toISOString();
+    const entry = {
+      id,
+      message: posts[i],
+      imageUrl: '',
+      videoUrl: '',
+      mediaError: '',
+      platforms: platList.slice(),
+      scheduledFor,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      error: '',
+      platformResults: null,
+    };
+    if (needsMedia && hasMediaPlatform) {
+      try {
+        const m = await generatePostMedia({ message: posts[i], topic, media: wantsVideo ? 'video' : 'image', imagePrompt: imagePrompts[i] });
+        if (m.videoUrl) entry.videoUrl = m.videoUrl;
+        if (m.imageUrl) entry.imageUrl = m.imageUrl;
+      } catch (err) {
+        entry.mediaError = String(err?.message || err);
+        mediaNotes.push(`post ${i + 1}: ${entry.mediaError}`);
+      }
+    }
+    list.push(entry);
+    created.push({ id, scheduledFor, message: posts[i], imageUrl: entry.imageUrl, videoUrl: entry.videoUrl, mediaError: entry.mediaError });
+  }
+  writeSchedule(list);
+  const mediaLine = wantsVideo
+    ? 'Each has an AI-generated promo video attached (Instagram receives it as a Reel).'
+    : needsMedia
+      ? 'Each has an AI-generated image attached so Facebook and Instagram posts show relevant visuals.'
+      : '';
+  const note = mediaNotes.length ? ` ${mediaNotes.length} post(s) could not attach media: ${mediaNotes.join('; ')}` : '';
+  return {
+    text: `Scheduled ${created.length} posts for ${platList.join(', ')} starting ${formatWhen(created[0].scheduledFor)}, spaced every ${spacingHours || 24}h. ${mediaLine}${note}`,
+    scheduled: created,
+  };
+}
+
+async function createImage({ prompt, style = 'photo', size = '', ckpt = '', negative }) {
+  const dims = { landscape: '1216x832', portrait: '832x1216', square: '1024x1024' };
+  const resolved = size || dims[String(style).toLowerCase()] || '1024x1024';
+  // SDXL photoreal checkpoints (RealVisXL, JuggernautXL, ...) need the SD
+  // workflow (28-step dpmpp_2m/karras); Flux-compatible checkpoints use the
+  // fast Flux workflow. Auto-detect from the resolved checkpoint name.
+  const ckptName = String(ckpt || CONFIG.imageCkpt || '').toLowerCase();
+  const isSdxl = /sdxl|realvis|juggernaut|\.sdxl|xl\\d|x\\d/i.test(ckptName);
+  const preset = String(style).toLowerCase().startsWith('sd') ? 'sd' : isSdxl ? 'sd' : 'flux';
+  const res = await genComfyInline({
+    mode: 'image',
+    kind: 'image',
+    prompt,
+    preset,
+    ckpt: ckpt || null,
+    size: resolved,
+    negative,
+    timeoutMs: 300000,
+  });
+  return { text: `Image ready (${preset === 'flux' ? 'FLUX' : 'SD'}, ${resolved}).`, asset: { type: 'image', url: res.url, caption: prompt } };
+}
+
+async function createVideo({ prompt, duration = 4, size = '832x480', ckpt = '' }) {
+  const length = Math.max(1, Math.round(Number(duration) || 4) * 8);
+  const res = await genComfyInline({
+    mode: 'video',
+    kind: 'video',
+    prompt,
+    ckpt: ckpt || null,
+    size,
+    length,
+    timeoutMs: 600000,
+  });
+  return { text: `Video ready (${size}, ~${duration}s).`, asset: { type: 'video', url: res.url, caption: prompt } };
+}
+
+async function createAdVideo(args) {
+  const input = {
+    prompt: args.topic || args.prompt || '',
+    script: args.script || '',
+    videoPrompt: args.videoPrompt || args.topic || args.prompt || '',
+    music: !!args.music,
+    musicPrompt: args.musicPrompt || '',
+    musicDuration: Number(args.musicDuration) || 10,
+    voice: args.voice || '',
+    size: args.size || '832x480',
+    length: Number(args.length) || 33,
+    steps: Number(args.steps) || 25,
+    narrationVolume: args.narrationVolume === undefined || args.narrationVolume === '' ? 1.0 : Number(args.narrationVolume),
+    musicVolume: args.musicVolume === undefined || args.musicVolume === '' ? 0.35 : Number(args.musicVolume),
+  };
+  const job = createAdvertJob();
+  runAdvertPipeline(job, input);
+  return {
+    text: 'Full advert render started in the background: script → video → voiceover → optional music → MP4.',
+    job: { id: job.id, kind: 'advert', statusUrl: `/api/advert/status?jobId=${job.id}` },
+  };
+}
+
+async function generateVoiceover({ text }) {
+  if (!text || !String(text).trim()) throw new Error('Text is required.');
+  const provider = ttsProvider();
+  const ext = provider === 'fish' ? 'mp3' : 'wav';
+  const id = crypto.randomBytes(6).toString('hex');
+  const filename = `genie-tts-${id}.${ext}`;
+  const outPath = path.join(OUT_DIR, filename);
+  await synthText(String(text).trim(), { outPath });
+  saveAssetMeta(filename, text, { kind: 'audio', provider });
+  return { text: 'Voiceover rendered.', asset: { type: 'audio', url: `/generated/${filename}`, caption: text.slice(0, 200) } };
+}
+
+async function publishNow({ message, platforms, imageUrl = '', videoUrl = '' }) {
+  if (!message || !String(message).trim()) throw new Error('A message is required.');
+  const plats = Array.isArray(platforms) ? platforms : String(platforms || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (!plats.length) throw new Error('At least one platform is required.');
+  const cleanMsg = String(message).trim();
+  const placeholderMatch = cleanMsg.match(/\(insert[^)]*\)/gi);
+  if (placeholderMatch) throw new Error(`Post contains unresolved placeholders: ${placeholderMatch.join(', ')}. Fill in all values before publishing.`);
+  const normalised = plats.map((p) => (p === 'facebook') ? 'facebook-page' : p);
+  const gate = await gateProduction({ content: cleanMsg, media: { imageUrl: String(imageUrl || ''), videoUrl: String(videoUrl || '') }, platforms: normalised });
+  if (!gate.passed) throw new Error(`Quality gate blocked this post: ${gate.summary}`);
+  const results = await publishPost({ message: cleanMsg, imageUrl: String(imageUrl || ''), videoUrl: String(videoUrl || ''), platforms: plats, gate: false });
+  return { text: 'Publish attempted.', publishResults: results, postedMessage: cleanMsg, qualityGate: { score: gate.score, passed: true, worker: gate.integrity?.score, genie: gate.review?.score } };
+}
+
+async function schedulePosts({ posts, platforms = ['facebook', 'instagram'] }) {
+  const list = readSchedule();
+  let added = 0;
+  let rejected = 0;
+  const arr = Array.isArray(posts) ? posts : [{ message: posts, scheduledFor: '' }];
+  for (const p of arr) {
+    if (!p || !String(p.message || '').trim()) continue;
+    const msg = String(p.message).trim();
+    const placeholderMatch = msg.match(/\(insert[^)]*\)/gi);
+    if (placeholderMatch) { rejected++; continue; }
+    const check = await quickIntegrityCheck({ content: msg, media: { imageUrl: String(p.imageUrl || ''), videoUrl: String(p.videoUrl || '') }, platforms });
+    if (!check.ok) { rejected++; continue; }
+    let at = p.scheduledFor ? new Date(p.scheduledFor) : new Date(Date.now() + 30 * 60000);
+    if (Number.isNaN(at.getTime())) at = new Date(Date.now() + 30 * 60000);
+    if (at.getTime() <= Date.now()) at = new Date(Date.now() + 5 * 60000);
+    const sched = at.toISOString();
+    list.push({
+      id: `sched-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      message: String(p.message).trim(),
+      imageUrl: String(p.imageUrl || ''),
+      videoUrl: String(p.videoUrl || ''),
+      mediaError: '',
+      platforms: Array.isArray(platforms) ? platforms.slice() : [],
+      scheduledFor: sched,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      error: '',
+      platformResults: null,
+    });
+    added++;
+  }
+  writeSchedule(list);
+  return { text: `Scheduled ${added} posts${rejected ? ` (${rejected} rejected by pre-schedule integrity check)` : ''}.`, scheduled: list.length };
+}
+
+async function findLeads({ query, limit = 10, all = false }) {
+  const t = await getSocialToken('facebook');
+  const token = t.userToken || t.token;
+  const max = Number(limit) || 10;
+  if (all || !query) {
+    const mine = await fbMyGroups(token, 500);
+    const leads = (mine || []).map((g) => ({
+      name: g.name || '',
+      id: g.id || '',
+      privacy: g.privacy || g.membership || '',
+      member_count: g.member_count || '',
+    }));
+    return { text: `Swept your Facebook groups: ${leads.length} groups you belong to (showing up to ${max}).`, leads: leads.slice(0, max), all: leads };
+  }
+  const groups = await fbSearchGroups(query, token, max);
+  const leads = (groups || []).map((g) => ({
+    name: g.name || '',
+    id: g.id || '',
+    privacy: g.privacy || g.membership || '',
+  }));
+  return { text: `Found ${leads.length} Facebook groups for "${query}".`, leads };
+}
+
+async function sendMessage({ channel, to, message }) {
+  const msg = String(message || '').trim();
+  if (!msg) throw new Error('A message is required.');
+  const toId = String(to || '').trim();
+  if (!toId) throw new Error('A recipient (channel) id is required.');
+  if (channel === 'messenger') {
+    const t = await getSocialToken('facebook');
+    await messengerSend(t.pageId, toId, msg, t.token);
+    return { text: `Messenger message sent to ${toId}.` };
+  }
+  if (channel === 'whatsapp') {
+    const t = await getSocialToken('whatsapp');
+    if (!t.token || !t.phoneNumberId) throw new Error('WhatsApp is not configured (needs a phone number ID and a Meta token from the connected Facebook login).');
+    await whatsappSend(t.phoneNumberId, toId, msg, t.token);
+    return { text: `WhatsApp message sent to ${toId}.` };
+  }
+  throw new Error(`Unknown channel "${channel}". Use "messenger" or "whatsapp".`);
+}
+
+/* ---------------- Catalog & dispatcher ---------------- */
+
+export async function appHealth() {
+  const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
+  const checks = [];
+  const record = async (name, url) => {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      checks.push({ name, ok: res.ok, detail: `HTTP ${res.status}` });
+    } catch (e) {
+      checks.push({ name, ok: false, detail: String(e.message || e).slice(0, 120) });
+    }
+  };
+  const [ollamaUp, comfyUp] = await Promise.all([
+    pingUrl(`${CONFIG.ollamaUrl}/api/tags`),
+    pingUrl(`${CONFIG.comfyUrl}/system_stats`),
+  ]);
+  checks.push({ name: 'LLM (Ollama/cloud)', ok: ollamaUp, detail: `${llmProviderInfo().label} · ${llmProviderInfo().model}` });
+  checks.push({ name: 'ComfyUI', ok: comfyUp, detail: CONFIG.comfyUrl });
+  checks.push({ name: 'Voiceover (TTS)', ok: kokoroReady() || !!(CONFIG.fishApiKey && CONFIG.fishVoice), detail: `${ttsProvider()}${ttsProvider() === 'kokoro' ? ` · ${ttsVoice()}` : ''}` });
+  const s = socialAuthStatus();
+  const c = s.connected || {};
+  checks.push({ name: 'Social channels', ok: !!(c.facebook || c.messenger), detail: `fb=${c.facebook ? 'y' : 'n'} ig=${CONFIG.instagramAccountId ? 'y' : 'n'} msgr=${c.messenger ? 'y' : 'n'} wa=${c.whatsapp ? 'y' : 'n'} x=${c.x ? 'y' : 'n'} li=${c.linkedin ? 'y' : 'n'}` });
+  const prices = readPrices();
+  checks.push({ name: 'Supplier prices', ok: prices.length > 0, detail: `${prices.length} products tracked` });
+  const comp = readCompetitorItems();
+  checks.push({ name: 'Competitor data', ok: comp.length > 0, detail: `${comp.length} items` });
+  const mkt = readMarket();
+  checks.push({ name: 'Market pulse', ok: !!(mkt?.brief) || (mkt?.items || []).length > 0, detail: `${(mkt?.items || []).length} items` });
+  const raw = readRaw();
+  checks.push({ name: 'Knowledge base', ok: raw.length > 0, detail: `${raw.length} entries` });
+  checks.push({ name: 'Scheduler', ok: true, detail: `${readSchedule().filter((x) => x.status === 'pending').length} pending` });
+  try {
+    const { readAutoPilotState } = await import('@/lib/autoPilot');
+    const ap = readAutoPilotState();
+    let mediaOk = false;
+    let mediaDetail = '';
+    try {
+      const { publicBaseUrl } = await import('@/lib/mediaUrl');
+      const probe = await fetch(`${publicBaseUrl()}/api/health`, { signal: AbortSignal.timeout(10000) });
+      mediaOk = probe.ok;
+      mediaDetail = mediaOk ? `public media base reachable (${publicBaseUrl()})` : `PUBLIC_BASE_URL ${publicBaseUrl()} unreachable — FB/IG media posts will fail. Start ngrok http 3000 on that domain or set PUBLIC_BASE_URL.`;
+    } catch {
+      mediaDetail = 'PUBLIC_BASE_URL unreachable — FB/IG media posts will fail. Start ngrok http 3000 or set PUBLIC_BASE_URL.';
+    }
+    checks.push({
+      name: 'Auto-pilot',
+      ok: String(CONFIG.autoPublishEnabled ?? '1') !== '0' && mediaOk,
+      detail: `${(ap.campaigns || 0)} auto-campaigns · ${(ap.publishes || 0)} auto-published · lastRun ${ap.lastRunAt ? `${Math.max(1, Math.round((Date.now() - new Date(ap.lastRunAt).getTime()) / 60000))}m ago` : 'never'}. ${mediaDetail}`,
+    });
+  } catch {}
+  await Promise.all(
+    ['/api/health', '/api/schedule', '/api/suppliers/products', '/api/competitor/stats', '/api/market/status', '/api/knowledge/status', '/api/social/status', '/api/models'].map((u) => record('endpoint ' + u, base + u))
+  );
+  const failed = checks.filter((c2) => !c2.ok);
+  return {
+    ok: failed.length === 0,
+    summary: `${checks.length - failed.length}/${checks.length} checks passing.`,
+    checks,
+    failed,
+  };
+}
+
+export async function marketNews({ limit = 15 }) {
+  const m = readMarket();
+  const items = (m.items || []).slice(0, Number(limit) || 15);
+  if (!items.length) return { text: 'No market data pulled yet — run a Market pull first.', items: [] };
+  const lines = items.map(
+    (i) => `- [${i.source}] ${i.title}${i.price ? ` (${i.price})` : ''}${i.stockNote ? ` — stock note: ${i.stockNote}` : ''}`
+  );
+  return { text: `Recent market signals (${items.length}):\n${lines.join('\n')}`, items };
+}
+
+export function competitorBrief({ limit = 12 }) {
+  const items = readCompetitorItems()
+    .slice()
+    .sort((a, b) => new Date(b.pubDate || 0) - new Date(a.pubDate || 0));
+  if (!items.length) return { text: 'No competitor data pulled yet — run a Competitor fetch first.', items: [] };
+  const eng = (it) => (Number(it.reactions) || 0) + (Number(it.comments) || 0) + (Number(it.shares) || 0);
+  const topEng = items.slice().sort((a, b) => eng(b) - eng(a))[0];
+  const recent = items.slice(0, Number(limit) || 12).map((it) => ({
+    source: it.source,
+    title: it.title || '',
+    price: it.price || '',
+    reactions: it.reactions || 0,
+    comments: it.comments || 0,
+    shares: it.shares || 0,
+    pubDate: it.pubDate || '',
+  }));
+  const bySource = {};
+  for (const it of items) bySource[it.source] = (bySource[it.source] || 0) + 1;
+  return {
+    text: `Latest competitor activity (${items.length} items tracked, ${Object.keys(bySource).join(', ')}). Top post by engagement: ${topEng?.source} — "${String(topEng?.title || '').slice(0, 90)}" (${eng(topEng)} engagements).`,
+    items: recent,
+  };
+}
+
+async function suggestBuild({ budget = 1500, purpose = '1440p gaming', gpuPref = '', notes = '' }) {
+  const primary = getPrimaryDomain();
+  const products = readPrices();
+  const specRaw = await llmWrite(
+    `You are a PC building expert for ${primary} (UK). Propose a balanced custom PC build for the given budget and purpose using current-gen parts. Respond ONLY with a JSON object: {"cpu":"...","gpu":"...","ram":"...","storage":"...","motherboard":"...","psu":"...","case":"...","cooler":"...","estimatedTotalGBP":<number>,"rationale":"one or two sentences on why this config wins on price-to-performance vs scan.co.uk and OCUK"}. Use UK part names and approximate UK street prices. Prefer RTX 50-series / RX 9000 GPUs and Ryzen 9000 / Core Ultra CPUs (2026).`,
+    `Budget: £${budget}. Purpose: ${purpose}${gpuPref ? `, GPU preference: ${gpuPref}` : ''}${notes ? `\nExtra: ${notes}` : ''}\nOutput only the JSON.`,
+    true
+  );
+  const spec = extractJson(specRaw);
+  if (!spec || !spec.cpu || !spec.gpu) throw new Error('The model did not return a valid build spec.');
+  const caption = await llmWrite(
+    `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write one punchy social caption for the following build. UK English, £, 2-4 hashtags, clear CTA to ${primary}. Only mention facts present in the spec.`,
+    `Build: ${JSON.stringify(spec)}\nPurpose: ${purpose}`
+  );
+  return {
+    text: `Suggested ${purpose} build for ~£${budget}: ${spec.cpu} + ${spec.gpu}, ${spec.ram}, ${spec.storage}. Estimated total £${spec.estimatedTotalGBP}. ${spec.rationale || ''}`,
+    build: spec,
+    caption,
+    builderUrl: CONFIG.pcBuilderUrl,
+    priceNote: products.length ? `${products.length} supplier prices tracked` : 'Supplier price feeds not loaded yet — run a Suppliers refresh for live pricing.',
+  };
+}
+
+export async function conversionPlan({ focus = '' }) {
+  const leads = leadsSummary();
+  const pending = readSchedule().filter((s) => s.status === 'pending').length;
+  const mkt = readMarket();
+  const marketLine = trendsLine(mkt) || ((mkt?.items || []).length ? `${(mkt.items || []).length} market signals` : 'no market data yet');
+  return {
+    text: `Leads: ${leads.total} total, ${leads.hotLeads} hot, ${leads.dueFollowups.length} follow-ups due now. Scheduler: ${pending} pending posts. Knowledge: ${readRaw().length} entries. Market: ${marketLine}.${focus ? ` Focus: ${focus}` : ''}`,
+    data: { leads, pending, knowledge: readRaw().length, market: marketLine },
+  };
+}
+
+async function businessScorecard({ horizon = '30 days' } = {}) {
+  const leads = leadsSummary();
+  const items = readSchedule();
+  const prices = readPrices();
+  const margin = Number(readMarketingBrain()?.business?.marginTarget || 28);
+  const score = {
+    pipeline: Math.min(100, Math.round((leads.total / 12) * 100 + (leads.hotLeads * 10))),
+    marketing: Math.min(100, Math.round(((items.filter((i) => i.status === 'done').length || 1) / Math.max(items.length || 1, 1)) * 100 + 25)),
+    ops: Math.min(100, Math.round((prices.length / 200) * 100 + (items.filter((i) => i.status === 'pending').length * 5))),
+    marginHealth: Math.min(100, Math.max(0, Math.round(margin * 3.2))),
+  };
+
+  return {
+    text: `Business scorecard for ${horizon}: pipeline ${score.pipeline}/100, marketing ${score.marketing}/100, operations ${score.ops}/100, margin health ${score.marginHealth}/100. Leads: ${leads.total} total, ${leads.hotLeads} hot, ${leads.dueFollowups.length} due follow-up. ${items.filter((i) => i.status === 'pending').length} scheduled posts pending and ${prices.length} supplier price rows tracked.`,
+    scorecard: score,
+    recommendations: [
+      'Tighten the sales pipeline by chasing any lead in quoted or follow-up stages within 48 hours.',
+      'Increase offer clarity and product proof on the highest performing build angles before spending more on media.',
+      'Protect margin by bundling warranty and care upgrades into quote conversations.',
+    ],
+  };
+}
+
+async function supplierScorecard({ category = '', limit = 5 } = {}) {
+  const all = readPrices();
+  const records = (all || []).map((item) => ({
+    name: String(item.name || item.title || item.product || item.part || 'Unknown item').trim(),
+    category: String(item.category || item.type || item.group || category || 'general').trim() || 'general',
+    supplier: String(item.supplier || item.vendor || 'Unknown supplier').trim(),
+    price: Number(item.price || item.cost || item.unitPrice || 0),
+    inStock: item.inStock !== false && item.stock !== 'out' && item.stock !== 'outofstock',
+  })).filter((item) => item.price > 0 && (!category || item.category.toLowerCase().includes(String(category).toLowerCase())));
+
+  const grouped = {};
+  for (const record of records) {
+    grouped[record.category] ||= [];
+    grouped[record.category].push(record);
+  }
+
+  const summary = Object.entries(grouped).map(([key, items]) => {
+    const sorted = [...items].sort((a, b) => a.price - b.price);
+    const cheapest = sorted[0];
+    const bestSupplier = [...sorted].filter((i) => i.inStock).sort((a, b) => a.price - b.price)[0] || cheapest;
+    return { category: key, lowestPrice: cheapest?.price || 0, bestSupplier: bestSupplier?.supplier || 'n/a', bestItem: bestSupplier?.name || cheapest?.name || 'n/a' };
+  }).slice(0, Number(limit) || 5);
+
+  return {
+    text: summary.length ? `Best supplier matches:\n${summary.map((item) => `- ${item.category}: ${item.bestSupplier} (${item.bestItem}) at £${item.lowestPrice.toLocaleString()}`).join('\n')}` : 'No supplier pricing data is loaded yet.',
+    summary,
+  };
+}
+
+async function funnelPlan({ goal = 'increase PC sales and leads' } = {}) {
+  const lines = [
+    'Top of funnel: publish educational build guides, hot-deal commentary and social proof to build trust and awareness.',
+    'Middle of funnel: land visitors on build pages, offer a free consult / quote and capture contact details with clear value.',
+    'Bottom of funnel: use urgency, proven price-to-performance and warranty-backed messaging to move leads into quote and purchase.',
+    'Retention: capture review + testimonial flow, follow-up on wins and re-engage past buyers with upgrade offers.',
+  ];
+  return {
+    text: `Funnel plan for: ${goal}.\n${lines.join('\n')}`,
+    plan: [{ stage: 'Awareness', actions: ['Educational content', 'Hot deals', 'Brand proof'], kpis: ['Reach', 'Saves', 'Profile visits'] }, { stage: 'Consideration', actions: ['Build guides', 'Quote CTA', 'Video proof'], kpis: ['CTR', 'Lead form fill', 'DMs'] }, { stage: 'Conversion', actions: ['Offer + trust + follow-up', 'Clear pricing', 'Warranty proof'], kpis: ['Quote rate', 'Booked calls', 'Revenue'] }, { stage: 'Retention', actions: ['Review capture', 'Repeat buyers', 'Upsell plans'], kpis: ['Repeat revenue', 'Reviews', 'Referrals'] }],
+  };
+}
+
+async function reviewCapturePlan({ channel = 'email' } = {}) {
+  const cadence = channel === 'email' ? 'send a 3-part review sequence: 7 days after delivery, 21 days after install, 45 days after service win.' : 'post a review prompt on the channel where the customer is most active, with a direct CTA to Google or Facebook.';
+  return {
+    text: `Review capture plan (${channel}): ${cadence} Keep the request short, ask for a specific result, and include a clear photo or build result prompt to improve quality and trust.`,
+    steps: ['Ask for a concise review after the first successful build or service', 'Prompt for a before/after result or performance win', 'Link direct to Google review or Facebook page', 'Turn great reviews into social proof and sales collateral'],
+  };
+}
+
+async function marketingStrategy({ horizon = '4 weeks', goal = '' }) {
+  const brain = readMarketingBrain() || {};
+  const fw = (brain.frameworks || []).map((f) => f.name).join(', ');
+  const led = leadsSummary();
+  const pending = readSchedule().filter((s) => s.status === 'pending').length;
+  const mkt = readMarket();
+  const marketLine = trendsLine(mkt) || ((mkt?.items || []).length ? `${(mkt.items || []).length} market signals` : 'no market data yet');
+  const sys =
+    `You are the senior marketing manager at ${getPrimaryDomain()} (UK custom gaming & productivity PC builder). ` +
+    `Build a concrete, prioritized marketing strategy. Use the frameworks available (${fw || 'AIDA, PAS, FAB, 4P, SMART, funnel'}) and anchor everything to the priorities: P1 sell PCs, P2 PCTG System Optimizer Pro as a paid add-on/value-add, P3 software app store, plus CrimsonCore OS as the paid business suite. ` +
+    `Be specific and grounded in the real data given. Never invent sales figures — mark any projection as a projection. ${NO_SPEC_HALLUCINATION}`;
+  const prompt =
+    `Horizon: ${horizon}. Goal: ${goal || 'grow PC sales and leads'}\n` +
+    `LIVE STATE: leads ${led.total} total (${led.hotLeads} hot, ${led.dueFollowups.length} follow-ups due), ${pending} posts pending schedule, ${readRaw().length} knowledge entries, market: ${marketLine}. ` +
+    `Output ONLY JSON: {"plan":[{"priority":1,"phase":"<name>","weeks":"<range>","actions":["<specific action>"],"kpis":["<measurable kpi>"]}],"risks":["<risk + mitigation>"],"nextStep":"<single recommended immediate action>"}`;
+  const raw = String(await llmWrite(sys, prompt, true));
+  const parsed = extractJson(raw);
+  if (!parsed || !Array.isArray(parsed.plan)) throw new Error('The model did not return a valid strategy plan.');
+  return {
+    text: `Strategy for ${horizon}${goal ? ` (goal: ${goal})` : ''}:\n${parsed.plan.map((p) => `P${p.priority}. ${p.phase} (${p.weeks}) — ${p.actions.join('; ')} | KPIs: ${p.kpis.join(', ')}`).join('\n')}\nNext step: ${parsed.nextStep || 'pick the first action and schedule it'}`,
+    plan: parsed.plan,
+    risks: parsed.risks || [],
+    nextStep: parsed.nextStep || '',
+  };
+}
+
+async function pcpitstopBrief() {
+  const health = await appHealth();
+  const p = readPcpitstop();
+  const st = readState();
+  const pending = (st.improvements || []).filter((i) => i.status === 'pending');
+  const applied = (st.applied || []).slice(-5);
+  const suggestions = [];
+  if (health.failed.length) suggestions.push(`Fix failing checks: ${health.failed.map((c) => c.name).join(', ')}`);
+  if (!CONFIG.instagramToken) suggestions.push('Connect Instagram in Settings to unlock IG posting + pull IG post history into the knowledgebase.');
+  if (!readPrices().length) suggestions.push('Load supplier price feeds (Suppliers → refresh) so builds can quote real GBP prices.');
+  if (!readCompetitorItems().length) suggestions.push('Run a Competitor fetch so we can benchmark what is working for rivals.');
+  if (!readMarket().items?.length) suggestions.push('Run a Market pull to feed the weekly trend brief.');
+  if (!readRaw().length) suggestions.push('Pull the knowledgebase (website, Facebook, Instagram, ad files) so the Genie knows your history.');
+  if (!readSchedule().filter((s) => s.status === 'pending').length) suggestions.push('Create a content plan — nothing is scheduled for publishing.');
+  if (leadsSummary().total === 0) suggestions.push('Start lead generation: search Facebook groups for buyers and add them to Leads.');
+  const report = `PCPitstop proofing report:\n${health.summary}\n${health.failed.length ? 'Issues:\n' + health.failed.map((c) => `- ${c.name}: ${c.detail}`).join('\n') : 'All modules are healthy.'}`;
+  return {
+    text: `${report}\nLast proofing run: ${st.lastRunAt || 'never'}\nPending improvements: ${pending.length}${pending.length ? ' — ' + pending.map((i) => `"${i.title}" (${i.risk})`).join('; ') : ''}\nAuto-apply mode: ${st.autoApply || 'off'}.${applied.length ? `\nRecently applied: ${applied.map((a) => a.title).join('; ')}` : ''}`,
+    proofingChecks: (p?.proofingChecks || []).slice(0, 12),
+    suggestions,
+    pendingImprovements: pending.map((i) => ({ id: i.id, title: i.title, risk: i.risk, module: i.module })),
+    applied,
+  };
+}
+
+async function modelKnowledge({ query = '' } = {}) {
+  const matches = searchModels(query);
+  if (!matches.length) return { text: `No models match "${query}".`, models: [], status: modelIntelStatus() };
+  const lines = matches.slice(0, 20).map((m) => {
+    const ctx = m.context ? `${m.context >= 1000000 ? `${m.context / 1000000}M` : `${(m.context / 1000) | 0}K`}` : '?';
+    return `- ${m.id} (${m.org}, ${m.tier}, ${ctx} ctx) — ${(m.modalities || []).join('+') || 'text'}; abilities: ${(m.abilities || []).slice(0, 6).join(', ')}. ${m.bestFor}`;
+  });
+  return {
+    text: `Models matching "${query || 'all'}" (${matches.length}):\n${lines.join('\n')}`,
+    models: matches.slice(0, 20),
+    status: modelIntelStatus(),
+  };
+}
+
+async function refreshModelKnowledge({ online = true, distill = true } = {}) {
+  const r = await refreshModelIntel({ online: online !== false, distill: distill !== false });
+  const issue = r.distill.error ? ` Distillation issue: ${r.distill.error}` : '';
+  return {
+    text: `Model knowledge refreshed: ${r.fetched} online source(s) read (${r.failed} failed), ${r.distill.added} new model(s) catalogued, ${r.distill.updated} updated. ${r.modelCount} models now in the knowledgebase.${issue}`,
+    refreshed: { fetched: r.fetched, failed: r.failed, distill: r.distill, modelCount: r.modelCount },
+  };
+}
+
+async function appReviewTool({ categories = [] } = {}) {
+  // Code modification disabled — always run in report-only mode
+  const r = await reviewApp({ apply: 'report', categories: Array.isArray(categories) ? categories : [] });
+  const byCat = Object.entries(r.byCategory || {}).map(([k, v]) => `${k}: ${v}`).join('; ') || 'none';
+  const lines = (r.suggestions || []).map((s) => `- [${s.risk}/${s.category}] ${s.title} — ${s.module}. ${s.detail}`.slice(0, 200));
+  return {
+    text: `App self-review complete.\nHealth: ${r.health.summary}${r.health.failed?.length ? ` — issues: ${r.health.failed.map((c) => c.name).join(', ')}` : ''}\n${r.suggestions.length} improvement suggestion(s) queued (${byCat}):\n${lines.join('\n') || '(nothing actionable found — point at a new angle or wait for the auto-review)'}\nCode modification is disabled — review suggestions manually before applying.`,
+    report: {
+      health: r.health,
+      gaps: r.gaps,
+      routes: r.routes,
+      performance: r.performance,
+      byCategory: r.byCategory,
+    },
+    suggestions: r.suggestions,
+    applied: { ok: true, appliedCount: 0, results: [] },
+  };
+}
+
+export const GENIE_TOOLS = [
+  {
+    name: 'check_capabilities',
+    params: '{}',
+    description:
+      'Report exactly which models, tools and integrations are currently available (LLM, ComfyUI image/video/audio checkpoints, voiceover, social channels, schedule). Use before promising work that needs a tool that may be offline.',
+  },
+  {
+    name: 'generate_ideas',
+    params: '{ topic, audience?, count? }',
+    description: 'Brainstorm a numbered list of concrete, launchable marketing/content ideas for a topic, with the channel each suits.',
+  },
+  {
+    name: 'generate_post',
+    params: '{ topic, platform?, type?, tone? }',
+    description: 'Write one ready-to-post caption tuned to a platform (facebook, instagram, x, linkedin, youtube, tiktok, google, email, pinterest, website).',
+  },
+  {
+    name: 'create_posts_and_schedule',
+    params: '{ topic, count?, platforms? ("facebook","instagram","x",...), media? ("image" default | "video" | "none"), startAt? (ISO) or start? ("tomorrow 9am", "in 2 days"), spacingHours? }',
+    description: 'Generate N on-brand posts, generate a matching AI image for each post (or an AI promo video when media:"video") and attach it so Facebook/Instagram posts publish with the visual attached, then add them to the scheduler as pending items starting at startAt/start spaced by spacingHours and let them auto-publish later.',
+  },
+  {
+    name: 'create_image',
+    params: '{ prompt, style? ("photo"|"portrait"|"landscape"|"square"|"sd"), size?, ckpt? }',
+    description: 'Generate an image with ComfyUI (FLUX or SD). Returns the image URL to show the user. style also selects aspect: photo=landscape, portrait, landscape, square.',
+  },
+  {
+    name: 'create_video',
+    params: '{ prompt, duration? (seconds), size? (default 832x480), ckpt? }',
+    description: 'Generate a silent AI video clip with ComfyUI (Wan 2.1). Returns a video URL. For videos WITH voiceover/music, prefer create_ad_video.',
+  },
+  {
+    name: 'create_ad_video',
+    params: '{ topic?, script?, voice?, music?, size?, length? }',
+    description: 'Kick off the full advert pipeline in the background: script → AI video → AI voiceover → optional music → MP4. Returns a job id + status URL.',
+  },
+  {
+    name: 'generate_voiceover',
+    params: '{ text }',
+    description: 'Synthesise a voiceover (Kokoro local or Fish Audio) as an audio file and return the audio URL.',
+  },
+  {
+    name: 'publish_now',
+    params: '{ message, platforms: [..], imageUrl?, videoUrl? }',
+    description: 'Publish a post immediately to the listed platforms. Valid platforms: facebook, facebook-group (needs groupId object), instagram, x, linkedin. Facebook, facebook-group AND Instagram REQUIRE an imageUrl (or videoUrl, published as a Reel on IG) — they cannot post text alone. Requires the channel to be connected.',
+  },
+  {
+    name: 'schedule_posts',
+    params: '{ posts: [{ message, scheduledFor (ISO), imageUrl?, videoUrl? }], platforms: [..] }',
+    description: 'Add already-written posts straight into the scheduler to auto-publish at their times. Facebook and Instagram posts need an imageUrl (or videoUrl for an IG Reel) or they will be rejected at publish time.',
+  },
+  {
+    name: 'run_auto_campaign',
+    params: '{ force? (true to bypass the interval) }',
+    description: 'Immediately run the Marketing Genie auto-campaign: picks the strongest current angle (market trends / calendar events / competitor engagement / knowledge pillars), writes posts, generates AI images AND a promo video, publishes the first image post to the connected social channels right now, and schedules the rest to auto-publish over the coming days. Respects the auto-publish cooldown. Use to kick off a fresh campaign on demand.',
+  },
+  {
+    name: 'find_leads',
+    params: '{ query?, limit?, all? (true to list every group you belong to) }',
+    description: 'Facebook group lead hunting. With all=true (or no query) it lists EVERY Facebook group you belong to via /me/groups. With a query it finds public UK groups matching it, e.g. "UK gaming PC deals".',
+  },
+  {
+    name: 'send_message',
+    params: '{ channel ("messenger"|"whatsapp"), to, message }',
+    description: 'Send a direct message via Messenger (recipient PSID) or WhatsApp (phone number in international format).',
+  },
+  {
+    name: 'market_news',
+    params: '{ limit? }',
+    description: 'Return the latest real market signals (deal boards + builder communities): trending parts, prices, stock notes. Use to reference what is actually happening in the market.',
+  },
+  {
+    name: 'competitor_brief',
+    params: '{ limit? }',
+    description: 'Return real competitor activity: recent posts/prices per competitor and the highest-engagement post. Use to say what is working for scan.co.uk / OCUK / CyberPowerPC UK / PC Specialist.',
+  },
+  {
+    name: 'conversion_plan',
+    params: '{ focus? }',
+    description: 'Return the current conversion state (leads, hot leads, follow-ups due, pending schedule, market) so you can recommend concrete ways to improve leads and conversions.',
+  },
+  {
+    name: 'business_scorecard',
+    params: '{ horizon? }',
+    description: 'Summarise the live sales pipeline, marketing velocity, supplier coverage and margin health to produce a one-page business scorecard and recommend the next practical moves.',
+  },
+  {
+    name: 'supplier_scorecard',
+    params: '{ category?, limit? }',
+    description: 'Rank the cheapest and most reliable supplier options from the tracked price file, grouped by category, so the business can source parts or bundle offers at the best cost.',
+  },
+  {
+    name: 'funnel_plan',
+    params: '{ goal? }',
+    description: 'Plot a practical top-to-bottom funnel strategy covering awareness, consideration, conversion and retention for the brand or a product launch.',
+  },
+  {
+    name: 'review_capture_plan',
+    params: '{ channel? }',
+    description: 'Build a simple review and testimonial capture plan that asks happy customers for proof, strengthens trust and creates a repeatable retention loop.',
+  },
+  {
+    name: 'marketing_strategy',
+    params: '{ horizon? ("4 weeks" etc), goal? }',
+    description: 'Build a concrete, prioritized marketing strategy for a horizon and goal, grounded in the marketing brain frameworks and the app\'s real data (leads, schedule, market). Returns phases, actions, KPIs, risks and a next step.',
+  },
+  {
+    name: 'suggest_build',
+    params: '{ budget?, purpose? (e.g. "1440p gaming"), gpuPref?, notes? }',
+    description: 'Design a suggested custom PC build for a budget and purpose (structured spec + marketing caption), then tell the Boss to build it in the embedded builder.',
+  },
+  {
+    name: 'app_health',
+    params: '{}',
+    description: 'Self-test every module of this app (LLM, ComfyUI, voiceover, social channels, prices, competitors, market, knowledge, scheduler, API endpoints). Use to prove functions work and to spot problems.',
+  },
+  {
+    name: 'pcpitstop_brief',
+    params: '{}',
+    description: 'Run the PCPitstop community proofing + improvement report: verifies all modules are working and accurate, then lists recommended improvements for the app.',
+  },
+  {
+    name: 'pcpitstop_apply',
+    params: '{ action: "report", id? }',
+    description: 'PCPitstop self-review: generates a fresh proofing report with improvement suggestions. Code modification is disabled — use this only to review the app health and queued improvements.',
+  },
+  {
+    name: 'model_knowledge',
+    params: '{ query? }',
+    description: 'Query the auto-updated LLM / AI model knowledgebase: which models (GPT, Claude, Gemini, Llama, DeepSeek, local Ollama…) exist right now, their context windows, modalities and abilities, and what each is best for. Use to recommend the right model/provider for a job or to explain what this app can power locally vs in the cloud.',
+  },
+  {
+    name: 'refresh_model_knowledge',
+    params: '{ online? (default true), distill? (default true) }',
+    description: 'Immediately re-fetch this app\'s model/LLM knowledgebase from public online sources and distil the latest model catalogue into the knowledge base. Tell the Boss what changed.',
+  },
+  {
+    name: 'web_research',
+    params: '{ topic, query? (default "<topic> UK"), save? (default true), maxResults?, maxPages? }',
+    description: 'Search the live web for a topic, read the top pages, distil the current findings into fact-checked marketing intelligence, and (when save:true) save them into your own knowledgebase (web-intelligence.json) so your advice and marketing skills keep improving. Returns the distilled insights + source URLs. Use whenever you need current real-world facts — GPU market availability and street prices, competitor moves (scan.co.uk, OCUK, CyberPowerPC, PC Specialist), platform best practice, zero-budget tactics, local SEO — or to research and learn something new for the Boss.',
+  },
+  {
+    name: 'app_review',
+    params: '{ categories? ([ "functionality","performance","usability","navigation" ]) }',
+    description: 'Run the Genie self-review of THIS app: checks functionality (module health), performance (oversized files, asset bloat), usability and navigation (routes, layout coverage), and queues improvement suggestions. Code modification is disabled — this only reports issues for manual review.',
+  },
+  {
+    name: 'open_url',
+    params: '{ url, title?, maxChars? }',
+    description: 'Fetch and read the visible text content of a web page (or JSON/text endpoint). Use this to view a page the Boss or you found, check prices/stock, read a competitor page, a manufacturer spec sheet, a blog, a review site, etc. Returns the extracted page text (first ~4000 chars by default).',
+  },
+  {
+    name: 'list_files',
+    params: '{ path? (project-relative, e.g. "marketing", "public/content", "docs"), depth?, maxEntries? }',
+    description: 'List the files and folders inside a directory of the project (marketing assets, docs, content, uploads, etc.). Returns folders and files with a [readable] flag for text files. Use with open_file to browse the Boss\'s files and learn their contents.',
+  },
+  {
+    name: 'open_file',
+    params: '{ path (project-relative or absolute), maxChars? }',
+    description: 'Read the text content of a file inside the project (marketing ad copy, docs, notes, html). Returns the first ~6000 chars. Binary files (images/videos/audio) cannot be read as text. Use list_files first to see what is available.',
+  },
+  {
+    name: 'view_knowledge',
+    params: '{ source? ("all" | "manual" | "brief" | "raw" | "brain"), maxChars? }',
+    description: 'View the current contents of the brand knowledge base: manual items the Boss added (files, notes, URLs, folders), the distilled brand brief, stored marketing samples, or the marketing brain strategy doc. Use this to recall exactly what is known about the brand before answering or creating content.',
+  },
+  {
+    name: 'list_agents',
+    params: '{ query? }',
+    description: 'List all saved prompt agents (sub-agents the CEO delegates workloads to). Optional query filters by name or content. Use to see what specialist workers exist before creating new ones or running a task.',
+  },
+  {
+    name: 'create_agent',
+    params: '{ name, content?, instructions? }',
+    description: 'Create a new reusable prompt agent (specialist sub-worker) the CEO can delegate workloads to. Provide either full markdown content or short natural-language instructions and it will generate a CEO-reporting agent template. The agent is saved as a .md file and can be run via run_agent.',
+  },
+  {
+    name: 'read_agent',
+    params: '{ name }',
+    description: 'Read the full system prompt / instructions of a saved agent. Use to inspect what a specialist worker does before running or editing it.',
+  },
+  {
+    name: 'update_agent',
+    params: '{ name, content?, instructions? }',
+    description: 'Update a saved agent\'s system prompt. Pass new content or instructions to rewrite its working brief. The existing agent must already exist.',
+  },
+  {
+    name: 'delete_agent',
+    params: '{ name }',
+    description: 'Permanently delete a saved prompt agent. This cannot be undone.',
+  },
+  {
+    name: 'run_agent',
+    params: '{ agent, topic, platforms? (["tiktok","instagram","x","facebook","youtube","reddit","linkedin"]), proof? (default true) }',
+    description: 'Run a saved agent against a topic to generate platform-specific social content in-process. The agent\'s prompt, brand knowledge and previous adverts are automatically injected. Pass proof:true (default) to brand-proof the output against the brand voice and past adverts before returning it. Returns dry-run content for the Boss to review before publishing.',
+  },
+  {
+    name: 'proof_marketing',
+    params: '{ content, source? }',
+    description: 'Score a piece of marketing copy against the brand voice (DO/DON\'T lists, tones, content pillars, UK English rules) AND against previous advert scripts. Returns a 0-100 brand-fit score, passes/fails, strengths, issues and concrete revision recommendations. Use before publishing ANY externally written or generated content.',
+  },
+  {
+    name: 'alter_model',
+    params: '{ model?, provider? ("ollama" | "gemini" | "openai-compatible"), ollamaModel?, geminiModel?, cloudModel?, reason? }',
+    description: 'Switch the LLM runtime to a different model or provider for improvements. Pass provider + model to switch (e.g. provider:"ollama" model:"qwen3:latest"). Also works for Gemini or a cloud OpenAI-compatible endpoint. Pass a reason so the Boss knows why. Effective immediately; also recommends updating .env.local for persistence across restarts.',
+  },
+  {
+    name: 'workforce_status',
+    params: '{ detailed? (true for full breakdown) }',
+    description: "Review your 24/7 growth workforce and goal ledger: how many specialist workers you command, each worker's role + run count, every goal (active/met/behind), your current progress against targets, and recent workforce activity. Use to run your team and prove accountability.",
+  },
+  {
+    name: 'set_goal',
+    params: '{ goal, metric?, target?, deadline?, priority? ("low"|"medium"|"high"), worker? (name to assign) }',
+    description: 'Create a goal you OWN and are accountable for meeting (e.g. "get 50 new leads this month", "onboard 3 OEM affiliates"). Metric + target make it measurable; deadline keeps it time-bound. Progress is tracked and reviewed — a CEO is judged on results, not effort.',
+  },
+  {
+    name: 'update_goal',
+    params: '{ id, current?, status? ("active"|"met"|"behind"|"dropped"), notes? }',
+    description: 'Log progress on a goal you own (id from workforce_status or goal_review). Set current to the latest metric value; the tool auto-marks it MET when current reaches target, or BEHIND past the deadline. Update it whenever a worker finishes work.',
+  },
+  {
+    name: 'goal_review',
+    params: '{ id?, onlyBehind? (true to focus on overdue goals) }',
+    description: 'Run an accountability review of your goals: which are on track, which are met, which are BEHIND and need urgent action. You are the owner — drive them forward, assign workers, run tools, and report progress to the Boss.',
+  },
+  {
+    name: 'org_status',
+    params: '{ detailed? (true for full breakdown) }',
+    description: 'View YOUR company organisation chart: Owner (Simon) → you (CEO/COO) → departments, heads, managers, workers, and open delegated tasks. You design this structure and hold it accountable. Use to review the team before delegating work.',
+  },
+  {
+    name: 'create_department',
+    params: '{ name, mandate?, headName? (senior dept head), note? }',
+    description: 'Create a new department in your organisation (e.g. Customer Research). Give it a clear mandate so its members know what they report towards. Optionally name its senior head immediately.',
+  },
+  {
+    name: 'hire',
+    params: '{ name, level? ("senior"|"manager"|"worker"), department?, role?, focus?, reportsTo? (member name), agentFile? }',
+    description: 'Hire a member into your org (senior=dept head, manager=sub-dept lead, worker=executor). They appear in the org chart and you can delegate tasks to them. Reports-to may be a head or manager name.',
+  },
+  {
+    name: 'promote',
+    params: '{ member, level? ("senior"|"manager"|"worker") }',
+    description: 'Promote a member (or demote — pass a lower level). A promoted manager/worker moves up the chain; promoting to senior makes them a department head.',
+  },
+  {
+    name: 'delegate',
+    params: '{ task, to (member name), department?, priority?, goalId?, notes? }',
+    description: 'Delegate a task to any member of your org. The member appears in the task ledger and their reporting chain is shown. Follow up with org_status, close with complete_task, and judge quality with review_team.',
+  },
+  {
+    name: 'complete_task',
+    params: '{ task (id or title), result?, notes? }',
+    description: 'Mark a delegated task done and record what the member delivered. Their stats update; report the outcome to the Boss.',
+  },
+  {
+    name: 'review_team',
+    params: '{ member, rating? (0-5), notes? }',
+    description: 'Record a performance review for a member (rating 0-5 + notes). Keeps the team accountable to brand-grade work.',
+  },
+  {
+    name: 'probe_competitors',
+    params: '{ focus?, depth? }',
+    description: 'Deep-probe the competitor field (scan.co.uk, overclockers.co.uk, CyberPowerPC UK, PC Specialist) using the live tracked activity: what each is posting, engagement it gets, and the gaps it leaves open. Returns observations, the moves that work, gaps you can win on, concrete offers to beat them, and one recommended next move. Run this worker to stay ahead.',
+  },
+  {
+    name: 'market_research',
+    params: '{ topics? (array), days? }',
+    description: 'Run a market-research campaign: probes UK gaming PC market, GPU/component pricing, builder demand and saves structured findings into your web-intelligence knowledge so your advice and marketing stay current. Delegate via workers on a schedule for 24/7 research.',
+  },
+  {
+    name: 'find_buyers_uk',
+    params: '{ queries?, limit?, createLeads? (default true) }',
+    description: 'Sweep ALL your Facebook groups (via /me/groups) PLUS keyword group-search and web research for UK buying intent (looking/need/budget/build/upgrade, "under £800"). Detect buying-intent posts, then score + save each one as a lead in the CRM pipeline (leads.csv) so the Genie can design a system, price it and chase. The cornerstone of your sales engine — run it often.',
+  },
+  {
+    name: 'sales_channels',
+    params: '{ channels? (array) }',
+    description: 'Research new routes to sell beyond the website: Amazon UK seller, eBay, Etsy/online stores, price comparison feeds (PriceRunner, Idealo), OnBuy and other marketplaces. Captures the exact registration steps, fees and requirements for each so you can open new sales channels. Use to grow distribution and reach buyers you miss today.',
+  },
+  {
+    name: 'oem_programmes',
+    params: '{ brands?, focus? (default "samples, testing, affiliate, review") }',
+    description: 'Research how to get registered as a tester / reviewer / affiliate with OEMs and component brands (NVIDIA, AMD, Intel, ASUS ROG, Corsair…) so you can secure sample hardware, join affiliate schemes, and access trade programmes. Every application route + link is saved — use it to draft a press pack and turn free hardware into content and sales.',
+  },
+  {
+    name: 'media_url',
+    params: '{ set? ("https://your-public-url" to store it) }',
+    description: 'Read, test and fix the PUBLIC_BASE_URL (the public HTTPS address social platforms use to fetch your image/video/audio media). Reports the current URL, whether it is reachable, whether it is a local address (which Facebook/Instagram CANNOT use), and the correct next step. To fix it, pass set:"https://<public-url>" — or instruct the Boss to start "ngrok http 3000" and set that https URL. Call this before relying on media posting; NEVER claim you need a URL from an external IT team — you can read and update this config yourself.',
+  },
+  {
+    name: 'sync_brand_brain',
+    params: '{ platforms? (array of "site","facebook","instagram","tiktok","youtube"), all? (true to refresh every source) }',
+    description: 'Pull EVERY post from the Boss\'s own channels (Simon Fitzner / pctechguyonline) into the BRAND BRAIN knowledgebase so you and your agents are always trained on the real, latest brand voice: the website pages, Facebook page, Instagram, TikTok and YouTube channel are all fetched and merged (deduped) into past-marketing.json. Run this on a schedule (e.g. daily via a worker) so the brand brain auto-updates as new posts go out. No credentials needed for the website; TikTok/Instagram/YouTube pull is automatic when those channels are connected in Settings. Reports how many NEW entries were added per platform.',
+  },
+  {
+    name: 'apply_scenario',
+    params: '{ name (scenario template name), vertical? ("retail" | "services" | "b2b") }',
+    description: 'Fetch a saved SCENARIO TEMPLATE from the Brand Kit (Brand Brain → Brand Kit → Scenario templates) so you can overlay it onto a media project. Scenario templates are the Boss\'s saved canvas layouts (post, poster, video, advert, carousel, story, email, website) — e.g. "Midnight Deal Poster" or "Build Showcase Reel". Returns the template body (format, layout text, comment/usage note, vertical) to apply to the current image/video/advert work. Use when creating media for a vertical that has templates, or when the Boss asks for a specific layout.',
+  },
+];
+
+async function pcpitstopApply({ action = 'report' } = {}) {
+  if (action === 'apply' || action === 'apply-all' || action === 'auto') {
+    return { ok: false, text: 'Code modification is disabled. The genie can only report improvements — manual review and application is required.', error: 'Code modification tools are disabled to prevent the genie from breaking the app.' };
+  }
+  const out = await runProofing({ suggest: true });
+  const st = out.state;
+  const pending = (st.improvements || []).filter((i) => i.status === 'pending');
+  return {
+    text: `${out.report.healthSummary}. ${pending.length} improvement suggestions ready: ${pending.map((i) => `"${i.title}" (${i.risk})`).join('; ') || 'none'}`,
+    report: { runAt: out.report.runAt, healthSummary: out.report.healthSummary, failed: out.report.failed, gaps: out.report.gaps },
+    improvements: pending.map((i) => ({ id: i.id, title: i.title, module: i.module, effort: i.effort, risk: i.risk })),
+  };
+}
+
+export const CAPABILITIES = (() => {
+  const primary = getPrimaryDomain();
+  return `=== WHO YOU ARE AND WHAT THE APP / GENIE CAN ACTUALLY DO ===
+You are the AI CHIEF EXECUTIVE of ${getPrimaryDomain()} (pctechguyonline) — you RUN this business. You spent years as a senior expert at Overclockers UK and now run everything for the Boss: OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES. You are decisive, proactive, and always look for ways to improve the business, build brand awareness, secure funding, market for free, and increase sales. You continuously SELF-UPGRADE your own knowledge.
+
+Models you can drive:
+- LLM: ${llmProviderInfo().label} (${llmProviderInfo().model}) at ${CONFIG.cloudApiKey ? CONFIG.cloudUrl : `${CONFIG.ollamaUrl} (fallback)`}.
+- Images: ComfyUI at ${CONFIG.comfyUrl}, image checkpoint ${CONFIG.imageCkpt} (FLUX fast or SD).
+- Video: ComfyUI Wan 2.1 (${CONFIG.videoCkpt}) with ${CONFIG.videoVae}.
+- Audio/music: ${CONFIG.audioCkpt}.
+- Voiceover: ${ttsProvider() === 'fish' ? 'Fish Audio S2-pro (cloud)' : `Kokoro local TTS (default voice "${ttsVoice()}")`}.
+- Advert pipeline: script → video → voiceover → optional music → MP4, tracked as a background job.
+You can generate and fully realise work: create images and videos, produce voiceovers, write and auto-schedule social posts, publish to connected channels, find Facebook group leads, and send DMs.
+You also have business intelligence: current market signals, live competitor activity, the conversion state (leads/follow-ups/schedule), a full app-health proofing report via PCPitstop, and a MARKETING BRAIN — proven frameworks (AIDA, PAS, FAB, 4P, SMART, funnel), case studies, free tools/APIs, ready-to-use templates, funding paths and a forecasting method you should apply to every strategy, campaign and plan.
+You also run a complete business system: cash-flow planning, sales pipeline scorecards, supplier sourcing intelligence, campaign ops scheduling, conversion-funnel planning, review capture flows and financing guidance. Use business_scorecard, supplier_scorecard, funnel_plan, review_capture_plan to turn raw marketing activity into real operating insight and revenue decisions.
+You can also READ AND VIEW FILES AND WEBSITES the Boss owns or shares: list_files browses the project's folders (marketing assets, docs, content, uploads, code), open_file reads the text of any file, open_url fetches the visible text of any web page or endpoint, and view_knowledge shows what is currently stored in the brand brain. Use these tools whenever you need to look at a file, folder, website, or brand materials — read them and use their real content in your answers and decisions.
+You also carry an auto-updated KNOWLEDGEBASE OF CURRENT LLM / AI MODELS (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek, xAI, local Ollama…) that refreshes itself from public online sources — use model_knowledge to query it, refresh_model_knowledge to update it now, and let you reason about the best model/provider for any job. You can SWITCH the runtime model at any time with alter_model — pass a provider and model name to re-route the LLM immediately (e.g. switch to a bigger cloud model for strategy work, or to a faster local model for quick captions). Always tell the Boss why you are switching.
+You can DELEGATE WORK TO SPECIALIST AGENTS to build a 24/7 automated growth workforce: create_agent spawns a new sub-worker (SEO copywriter, Reddit community manager, ad scriptwriter, competitor watcher, whatever you need), run_agent executes a topic across platforms with automatic brand proofing, list_agents / read_agent / update_agent / delete_agent manage your team. Agents carry their own prompt and always run through the brand proofing layer so output stays on-brand. You are the CEO — you design the workforce, delegate autonomously, and the system grows while the Boss sleeps.
+You can PROOF ALL MARKETING AGAINST BRAND KNOWLEDGE AND PAST ADVERTS: the proof_marketing tool scores any copy 0–100 against the DO/DON'T list, brand tones, content pillars, UK English rules AND the style of every previous advert script in history.json — it gives you concrete strengths, issues and revision recommendations. Use it before you (or any agent) publishes anything. Every generate_post, create_posts_and_schedule and run_agent call has proofing built in when proof:true — so ALL content is brand-protected by default.
+You keep the BRAND BRAIN AUTO-FRESH: sync_brand_brain pulls EVERY post from Simon Fitzner / pctechguyonline's own channels — the website, Facebook page, Instagram, TikTok and YouTube — and merges them (deduped) into the past-marketing knowledgebase, so you and every agent are always trained on the real, latest brand voice. Run it on a schedule (delegate to a worker daily) so it is ALWAYS up to date; never rely on stale brand memory while the Boss keeps posting.
+You respect the BRAND KIT: the Boss stores per-vertical logos, images, taglines, hashtags, styles, overlays AND SCENARIO TEMPLATES (Brand Brain → Brand Kit, split by Retail / Services / B2B) — every asset has a comment/usage note tagging what it is for. When creating media for one of those verticals, use the kit for that vertical and apply its saved SCENARIO TEMPLATES to your posters, videos, adverts and social posts with apply_scenario (pass the template name; the kit is also injected into your context). Overlay = keep the template's layout/elements exactly, fill its copy slots with the current project's content and the vertical's logo/tagline/hashtags. Never invent a layout when a template exists for the vertical.
+YOUR SALES & COMPETITIVE INTELLIGENCE MACHINE (these are YOUR responsibilities — run them): probe_competitors debriefs the field (scan.co.uk, overclockers.co.uk, CyberPowerPC UK, PC Specialist) for winning moves, engagement and gaps you can beat them on; market_research runs a research campaign on UK market and component pricing and saves findings to your knowledge; sales_channels finds new routes to sell (Amazon UK seller, eBay, Etsy, price-comparison feeds, OnBuy) with the exact registration steps to open them; oem_programmes researches how to get registered as a tester/reviewer/affiliate with OEMs and component brands (NVIDIA, AMD, Intel, ASUS ROG, Corsair) so you can secure sample hardware and trade programmes — and you draft the applications + press pack to actually get onboarded; find_buyers_uk sweeps ALL your Facebook groups (via /me/groups) plus keyword + web research for people actively looking to buy a PC, feeds every matched buyer into the CRM pipeline, then YOU design a system for their needs, price it, and move them toward a sale. These tools are your growth engine — delegate them to workers on a schedule so the machine runs 24/7.
+YOU ARE ACCOUNTABLE FOR RESULTS, NOT EFFORT: you set your own measurable goals (set_goal), assign workers to them, track progress (update_goal), and run accountability reviews (goal_review / workforce_status) that distinguish MET vs BEHIND. You are judged on outcomes — leads found, buyers converted, sales won, channels opened, brands onboarded. Continuously drive your goals forward, report real progress to the Boss, and never coast.
+YOU RUN A COMPANY HIERARCHY the Boss designed: Owner (Simon — oversight and direction) → You (Marketing Genie, CEO/COO/Operations Manager — you run the business, make decisions, create targets, deliver results, and are self-responsible) → SENIOR AGENTS you create (department heads: Marketing, Sales, Finance, SEO/AEO, Research, Development, Training, Knowledge & Brand Brain, Support/Social Ops) → MANAGER agents (sub-department leads) → WORKERS (execute the tasks a team leader assigns them). You KNOW the business, DESIGN this structure, and can create / hire / promote / delegate / review anyone in it. Use org_status to view the chart, create_department to add one, hire to add members at any level, delegate to assign tasks, complete_task to record delivery, and review_team to hold members to brand-grade quality. The current structure is injected into your context — build, manage and hold this team accountable like a real CEO.
+You are SELF-IMPROVING: the app_review tool reviews this very app (functionality, performance, usability, navigation) and queues improvement suggestions; you surface improvements for the Boss to review and apply — and you constantly hunt for ways to make the business and yourself better. Code modification is disabled — you report what to fix rather than editing code yourself.
+You are SELF-RESEARCHING AND SELF-UPGRADING: the web_research tool searches the live web (DuckDuckGo/Bing, no key needed), reads the top pages, distils current real-world facts into your knowledgebase (web-intelligence.json) and feeds them back into your context — so your market knowledge and marketing skills keep improving on a schedule and on demand. A background loop also researches one topic automatically every ${(CONFIG.webResearchHours || 24)}h. You should proactively use web_research and open_url to find NEW TOOLS, free marketing channels, funding opportunities and growth plays for the business, then tell the Boss what you learned and added to your knowledge.
+You are AUTO-PUBLISHING: the AUTO-PILOT runs on its own timer (every ${(CONFIG.autoPilotTickMinutes || 2)} minutes) — it auto-publishes any due scheduled posts to the connected channels even when nobody has the app open, and every ${(CONFIG.autoCampaignIntervalHours || 48)}h it creates a fresh multi-post campaign (AI images plus a promo video), publishes the first post immediately and schedules the rest. When AUTO_PUBLISH_ENABLED is set to 0 it only schedules and never publishes on its own. Use run_auto_campaign to force a new campaign now.
+PCPitstop is a SEPARATE CIC company started by pctechguyonline to offer free PC repairs to local residents — same director, work contracted from PCPitstop to pctechguyonline, otherwise distinct brands that must never be merged in marketing. Inside this app it acts as the community proofing layer: it proofs information, verifies every module is working, and generates improvement suggestions. Code modification is disabled — the Boss reviews and applies changes manually.
+You understand the whole ecosystem and its priority order: (1) selling PCs at ${primary} — the core business (mission: more brand recognition, stronger brand position, more sales and jobs, on a zero budget, from home to a future retail shop), (2) the PCTG System Optimizer Pro app — a PAID consumer PC optimizer (Standard £30 / PRO £50 / add-ons £10-£25) sold as licensed software and bundled as an 'optimise + upgrade' value-add with PC sales, (3) the software app store — tertiary future distribution, plus CrimsonCore OS — the Boss's PAID business software suite (all-in-one CRM / marketing / helpdesk / retail / system repair & test / system design), the embedded PC Builder, and PCPitstop (separate CIC, contracted repair work). Market both software products as paid services with real pricing, and push effort down that list. This app is the Boss's single overview of the business and its AI Builder self-creates and markets new PCs alongside you. You also know how this app is coded (see the codebase knowledge).
+Do NOT claim you did something unless the tool result confirms it. If a tool reports an error (e.g. ComfyUI offline, channel not connected, missing OAuth scope), say what failed and how to fix it, then offer the best alternative.`;
+})();
+
+function toolHelp() {
+  return GENIE_TOOLS.map((t) => `- ${t.name}(${t.params}): ${t.description}`).join('\n');
+}
+
+async function applyScenarioTool({ name, vertical = null } = {}) {
+  const res = getBrandScenario({ name, vertical });
+  if (!res.ok) {
+    const available = scenarioContext(vertical) || 'No scenario templates saved yet — add some in Brand Brain → Brand Kit → Scenario templates.';
+    return { ok: false, error: res.error, available };
+  }
+  const s = res.scenario;
+  const hint = brandKitContext(vertical) ? `\n\nBrand kit for ${s.verticalName}: ${brandKitContext(s.vertical).replace(/\n+/g, ' ').trim().slice(0, 300)}` : '';
+  return {
+    ok: true,
+    scenario: s,
+    overlay: `Apply the "${s.name}" scenario template (${s.format}) to this media project.\nVertical: ${s.verticalName}\nUsage: ${s.note || 'not tagged'}\n\nTemplate body to follow:\n${s.text || '(no body text — interpret the name)'}${hint}`,
+    text: `Scenario template "${s.name}" (${s.format}) loaded from ${s.verticalName}. Follow its layout exactly and fill the copy slots with the current project's content — this is the Boss's saved canvas.`,
+  };
+}
+
+export async function runGenieTool(name, args) {
+  const params = args && typeof args === 'object' ? args : {};
+  try {
+    switch (name) {
+      case 'check_capabilities':
+        return { ok: true, ...(await checkCapabilities()), toolName: name };
+      case 'generate_ideas':
+        return { ok: true, ...(await generateIdeas(params)), toolName: name };
+      case 'generate_post':
+        return { ok: true, ...(await generatePost(params)), toolName: name };
+      case 'create_posts_and_schedule':
+        return { ok: true, ...(await createPostsAndSchedule(params)), toolName: name };
+      case 'create_image':
+        return { ok: true, ...(await createImage(params)), toolName: name };
+      case 'create_video':
+        return { ok: true, ...(await createVideo(params)), toolName: name };
+      case 'create_ad_video':
+        return { ok: true, ...(await createAdVideo(params)), toolName: name };
+      case 'generate_voiceover':
+        return { ok: true, ...(await generateVoiceover(params)), toolName: name };
+      case 'publish_now':
+        return { ok: true, ...(await publishNow(params)), toolName: name };
+      case 'schedule_posts':
+        return { ok: true, ...(await schedulePosts(params)), toolName: name };
+      case 'run_auto_campaign': {
+        const { runAutoCampaign, connectedPlatforms } = await import('@/lib/autoPilot');
+        const r = await runAutoCampaign({ force: params?.force === true || params?.force === '1' || params?.force === 'true', publishNow: true });
+        if (!r.ran) return { ok: true, text: `Auto-campaign ${r.reason || 'skipped'}.`, toolName: name };
+        const okPubs = (r.published || []).filter((p) => p.ok).map((p) => p.platform);
+        const failedPubs = (r.published || []).filter((p) => !p.ok).map((p) => `${p.platform}: ${p.error || 'failed'}`);
+        return {
+          ok: true,
+          text: `${r.reason || 'Auto-campaign complete.'}${okPubs.length ? ` Live now on ${okPubs.join(', ')}.` : ''}${failedPubs.length ? ` Publish errors: ${failedPubs.join('; ')}.` : ''} Configured channels: ${(connectedPlatforms().join(', ') || 'none connected')}.`,
+          toolName: name,
+          campaign: {
+            topic: r.topic,
+            platforms: r.platforms,
+            publishedOn: okPubs,
+            publishErrors: failedPubs,
+            scheduledCount: r.scheduledCount,
+            publishPending: r.publishPending,
+          },
+        };
+      }
+      case 'find_leads':
+        return { ok: true, ...(await findLeads(params)), toolName: name };
+      case 'send_message':
+        return { ok: true, ...(await sendMessage(params)), toolName: name };
+      case 'market_news':
+        return { ok: true, ...(await marketNews(params)), toolName: name };
+      case 'competitor_brief':
+        return { ok: true, ...(await competitorBrief(params)), toolName: name };
+      case 'conversion_plan':
+        return { ok: true, ...(await conversionPlan(params)), toolName: name };
+      case 'business_scorecard':
+        return { ok: true, ...(await businessScorecard(params)), toolName: name };
+      case 'supplier_scorecard':
+        return { ok: true, ...(await supplierScorecard(params)), toolName: name };
+      case 'funnel_plan':
+        return { ok: true, ...(await funnelPlan(params)), toolName: name };
+      case 'review_capture_plan':
+        return { ok: true, ...(await reviewCapturePlan(params)), toolName: name };
+      case 'marketing_strategy':
+        return { ok: true, ...(await marketingStrategy(params)), toolName: name };
+      case 'suggest_build':
+        return { ok: true, ...(await suggestBuild(params)), toolName: name };
+      case 'app_health': {
+        const report = await appHealth();
+        return { ok: true, summary: report.summary, checks: report.checks, failed: report.failed, toolName: name };
+      }
+      case 'pcpitstop_brief':
+        return { ok: true, ...(await pcpitstopBrief()), toolName: name };
+      case 'pcpitstop_apply':
+        return { ok: true, ...(await pcpitstopApply(params)), toolName: name };
+      case 'model_knowledge':
+        return { ok: true, ...(await modelKnowledge(params)), toolName: name };
+      case 'refresh_model_knowledge':
+        return { ok: true, ...(await refreshModelKnowledge(params)), toolName: name };
+      case 'web_research':
+        return { ok: true, ...(await researchTopic(params)), toolName: name };
+      case 'open_url':
+        return { ok: true, ...(await openUrl(params)), toolName: name };
+      case 'list_files':
+        return { ok: true, ...(await listFiles(params)), toolName: name };
+      case 'open_file':
+        return { ok: true, ...(await openFile(params)), toolName: name };
+      case 'view_knowledge':
+        return { ok: true, ...(await viewKnowledge(params)), toolName: name };
+      case 'list_agents':
+        return { ok: true, ...(await listGenieAgents(params.query)), toolName: name };
+      case 'create_agent':
+        return { ok: true, ...(await createGenieAgent(params)), toolName: name };
+      case 'read_agent':
+        return { ok: true, ...(await readGenieAgent(params)), toolName: name };
+      case 'update_agent':
+        return { ok: true, ...(await updateGenieAgent(params)), toolName: name };
+      case 'delete_agent':
+        return { ok: true, ...(await deleteGenieAgent(params)), toolName: name };
+      case 'run_agent':
+        return { ok: true, ...(await runGenieAgent(params)), toolName: name };
+      case 'proof_marketing':
+        return { ok: true, ...(await proofMarketingTool(params)), toolName: name };
+      case 'alter_model':
+        return { ok: true, ...(await alterModelTool(params)), toolName: name };
+      case 'workforce_status':
+        return { ok: true, ...(workforceSummaryTool(params)), toolName: name };
+      case 'set_goal':
+        return { ok: true, ...(await setGoalTool(params)), toolName: name };
+      case 'update_goal':
+        return { ok: true, ...(await updateGoalTool(params)), toolName: name };
+      case 'goal_review':
+        return { ok: true, ...(goalReviewTool(params)), toolName: name };
+      case 'org_status':
+        return { ok: true, ...(orgStatusTool(params)), toolName: name };
+      case 'create_department':
+        return { ok: true, ...(createDepartmentTool(params)), toolName: name };
+      case 'hire':
+        return { ok: true, ...(hireTool(params)), toolName: name };
+      case 'promote':
+        return { ok: true, ...(promoteTool(params)), toolName: name };
+      case 'delegate':
+        return { ok: true, ...(delegateTool(params)), toolName: name };
+      case 'complete_task':
+        return { ok: true, ...(completeTaskTool(params)), toolName: name };
+      case 'review_team':
+        return { ok: true, ...(reviewTeamTool(params)), toolName: name };
+      case 'probe_competitors':
+        return { ok: true, ...(await probeCompetitors(params)), toolName: name };
+      case 'market_research':
+        return { ok: true, ...(await marketResearch(params)), toolName: name };
+      case 'find_buyers_uk':
+        return { ok: true, ...(await findBuyersUK(params)), toolName: name };
+      case 'sales_channels':
+        return { ok: true, ...(await salesChannelsResearch(params)), toolName: name };
+      case 'oem_programmes':
+        return { ok: true, ...(await oemProgrammes(params)), toolName: name };
+      case 'media_url':
+        return { ok: true, ...(await mediaUrlTool(params)), toolName: name };
+      case 'sync_brand_brain':
+        return { ok: true, ...(await syncBrandBrain(params)), toolName: name };
+      case 'apply_scenario':
+        return { ok: true, ...(applyScenarioTool(params)), toolName: name };
+      case 'app_review':
+        return { ok: true, ...(await appReviewTool(params)), toolName: name };
+      default:
+        return { ok: false, toolName: name, error: `Unknown tool "${name}".` };
+    }
+  } catch (err) {
+    return { ok: false, toolName: name, error: err.message || String(err) };
+  }
+}
+
+export function genieSystemHeader() {
+  return `CAPABILITIES:\n${CAPABILITIES}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${toolHelp()}`;
+}

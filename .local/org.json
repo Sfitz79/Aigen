@@ -1,0 +1,428 @@
+{
+  "chain": {
+    "owner": {
+      "name": "Simon",
+      "level": "owner",
+      "note": "Owner — oversight, direction, feedback."
+    },
+    "genie": {
+      "name": "Marketing Genie",
+      "level": "genie",
+      "note": "CEO/COO/Operations Manager — runs the business, sets targets, delivers results, holds the whole team accountable."
+    }
+  },
+  "departments": [
+    {
+      "id": "dept-919c09c8",
+      "name": "Marketing",
+      "mandate": "Brand, campaigns, content, social media and adverts. Every piece on-brand, studio-grade, image/video-attached, CTA-forward.",
+      "note": "Existing agents: copywriter_social, persona_builder, platform_formatter, video_scriptwriter, pre_campaign_content_strategist, carousel_growth_engine.",
+      "headId": "mem-92c30c34",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.116Z",
+      "active": true
+    },
+    {
+      "id": "dept-3e6f1bd2",
+      "name": "Sales",
+      "mandate": "Leads, outreach, CRM, follow-ups, auto-send. Turn every buyer-intent lead into a pitched, priced, chased sale.",
+      "note": "Existing agents: facebook_group_lead_scout, reddit_community. Runs with leads-sweep, stage-leads, outreach-send, email-scan.",
+      "headId": "mem-8a6ae172",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.120Z",
+      "active": true
+    },
+    {
+      "id": "dept-4892acb5",
+      "name": "Finance",
+      "mandate": "Funding (grants / partners / investment for a sole trader), FREE client financing (PayPal Pay in 3, Klarna, Zettle), pricing & margins, costs.",
+      "note": "See docs/financing-plan.md. Free client financing is a priority.",
+      "headId": "mem-4c56ca55",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.125Z",
+      "active": true
+    },
+    {
+      "id": "dept-3e5d8aa1",
+      "name": "SEO / AEO",
+      "mandate": "pctechguyonline visibility across search engines AND AI crawlers/citation engines (Google, Bing, ChatGPT, Claude, Gemini, Perplexity).",
+      "note": "Existing agents: seo_specialist, aeo_foundations_architect, ai_citation_strategist, agentic_search_optimizer.",
+      "headId": "mem-02203307",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.130Z",
+      "active": true
+    },
+    {
+      "id": "dept-3434b0e7",
+      "name": "Research & Intelligence",
+      "mandate": "Market intel, competitor probes, component pricing, OEM/brand programmes, new channels and tools. Keep the business current.",
+      "note": "Existing tools: market_research, probe_competitors, sales_channels, oem_programmes, model_knowledge.",
+      "headId": "mem-f0a05488",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.134Z",
+      "active": true
+    },
+    {
+      "id": "dept-26d9b98f",
+      "name": "Development & Products",
+      "mandate": "Engineering + product lead for ALL products: AI Builder (pctechguy.app), Crimson OS, PCTG System Optimizer, PCPitstop, and aigen itself.",
+      "note": "Existing agents: laravel_senior_developer. Design/function/production lead is the Genie.",
+      "headId": "mem-b7068602",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.138Z",
+      "active": true
+    },
+    {
+      "id": "dept-6e8300a8",
+      "name": "Training & Onboarding",
+      "mandate": "Agent onboarding, training docs, playbooks, and capability improvement so every agent ships brand-grade work.",
+      "note": "",
+      "headId": "mem-724ea5f7",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.142Z",
+      "active": true
+    },
+    {
+      "id": "dept-a97b4cfd",
+      "name": "Knowledge & Brand Brain",
+      "mandate": "Brand Brain, brand kit, web intelligence, past marketing, manual brain. Keep every generator trained on the real brand.",
+      "note": "",
+      "headId": "mem-1050c9b8",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.147Z",
+      "active": true
+    },
+    {
+      "id": "dept-84a59ad2",
+      "name": "Support & Social Operations (SSO)",
+      "mandate": "Customer/support operations across social channels + sales support ops: replies, reviews, follow-ups, escalation, review capture (100% 5-star).",
+      "note": "Protect the 100% 5-star reputation. Every customer/partner output goes through Brand Brain QC.",
+      "headId": "mem-18fa75b2",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.151Z",
+      "active": true
+    }
+  ],
+  "members": [
+    {
+      "id": "mem-92c30c34",
+      "name": "Brand & Campaigns Director",
+      "level": "senior",
+      "deptId": "dept-919c09c8",
+      "role": "Marketing department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.118Z",
+      "updatedAt": "2026-09-14T13:44:57.118Z"
+    },
+    {
+      "id": "mem-8a6ae172",
+      "name": "Sales Director",
+      "level": "senior",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Sales department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.123Z",
+      "updatedAt": "2026-09-14T13:44:57.123Z"
+    },
+    {
+      "id": "mem-4c56ca55",
+      "name": "Finance Director",
+      "level": "senior",
+      "deptId": "dept-4892acb5",
+      "role": "Finance department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.127Z",
+      "updatedAt": "2026-09-14T13:44:57.127Z"
+    },
+    {
+      "id": "mem-02203307",
+      "name": "SEO Director",
+      "level": "senior",
+      "deptId": "dept-3e5d8aa1",
+      "role": "SEO / AEO department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.132Z",
+      "updatedAt": "2026-09-14T13:44:57.132Z"
+    },
+    {
+      "id": "mem-f0a05488",
+      "name": "Head of Research",
+      "level": "senior",
+      "deptId": "dept-3434b0e7",
+      "role": "Research & Intelligence department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.136Z",
+      "updatedAt": "2026-09-14T13:44:57.136Z"
+    },
+    {
+      "id": "mem-b7068602",
+      "name": "Head of Development",
+      "level": "senior",
+      "deptId": "dept-26d9b98f",
+      "role": "Development & Products department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 1,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.140Z",
+      "updatedAt": "2026-09-14T13:44:57.140Z"
+    },
+    {
+      "id": "mem-724ea5f7",
+      "name": "Training Lead",
+      "level": "senior",
+      "deptId": "dept-6e8300a8",
+      "role": "Training & Onboarding department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.144Z",
+      "updatedAt": "2026-09-14T13:44:57.144Z"
+    },
+    {
+      "id": "mem-1050c9b8",
+      "name": "Knowledge Lead",
+      "level": "senior",
+      "deptId": "dept-a97b4cfd",
+      "role": "Knowledge & Brand Brain department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.149Z",
+      "updatedAt": "2026-09-14T13:44:57.149Z"
+    },
+    {
+      "id": "mem-18fa75b2",
+      "name": "Support Ops Lead",
+      "level": "senior",
+      "deptId": "dept-84a59ad2",
+      "role": "Support & Social Operations (SSO) department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.153Z",
+      "updatedAt": "2026-09-14T13:44:57.153Z"
+    },
+    {
+      "id": "mem-ffc708ab",
+      "name": "Social Content Manager",
+      "level": "manager",
+      "deptId": "dept-919c09c8",
+      "role": "Manages social publishing across FB/IG/TikTok/X/LinkedIn",
+      "focus": "Facebook + Instagram posts",
+      "reportsTo": "mem-92c30c34",
+      "agentFile": "copywriter_social",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.155Z",
+      "updatedAt": "2026-09-14T13:44:57.155Z"
+    },
+    {
+      "id": "mem-0e38bbb5",
+      "name": "Advert Production Manager",
+      "level": "manager",
+      "deptId": "dept-919c09c8",
+      "role": "Runs the advert pipeline (script → video → voiceover → MP4)",
+      "focus": "photo-real adverts",
+      "reportsTo": "mem-92c30c34",
+      "agentFile": "video_scriptwriter",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.158Z",
+      "updatedAt": "2026-09-14T13:44:57.158Z"
+    },
+    {
+      "id": "mem-54ddff18",
+      "name": "Lead Scout",
+      "level": "worker",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Sweeps forums/groups/RSS for UK buyer-intent leads",
+      "focus": "lead discovery",
+      "reportsTo": "mem-8a6ae172",
+      "agentFile": "facebook_group_lead_scout",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.161Z",
+      "updatedAt": "2026-09-14T13:44:57.161Z"
+    },
+    {
+      "id": "mem-62ae841d",
+      "name": "Outreach Executor",
+      "level": "worker",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Stages + sends tailored outreach pitches",
+      "focus": "outreach & follow-ups",
+      "reportsTo": "mem-8a6ae172",
+      "agentFile": "reddit_community",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.163Z",
+      "updatedAt": "2026-09-14T13:44:57.163Z"
+    },
+    {
+      "id": "mem-2e6b1d9b",
+      "name": "Capital Sourcing Analyst",
+      "level": "manager",
+      "deptId": "dept-4892acb5",
+      "role": "Researches grants/partners/investment for the sole trader",
+      "focus": "capital generation",
+      "reportsTo": "mem-4c56ca55",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.165Z",
+      "updatedAt": "2026-09-14T13:44:57.165Z"
+    },
+    {
+      "id": "mem-bbb29d35",
+      "name": "Client Finance Analyst",
+      "level": "manager",
+      "deptId": "dept-4892acb5",
+      "role": "Free client financing options (PayPal Pay in 3, Klarna, Zettle)",
+      "focus": "free client financing",
+      "reportsTo": "mem-4c56ca55",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.168Z",
+      "updatedAt": "2026-09-14T13:44:57.168Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-bccca8cb",
+      "title": "QA-check the new company org + standup endpoints: verify /api/org returns the seeded 9-department / 15-member org, and /api/org?standup=1 returns a truthful per-department standup with the active QA goal surfaced under Development & Products.",
+      "deptId": "dept-26d9b98f",
+      "assigneeId": "mem-b7068602",
+      "assigneeName": "Head of Development",
+      "assignedBy": "owner",
+      "assignedAt": "2026-09-14T14:40:51.131Z",
+      "priority": "high",
+      "status": "done",
+      "goalId": "goal-d232b093",
+      "notes": "",
+      "result": "PASSED 2026-09-14: /api/org => 9 departments (Marketing, Sales, Finance, SEO/AEO, Research & Intelligence, Development & Products, Training & Onboarding, Knowledge & Brand Brain, SSO), 15 members (9 senior / 4 manager / 2 worker), byLevel verified. /api/org?standup=1 => standup wrote 9 dept blocks each with head + team + jobs; Development & Products block surfaced Goal: [high] Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality - 0/0 - active (by End of next month). dept-standup job registered in workforce (12 jobs total). All node --check + WebStorm lint clean (0 real errors).",
+      "completedAt": "2026-09-14T14:40:51.159Z",
+      "updatedAt": "2026-09-14T14:40:51.159Z"
+    }
+  ],
+  "reviews": [],
+  "updatedAt": "2026-09-14T14:40:51.159Z"
+}

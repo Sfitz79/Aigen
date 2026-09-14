@@ -1,0 +1,44 @@
+{
+  "topic": "RTX 5060 Ti gaming PC deal",
+  "platforms": [
+    "x",
+    "linkedin"
+  ],
+  "dryRun": true,
+  "results": [
+    {
+      "platform": "x",
+      "ok": true,
+      "dryRun": true,
+      "content": {
+        "title": "",
+        "caption": "🚨 RTX 5060 Ti gaming PC deal alert! Unmissable performance at a killer price. #BuildYourLegend",
+        "hashtags": [
+          "gamingPC",
+          "RTX5060Ti",
+          "PCBuilds"
+        ],
+        "subreddit": "",
+        "flair": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "ok": true,
+      "dryRun": true,
+      "content": {
+        "title": "RTX 5060 Ti Gaming PC Deal - A Must-Have for Gamers",
+        "caption": "Hey LinkedIn community, I've got a fantastic deal to share with you all. We've got the RTX 5060 Ti gaming PC set up for a steal at the moment. This build is perfect for anyone looking to get into the latest gaming trends without breaking the bank. The RTX 5060 Ti offers amazing performance, making it ideal for those who want to enjoy the latest titles at high settings. Plus, with its energy-efficient design, you'll be saving on your electricity bill too. If you're in the market for a new gaming PC and want to get ahead of the curve, this is definitely the build for you. #GamingPC #RTX5060Ti #CustomPC #GamingDeals",
+        "hashtags": [
+          "GamingPC",
+          "RTX5060Ti",
+          "CustomPC",
+          "GamingDeals",
+          "PCBuilds"
+        ],
+        "subreddit": "",
+        "flair": ""
+      }
+    }
+  ]
+}

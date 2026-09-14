@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "updatedAt": "2026-09-13T19:02:48.676Z",
+  "verticals": {
+    "retail": {
+      "id": "retail",
+      "name": "Retail",
+      "description": "Custom gaming & productivity PCs, components, build-to-order, parts sales",
+      "assets": {
+        "logos": [
+          {
+            "id": "bk-logos-1789326164241-hjdm",
+            "kind": "logos",
+            "name": "Trustpilot 5-Star Badge",
+            "text": "",
+            "note": "Trustpilot rating logo - official 5-star reputation badge. Use in adverts, social proof blocks, landing pages and email signatures to reinforce the 100% 5-star rating.",
+            "url": "/uploads/brandkit/retail/logos/1789326164240-Trustpilot_5-Star_Badge.png",
+            "mimeType": "image/png",
+            "size": 4840,
+            "addedAt": "2026-09-13T19:02:44.241Z"
+          }
+        ],
+        "images": [],
+        "taglines": [
+          {
+            "id": "bk-taglines-1788912240405-1",
+            "kind": "taglines",
+            "name": "Built for nights like this",
+            "text": "Built for nights like this",
+            "note": "Main retail tagline - gaming PCs for the moments that matter",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-2",
+            "kind": "taglines",
+            "name": "Your build. Your way.",
+            "text": "Your build. Your way.",
+            "note": "Build-to-order positioning",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-3",
+            "kind": "taglines",
+            "name": "Serious PCs for serious gamers",
+            "text": "Serious PCs for serious gamers",
+            "note": "Gaming vertical tagline",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "hashtags": [
+          {
+            "id": "bk-hashtags-1788912240405-4",
+            "kind": "hashtags",
+            "name": "#PCTechGuy",
+            "text": "#PCTechGuy",
+            "note": "Primary brand hashtag",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-5",
+            "kind": "hashtags",
+            "name": "#GamingPC",
+            "text": "#GamingPC",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-6",
+            "kind": "hashtags",
+            "name": "#CustomPC",
+            "text": "#CustomPC",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-7",
+            "kind": "hashtags",
+            "name": "#PCMR",
+            "text": "#PCMR",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-8",
+            "kind": "hashtags",
+            "name": "#UKGaming",
+            "text": "#UKGaming",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-9",
+            "kind": "hashtags",
+            "name": "#PCGaming",
+            "text": "#PCGaming",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "styles": [
+          {
+            "id": "bk-styles-1788912240405-a",
+            "kind": "styles",
+            "name": "Gaming-first retail style",
+            "text": "Bold, gaming-first retail energy: purple/black/red palette, bold Montserrat headlines, real build photos (just-built and photographed - real cases, real components, real cable routing), clean overlays, honest spec-first copy in UK English with GBP prices. No fictional/futuristic cases - ever.",
+            "note": "Retail advert/social style per the photo-realism mandate",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "overlays": [
+          {
+            "id": "bk-overlays-1789326149199-myyi",
+            "kind": "overlays",
+            "name": "PCTG Glow Logo",
+            "text": "",
+            "note": "OFFICIAL PCTG glow logo - use as overlay on ALL produced media (adverts, social, posts, carousels, videos, stories).",
+            "url": "/uploads/brandkit/retail/overlays/1789326149197-PCTG_Glow_Logo.png",
+            "mimeType": "image/png",
+            "size": 503670,
+            "addedAt": "2026-09-13T19:02:29.199Z"
+          },
+          {
+            "id": "bk-overlays-1789326168676-kyw4",
+            "kind": "overlays",
+            "name": "PCTG Info Banner CTA",
+            "text": "",
+            "note": "INFO BANNER with contact details, URLs and social links - use as the call-to-action strip / contact block at the bottom of adverts (3125x625 wide banner).",
+            "url": "/uploads/brandkit/retail/overlays/1789326168675-PCTG_Info_Banner_CTA.jpg",
+            "mimeType": "image/jpeg",
+            "size": 361599,
+            "addedAt": "2026-09-13T19:02:48.676Z"
+          }
+        ],
+        "scenarios": []
+      }
+    },
+    "services": {
+      "id": "services",
+      "name": "Services",
+      "description": "Consultations, repairs, upgrades, health checks, system repurposing",
+      "assets": {
+        "logos": [
+          {
+            "id": "bk-logos-1788893753979-bybv",
+            "kind": "logos",
+            "name": "Designer (5)",
+            "text": "",
+            "note": "",
+            "url": "/uploads/brandkit/services/logos/1788893753977-Designer__5_.png",
+            "mimeType": "image/png",
+            "size": 1357770,
+            "addedAt": "2026-09-08T18:55:53.979Z"
+          }
+        ],
+        "images": [],
+        "taglines": [
+          {
+            "id": "bk-taglines-1788912240405-b",
+            "kind": "taglines",
+            "name": "Friendly local PC help",
+            "text": "Friendly local PC help",
+            "note": "Local service positioning",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-c",
+            "kind": "taglines",
+            "name": "Repairs, upgrades and tune-ups done properly",
+            "text": "Repairs, upgrades and tune-ups done properly",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-d",
+            "kind": "taglines",
+            "name": "One honest tech for every PC problem",
+            "text": "One honest tech for every PC problem",
+            "note": "Trust-first angle",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "hashtags": [
+          {
+            "id": "bk-hashtags-1788912240405-e",
+            "kind": "hashtags",
+            "name": "#PCTechGuy",
+            "text": "#PCTechGuy",
+            "note": "Primary brand hashtag",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-f",
+            "kind": "hashtags",
+            "name": "#PCRepair",
+            "text": "#PCRepair",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-g",
+            "kind": "hashtags",
+            "name": "#ComputerRepairs",
+            "text": "#ComputerRepairs",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-h",
+            "kind": "hashtags",
+            "name": "#LocalPCRepair",
+            "text": "#LocalPCRepair",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-i",
+            "kind": "hashtags",
+            "name": "#UKTech",
+            "text": "#UKTech",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-j",
+            "kind": "hashtags",
+            "name": "#BristolTech",
+            "text": "#BristolTech",
+            "note": "Local reach (Bristol/South West)",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "styles": [
+          {
+            "id": "bk-styles-1788912240405-k",
+            "kind": "styles",
+            "name": "Friendly local-service style",
+            "text": "Friendly, trustworthy local-service look: real photos of real repairs/builds, approachable honest tone in UK English, clear price-led CTAs, repair-shop sincerity. No corporate gloss, no stock-photo perfection.",
+            "note": "Services advert/social style (Pit-Stop Service Card etc)",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "overlays": [
+          {
+            "id": "bk-overlays-1789326153831-1i26",
+            "kind": "overlays",
+            "name": "PCTG Glow Logo",
+            "text": "",
+            "note": "OFFICIAL PCTG glow logo - use as overlay on ALL produced media (adverts, social, posts, carousels, videos, stories).",
+            "url": "/uploads/brandkit/services/overlays/1789326153829-PCTG_Glow_Logo.png",
+            "mimeType": "image/png",
+            "size": 503670,
+            "addedAt": "2026-09-13T19:02:33.831Z"
+          }
+        ],
+        "scenarios": []
+      }
+    },
+    "b2b": {
+      "id": "b2b",
+      "name": "B2B",
+      "description": "CrimsonCore OS, trade & business clients, bulk / office systems",
+      "assets": {
+        "logos": [
+          {
+            "id": "bk-logos-1788893599276-bmzn",
+            "kind": "logos",
+            "name": "Copilot 20260716 010518",
+            "text": "",
+            "note": "",
+            "url": "/uploads/brandkit/b2b/logos/1788893599274-Copilot_20260716_010518.png",
+            "mimeType": "image/png",
+            "size": 1495880,
+            "addedAt": "2026-09-08T18:53:19.276Z"
+          }
+        ],
+        "images": [
+          {
+            "id": "bk-images-1788893612637-2oxi",
+            "kind": "images",
+            "name": "Copilot 20260806 195117",
+            "text": "",
+            "note": "",
+            "url": "/uploads/brandkit/b2b/images/1788893612636-Copilot_20260806_195117.png",
+            "mimeType": "image/png",
+            "size": 239604,
+            "addedAt": "2026-09-08T18:53:32.637Z"
+          }
+        ],
+        "taglines": [
+          {
+            "id": "bk-taglines-1788912240405-l",
+            "kind": "taglines",
+            "name": "Run your client PCs like a pro",
+            "text": "Run your client PCs like a pro",
+            "note": "Crimson OS IT-provider positioning",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-m",
+            "kind": "taglines",
+            "name": "Fleet control. White-label. One platform.",
+            "text": "Fleet control. White-label. One platform.",
+            "note": "Crimson OS feature-led tagline",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-taglines-1788912240405-n",
+            "kind": "taglines",
+            "name": "Unified intelligence. Total control.",
+            "text": "Unified intelligence. Total control.",
+            "note": "Crimson OS premium tagline",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "hashtags": [
+          {
+            "id": "bk-hashtags-1788893639981-m70e",
+            "kind": "hashtags",
+            "name": "#PCTG Business",
+            "text": "#PCTG Business",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-08T18:53:59.981Z"
+          },
+          {
+            "id": "bk-hashtags-1788893658777-dg8k",
+            "kind": "hashtags",
+            "name": "#PcTechGuyOnline",
+            "text": "#PcTechGuyOnline",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-08T18:54:18.777Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-o",
+            "kind": "hashtags",
+            "name": "#ITProviders",
+            "text": "#ITProviders",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-p",
+            "kind": "hashtags",
+            "name": "#MSP",
+            "text": "#MSP",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-q",
+            "kind": "hashtags",
+            "name": "#SMB",
+            "text": "#SMB",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-r",
+            "kind": "hashtags",
+            "name": "#UKBusiness",
+            "text": "#UKBusiness",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-s",
+            "kind": "hashtags",
+            "name": "#FleetManagement",
+            "text": "#FleetManagement",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-t",
+            "kind": "hashtags",
+            "name": "#WhiteLabel",
+            "text": "#WhiteLabel",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          },
+          {
+            "id": "bk-hashtags-1788912240405-u",
+            "kind": "hashtags",
+            "name": "#CrimsonCoreOS",
+            "text": "#CrimsonCoreOS",
+            "note": "",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "styles": [
+          {
+            "id": "bk-styles-1788912240405-v",
+            "kind": "styles",
+            "name": "B2B professional style",
+            "text": "Clean dark-navy + crimson accents, sharp professional UI screenshots, mock dashboards, \"results numbers\" cards (devices managed, tickets resolved, MRR tracked). Montserrat/Inter. No gamer RGB.",
+            "note": "Crimson OS B2B advert/social style",
+            "url": "",
+            "mimeType": "",
+            "size": 0,
+            "addedAt": "2026-09-09T00:04:00.405Z"
+          }
+        ],
+        "overlays": [
+          {
+            "id": "bk-overlays-1789326158439-s7m8",
+            "kind": "overlays",
+            "name": "PCTG Glow Logo",
+            "text": "",
+            "note": "OFFICIAL PCTG glow logo - use as overlay on ALL produced media (adverts, social, posts, carousels, videos, stories).",
+            "url": "/uploads/brandkit/b2b/overlays/1789326158438-PCTG_Glow_Logo.png",
+            "mimeType": "image/png",
+            "size": 503670,
+            "addedAt": "2026-09-13T19:02:38.439Z"
+          }
+        ],
+        "scenarios": []
+      }
+    }
+  }
+}

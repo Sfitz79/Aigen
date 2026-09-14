@@ -1,0 +1,590 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { Loader2, RefreshCw } from 'lucide-react';
+import { useStudio } from '../StudioContext';
+
+const PLATFORM_BRANDS = {
+  facebook: { label: 'Facebook', color: '#1877f2' },
+  instagram: { label: 'Instagram', color: '#e1306c' },
+  x: { label: 'X', color: '#14171a' },
+  linkedin: { label: 'LinkedIn', color: '#0a66c2' },
+  reddit: { label: 'Reddit', color: '#ff4500' },
+  tiktok: { label: 'TikTok', color: '#00f2ea' },
+  youtube: { label: 'YouTube', color: '#ff0000' },
+};
+
+function MiniSparkline({ data = [], color = '#ffffff' }) {
+  const points = (data || []).length > 0 ? data : [10, 14, 22, 30, 18, 26, 34];
+  const max = Math.max(...points, 1);
+  const min = Math.min(...points);
+  const range = max - min || 1;
+  const step = 80 / Math.max(points.length - 1, 1);
+  const path = points.map((v, i) => {
+    const x = i * step;
+    const y = 30 - ((v - min) / range) * 26;
+    return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+
+  return (
+    <svg width="80" height="34" viewBox="0 0 80 34" fill="none" className="mt-2">
+      <path d={path} stroke={color} strokeWidth="2" fill="none" opacity="0.9" />
+      <path d={`${path} L 80 34 L 0 34 Z`} fill={color} opacity="0.15" />
+    </svg>
+  );
+}
+
+function DonutChart({ data }) {
+  const items = (data || []).filter((d) => Number(d.value) > 0);
+  if (items.length === 0) {
+    return (
+      <div className="flex items-center justify-center text-xs text-[#838383]" style={{ width: 160, height: 160 }}>
+        No data
+      </div>
+    );
+  }
+  const total = items.reduce((sum, d) => sum + Number(d.value || 0), 0);
+  let cumulative = 0;
+  const radius = 60;
+  const strokeWidth = 20;
+  const circumference = 2 * Math.PI * radius;
+
+  return (
+    <svg width="160" height="160" viewBox="0 0 160 160">
+      {items.map((item, i) => {
+        const value = Number(item.value || 0);
+        const dashArray = (value / total) * circumference;
+        const dashOffset = -((cumulative / total) * circumference);
+        cumulative += value;
+        return (
+          <circle
+            key={i}
+            cx="80"
+            cy="80"
+            r={radius}
+            fill="none"
+            stroke={item.color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={`${dashArray} ${circumference - dashArray}`}
+            strokeDashoffset={dashOffset}
+            transform="rotate(-90 80 80)"
+          />
+        );
+      })}
+      <text x="80" y="75" textAnchor="middle" className="text-[22px] font-semibold" fill="#1c1c1c">{total}</text>
+      <text x="80" y="95" textAnchor="middle" className="text-[11px]" fill="#838383">views</text>
+    </svg>
+  );
+}
+
+function RevenueChart({ data }) {
+  const { labels, series, max } = data;
+  const chartWidth = 680;
+  const chartHeight = 200;
+  const padding = { top: 20, right: 20, bottom: 30, left: 40 };
+  const innerWidth = chartWidth - padding.left - padding.right;
+  const innerHeight = chartHeight - padding.top - padding.bottom;
+
+  const toPath = (values) => {
+    return values.map((v, i) => {
+      const x = padding.left + (i / Math.max(values.length - 1, 1)) * innerWidth;
+      const y = padding.top + innerHeight - (v / max) * innerHeight;
+      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+    }).join(' ');
+  };
+
+  const toArea = (values) => {
+    const path = toPath(values);
+    const lastX = padding.left + innerWidth;
+    const firstX = padding.left;
+    const bottom = padding.top + innerHeight;
+    return `${path} L ${lastX} ${bottom} L ${firstX} ${bottom} Z`;
+  };
+
+  const highest = max > 0 ? Math.ceil(max / 5) * 5 : 5;
+  const ticks = [0, 20, 40, 60, 80];
+  const tickLabel = (tick) => (highest * tick) / 80;
+
+  return (
+    <svg width="100%" viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="overflow-visible">
+      {ticks.map((tick) => {
+        const y = padding.top + innerHeight - (tick / 80) * innerHeight;
+        return (
+          <g key={tick}>
+            <line x1={padding.left} y1={y} x2={chartWidth - padding.right} y2={y} stroke="#d2d2d2" strokeWidth="1" strokeDasharray="4 4" />
+            <text x={padding.left - 8} y={y + 4} textAnchor="end" className="text-[10px]" fill="#7d8796">{Math.round(tickLabel(tick))}</text>
+          </g>
+        );
+      })}
+      {labels.map((label, i) => {
+        const x = padding.left + (i / Math.max(labels.length - 1, 1)) * innerWidth;
+        return (
+          <text key={i} x={x} y={chartHeight - 5} textAnchor="middle" className="text-[10px]" fill="#7d8796">{label}</text>
+        );
+      })}
+      {series.map((s, si) => (
+        <g key={si}>
+          <path d={toArea(s.values)} fill={s.color} opacity="0.12" />
+          <path d={toPath(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round" />
+          {s.values.map((v, i) => {
+            const x = padding.left + (i / Math.max(s.values.length - 1, 1)) * innerWidth;
+            const y = padding.top + innerHeight - (v / max) * innerHeight;
+            return <circle key={`${si}-${i}`} cx={x} cy={y} r="4" fill={s.color} stroke="#ffffff" strokeWidth="2" />;
+          })}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function BarChart({ data }) {
+  const { labels, values } = data;
+  const max = Math.max(...(values || []), 1);
+  const chartHeight = 160;
+
+  return (
+    <div className="flex items-end gap-2" style={{ height: chartHeight }}>
+      {values.map((v, i) => (
+        <div key={i} className="flex flex-col items-center gap-1">
+          <div
+            className="w-[11px] rounded-t-lg"
+            style={{
+              height: `${(v / max) * (chartHeight - 24)}px`,
+              background: 'rgba(221, 97, 143, 0.18)',
+            }}
+          />
+          <span className="text-[10px] text-[#949494] truncate max-w-[70px]">{labels[i]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const CHANNEL_COLORS = ['#f5789c', '#9086fa', '#e8ba4f', '#37c39e', '#6c60f3', '#ee658e', '#a075eb', '#2abc9c'];
+
+function normalizeDateLabel(raw) {
+  if (!raw) return '';
+  return String(raw).slice(5);
+}
+
+export default function VividDashboard() {
+  const { hub, loadHub } = useStudio();
+  const [social, setSocial] = useState({ status: 'idle', data: null, error: '' });
+
+  const busy = hub.status === 'running';
+  const d = hub.data;
+
+  const loadSocial = useCallback(async (live) => {
+    setSocial((s) => ({ ...s, status: 'running', error: '' }));
+    try {
+      const r = live ? await fetch('/api/dashboard/social?live=1') : await fetch('/api/dashboard/social');
+      const j = await r.json();
+      setSocial((s) => ({ ...s, status: 'done', data: j, error: j.error || '' }));
+    } catch (err) { setSocial((s) => ({ ...s, status: 'error', error: String(err?.message || err) })); }
+  }, []);
+
+  useEffect(() => { loadSocial(false); }, [loadSocial]);
+
+  const refreshAll = () => { loadHub(); loadSocial(true); };
+
+  const gscTotals = d?.gsc || null;
+  const ga4Totals = d?.ga4 || null;
+  const gscDates = d?.gscDates || [];
+  const gscPages = d?.gscPages || [];
+  const ga4Channels = d?.ga4Channels || [];
+  const ga4Sources = d?.sources || [];
+
+  const socialConnect = d?.social || null;
+  const platformStats = socialConnect?.platformStats || [];
+  const socialGa4Sources = socialConnect?.ga4Sources?.length ? socialConnect.ga4Sources : ga4Sources;
+  const socialGa4Channels = socialConnect?.ga4Channels?.length ? socialConnect.ga4Channels : ga4Channels;
+
+  const liveSummary = social.data?.live?.summary || null;
+  const livePlatforms = liveSummary?.platforms || [];
+
+  const totalFollowers = liveSummary?.totalFollowers ?? 0;
+  const totalSocialViews = liveSummary?.totalViews ?? 0;
+  const totalReactions = platformStats.reduce((a, p) => a + (p.reactions || 0), 0);
+  const totalPublished = platformStats.reduce((a, p) => a + (p.posts || 0), 0);
+
+  const impressionsSeries = gscDates.map((p) => Number(p.impressions || 0));
+  const clicksSeries = gscDates.map((p) => Number(p.clicks || 0));
+  const labels = gscDates.map((p) => {
+    const dt = new Date(p.date);
+    return Number.isNaN(dt.getTime()) ? normalizeDateLabel(p.date) : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  });
+
+  const maxRevenue = Math.max(5, ...impressionsSeries, ...clicksSeries) * 1.15;
+
+  const statCards = [
+    { label: 'Clicks (GSC)', value: gscTotals ? gscTotals.clicks?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #ee658e, #ffa6b5)', data: clicksSeries },
+    { label: 'Impressions', value: gscTotals ? gscTotals.impressions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
+    { label: 'Views (GA4)', value: ga4Totals ? ga4Totals.views?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #a2f8b1, #2abc9c)', data: [] },
+    { label: 'Sessions (GA4)', value: ga4Totals ? ga4Totals.sessions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #e7b84c, #fce086)', data: [] },
+    { label: 'Social followers', value: totalFollowers ? totalFollowers.toLocaleString() : '—', trend: 'all connected platforms', gradient: 'linear-gradient(135deg, #6c60f3, #9086fa)', data: [] },
+    { label: 'Reactions (posts)', value: totalReactions ? totalReactions.toLocaleString() : '—', trend: `${totalPublished} published`, gradient: 'linear-gradient(135deg, #37c39e, #a2f8b1)', data: [] },
+  ];
+
+  const revenueData = {
+    labels,
+    max: maxRevenue,
+    series: [
+      { name: 'Impressions', color: '#6c60f3', values: impressionsSeries },
+      { name: 'Clicks', color: '#37c39e', values: clicksSeries },
+    ],
+  };
+
+  const acquisitionData = socialGa4Channels.map((c, i) => ({
+    label: c.key,
+    value: c.views || 0,
+    color: CHANNEL_COLORS[i % CHANNEL_COLORS.length],
+  }));
+
+  const sourceLabels = socialGa4Sources.slice(0, 8).map((s) => s.key.split(' / ')[0]);
+  const sourceValues = socialGa4Sources.slice(0, 8).map((s) => Number(s.sessions || 0));
+  const customerMax = Math.max(...sourceValues, 1);
+  const topPages = gscPages.slice(0, 5).map((p) => ({
+    name: p.key ? p.key.replace(/^https?:\/\//, '').replace(/\/$/, '') : '—',
+    date: p.position != null ? `pos ${p.position.toFixed(1)}` : '—',
+    price: String(p.impressions ?? 0),
+    quantity: p.clicks ?? 0,
+    code: p.ctr != null ? `${(p.ctr * 100).toFixed(1)}%` : '—',
+  }));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-[#838383]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
+        <button
+          onClick={refreshAll}
+          disabled={busy || social.status === 'running'}
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md text-[var(--pctg-text)] border border-slate-300 hover:bg-slate-100 disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${busy || social.status === 'running' ? 'animate-spin' : ''}`} />
+          {busy || social.status === 'running' ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </div>
+
+      {social.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{social.error}</div>}
+
+      {hub.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{hub.error}</div>}
+      {busy && <div className="flex items-center gap-3 text-sm text-[#838383]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Loading your dashboard…</div>}
+
+      {!d && !busy && (
+        <div className="vivid-card p-6 text-sm text-[#838383]">No analytics data yet. Open SEO &amp; Analytics and connect Google to populate this dashboard.</div>
+      )}
+
+      {d && (
+        <>
+          {/* Stat Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
+            {statCards.map((card) => (
+              <div
+                key={card.label}
+                className="vivid-stat-card"
+                style={{ background: card.gradient }}
+              >
+                <div>
+                  <div className="vivid-stat-label">{card.label}</div>
+                  <div className="vivid-stat-value">{card.value}</div>
+                </div>
+                <div>
+                  <MiniSparkline data={card.data} />
+                  <div className="vivid-stat-trend">{card.trend}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Charts Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1.35fr_0.65fr] gap-5">
+            {/* Impressions / Clicks Chart */}
+            <div className="vivid-card">
+              <div className="vivid-card-header">
+                <div>
+                  <h3 className="text-lg font-medium text-[var(--pctg-text)]">Search performance</h3>
+                  <div className="flex items-center gap-4 mt-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#6c60f3]"></span>
+                      <span className="text-xs text-[#838383]">Impressions</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#37c39e]"></span>
+                      <span className="text-xs text-[#838383]">Clicks</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-[var(--pctg-text)]">
+                    {gscTotals ? gscTotals.impressions?.toLocaleString() : '—'}
+                  </div>
+                  <div className="text-xs text-[#838383]">impressions</div>
+                </div>
+              </div>
+              <div className="vivid-card-body">
+                <RevenueChart data={revenueData} />
+              </div>
+            </div>
+
+            {/* Acquisition Chart */}
+            <div className="vivid-card">
+              <div className="vivid-card-header">
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">Acquisition by channel</h3>
+              </div>
+              <div className="vivid-card-body flex flex-col items-center">
+                <DonutChart data={acquisitionData} />
+                <div className="w-full mt-4 space-y-3">
+                  {acquisitionData.length > 0 ? acquisitionData.map((item) => (
+                    <div key={item.label} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ background: item.color }}></span>
+                        <span className="text-xs text-[#838383]">{item.label}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-medium text-[var(--pctg-text)]">{item.value}</span>
+                        <span className="text-[10px] text-[#838383]">{totalPct(item.value, acquisitionData)}%</span>
+                      </div>
+                    </div>
+                  )) : (
+                    <p className="text-xs text-[#838383]">No acquisition data yet.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1.35fr_0.65fr] gap-5">
+            {/* Top Pages Table */}
+            <div className="vivid-card">
+              <div className="vivid-card-header">
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">Top Pages</h3>
+                <span className="text-xs text-[#838383] font-medium">GSC</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="vivid-table">
+                  <thead>
+                    <tr>
+                      <th>Page</th>
+                      <th>Avg position</th>
+                      <th>Impressions</th>
+                      <th>Clicks</th>
+                      <th>CTR</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topPages.length > 0 ? topPages.map((page, i) => (
+                      <tr key={i}>
+                        <td>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-[#f5f5f5] flex items-center justify-center text-[10px] text-[#838383]">
+                              {String(i + 1).padStart(2, '0')}
+                            </div>
+                            <span className="font-medium truncate max-w-[240px]" title={page.name}>{page.name}</span>
+                          </div>
+                        </td>
+                        <td className="text-[#838383]">{page.date}</td>
+                        <td className="font-medium">{page.price}</td>
+                        <td>{page.quantity}</td>
+                        <td className="text-[#838383]">{page.code}</td>
+                      </tr>
+                    )) : (
+                      <tr><td colSpan="5" className="text-center text-xs text-[#838383] py-4">No page data yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Traffic Sources Bar Chart */}
+            <div className="vivid-card">
+              <div className="vivid-card-header">
+                <div>
+                  <h3 className="text-lg font-medium text-[var(--pctg-text)]">Traffic sources (origins)</h3>
+                  <div className="text-xs text-[#838383] mt-0.5">{ga4Totals ? `${ga4Totals.sessions?.toLocaleString()} sessions` : '—'}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-[var(--pctg-text)]">{socialGa4Sources.length}</div>
+                  <div className="text-xs text-[#838383]">sources</div>
+                </div>
+              </div>
+              <div className="vivid-card-body">
+                {sourceValues.some((v) => v > 0) ? (
+                  <div className="space-y-3">
+                    <BarChart data={{ labels: sourceLabels, values: sourceValues, max: customerMax }} />
+                    <div className="space-y-1.5">
+                      {socialGa4Sources.slice(0, 8).map((s) => (
+                        <div key={s.key} className="flex items-center gap-2 text-xs">
+                          <span className="text-[#838383] w-40 truncate" title={s.key}>{s.key.split(' / ')[0]}</span>
+                          <div className="flex-1 bg-slate-200 rounded h-2 overflow-hidden">
+                            <div className="bg-[#6c60f3] h-2" style={{ width: `${(s.sessions / (socialGa4Sources[0]?.sessions || 1)) * 100}%` }} />
+                          </div>
+                          <span className="text-[#333] font-mono">{s.sessions}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#838383]">No traffic source data yet.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* All Connected Assets — Social Platforms */}
+          <div className="vivid-card">
+            <div className="vivid-card-header">
+              <div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">All connected social assets</h3>
+                <div className="text-xs text-[#838383] mt-0.5">Followers, views and engagement across every connected platform.</div>
+              </div>
+              {social.data?.fetchedAt && (
+                <div className="text-right">
+                  <div className="text-[11px] text-[#838383]">updated {new Date(social.data.fetchedAt).toLocaleString()}</div>
+                </div>
+              )}
+            </div>
+            <div className="vivid-card-body space-y-4">
+              {livePlatforms.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {livePlatforms.map((p) => renderAssetCard(p))}
+                  </div>
+                  {totalFollowers + totalSocialViews > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+                      <div>
+                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Total followers</div>
+                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalFollowers.toLocaleString()}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Total lifetime views</div>
+                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalSocialViews.toLocaleString()}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Connected platforms</div>
+                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{livePlatforms.length}</div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : social.status === 'running' ? (
+                <div className="flex items-center gap-3 text-sm text-[#838383]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Fetching live platform metrics…</div>
+              ) : (
+                <p className="text-xs text-[#838383]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings → Social to see their metrics here.</p>
+              )}
+
+              {platformStats.length > 0 && (
+                <div className="pt-3 border-t border-slate-200">
+                  <div className="text-[11px] text-[#838383] uppercase tracking-wider mb-2">Published posts — reactions &amp; reach (Facebook insights)</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {platformStats.map((stat) => {
+                      const brand = PLATFORM_BRANDS[stat.platform] || { label: stat.label, color: CHANNEL_COLORS[0] };
+                      return (
+                        <div key={stat.platform} className="rounded-lg border border-slate-200 p-3 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }}></span>
+                            <span className="text-xs font-medium text-[var(--pctg-text)]">{brand.label}</span>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-semibold text-[var(--pctg-text)]">{stat.posts} posts</div>
+                            <div className="text-[11px] text-[#838383]">{stat.reactions} reactions · {stat.reach} reach</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {totalPublished > 0 && <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+                      <span className="text-xs font-medium text-[var(--pctg-text)]">All platforms</span>
+                      <div className="text-right">
+                        <div className="text-sm font-semibold text-[var(--pctg-text)]">{totalPublished} posts</div>
+                        <div className="text-[11px] text-[#838383]">{totalReactions} reactions</div>
+                      </div>
+                    </div>}
+                  </div>
+                </div>
+              )}
+
+              {socialGa4Sources.length > 0 && (
+                <div className="pt-3 border-t border-slate-200">
+                  <div className="text-[11px] text-[#838383] uppercase tracking-wider mb-2">Where every visit originates</div>
+                  <div className="space-y-1.5">
+                    {socialGa4Sources.slice(0, 8).map((s) => {
+                      const [src, med] = s.key.split(' / ');
+                      const isDirect = /direct/i.test(s.key);
+                      const isSocial = /social/i.test(med || '');
+                      const isReferral = /referral/i.test(med || '');
+                      return (
+                        <div key={s.key} className="flex items-center gap-2 text-xs">
+                          <span className="w-40 truncate text-[#333]" title={s.key}>{src}</span>
+                          {isDirect && <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-[#838383]">direct</span>}
+                          {isSocial && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#6c60f3]/10 text-[#6c60f3]">social</span>}
+                          {isReferral && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#37c39e]/10 text-[#0a8f6e]">3rd-party link</span>}
+                          <div className="flex-1 bg-slate-200 rounded h-2 overflow-hidden">
+                            <div className="bg-[#f5789c] h-2" style={{ width: `${(s.sessions || s.views || 0) / (socialGa4Sources[0]?.sessions || socialGa4Sources[0]?.views || 1) * 100}%` }} />
+                          </div>
+                          <span className="font-mono text-[#333]">{s.sessions ?? s.views}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function renderAssetCard(p) {
+  const brand = PLATFORM_BRANDS[p.platform] || { label: p.label || p.platform, color: CHANNEL_COLORS[0] };
+  const metrics = p.platform === 'facebook' ? p.page
+    : p.platform === 'instagram' ? p.account
+    : p.platform === 'x' ? p.account
+    : p.platform === 'youtube' ? p.channel
+    : p.platform === 'tiktok' ? p.account
+    : null;
+
+  let first = null;
+  let second = null;
+  let name = '';
+  if (p.platform === 'facebook') { name = p.page?.name || brand.label; first = ['Followers', p.page?.followers]; second = ['Views (30d)', p.page?.totalViews]; }
+  else if (p.platform === 'instagram') { name = p.account?.username || brand.label; first = ['Followers', p.account?.followers]; second = ['Media', p.account?.mediaCount]; }
+  else if (p.platform === 'x') { name = p.account?.username || brand.label; first = ['Followers', p.account?.followers]; second = ['Tweets', p.account?.tweets]; }
+  else if (p.platform === 'youtube') { name = p.channel?.title || brand.label; first = ['Subscribers', p.channel?.subscribers]; second = ['Views', p.channel?.views]; }
+  else if (p.platform === 'tiktok') { name = p.account?.displayName || brand.label; first = ['Followers', p.account?.followers]; second = ['Likes', p.account?.likes]; }
+  else if (p.platform === 'linkedin') { name = p.profile?.name || brand.label; first = ['Name', p.profile?.name]; second = null; }
+
+  return (
+    <div key={p.platform} className="rounded-lg border border-slate-200 p-4">
+      <div className="flex items-center gap-2">
+        <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }}></span>
+        <span className="text-sm font-medium text-[var(--pctg-text)]">{brand.label}</span>
+      </div>
+      <div className="text-[13px] text-[#333] truncate mt-1" title={name || undefined}>{name || '—'}</div>
+      <div className="flex gap-6 mt-3">
+        {first && first[1] != null && (
+          <div>
+            <div className="text-[10px] text-[#838383] uppercase tracking-wider">{first[0]}</div>
+            <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(first[1]).toLocaleString()}</div>
+          </div>
+        )}
+        {second && second[1] != null && (
+          <div>
+            <div className="text-[10px] text-[#838383] uppercase tracking-wider">{second[0]}</div>
+            <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(second[1]).toLocaleString()}</div>
+          </div>
+        )}
+        {!(first && first[1] != null) && !(second && second[1] != null) && (
+          <div className="text-xs text-[#838383]">Connected — metrics pending permissions.</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function totalPct(value, list) {
+  const total = list.reduce((s, x) => s + Number(x.value || 0), 0);
+  if (!total) return 0;
+  return Math.round((Number(value) / total) * 100);
+}

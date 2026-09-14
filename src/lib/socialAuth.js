@@ -1,0 +1,878 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CONFIG, applyRuntimeSettings } from './config';
+
+const FB_GRAPH = 'https://graph.facebook.com/v21.0';
+const TOKEN_FILE = path.join(process.cwd(), '.local', 'social-tokens.json');
+
+const FB_REFRESH_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+const FB_SCOPES = 'pages_show_list,pages_read_engagement,pages_manage_posts,read_insights,pages_messaging,instagram_basic,instagram_content_publish,public_profile,email';
+const X_SCOPES = 'tweet.read tweet.write users.read offline.access';
+const LI_SCOPES = 'openid profile email w_member_social';
+const TIKTOK_SCOPES = 'user.info.basic,video.upload,video.publish';
+const TIKTOK_API = 'https://open.tiktokapis.com/v2';
+const THREADS_HOST = 'https://graph.threads.net';
+const THREADS_GRAPH = `${THREADS_HOST}/v1.0`;
+const THREADS_SCOPES = 'threads_basic,threads_content_publish';
+const REDDIT_API = 'https://oauth.reddit.com';
+const REDDIT_SCOPES = 'identity,submit,read,history';
+
+const fetchTimeout = (url, opts = {}) =>
+  fetch(url, { ...opts, signal: AbortSignal.timeout(30000) });
+
+function base64url(buf) {
+  return Buffer.from(buf).toString('base64').replace(/=+$/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+function randState() {
+  return base64url(crypto.randomBytes(16));
+}
+
+function pkce() {
+  const verifier = base64url(crypto.randomBytes(32));
+  const challenge = base64url(crypto.createHash('sha256').update(verifier).digest());
+  return { verifier, challenge };
+}
+
+function readStore() {
+  try {
+    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function writeStore(store) {
+  fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
+  fs.writeFileSync(TOKEN_FILE, JSON.stringify(store, null, 2), 'utf8');
+}
+
+async function fbToken(params) {
+  const res = await fetchTimeout(
+    `${FB_GRAPH}/oauth/access_token?${new URLSearchParams({ client_id: CONFIG.facebookAppId, client_secret: CONFIG.facebookAppSecret, ...params })}`
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data?.error?.message || `Facebook auth failed (HTTP ${res.status}).`);
+  return data;
+}
+
+async function fbGraph(pathOrQuery, token) {
+  const res = await fetchTimeout(`${FB_GRAPH}/${pathOrQuery}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data?.error?.message || `Facebook API failed (HTTP ${res.status}).`);
+  return data;
+}
+
+/**
+ * Build the Facebook OAuth redirect URI for the host the user is actually on
+ * (localhost or the ngrok/public URL). Facebook only accepts https redirect
+ * URIs, so localhost access falls back to the public base URL (ngrok), which
+ * serves the studio over TLS. Every URI sent here must be whitelisted in the
+ * Facebook app console (Facebook Login → Settings → Valid OAuth Redirect URIs).
+ */
+export function facebookRedirectUri(requestHost) {
+  const host = String(requestHost || '').trim();
+  if (host && !host.startsWith('0.0.0.0')) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    if (!local) return `https://${host}/api/social/auth/facebook/callback`;
+  }
+  const base = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
+  if (base) return `${base}/api/social/auth/facebook/callback`;
+  return CONFIG.facebookRedirectUri;
+}
+
+export function facebookConsentUrl(opts = {}) {
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'facebook', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, fbState: state, loginRequests });
+  const params = new URLSearchParams({
+    client_id: CONFIG.facebookAppId,
+    redirect_uri: opts.redirectUri || CONFIG.facebookRedirectUri,
+    state,
+    scope: FB_SCOPES,
+  });
+  return `https://www.facebook.com/v21.0/dialog/oauth?${params}`;
+}
+
+export async function facebookExchange(code, opts = {}) {
+  const redirectUri = opts.redirectUri || CONFIG.facebookRedirectUri;
+  const short = await fbToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri });
+  const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token });
+  const userToken = long.access_token;
+
+  const accounts = await fbGraph(`me/accounts?fields=id,name,access_token,instagram_business_account&limit=50`, userToken);
+  const page = (accounts.data || [])[0] || {};
+  const ig = page.instagram_business_account?.id || '';
+
+  let userId = '';
+  let email = '';
+  let name = '';
+  try {
+    const me = await fbGraph('me?fields=id,name,email', userToken);
+    userId = me.id || '';
+    email = me.email || '';
+    name = me.name || '';
+  } catch {}
+
+  const expiresAtSec = Math.floor(Date.now() / 1000) + (long.expires_in || 60 * 24 * 60 * 60);
+  applyRuntimeSettings({
+    fbUserToken: userToken,
+    fbUserTokenExpiresAt: String(expiresAtSec),
+    fbLastRefreshAt: '',
+    fbPageToken: page.access_token || '',
+    fbPageId: page.id || '',
+    fbPageName: page.name || '',
+    instagramAccountId: ig,
+    instagramToken: page.access_token || '',
+  });
+
+  writeStore({
+    ...readStore(),
+    facebook: {
+      userToken,
+      pageId: page.id || '',
+      pageName: page.name || '',
+      pageToken: page.access_token || '',
+      igAccountId: ig,
+      userId,
+      email,
+      name,
+      connectedAt: Date.now(),
+    },
+    fbState: null,
+  });
+
+  return { userId, email, name };
+}
+
+export function xConsentUrl(opts = {}) {
+  const { verifier, challenge } = pkce();
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'x', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, xPkce: verifier, xState: state, loginRequests });
+  const params = new URLSearchParams({
+    response_type: 'code',
+    client_id: CONFIG.xClientId,
+    redirect_uri: CONFIG.xRedirectUri,
+    scope: X_SCOPES,
+    state,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+  });
+  return `https://twitter.com/i/oauth2/authorize?${params}`;
+}
+
+export async function xExchange(code) {
+  const store = readStore();
+  const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: CONFIG.xRedirectUri,
+      client_id: CONFIG.xClientId,
+      code_verifier: store.xPkce || '',
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data?.error_description || data?.error || `X auth failed (HTTP ${res.status}).`);
+  }
+
+  let userId = '';
+  let username = '';
+  try {
+    const me = await fetchTimeout('https://api.x.com/2/users/me', {
+      headers: { Authorization: `Bearer ${data.access_token}` },
+    });
+    const meData = await me.json().catch(() => ({}));
+    username = meData?.data?.username || '';
+    userId = meData?.data?.id || '';
+  } catch {}
+
+  writeStore({
+    ...store,
+    x: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+      expiresAt: Date.now() + (data.expires_in || 7200) * 1000,
+      userId,
+      username,
+      connectedAt: Date.now(),
+    },
+    xPkce: null,
+    xState: null,
+  });
+
+  return { userId, username };
+}
+
+async function xAccessToken() {
+  const store = readStore();
+  const x = store.x;
+  if (!x) return '';
+  if (x.accessToken && Date.now() < (x.expiresAt || 0)) return x.accessToken;
+  if (!x.refreshToken) return '';
+  const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: x.refreshToken,
+      client_id: CONFIG.xClientId,
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) throw new Error(data?.error_description || data?.error || 'X token refresh failed.');
+  writeStore({ ...store, x: { ...x, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 7200) * 1000 } });
+  return data.access_token;
+}
+
+export function linkedinConsentUrl(opts = {}) {
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'linkedin', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, liState: state, loginRequests });
+  const params = new URLSearchParams({
+    response_type: 'code',
+    client_id: CONFIG.linkedinClientId,
+    redirect_uri: CONFIG.linkedinRedirectUri,
+    scope: LI_SCOPES,
+    state,
+  });
+  return `https://www.linkedin.com/oauth/v2/authorization?${params}`;
+}
+
+export async function linkedinExchange(code) {
+  const res = await fetchTimeout('https://www.linkedin.com/oauth/v2/accessToken', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: CONFIG.linkedinRedirectUri,
+      client_id: CONFIG.linkedinClientId,
+      client_secret: CONFIG.linkedinClientSecret,
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data?.error_description || data?.error || `LinkedIn auth failed (HTTP ${res.status}).`);
+  }
+
+  let author = '';
+  let name = '';
+  let email = '';
+  let sub = '';
+  try {
+    const user = await fetchTimeout('https://api.linkedin.com/v2/userinfo', {
+      headers: { Authorization: `Bearer ${data.access_token}` },
+    });
+    const userData = await user.json().catch(() => ({}));
+    if (userData.sub) author = `urn:li:person:${userData.sub}`;
+    sub = userData.sub || '';
+    name = userData.name || userData.preferred_username || '';
+    email = userData.email || '';
+  } catch {}
+
+  writeStore({
+    ...readStore(),
+    linkedin: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+      expiresAt: Date.now() + (data.expires_in || 2592000) * 1000,
+      author,
+      name,
+      email,
+      sub,
+      connectedAt: Date.now(),
+    },
+    liState: null,
+  });
+
+  return { userId: sub, email, name };
+}
+
+export function tiktokConsentUrl(opts = {}) {
+  const state = randState();
+  const { verifier, challenge } = pkce();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'tiktok', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, ttState: state, ttPkce: verifier, loginRequests });
+  const params = new URLSearchParams({
+    client_key: CONFIG.tiktokClientKey,
+    response_type: 'code',
+    scope: TIKTOK_SCOPES,
+    redirect_uri: CONFIG.tiktokRedirectUri,
+    state,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+  });
+  // TikTok requires the scope value comma-separated and NOT URL-encoded
+  // (URLSearchParams turns "," into %2C, which TikTok's auth page rejects
+  // with "We couldn't log in ... correct the following and try again: scope").
+  return `https://www.tiktok.com/v2/auth/authorize/?${params.toString().replace(/%2C/g, ',')}`;
+}
+
+export async function tiktokExchange(code) {
+  const store = readStore();
+  const res = await fetchTimeout(`${TIKTOK_API}/oauth/token/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_key: CONFIG.tiktokClientKey,
+      client_secret: CONFIG.tiktokClientSecret,
+      code,
+      grant_type: 'authorization_code',
+      redirect_uri: CONFIG.tiktokRedirectUri,
+      code_verifier: store.ttPkce || '',
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  const errCode = data?.error || data?.code;
+  const errMsg = data?.error_description || data?.message || `TikTok auth failed (HTTP ${res.status}).`;
+  if (!res.ok || !data.access_token) throw new Error(errCode ? `${errMsg} (${errCode})` : errMsg);
+
+  let userId = '';
+  let displayName = '';
+  try {
+    const info = await fetchTimeout(`${TIKTOK_API}/user/info/?fields=open_id,display_name`, {
+      headers: { Authorization: `Bearer ${data.access_token}` },
+    });
+    const infoData = await info.json().catch(() => ({}));
+    const u = infoData?.data?.user;
+    userId = u?.open_id || '';
+    displayName = u?.display_name || '';
+  } catch {}
+
+  writeStore({
+    ...readStore(),
+    tiktok: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+      expiresAt: Date.now() + (data.expires_in || 86400) * 1000,
+      openId: userId,
+      displayName,
+      connectedAt: Date.now(),
+    },
+    ttState: null,
+    ttPkce: null,
+  });
+
+  return { userId, displayName };
+}
+
+function resolveThreadsCredentials() {
+  // Threads is a product of the SAME Meta app that powers Facebook + Instagram.
+  // If dedicated THREADS_APP_ID/THREADS_APP_SECRET aren't set, fall back to the
+  // Facebook (Meta) app credentials so one app config drives all three channels
+  // and no separate Threads credential pair is required.
+  return {
+    appId: CONFIG.threadsAppId || CONFIG.facebookAppId,
+    appSecret: CONFIG.threadsAppSecret || CONFIG.facebookAppSecret,
+  };
+}
+
+export function threadsRedirectUri(requestHost) {
+  // Mirror of facebookRedirectUri: Threads only accepts https redirect URIs, so
+  // localhost/shared-host access falls back to the public (ngrok) base URL.
+  const host = String(requestHost || '').trim();
+  if (host && !host.startsWith('0.0.0.0')) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    if (!local) return `https://${host}/api/social/auth/threads/callback`;
+  }
+  const base = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
+  if (base) return `${base}/api/social/auth/threads/callback`;
+  return CONFIG.threadsRedirectUri;
+}
+
+export function threadsConsentUrl(opts = {}) {
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'threads', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, thState: state, loginRequests });
+  const { appId } = resolveThreadsCredentials();
+  const params = new URLSearchParams({
+    client_id: appId,
+    redirect_uri: opts.redirectUri || CONFIG.threadsRedirectUri,
+    scope: THREADS_SCOPES,
+    response_type: 'code',
+    state,
+  });
+  return `https://www.threads.net/oauth/authorize?${params}`;
+}
+
+export async function threadsExchange(code, opts = {}) {
+  const { appId, appSecret } = resolveThreadsCredentials();
+  const redirectUri = opts.redirectUri || CONFIG.threadsRedirectUri;
+  const res = await fetchTimeout(`${THREADS_HOST}/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: appId,
+      client_secret: appSecret,
+      grant_type: 'authorization_code',
+      redirect_uri: redirectUri,
+      code,
+    }).toString(),
+  });
+  const d1 = await res.json().catch(() => ({}));
+  if (!res.ok || !d1.access_token) {
+    throw new Error(d1?.error?.message || d1?.error_description || `Threads auth failed (HTTP ${res.status}).`);
+  }
+
+  // Short-lived OAuth token → 60-day long-lived token
+  let long = d1.access_token;
+  let expiresIn = (d1.expires_in || 0) * 1000;
+  try {
+    const res2 = await fetchTimeout(`${THREADS_HOST}/access_token?${new URLSearchParams({
+      grant_type: 'th_exchange_token',
+      client_secret: appSecret,
+      access_token: d1.access_token,
+    })}`);
+    const d2 = await res2.json().catch(() => ({}));
+    if (d2.access_token) {
+      long = d2.access_token;
+      expiresIn = (d2.expires_in || 60 * 24 * 3600) * 1000;
+    }
+  } catch {}
+
+  let userId = d1.user_id || '';
+  let username = '';
+  try {
+    const me = await fetchTimeout(`${THREADS_GRAPH}/me?fields=id,username`, {
+      headers: { Authorization: `Bearer ${long}` },
+    });
+    const md = await me.json().catch(() => ({}));
+    userId = md.id || userId;
+    username = md.username || '';
+  } catch {}
+
+  writeStore({
+    ...readStore(),
+    threads: {
+      accessToken: long,
+      expiresAt: Date.now() + (expiresIn || 60 * 24 * 3600 * 1000),
+      userId,
+      username,
+      connectedAt: Date.now(),
+    },
+    thState: null,
+  });
+
+  return { userId, username };
+}
+
+async function threadsAccessToken() {
+  const s = readStore();
+  const th = s.threads;
+  if (!th?.accessToken) return { token: '', from: 'none' };
+  if (Date.now() < (th.expiresAt || 0) - 24 * 3600 * 1000) return { token: th.accessToken, from: 'store' };
+  try {
+    const res = await fetchTimeout(
+      `${THREADS_HOST}/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(th.accessToken)}`
+    );
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.access_token) throw new Error(d?.error?.message || 'Threads token refresh failed.');
+    writeStore({ ...readStore(), threads: { ...th, accessToken: d.access_token, expiresAt: Date.now() + (d.expires_in || 60 * 24 * 3600) * 1000 } });
+    return { token: d.access_token, from: 'refresh' };
+  } catch {
+    return { token: th.accessToken, from: 'expired' };
+  }
+}
+
+async function tiktokAccessToken() {
+  const s = readStore();
+  const tt = s.tiktok;
+  if (!tt) return { token: '', from: 'none' };
+  if (tt.accessToken && Date.now() < (tt.expiresAt || 0)) return { token: tt.accessToken, from: 'store' };
+  if (!tt.refreshToken) return { token: '', from: 'none' };
+  const res = await fetchTimeout(`${TIKTOK_API}/oauth/token/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_key: CONFIG.tiktokClientKey,
+      client_secret: CONFIG.tiktokClientSecret,
+      grant_type: 'refresh_token',
+      refresh_token: tt.refreshToken,
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) throw new Error(data?.message || data?.error_description || 'TikTok token refresh failed.');
+  writeStore({ ...readStore(), tiktok: { ...tt, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 86400) * 1000 } });
+  return { token: data.access_token, from: 'refresh' };
+}
+
+export function redditRedirectUri(requestHost) {
+  // Reddit accepts plain http localhost in dev but needs the public https URI
+  // for ngrok/production so the callback matches what the consent URL sent.
+  const host = String(requestHost || '').trim();
+  if (host && !host.startsWith('0.0.0.0')) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    if (!local) return `https://${host}/api/social/auth/reddit/callback`;
+  }
+  const base = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
+  if (base) return `${base}/api/social/auth/reddit/callback`;
+  return CONFIG.redditRedirectUri;
+}
+
+export function redditConsentUrl(opts = {}) {
+  if (!CONFIG.redditClientId) throw new Error('Reddit app credentials not configured — add a web-app type at reddit.com/prefs/apps.');
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'reddit', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, redditState: state, loginRequests });
+  const params = new URLSearchParams({
+    client_id: CONFIG.redditClientId,
+    response_type: 'code',
+    state,
+    redirect_uri: opts.redirectUri || CONFIG.redditRedirectUri,
+    duration: 'permanent',
+    scope: REDDIT_SCOPES,
+  });
+  return `https://www.reddit.com/api/v1/authorize?${params}`;
+}
+
+export async function redditExchange(code, opts = {}) {
+  if (!CONFIG.redditClientId || !CONFIG.redditClientSecret) throw new Error('Reddit app credentials not configured.');
+  const redirectUri = opts.redirectUri || CONFIG.redditRedirectUri;
+  const auth = Buffer.from(`${CONFIG.redditClientId}:${CONFIG.redditClientSecret}`).toString('base64');
+  const res = await fetchTimeout('https://www.reddit.com/api/v1/access_token', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0',
+    },
+    body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data?.error || data?.message || `Reddit auth failed (HTTP ${res.status}).`);
+  }
+  let username = '';
+  try {
+    const me = await fetchTimeout(`${REDDIT_API}/api/v1/me`, {
+      headers: { Authorization: `Bearer ${data.access_token}`, 'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0' },
+    });
+    const md = await me.json().catch(() => ({}));
+    username = md.name || '';
+  } catch {}
+
+  writeStore({
+    ...readStore(),
+    reddit: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+      expiresAt: Date.now() + (data.expires_in || 3600) * 1000,
+      username,
+      connectedAt: Date.now(),
+    },
+    redditState: null,
+  });
+
+  return { userId: username, username };
+}
+
+async function redditAccessToken() {
+  const s = readStore();
+  const rd = s.reddit;
+  if (!rd?.refreshToken) return { token: '', username: '' };
+  if (rd.accessToken && Date.now() < (rd.expiresAt || 0) - 60_000) {
+    return { token: rd.accessToken, username: rd.username || CONFIG.redditUsername || '' };
+  }
+  const auth = Buffer.from(`${CONFIG.redditClientId}:${CONFIG.redditClientSecret}`).toString('base64');
+  try {
+    const res = await fetchTimeout('https://www.reddit.com/api/v1/access_token', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0',
+      },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: rd.refreshToken }).toString(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) throw new Error(data?.error || 'Reddit token refresh failed.');
+    writeStore({ ...readStore(), reddit: { ...rd, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
+    return { token: data.access_token, username: rd.username || CONFIG.redditUsername || '' };
+  } catch {
+    return { token: '', username: rd.username || CONFIG.redditUsername || '' };
+  }
+}
+
+export function disconnectSocial(provider) {
+  const store = readStore();
+  delete store[provider];
+  writeStore(store);
+}
+
+function parseExpiry(v) {
+  const n = parseInt(String(v ?? ''), 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+let refreshPromise = null;
+
+async function doRefreshFacebook() {
+  const now = Date.now();
+  const nowSec = Math.floor(now / 1000);
+  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) {
+    return { refreshed: false, reason: 'not-configured' };
+  }
+  const userToken = CONFIG.fbUserToken;
+  if (!userToken) return { refreshed: false, reason: 'no-user-token' };
+
+  const expiresAtSec = parseExpiry(CONFIG.fbUserTokenExpiresAt);
+  const lastRefreshSec = parseExpiry(CONFIG.fbLastRefreshAt);
+
+  if (expiresAtSec && expiresAtSec * 1000 <= now) {
+    console.warn('[socialAuth] Facebook user token has expired; auto-refresh is not possible. Reconnect Facebook in Settings → Social.');
+    return { refreshed: false, reason: 'expired' };
+  }
+  if (expiresAtSec && expiresAtSec * 1000 - now > FB_REFRESH_GRACE_MS) {
+    return { refreshed: false, reason: 'fresh' };
+  }
+  if (lastRefreshSec && now - lastRefreshSec * 1000 < FB_REFRESH_MIN_INTERVAL_MS) {
+    return { refreshed: false, reason: 'rate-limited' };
+  }
+
+  let long;
+  try {
+    long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: userToken });
+  } catch (err) {
+    console.warn('[socialAuth] Facebook token refresh unavailable; publishing continues with stored page token:', err?.message);
+    return { refreshed: false, reason: 'exchange-failed' };
+  }
+  const newToken = long.access_token;
+  if (!newToken) return { refreshed: false, reason: 'exchange-empty' };
+  const newExpiresAtSec = nowSec + (long.expires_in || 60 * 24 * 60 * 60);
+
+  let pageToken = CONFIG.fbPageToken;
+  let pageId = CONFIG.fbPageId;
+  let pageName = CONFIG.fbPageName;
+  let igAccountId = CONFIG.instagramAccountId;
+  try {
+    const accounts = await fbGraph('me/accounts?fields=id,name,access_token,instagram_business_account&limit=50', newToken);
+    const page = (accounts.data || []).find((p) => p.id === pageId) || (accounts.data || [])[0] || {};
+    if (page.access_token) {
+      pageToken = page.access_token;
+      pageId = page.id || pageId;
+      pageName = page.name || pageName;
+      igAccountId = page.instagram_business_account?.id || igAccountId;
+    }
+  } catch (err) {
+    console.warn('[socialAuth] Facebook page token refresh failed:', err?.message);
+  }
+
+  applyRuntimeSettings({
+    fbUserToken: newToken,
+    fbUserTokenExpiresAt: String(newExpiresAtSec),
+    fbLastRefreshAt: String(nowSec),
+    fbPageToken: pageToken,
+    fbPageId: pageId,
+    fbPageName: pageName,
+    instagramAccountId: igAccountId,
+    instagramToken: pageToken || CONFIG.instagramToken,
+  });
+
+  const store = readStore();
+  writeStore({
+    ...store,
+    facebook: {
+      ...(store.facebook || {}),
+      userToken: newToken,
+      pageToken: pageToken || store.facebook?.pageToken || '',
+      pageId: pageId || store.facebook?.pageId || '',
+      pageName: pageName || store.facebook?.pageName || '',
+      igAccountId: igAccountId || store.facebook?.igAccountId || '',
+      refreshedAt: nowSec,
+    },
+  });
+
+  console.log('[socialAuth] Facebook tokens auto-refreshed.');
+  return { refreshed: true, expiresAt: newExpiresAtSec * 1000 };
+}
+
+export function maybeRefreshFacebook() {
+  if (!refreshPromise) {
+    refreshPromise = doRefreshFacebook().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+}
+
+export function socialLoginPolicy() {
+  const emails = String(CONFIG.socialLoginEmails || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const ids = String(CONFIG.socialLoginUserIds || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return { emails, ids, enabled: emails.length > 0 || ids.length > 0 };
+}
+
+export function isSocialLoginAllowed(provider, identity = {}) {
+  const { emails, ids, enabled } = socialLoginPolicy();
+  if (!enabled) return false;
+  const candidates = [];
+  if (identity.email) candidates.push(String(identity.email).trim().toLowerCase());
+  if (identity.userId) candidates.push(`${provider}:${identity.userId}`.toLowerCase());
+  if (identity.username) candidates.push(`${provider}:${identity.username}`.toLowerCase());
+  return candidates.some((c) => emails.includes(c) || ids.some((id) => id.toLowerCase() === c));
+}
+
+export function consumeLoginRequest(state) {
+  if (!state) return null;
+  const store = readStore();
+  const reqs = store.loginRequests || {};
+  const req = reqs[state];
+  if (!req) return null;
+  const next = { ...store, loginRequests: { ...reqs } };
+  delete next.loginRequests[state];
+  writeStore(next);
+  return req;
+}
+
+export function socialAuthStatus() {
+  const s = readStore();
+  const fbToken = CONFIG.fbUserToken || CONFIG.fbPageToken || s.facebook?.userToken || s.facebook?.pageToken || '';
+  return {
+    appConfigured: {
+      facebook: Boolean(CONFIG.facebookAppId && CONFIG.facebookAppSecret),
+      x: Boolean(CONFIG.xClientId && CONFIG.xClientSecret),
+      linkedin: Boolean(CONFIG.linkedinClientId && CONFIG.linkedinClientSecret),
+      whatsapp: Boolean(CONFIG.facebookAppId && CONFIG.facebookAppSecret) || Boolean(CONFIG.waToken),
+      tiktok: Boolean(CONFIG.tiktokClientKey && CONFIG.tiktokClientSecret),
+      threads: Boolean(resolveThreadsCredentials().appId && resolveThreadsCredentials().appSecret),
+      reddit: Boolean(CONFIG.redditClientId && CONFIG.redditClientSecret),
+    },
+    redirectUris: {
+      facebook: CONFIG.facebookRedirectUri,
+      x: CONFIG.xRedirectUri,
+      linkedin: CONFIG.linkedinRedirectUri,
+      tiktok: CONFIG.tiktokRedirectUri,
+      threads: threadsRedirectUri(),
+      reddit: CONFIG.redditRedirectUri,
+    },
+    connected: {
+      facebook: Boolean(s.facebook?.userToken || CONFIG.fbUserToken),
+      x: Boolean(s.x?.refreshToken || s.x?.accessToken || CONFIG.xToken),
+      linkedin: Boolean(s.linkedin?.accessToken || CONFIG.linkedinToken),
+      messenger: Boolean(CONFIG.fbPageToken || s.facebook?.pageToken),
+      whatsapp: Boolean(fbToken && CONFIG.waPhoneNumberId),
+      reddit: Boolean(s.reddit?.refreshToken || (CONFIG.redditClientId && CONFIG.redditClientSecret && CONFIG.redditUsername)),
+      tiktok: Boolean(CONFIG.tiktokAccessToken || s.tiktok?.accessToken),
+      threads: Boolean(CONFIG.threadsAccessToken || s.threads?.accessToken),
+    },
+    accounts: {
+      facebook: { pageId: s.facebook?.pageId || CONFIG.fbPageId || '', pageName: s.facebook?.pageName || CONFIG.fbPageName || '', connectedAt: s.facebook?.connectedAt || 0 },
+      instagram: { accountId: s.facebook?.igAccountId || CONFIG.instagramAccountId || '' },
+      messenger: { pageId: s.facebook?.pageId || CONFIG.fbPageId || '' },
+      whatsapp: { phoneNumberId: CONFIG.waPhoneNumberId || '', businessAccountId: CONFIG.waBusinessAccountId || '' },
+      x: { username: s.x?.username || CONFIG.xUsername || '' },
+      linkedin: { name: s.linkedin?.name || '', author: s.linkedin?.author || '' },
+      youtube: { channelId: CONFIG.youtubeChannelId || '' },
+      reddit: { username: s.reddit?.username || CONFIG.redditUsername || '' },
+      tiktok: { connected: Boolean(CONFIG.tiktokAccessToken || s.tiktok?.accessToken), displayName: s.tiktok?.displayName || '' },
+      threads: { connected: Boolean(CONFIG.threadsAccessToken || s.threads?.accessToken), username: s.threads?.username || '', displayName: s.threads?.username ? '@' + s.threads.username : '' },
+    },
+  };
+}
+
+export async function getSocialToken(kind) {
+  const s = readStore();
+  if (kind === 'facebook' || kind === 'instagram') {
+    await maybeRefreshFacebook();
+  }
+  if (kind === 'facebook') {
+    if (CONFIG.fbPageToken) return { token: CONFIG.fbPageToken, userToken: CONFIG.fbUserToken, pageId: CONFIG.fbPageId };
+    if (s.facebook?.pageToken) return { token: s.facebook.pageToken, userToken: s.facebook.userToken, pageId: s.facebook.pageId };
+    return { token: '', userToken: '', pageId: '' };
+  }
+  if (kind === 'instagram') {
+    if (CONFIG.instagramToken) return { token: CONFIG.instagramToken, accountId: CONFIG.instagramAccountId };
+    if (s.facebook?.igAccountId) return { token: s.facebook.pageToken || s.facebook.userToken, accountId: s.facebook.igAccountId };
+    return { token: '', accountId: '' };
+  }
+  if (kind === 'messenger') {
+    if (CONFIG.fbPageToken) return { token: CONFIG.fbPageToken, pageId: CONFIG.fbPageId };
+    if (s.facebook?.pageToken) return { token: s.facebook.pageToken, pageId: s.facebook.pageId };
+    return { token: '', pageId: '' };
+  }
+  if (kind === 'whatsapp') {
+    const token = CONFIG.waToken || CONFIG.fbUserToken || CONFIG.fbPageToken || s.facebook?.userToken || s.facebook?.pageToken || '';
+    return { token, phoneNumberId: CONFIG.waPhoneNumberId, businessAccountId: CONFIG.waBusinessAccountId };
+  }
+  if (kind === 'x') {
+    if (CONFIG.xToken) return { token: CONFIG.xToken };
+    const token = await xAccessToken();
+    return { token };
+  }
+  if (kind === 'linkedin') {
+    if (CONFIG.linkedinToken) return { token: CONFIG.linkedinToken, author: CONFIG.linkedinAuthor };
+    return { token: s.linkedin?.accessToken || '', author: s.linkedin?.author || '' };
+  }
+  if (kind === 'reddit') {
+    // Prefer OAuth 2.0 refresh-token flow (proper web-app connection).
+    if (s.reddit?.refreshToken) {
+      return redditAccessToken();
+    }
+    // Legacy fallback: password grant from .env REDDIT_USERNAME/REDDIT_PASSWORD.
+    if (CONFIG.redditClientId && CONFIG.redditClientSecret && CONFIG.redditUsername && CONFIG.redditPassword) {
+      const cached = s.reddit;
+      if (cached?.accessToken && cached?.expiresAt && Date.now() < cached.expiresAt) {
+        return { token: cached.accessToken, username: CONFIG.redditUsername };
+      }
+      const { fetchWithRetry } = await import('./utils');
+      const auth = Buffer.from(`${CONFIG.redditClientId}:${CONFIG.redditClientSecret}`).toString('base64');
+      const res = await fetchWithRetry('https://www.reddit.com/api/v1/access_token', {
+        method: 'POST',
+        headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': CONFIG.redditUserAgent },
+        body: new URLSearchParams({ grant_type: 'password', username: CONFIG.redditUsername, password: CONFIG.redditPassword }).toString(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.access_token) {
+        const store = readStore();
+        writeStore({ ...store, reddit: { accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
+        return { token: data.access_token, username: CONFIG.redditUsername };
+      }
+    }
+    return { token: '', username: CONFIG.redditUsername || '' };
+  }
+  if (kind === 'tiktok') {
+    if (CONFIG.tiktokAccessToken) return { token: CONFIG.tiktokAccessToken };
+    const tt = s.tiktok;
+    if (tt?.accessToken && Date.now() < (tt.expiresAt || 0)) return { token: tt.accessToken };
+    if (tt?.refreshToken) return tiktokAccessToken();
+    return { token: '' };
+  }
+  if (kind === 'threads') {
+    if (CONFIG.threadsAccessToken) return { token: CONFIG.threadsAccessToken };
+    return threadsAccessToken();
+  }
+  return { token: '' };
+}

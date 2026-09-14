@@ -1,0 +1,41 @@
+{
+  "lastCampaignAt": "2026-09-14T17:59:20.430Z",
+  "lastTopic": "Buyers are currently looking for: 116° - Realme 14 Pro Dimensity 7300 Energy Chipset 50MP OIS Camera 6000mAh 256GB £153.80 For White Sold By Realme UK Store; 142° - Vanakan - PC (Digital).",
+  "campaigns": 10,
+  "lastCampaign": {
+    "at": "2026-09-14T17:59:20.430Z",
+    "topic": "Buyers are currently looking for: 116° - Realme 14 Pro Dimensity 7300 Energy Chipset 50MP OIS Camera 6000mAh 256GB £153.80 For White Sold By Realme UK Store; 142° - Vanakan - PC (Digital).",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledCount": 1,
+    "scheduledIds": [
+      "sched-1789408558340-0"
+    ],
+    "published": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: REJECTED by the Genie final check (75/100). Required: Replace placeholder URL with actual hosted video; Provide a high-quality image that matches brand style; Revise caption to be more engaging and aligned with brand voice"
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: REJECTED by the Genie final check (75/100). Required: Replace placeholder URL with actual hosted video; Provide a high-quality image that matches brand style; Revise caption to be more engaging and aligned with brand voice"
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: REJECTED by the Genie final check (75/100). Required: Replace placeholder URL with actual hosted video; Provide a high-quality image that matches brand style; Revise caption to be more engaging and aligned with brand voice"
+      }
+    ],
+    "batchErrors": [
+      "image: Posts failed brand proofing twice (78 then 75/100) and were not scheduled. Revise the topic or brand knowledge before retrying."
+    ]
+  },
+  "lastRunAt": "2026-09-14T17:43:40.963Z",
+  "lastPublishAt": "2026-09-13T17:53:27.653Z",
+  "publishes": 8
+}

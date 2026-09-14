@@ -1,0 +1,43 @@
+[
+  {
+    "id": "lf-1786294947041",
+    "name": "HotUKDeals",
+    "url": "https://www.hotukdeals.com/rss/hot",
+    "keywords": [
+      "gaming pc",
+      "gpu",
+      "graphics card",
+      "desktop",
+      "tower",
+      "custom pc",
+      "prebuilt",
+      "budget pc"
+    ]
+  },
+  {
+    "id": "lf-1786294947059",
+    "name": "Reddit r/buildapcsalesuk",
+    "url": "https://www.reddit.com/r/buildapcsalesuk/.rss",
+    "keywords": [
+      "gaming pc",
+      "gpu",
+      "prebuilt",
+      "desktop",
+      "tower",
+      "rtx"
+    ]
+  },
+  {
+    "id": "lf-1786294947070",
+    "name": "Reddit r/buildapc",
+    "url": "https://www.reddit.com/r/buildapc/.rss",
+    "keywords": [
+      "build me",
+      "recommend",
+      "looking for",
+      "first build",
+      "budget",
+      "under"
+    ]
+  }
+]

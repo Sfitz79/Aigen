@@ -1,0 +1,41 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "{{ckpt}}" }
+  },
+  "2": {
+    "class_type": "TextEncodeAceStepAudio",
+    "inputs": { "clip": ["1", 1], "tags": "{{prompt}}", "lyrics": "{{lyrics}}", "lyrics_strength": 0.0 }
+  },
+  "3": {
+    "class_type": "TextEncodeAceStepAudio",
+    "inputs": { "clip": ["1", 1], "tags": "low quality, muffled, distorted, noise, silence, glitch", "lyrics": "", "lyrics_strength": 0.0 }
+  },
+  "4": {
+    "class_type": "EmptyAceStepLatentAudio",
+    "inputs": { "seconds": "{{duration}}", "batch_size": 1 }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 20,
+      "cfg": 4.5,
+      "sampler_name": "dpmpp_3m_sde",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": ["1", 0],
+      "positive": ["2", 0],
+      "negative": ["3", 0],
+      "latent_image": ["4", 0]
+    }
+  },
+  "6": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": { "samples": ["5", 0], "vae": ["1", 2] }
+  },
+  "7": {
+    "class_type": "SaveAudio",
+    "inputs": { "audio": ["6", 0], "filename_prefix": "aigen-audio" }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "id": "projects",
+  "title": "The Boss's product & project ecosystem",
+  "kind": "projects",
+  "updatedAt": "2026-08-14T00:00:00.000Z",
+  "mission": "Priority 1 is selling PCs at pctechguyonline.com (custom gaming & productivity builds, PC parts). Priority 2 is the PCTG System Optimizer Pro app — a consumer PC optimizer sold as a PAID SERVICE (Standard £30 / PRO £50, plus £10 add-ons). Priority 3 is the software app store for future distribution. CrimsonCore OS is the Boss's emerging PAID business software suite (CRM/marketing/helpdesk/retail/system test & repair/system design). All marketing, campaigns and effort should favour this order unless the Boss says otherwise.",
+  "priorities": [
+    { "rank": 1, "label": "CORE BUSINESS", "name": "pctechguyonline.com — selling PCs", "why": "This is the business: custom gaming & productivity PCs, parts, build-to-order. Most leads, content and campaigns exist to sell PCs." },
+    { "rank": 2, "label": "PAID SOFTWARE PRODUCT 1", "name": "PCTG System Optimizer Pro (consumer PC optimizer)", "why": "Consumer-grade PC optimisation desktop app sold directly as a paid service (Standard £30 / PRO £50 / add-ons £10-£25). Secondary revenue and a value-add/bundling angle with PC sales." },
+    { "rank": 3, "label": "TERTIARY", "name": "Software app store", "why": "Future distribution point for the optimizer, CrimsonCore OS and other software. Build it up after the core PC business." },
+    { "rank": 4, "label": "PAID BUSINESS SOFTWARE", "name": "CrimsonCore OS", "why": "Business-focused all-in-one suite (CRM, marketing, helpdesk, retail, system repair & test, system design) positioned as a paid business product for SMBs / IT providers." }
+  ],
+  "projects": [
+    {
+      "name": "pctechguyonline.com",
+      "priority": 1,
+      "kind": "ecommerce website",
+      "status": "live",
+      "what": "UK custom gaming & productivity PC builder and PC parts retailer. The brand sells pre-configured and custom builds, benchmarked against scan.co.uk, overclockers.co.uk, CyberPowerPC UK and PC Specialist on price-to-performance. THIS IS THE CORE BUSINESS — the Genie's main job is selling these PCs.",
+      "differentiators": ["hand-built & tested", "free build/testing", "2-year warranty", "price-to-performance value", "UK English voice"],
+      "builderUrl": "http://localhost:5173",
+      "marketingApp": "this app (aigen-studio) drives the marketing for it"
+    },
+    {
+      "name": "PCTG System Optimizer Pro (PC Optimizer app)",
+      "priority": 2,
+      "kind": "paid consumer desktop software",
+      "status": "live / in development",
+      "what": "A consumer-grade PC optimisation utility sold as a paid service ('PCTG System Optimizer Pro'). Desktop (Electron) app that runs a multi-phase Windows optimisation protocol, gaming FPS boosting, security hardening and system repair. Genuine 3rd-party market: consumer PC owners. Sold via PayPal with licensed, machine-bound activation keys.",
+      "pricing": {
+        "note": "Public storefront pricing (pctechguyonline.com/optimizer-pro + in-app PayPal tiers).",
+        "Standard": "£30 — Clean & Clear, Performance Boost, Final Sweep, Restore",
+        "PRO": "£50 — everything + Gaming FPS Booster, Security Hardening, Internet/WiFi, 1-Click WinFix, Registry, Disk, Deep, Restore",
+        "FPS Booster": "£10 — gaming FPS booster + restore",
+        "Security": "£10 — security hardening + restore",
+        "Internet/WiFi": "£10 — internet & WiFi optimisation + restore",
+        "WinFix": "£10 — 1-click Windows file check & fix + restore",
+        "Deep Optimize": "£10 — Windows deep optimization + toggle controls",
+        "System Test & Repair": "£25 — SFC/DISM, CHKDSK, BCD boot check, network reset, memory diag, stability check"
+      },
+      "features": [
+        "3-phase optimisation protocol (Clean & Clear, Performance Boost, Final Sweep)",
+        "PRO Mode + System Master Toolkit (ultimate repair & speedup)",
+        "Gaming FPS booster (incl. [PCTG AI] custom hardware-specific gaming tweaks on Full/Pro)",
+        "Security hardening",
+        "Internet / WiFi optimisation",
+        "1-Click WinFix",
+        "Registry + Disk optimisation",
+        "Windows deep optimisation with per-toggle controls (startup apps, background apps, telemetry, Xbox Game Bar, OneDrive auto-start, widgets)",
+        "NVIDIA / AMD / Intel GPU tweaks (power, V-Sync, low latency, shader cache)",
+        "Before/after benchmark (FPS + network) and PDF report export",
+        "Restore point creation + machine-bound licensed activation"
+      ],
+      "differentiators": ["sold as licensed paid software with real tiers", "machine-bound + verified activation keys", "free bundled value-add with PC builds ('optimise + upgrade')", "single Boss-owned product"],
+      "marketingAngle": "Position as the Boss's own software product. Bundle as a free/paid add-on with new PC builds ('optimise + upgrade') and sell the paid tiers direct via PayPal. Use as recurring, non-PC-dependent revenue and a credibility story for the software app store.",
+      "knowledgeSource": "C:/Users/simon/WebstormProjects/pctg-system optimizer (indexed via PROJECT_DIRS pull)"
+    },
+    {
+      "name": "Software app store",
+      "priority": 3,
+      "kind": "software distribution",
+      "status": "planned",
+      "what": "The Boss's app store for distributing software — the future home of the PC Optimizer app, Crimson OS and other software products. Tertiary focus: built up after the core PC business and the optimizer.",
+      "knowledgeSource": "not yet built — when it exists, add its project dir to CONFIG.projectDirs so the Genie learns it"
+    },
+    {
+      "name": "CrimsonCore OS",
+      "priority": 4,
+      "kind": "paid business software suite",
+      "status": "in development",
+      "what": "An enterprise AI-powered, business-focused all-in-one software suite ('CrimsonCore OS'). Not a consumer OS — it is a PAID business platform covering CRM, marketing, helpdesk, retail/POS, system repair & test, and system design, aimed at SMBs and IT/system providers. Delivered as an Electron desktop app with a live system-data engine (PowerShell) plus a web/simulation tier.",
+      "modules": [
+        "CrimsonCore Shell (nav + live system dashboard)",
+        "CRMDashboard + HelpdeskPortal (business CRM & ticketed helpdesk)",
+        "InsightSphere (business analytics) + PulseHub (monitoring)",
+        "Retail / e-commerce operations",
+        "RemoteOps + RemoteDiagnostics (remote fleet diagnostics & optimisation over the network)",
+        "FleetManagement + GridOps",
+        "System repair & test (AI Diagnostics, SecurityDashboard with real Defender status)",
+        "System design (ForgeStation, AISystemCreator)",
+        "MasterGamingOptimizer + live CPU/RAM/GPU/disk gauges"
+      ],
+      "differentiators": ["all-in-one business suite well beyond a PC cleaner", "live system data via PowerShell + remote fleet diagnostics", "CRM/helpdesk/retail/repair/test/design in one product", "Boss-owned flagship software brand"],
+      "marketingAngle": "Position CrimsonCore OS as the premium paid business offering (the 'business-grade' counterpart to the consumer optimizer). Sell to SMBs and IT repair/test providers as an all-in-one platform. Use it as a flagship/differentiator story for the brand and the future software app store. Business-simulation modules carry 'Simulated' badges until live data is connected.",
+      "knowledgeSource": "C:/Users/simon/WebstormProjects/untitled1 (crimsoncore-os, indexed via PROJECT_DIRS pull); advert/marketing site at crimsoncore-os-advert"
+    },
+    {
+      "name": "PCPitstop",
+      "priority": 5,
+      "kind": "community interest company (separate legal entity)",
+      "status": "live as its own CIC; embedded here as knowledge + validation layer",
+      "what": "A SEPARATE CIC company started by pctechguyonline to offer FREE PC repairs to local residents. The ONLY shared link is that the same director runs both companies. Repair work is CONTRACTED from PCPitstop to pctechguyonline, so PCPitstop is effectively a third-party customer and referral source — never market or position the two as one brand. Inside this app, PCPitstop also serves as the knowledge + self-proofing layer: it proofs information, checks every module works, proposes improvements, applies approved low-risk changes automatically, and self-heals (backup + rollback).",
+      "integration": "pcpitstopUrl / pcpitstopDir settings feed its data; app_health self-tests all modules; pcpitstop_brief returns a proofing + improvement report; the PCPitstop engine (lib/pcpitstop) persists reports, generates improvement patches, applies them with backups, and re-runs health checks after every change"
+    }
+  ]
+}

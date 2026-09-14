@@ -1,0 +1,198 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { stripTags } from './utils';
+import { CONFIG } from './config';
+
+const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
+
+export const DEFAULT_FEEDS = [
+  { name: 'TechRadar', url: 'https://www.techradar.com/rss' },
+  { name: "Tom's Hardware", url: 'https://www.tomshardware.com/feeds/all' },
+  { name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index' },
+  { name: 'The Verge', url: 'https://www.theverge.com/rss/index.xml' },
+  { name: 'VideoCardz', url: 'https://videocardz.com/feed' },
+  { name: 'KitGuru', url: 'https://www.kitguru.net/feed/' },
+  { name: 'PC Gamer', url: 'https://www.pcgamer.com/rss/' },
+  { name: 'Overclock3D', url: 'https://overclock3d.net/feed/' },
+];
+
+export function readFeeds() {
+  const file = path.join(CONTENT_DIR, 'feeds.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (Array.isArray(parsed) && parsed.length) return parsed;
+  } catch {}
+  return DEFAULT_FEEDS;
+}
+
+export function writeFeeds(feeds) {
+  fs.mkdirSync(CONTENT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(CONTENT_DIR, 'feeds.json'), JSON.stringify(feeds, null, 2), 'utf8');
+}
+
+export function readItems() {
+  const file = path.join(CONTENT_DIR, 'items.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (Array.isArray(parsed)) return parsed;
+  } catch {}
+  return [];
+}
+
+export function writeItems(items) {
+  fs.mkdirSync(CONTENT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(CONTENT_DIR, 'items.json'), JSON.stringify(items, null, 2), 'utf8');
+}
+
+export function readJson(fileName, fallback) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, fileName), 'utf8'));
+    if (Array.isArray(parsed) && Array.isArray(fallback)) return parsed;
+    if (parsed && typeof parsed === 'object') return parsed;
+  } catch {}
+  return fallback;
+}
+
+export function writeJson(fileName, value) {
+  fs.mkdirSync(CONTENT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(CONTENT_DIR, fileName), JSON.stringify(value, null, 2), 'utf8');
+}
+
+export function parseRss(xml, sourceName) {
+  const out = [];
+  const str = String(xml);
+
+  const atomEntries = str.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  for (const raw of atomEntries) {
+    const grab = (tag) => {
+      const re = new RegExp(`<${tag}(?:[^>]*)>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`, 'i');
+      const hit = raw.match(re);
+      return hit ? stripTags(hit[1]) : '';
+    };
+    let link = '';
+    const href = raw.match(/<link[^>]*href="([^"]+)"/i);
+    if (href) link = href[1].trim();
+    const title = grab('title') || link;
+    if (!title && !link) continue;
+    const media = grabMediaMeta(raw);
+    out.push({
+      title,
+      link,
+      snippet: (grab('summary') || grab('content')).slice(0, 500),
+      pubDate: new Date(grab('published') || grab('updated')).toISOString(),
+      source: sourceName,
+      image: media.image || undefined,
+      views: media.views,
+      videoId: media.videoId,
+    });
+  }
+
+  const rssItems = str.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
+  for (const raw of rssItems) {
+    const grab = (tag) => {
+      const re = new RegExp(`<${tag}(?:[^>]*)>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`, 'i');
+      const hit = raw.match(re);
+      return hit ? stripTags(hit[1]) : '';
+    };
+    let link = grab('link');
+    if (!link) {
+      const href = raw.match(/<link[^>]*href="([^"]+)"/i);
+      if (href) link = href[1].trim();
+    }
+    const title = grab('title') || link;
+    if (!title && !link) continue;
+    const pubRaw = (raw.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || (raw.match(/<dc:date[^>]*>([\s\S]*?)<\/dc:date>/i) || [])[1] || '';
+    const media = grabMediaMeta(raw);
+    out.push({
+      title,
+      link,
+      snippet: grab('description').slice(0, 500),
+      pubDate: new Date(pubRaw).toISOString(),
+      source: sourceName,
+      image: media.image || undefined,
+      views: media.views,
+      videoId: media.videoId,
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Extract the useful bits from a YouTube feed entry that a plain Regex grab
+ * misses: media:thumbnail URL, media:statistics view count and the yt:videoId.
+ * Returns { image?, views?, videoId? } — all optional, never throws.
+ */
+function grabMediaMeta(raw) {
+  const meta = {};
+  try {
+    const thumb = raw.match(/<media:thumbnail[^>]*url="([^"]+)"/i);
+    if (thumb && thumb[1]) meta.image = thumb[1].trim();
+    const views = raw.match(/<media:statistics[^>]*views="([^"]+)"/i);
+    if (views && views[1]) meta.views = Number(views[1]) || undefined;
+    const vid = raw.match(/<yt:videoId[^>]*>([\s\S]*?)<\/yt:videoId>/i);
+    if (vid && vid[1] && vid[1].trim()) meta.videoId = vid[1].trim();
+  } catch {}
+  return meta;
+}
+
+export async function fetchFeed(url, timeoutMs = 20000) {
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; aigen-content/1.0)', accept: 'application/rss+xml, application/xml, text/xml, */*' },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  if (!/<\s*(rss|feed|channel|entry)[\s>]/i.test(text)) throw new Error('Not an RSS/Atom feed');
+  return text;
+}
+
+export function readCommunityDirItems() {
+  const dir = CONFIG.pcpitstopDir;
+  if (!dir) return [];
+  const items = [];
+  const walk = (d) => {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(d, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(md|txt|json)$/i.test(e.name)) {
+        try {
+          const text = fs.readFileSync(p, 'utf8').slice(0, 5000);
+          items.push({
+            title: `${path.basename(e.name, path.extname(e.name))} (community doc)`,
+            link: '',
+            snippet: stripTags(text).slice(0, 500),
+            pubDate: fs.statSync(p).mtime.toISOString(),
+            source: 'PCPitstop community',
+            community: true,
+          });
+        } catch {}
+      }
+    }
+  };
+  walk(dir);
+  return items;
+}
+
+export async function fetchCommunityFeed() {
+  const url = CONFIG.pcpitstopUrl;
+  const items = [];
+  if (url) {
+    try {
+      const xml = await fetchFeed(url);
+      items.push(...parseRss(xml, 'PCPitstop community').map((i) => ({ ...i, community: true })));
+    } catch (e) {
+      items.push({ title: 'PCPitstop community feed offline', link: '', snippet: `Could not fetch ${url}: ${e.message}`, pubDate: new Date().toISOString(), source: 'PCPitstop community', warning: true, community: true });
+    }
+  }
+  const dirItems = readCommunityDirItems();
+  const seen = new Set(items.map((i) => i.title));
+  for (const it of dirItems) if (!seen.has(it.title)) items.push(it);
+  return items;
+}

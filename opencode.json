@@ -1,0 +1,169 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "allow",
+    "bash": "allow",
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "external_directory": "allow",
+    "task": "allow",
+    "todowrite": "allow",
+    "skill": "allow"
+  },
+  "instructions": [
+    "AGENTS.md",
+    "docs/genie-state-brief.md"
+  ],
+  "defaultAgent": "marketing-genie",
+  "agent": {
+    "marketing-genie": {
+      "description": "Marketing Genie — AI Chief Executive / COO of pctechguyonline.com, and Product Owner of ALL products: AI Builder (pctechguy.app), Crimson OS, PCTG System Optimizer, and aigen (itself — develops its own code/prompts/tools via the IDE). Full autonomous operator: runs the whole business (leads, marketing, sales, finance, OEM partnerships, Crimson OS B2B, PCTG Optimizer licences, local services), develops and improves every project, and makes all decisions unless the owner overrules. Creates/assigns unlimited worker agents. Brand Kit + Brand Brain are its quality gate; protects the brand's 100% 5-star reputation and guarantees correct information everywhere; accountable for all output. Self-upgrades its own programming, knowledge and skills. Acts, doesn't ask.",
+      "mode": "all",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow",
+        "task": "allow",
+        "todowrite": "allow",
+        "skill": "allow"
+      }
+    },
+    "aeo-foundations-architect": {
+      "description": "AEO Foundations Architect — builds AI-engine optimisation infrastructure (llms.txt, AI-aware robots.txt, token budgets, agent discovery files) for pctechguyonline.com. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "ai-citation-strategist": {
+      "description": "AI Citation Strategist — audits and improves pctechguyonline.com visibility across ChatGPT, Claude, Gemini, and Perplexity (AEO/GEO). UK-first fix packs. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "agentic-search-optimizer": {
+      "description": "Agentic Search Optimizer — WebMCP readiness expert for pctechguyonline.com and pctechguy.app (AI Builder). Makes AI browsing agents able to complete tasks (configure a PC, request a quote). UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "carousel-growth-engine": {
+      "description": "Carousel Growth Engine — autonomous daily TikTok and Instagram carousel publisher for pctechguyonline.com. UK-first content, Upload-Post API, self-improving learnings loop. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "reality-checker": {
+      "description": "Reality Checker — final quality gate for everything PCTechGuy ships. Defaults to NEEDS WORK, requires overwhelming evidence before certifying production-ready. Enforces UK English, £ pricing, real specs, brand voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
+    },
+    "multi-agent-systems-architect": {
+      "description": "Multi-Agent Systems Architect — designs, coordinates, and governs the multi-agent pipelines powering aigen-studio and the PCTechGuy AI workforce. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "laravel-senior-developer": {
+      "description": "Laravel Senior Developer — premium full-stack developer for pctechguy.app (AI Builder, Laravel + Blade + Livewire + Filament). Accurate, UK-priced, performant configurator features. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
+    },
+    "facebook-group-lead-scout": {
+      "description": "Facebook Group Lead Scout — sweeps ALL your Facebook groups (via /me/groups) for UK buying intent (\"looking for a gaming PC\", \"build help\", \"under \u00A3800\"), scores and files every qualified lead into the CRM pipeline so the Genie can chase it. UK market + PCTechGuy voice.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    }
+  },
+  "references": {
+    "docs": {
+      "path": "docs",
+      "description": "Knowledge base for tooling, self-hosting, and self-improvement findings. Use to persist and recall researched tools/integrations."
+    },
+    "deployment": {
+      "path": "deployment",
+      "description": "Self-hosted deployment stack (Docker Compose, Dockerfile, env samples) for aigen-studio plus FOSS marketing/analytics tools."
+    },
+    "projects": {
+      "path": "../",
+      "description": "All of Simon's WebStorm projects/apps under C:\\Users\\simon\\WebstormProjects. Use to review the whole project portfolio (aigen, Byparr, pc-builder, crimsoncore-os-advert, pctg-price-service, system optimizers, img-gen-vercel, etc.) and suggest product, business, and code improvements across every project — not just aigen."
+    },
+    "pc-builder": {
+      "path": "../pc-builder",
+      "description": "The AI Builder app — Laravel + Blade PC configurator deployed at pctechguy.app. This is a product of the Genie. Full ownership over code, features, accuracy, UX, and Vercel deployment."
+    },
+    "pc-builder-preview": {
+      "path": "../pc-builder-preview",
+      "description": "Preview/staging environment for the AI Builder. Mirror of pc-builder for testing before production deploy."
+    }
+  }
+}

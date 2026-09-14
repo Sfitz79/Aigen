@@ -1,0 +1,908 @@
+{
+  "b4f812f78346": {
+    "id": "b4f812f78346",
+    "stage": "video",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "This back to school, gear up with our laptops, small form factors, and all-in-ones. Stream games, study, and create like never before."
+      },
+      "video": {
+        "status": "running",
+        "label": "Video"
+      },
+      "music": {
+        "status": "pending",
+        "label": "Music"
+      },
+      "voice": {
+        "status": "pending",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "Video workflow rejected: {\"message\":\"fetch failed\"}",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787517303191,
+    "inputs": {
+      "prompt": "create a back to school focused advert on laptops, small form factor pcs and all in ones, focus on game streaming services so can have the best of all worlds",
+      "script": "",
+      "videoPrompt": "create a back to school focused advert on laptops, small form factor pcs and all in ones, focus on game streaming services so can have the best of all worlds",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "ttsProvider": "",
+      "size": "1280x720",
+      "length": 57,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35,
+      "videoCkpt": null,
+      "audioCkpt": null
+    },
+    "script": "This back to school, gear up with our laptops, small form factors, and all-in-ones. Stream games, study, and create like never before."
+  },
+  "4f789b01d849": {
+    "id": "4f789b01d849",
+    "stage": "voice",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-4f789b01d849-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-4f789b01d849-music.wav"
+      },
+      "voice": {
+        "status": "running",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "Traceback (most recent call last):\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 33, in <module>\r\n    main()\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 27, in main\r\n    samples, sample_rate = kokoro.create(text, voice=args.voice, speed=1.0)\r\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\kokoro_onnx\\__init__.py\", line 185, in create\r\n    assert voice in self.voices, f\"Voice {voice} not found in available voices\"\r\n           ^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Voice bf_nova not found in available voices",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787602978134,
+    "inputs": {
+      "prompt": "Student Gaming PCs",
+      "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline",
+      "videoPrompt": "Student Gaming PCs",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_nova",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline"
+  },
+  "6885135513f5": {
+    "id": "6885135513f5",
+    "stage": "voice",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware! 🖥️\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door. 🚚\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-6885135513f5-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-6885135513f5-music.wav"
+      },
+      "voice": {
+        "status": "running",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "Traceback (most recent call last):\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 33, in <module>\r\n    main()\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 27, in main\r\n    samples, sample_rate = kokoro.create(text, voice=args.voice, speed=1.0)\r\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\kokoro_onnx\\__init__.py\", line 192, in create\r\n    phonemes = self.tokenizer.phonemize(text, lang)\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\kokoro_onnx\\tokenizer.py\", line 74, in phonemize\r\n    phonemes = phonemizer.phonemize(\r\n               ^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\phonemize.py\", line 246, in phonemize\r\n    return _phonemize(phonemizer, text, separator, strip, njobs, prepend_text, preserve_empty_lines)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\phonemize.py\", line 329, in _phonemize\r\n    phonemized = backend.phonemize(\r\n                 ^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\base.py\", line 191, in phonemize\r\n    phonemized = self._phonemize_aux(text, 0, separator, strip)\r\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\espeak\\espeak.py\", line 91, in _phonemize_aux\r\n    line = self._espeak.text_to_phonemes(line, self._tie)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\espeak\\wrapper.py\", line 342, in text_to_phonemes\r\n    text_ptr = ctypes.pointer(ctypes.c_char_p(text.encode('utf8')))\r\n                                              ^^^^^^^^^^^^^^^^^^^\r\nUnicodeEncodeError: 'utf-8' codec can't encode character '\\udc8f' in position 6: surrogates not allowed",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787668048338,
+    "inputs": {
+      "prompt": "Student Gaming PCs",
+      "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware! 🖥️\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door. 🚚\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️",
+      "videoPrompt": "Student Gaming PCs",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "🎓 Heading to college or uni but still want to game with your friends? No need for expensive consoles or bulky hardware! 🖥️\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door. 🚚\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️"
+  },
+  "be82a5cd09b3": {
+    "id": "be82a5cd09b3",
+    "stage": "voice",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "0-5s Hook: Heading to college but don't want to leave your gaming behind? 😔\n5-15s Build & Offer: PCTechGuyOnline has the solution! 🖥️\n- Custom gaming PCs tailored for dorm rooms and tiny apartments.\n- All-in-One, MicroATX, ITX, and SFF builds.\n- Built with performance in mind at a price you can afford.\n15-30s Proof & CTA: Why choose us?\n- **Save Space**: Small form factors fit anywhere.\n- **Save Money**: High performance at unbeatable prices.\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️ #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-be82a5cd09b3-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-be82a5cd09b3-music.wav"
+      },
+      "voice": {
+        "status": "running",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "Traceback (most recent call last):\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 33, in <module>\r\n    main()\r\n  File \"C:\\Users\\simon\\WebstormProjects\\aigen\\scripts\\kokoro_synth.py\", line 27, in main\r\n    samples, sample_rate = kokoro.create(text, voice=args.voice, speed=1.0)\r\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\kokoro_onnx\\__init__.py\", line 192, in create\r\n    phonemes = self.tokenizer.phonemize(text, lang)\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\kokoro_onnx\\tokenizer.py\", line 74, in phonemize\r\n    phonemes = phonemizer.phonemize(\r\n               ^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\phonemize.py\", line 246, in phonemize\r\n    return _phonemize(phonemizer, text, separator, strip, njobs, prepend_text, preserve_empty_lines)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\phonemize.py\", line 329, in _phonemize\r\n    phonemized = backend.phonemize(\r\n                 ^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\base.py\", line 191, in phonemize\r\n    phonemized = self._phonemize_aux(text, 0, separator, strip)\r\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\espeak\\espeak.py\", line 91, in _phonemize_aux\r\n    line = self._espeak.text_to_phonemes(line, self._tie)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Program Files\\Python311\\Lib\\site-packages\\phonemizer\\backend\\espeak\\wrapper.py\", line 342, in text_to_phonemes\r\n    text_ptr = ctypes.pointer(ctypes.c_char_p(text.encode('utf8')))\r\n                                              ^^^^^^^^^^^^^^^^^^^\r\nUnicodeEncodeError: 'utf-8' codec can't encode character '\\udc8f' in position 6: surrogates not allowed",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787668354195,
+    "inputs": {
+      "prompt": "Student Gaming PCs",
+      "script": "0-5s Hook: Heading to college but don't want to leave your gaming behind? 😔\n5-15s Build & Offer: PCTechGuyOnline has the solution! 🖥️\n- Custom gaming PCs tailored for dorm rooms and tiny apartments.\n- All-in-One, MicroATX, ITX, and SFF builds.\n- Built with performance in mind at a price you can afford.\n15-30s Proof & CTA: Why choose us?\n- **Save Space**: Small form factors fit anywhere.\n- **Save Money**: High performance at unbeatable prices.\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️ #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline",
+      "videoPrompt": "Student Gaming PCs",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "0-5s Hook: Heading to college but don't want to leave your gaming behind? 😔\n5-15s Build & Offer: PCTechGuyOnline has the solution! 🖥️\n- Custom gaming PCs tailored for dorm rooms and tiny apartments.\n- All-in-One, MicroATX, ITX, and SFF builds.\n- Built with performance in mind at a price you can afford.\n15-30s Proof & CTA: Why choose us?\n- **Save Space**: Small form factors fit anywhere.\n- **Save Money**: High performance at unbeatable prices.\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️ #GamingAtUni #CustomPCsForStudents #PCTechGuyOnline"
+  },
+  "bb883c6909ff": {
+    "id": "bb883c6909ff",
+    "stage": "mux",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "🎓 Heading to college or uni? Still want to game with your friends? No need for consoles or expensive hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-bb883c6909ff-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-bb883c6909ff-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-bb883c6909ff-voice.wav"
+      },
+      "mux": {
+        "status": "running",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "spawn ffmpeg ENOENT",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787668767097,
+    "inputs": {
+      "prompt": "Student Gaming PCs",
+      "script": "🎓 Heading to college or uni? Still want to game with your friends? No need for consoles or expensive hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️",
+      "videoPrompt": "Student Gaming PCs",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "af_nova",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "🎓 Heading to college or uni? Still want to game with your friends? No need for consoles or expensive hardware!\n\nPCTechGuyOnline has you covered with custom gaming PCs tailored for your dorm or tiny studio. Our All-in-One, MicroATX, ITX, and SFF builds are hand-built, tested, and delivered straight to your door.\n\nWhy choose us?\n- **Save Space**: Small form factors fit anywhere, even a dorm room desk.\n- **Save Money**: Built with performance in mind at a price that won't break the bank.\n- **Save Time**: No setup hassle — just plug and play!\n- **2-Year Warranty**: Peace of mind with our trusted builds.\n\nReady to game smarter, not harder? Check out our range of student-friendly builds today! 🛍️"
+  },
+  "7f7f315fd0a7": {
+    "id": "7f7f315fd0a7",
+    "stage": "script",
+    "stageStatus": "pending",
+    "stages": {
+      "script": {
+        "status": "pending",
+        "label": "Script"
+      },
+      "video": {
+        "status": "pending",
+        "label": "Video"
+      },
+      "music": {
+        "status": "pending",
+        "label": "Music"
+      },
+      "voice": {
+        "status": "pending",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1787690585043,
+    "inputs": {}
+  },
+  "e41e7dc28caf": {
+    "id": "e41e7dc28caf",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Hey TikTok fam! 🎉 It's back to school season and we've got the perfect PC build for all your gaming and homework needs. 🖥️\n\n[Showcase build specs]\n\nThis build is priced to perform, hand-built & tested, and comes with a 2-year warranty. 🛍️\n\nLink in bio to check it out and get yours today! 🚀"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-e41e7dc28caf-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-e41e7dc28caf-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-e41e7dc28caf-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-9bd439e7ddf3.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Hey TikTok fam! 🎉 It's back to school season and we've got the perfect PC build for all your gaming and homework needs. 🖥️\n\n[Showcase build specs]\n\nThis build is priced to perform, hand-built & tested, and comes with a 2-year warranty. 🛍️\n\nLink in bio to check it out and get yours today! 🚀"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-9bd439e7ddf3.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-9bd439e7ddf3.mp4",
+      "duration": 1.8125,
+      "frames": 29,
+      "script": "Hey TikTok fam! 🎉 It's back to school season and we've got the perfect PC build for all your gaming and homework needs. 🖥️\n\n[Showcase build specs]\n\nThis build is priced to perform, hand-built & tested, and comes with a 2-year warranty. 🛍️\n\nLink in bio to check it out and get yours today! 🚀",
+      "video": "advert-e41e7dc28caf-video.webm",
+      "music": "advert-e41e7dc28caf-music.wav",
+      "voice": "advert-e41e7dc28caf-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1787931750629,
+    "inputs": {
+      "prompt": "Back to School PC Build",
+      "script": "Hey TikTok fam! 🎉 It's back to school season and we've got the perfect PC build for all your gaming and homework needs. 🖥️\n\n[Showcase build specs]\n\nThis build is priced to perform, hand-built & tested, and comes with a 2-year warranty. 🛍️\n\nLink in bio to check it out and get yours today! 🚀",
+      "videoPrompt": "Back to School PC Build",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_nova",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "Hey TikTok fam! 🎉 It's back to school season and we've got the perfect PC build for all your gaming and homework needs. 🖥️\n\n[Showcase build specs]\n\nThis build is priced to perform, hand-built & tested, and comes with a 2-year warranty. 🛍️\n\nLink in bio to check it out and get yours today! 🚀"
+  },
+  "cf85499c1c1e": {
+    "id": "cf85499c1c1e",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Upgrade your gaming experience with our custom-built PCs. UK-exclusive sale: Unbeatable specs, unparalleled performance. Act now!"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-cf85499c1c1e-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "skipped": true
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-cf85499c1c1e-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-5e62065aad3a.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Upgrade your gaming experience with our custom-built PCs. UK-exclusive sale: Unbeatable specs, unparalleled performance. Act now!"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-5e62065aad3a.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-5e62065aad3a.mp4",
+      "duration": 2.0625,
+      "frames": 33,
+      "script": "Upgrade your gaming experience with our custom-built PCs. UK-exclusive sale: Unbeatable specs, unparalleled performance. Act now!",
+      "video": "advert-cf85499c1c1e-video.webm",
+      "music": null,
+      "voice": "advert-cf85499c1c1e-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788207435840,
+    "inputs": {
+      "prompt": "A sale advert for custom gaming PCs in the UK",
+      "script": "",
+      "videoPrompt": "A sale advert for custom gaming PCs in the UK",
+      "music": false,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "ttsProvider": "",
+      "size": "832x480",
+      "length": 33,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35,
+      "videoCkpt": null,
+      "audioCkpt": null
+    },
+    "script": "Upgrade your gaming experience with our custom-built PCs. UK-exclusive sale: Unbeatable specs, unparalleled performance. Act now!"
+  },
+  "1e82c31c5c33": {
+    "id": "1e82c31c5c33",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Introducing the PCTechGuyOnline 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-1e82c31c5c33-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-1e82c31c5c33-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-1e82c31c5c33-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-2f6d289f4e27.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Introducing the PCTechGuyOnline 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-2f6d289f4e27.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-2f6d289f4e27.mp4",
+      "duration": 1.8125,
+      "frames": 29,
+      "script": "Introducing the PCTechGuyOnline 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds",
+      "video": "advert-1e82c31c5c33-video.webm",
+      "music": "advert-1e82c31c5c33-music.wav",
+      "voice": "advert-1e82c31c5c33-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788217226484,
+    "inputs": {
+      "prompt": "1080p Gaming Build",
+      "script": "Introducing the PCTechGuyOnline 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds",
+      "videoPrompt": "1080p Gaming Build",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "af_nova",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "Introducing the PCTechGuyOnline 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+  },
+  "3d021c27fe3c": {
+    "id": "3d021c27fe3c",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Introducing the 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀\n#PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-3d021c27fe3c-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-3d021c27fe3c-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-3d021c27fe3c-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-69863eb943a2.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Introducing the 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀\n#PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-69863eb943a2.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-69863eb943a2.mp4",
+      "duration": 1.8125,
+      "frames": 29,
+      "script": "Introducing the 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀\n#PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds",
+      "video": "advert-3d021c27fe3c-video.webm",
+      "music": "advert-3d021c27fe3c-music.wav",
+      "voice": "advert-3d021c27fe3c-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788261037363,
+    "inputs": {
+      "prompt": "1080p Gaming Build",
+      "script": "Introducing the 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀\n#PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds",
+      "videoPrompt": "1080p Gaming Build",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "af_nova",
+      "size": "832x480",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "Introducing the 1080p Gaming Beast! 🚀\n\n- AMD Ryzen 5 7600X: 6 cores, 12 threads, pure power!\n- NVIDIA RTX 4060 Ti: Ray tracing, DLSS, and 1080p performance at its finest.\n- MSI B650 Mortar WiFi: Stable, feature-packed, and easy to build with.\n- 16GB DDR4 3200MHz RAM: Smooth multitasking and gaming sessions.\n- Cooler Master Hyper 212 RGB: Quiet, efficient cooling for long-term reliability.\n- NZXT H510 Elite Case: Stylish, durable, and easy to build in.\n- 650W 80+ Gold PSU: Reliable power delivery for your components.\n\nBuild yours today and experience the future of gaming! 🚀\n#PCTechGuyOnline #GamingPC #CustomBuild #1080pGaming #PCBuilds"
+  },
+  "107cc109283f": {
+    "id": "107cc109283f",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in Standard + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro today!"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-107cc109283f-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-107cc109283f-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-107cc109283f-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-daf7916b7937.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in Standard + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro today!"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-daf7916b7937.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-daf7916b7937.mp4",
+      "duration": 3.5625,
+      "frames": 57,
+      "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in Standard + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro today!",
+      "video": "advert-107cc109283f-video.webm",
+      "music": "advert-107cc109283f-music.wav",
+      "voice": "advert-107cc109283f-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788357520785,
+    "inputs": {
+      "prompt": "PCTG System Optimizer Pro",
+      "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in Standard + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro today!",
+      "videoPrompt": "PCTG System Optimizer Pro",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "832x480",
+      "length": 60,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in Standard + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro today!"
+  },
+  "147431e78ad5": {
+    "id": "147431e78ad5",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in the Standard Tier + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro now!"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-147431e78ad5-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-147431e78ad5-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-147431e78ad5-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-be77f7d0be0c.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in the Standard Tier + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro now!"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-be77f7d0be0c.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-be77f7d0be0c.mp4",
+      "duration": 3.5625,
+      "frames": 57,
+      "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in the Standard Tier + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro now!",
+      "video": "advert-147431e78ad5-video.webm",
+      "music": "advert-147431e78ad5-music.wav",
+      "voice": "advert-147431e78ad5-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788358283727,
+    "inputs": {
+      "prompt": "PCTG System Optimizer Pro",
+      "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in the Standard Tier + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro now!",
+      "videoPrompt": "PCTG System Optimizer Pro",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "832x480",
+      "length": 60,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "Upgrade Your PC Performance with PCTG System Optimizer Pro! Standard Tier (£30): Clean & Clear, Performance Boost, Final Sweep. PRO Tier (£50): Everything in the Standard Tier + Gaming FPS Booster, Security Hardening, Internet/WiFi Optimizer, 1-Click WinFix, Deep Optimize, Registry & Disk Optimization, System Test & Repair. Get PCTG System Optimizer Pro now!"
+  },
+  "87884c0833f7": {
+    "id": "87884c0833f7",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "(0-3s Hook): [Fast cuts of ugly, pre-built PCs with flashing lights and confusing cables]. Text overlay: \"Don't buy a brick.\". (3-8s Agitate): [Graphic overlay listing issues]: \"Overpriced. Random parts. Poor cooling.\" (8-15s Solve): [Transition to a clean, beautiful shot of a hand-built, cable-managed rig]. Text overlay: \"Hand-built. Tested. Guaranteed. By PCTechGuyOnline.\". (15-20s CTA): [Show website/logo]. \"Your custom performance starts here. Link in bio.\""
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-87884c0833f7-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-87884c0833f7-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-87884c0833f7-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-fed4b155a02c.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "(0-3s Hook): [Fast cuts of ugly, pre-built PCs with flashing lights and confusing cables]. Text overlay: \"Don't buy a brick.\". (3-8s Agitate): [Graphic overlay listing issues]: \"Overpriced. Random parts. Poor cooling.\" (8-15s Solve): [Transition to a clean, beautiful shot of a hand-built, cable-managed rig]. Text overlay: \"Hand-built. Tested. Guaranteed. By PCTechGuyOnline.\". (15-20s CTA): [Show website/logo]. \"Your custom performance starts here. Link in bio.\""
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-fed4b155a02c.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-fed4b155a02c.mp4",
+      "duration": 1.0625,
+      "frames": 17,
+      "script": "(0-3s Hook): [Fast cuts of ugly, pre-built PCs with flashing lights and confusing cables]. Text overlay: \"Don't buy a brick.\". (3-8s Agitate): [Graphic overlay listing issues]: \"Overpriced. Random parts. Poor cooling.\" (8-15s Solve): [Transition to a clean, beautiful shot of a hand-built, cable-managed rig]. Text overlay: \"Hand-built. Tested. Guaranteed. By PCTechGuyOnline.\". (15-20s CTA): [Show website/logo]. \"Your custom performance starts here. Link in bio.\"",
+      "video": "advert-87884c0833f7-video.webm",
+      "music": "advert-87884c0833f7-music.wav",
+      "voice": "advert-87884c0833f7-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788427423934,
+    "inputs": {
+      "prompt": "Stop buying pre-built junk, focus on custom performance",
+      "script": "(0-3s Hook): [Fast cuts of ugly, pre-built PCs with flashing lights and confusing cables]. Text overlay: \"Don't buy a brick.\". (3-8s Agitate): [Graphic overlay listing issues]: \"Overpriced. Random parts. Poor cooling.\" (8-15s Solve): [Transition to a clean, beautiful shot of a hand-built, cable-managed rig]. Text overlay: \"Hand-built. Tested. Guaranteed. By PCTechGuyOnline.\". (15-20s CTA): [Show website/logo]. \"Your custom performance starts here. Link in bio.\"",
+      "videoPrompt": "Stop buying pre-built junk, focus on custom performance",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "1080x1920",
+      "length": 20,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "(0-3s Hook): [Fast cuts of ugly, pre-built PCs with flashing lights and confusing cables]. Text overlay: \"Don't buy a brick.\". (3-8s Agitate): [Graphic overlay listing issues]: \"Overpriced. Random parts. Poor cooling.\" (8-15s Solve): [Transition to a clean, beautiful shot of a hand-built, cable-managed rig]. Text overlay: \"Hand-built. Tested. Guaranteed. By PCTechGuyOnline.\". (15-20s CTA): [Show website/logo]. \"Your custom performance starts here. Link in bio.\""
+  },
+  "c22eff09b73b": {
+    "id": "c22eff09b73b",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "(0-5s HOOK) [Fast cuts, intense music starts] VO: Stop settling for laggy, boring PCs. Your gaming setup should be a showstopper. (5-15s SHOWCASE) VO: Meet the ultimate 1440p beast. The Ryzen 7 7800X3D and the RTX 4080 SUPER. Stunning performance, housed in a crystal-clear 'fish tank' case. (15-30s VALUE/CTA) VO: Hand-built, meticulously tested, and priced right. Get this power for just £2080. Visit pctechguyonline.com and build your masterpiece today."
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-c22eff09b73b-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "file": "advert-c22eff09b73b-music.wav"
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-c22eff09b73b-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-efa7e078c5fa.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "(0-5s HOOK) [Fast cuts, intense music starts] VO: Stop settling for laggy, boring PCs. Your gaming setup should be a showstopper. (5-15s SHOWCASE) VO: Meet the ultimate 1440p beast. The Ryzen 7 7800X3D and the RTX 4080 SUPER. Stunning performance, housed in a crystal-clear 'fish tank' case. (15-30s VALUE/CTA) VO: Hand-built, meticulously tested, and priced right. Get this power for just £2080. Visit pctechguyonline.com and build your masterpiece today."
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-efa7e078c5fa.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-efa7e078c5fa.mp4",
+      "duration": 1.8125,
+      "frames": 29,
+      "script": "(0-5s HOOK) [Fast cuts, intense music starts] VO: Stop settling for laggy, boring PCs. Your gaming setup should be a showstopper. (5-15s SHOWCASE) VO: Meet the ultimate 1440p beast. The Ryzen 7 7800X3D and the RTX 4080 SUPER. Stunning performance, housed in a crystal-clear 'fish tank' case. (15-30s VALUE/CTA) VO: Hand-built, meticulously tested, and priced right. Get this power for just £2080. Visit pctechguyonline.com and build your masterpiece today.",
+      "video": "advert-c22eff09b73b-video.webm",
+      "music": "advert-c22eff09b73b-music.wav",
+      "voice": "advert-c22eff09b73b-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788429597392,
+    "inputs": {
+      "prompt": "High-end 1440p gaming and streaming PC build showcase (7800X3D + 4080 SUPER)",
+      "script": "(0-5s HOOK) [Fast cuts, intense music starts] VO: Stop settling for laggy, boring PCs. Your gaming setup should be a showstopper. (5-15s SHOWCASE) VO: Meet the ultimate 1440p beast. The Ryzen 7 7800X3D and the RTX 4080 SUPER. Stunning performance, housed in a crystal-clear 'fish tank' case. (15-30s VALUE/CTA) VO: Hand-built, meticulously tested, and priced right. Get this power for just £2080. Visit pctechguyonline.com and build your masterpiece today.",
+      "videoPrompt": "High-end 1440p gaming and streaming PC build showcase (7800X3D + 4080 SUPER)",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bm_daniel",
+      "size": "1280x720",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "(0-5s HOOK) [Fast cuts, intense music starts] VO: Stop settling for laggy, boring PCs. Your gaming setup should be a showstopper. (5-15s SHOWCASE) VO: Meet the ultimate 1440p beast. The Ryzen 7 7800X3D and the RTX 4080 SUPER. Stunning performance, housed in a crystal-clear 'fish tank' case. (15-30s VALUE/CTA) VO: Hand-built, meticulously tested, and priced right. Get this power for just £2080. Visit pctechguyonline.com and build your masterpiece today."
+  },
+  "f1967db6868f": {
+    "id": "f1967db6868f",
+    "stage": "done",
+    "stageStatus": "done",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "(0-5s Hook): Tired of ugly, underpowered pre-builts? Is your PC struggling to keep up with modern 1440p/4K titles? (5-25s Showcase): Look at this. Hand-built, tested, and designed for maximum airflow. Powered by the Ryzen 7 7800X3D and the RTX 4080 SUPER. Every component is chosen for performance and aesthetics. (25-30s CTA): Dominate your games and stream effortlessly. Get your bespoke, guaranteed rig for only £2050. Visit pctechguyonline.com to build yours today!"
+      },
+      "video": {
+        "status": "done",
+        "label": "Video",
+        "file": "advert-f1967db6868f-video.webm"
+      },
+      "music": {
+        "status": "done",
+        "label": "Music",
+        "skipped": true
+      },
+      "voice": {
+        "status": "done",
+        "label": "Voice",
+        "file": "advert-f1967db6868f-voice.wav"
+      },
+      "mux": {
+        "status": "done",
+        "label": "Render MP4",
+        "file": "advert-a224b7e89c67.mp4"
+      },
+      "done": {
+        "status": "done",
+        "script": "(0-5s Hook): Tired of ugly, underpowered pre-builts? Is your PC struggling to keep up with modern 1440p/4K titles? (5-25s Showcase): Look at this. Hand-built, tested, and designed for maximum airflow. Powered by the Ryzen 7 7800X3D and the RTX 4080 SUPER. Every component is chosen for performance and aesthetics. (25-30s CTA): Dominate your games and stream effortlessly. Get your bespoke, guaranteed rig for only £2050. Visit pctechguyonline.com to build yours today!"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": {
+      "url": "/generated/advert-a224b7e89c67.mp4",
+      "path": "C:\\Users\\simon\\WebstormProjects\\aigen\\public\\generated\\advert-a224b7e89c67.mp4",
+      "duration": 1.8125,
+      "frames": 29,
+      "script": "(0-5s Hook): Tired of ugly, underpowered pre-builts? Is your PC struggling to keep up with modern 1440p/4K titles? (5-25s Showcase): Look at this. Hand-built, tested, and designed for maximum airflow. Powered by the Ryzen 7 7800X3D and the RTX 4080 SUPER. Every component is chosen for performance and aesthetics. (25-30s CTA): Dominate your games and stream effortlessly. Get your bespoke, guaranteed rig for only £2050. Visit pctechguyonline.com to build yours today!",
+      "video": "advert-f1967db6868f-video.webm",
+      "music": null,
+      "voice": "advert-f1967db6868f-voice.wav"
+    },
+    "cancelled": false,
+    "createdAt": 1788430001390,
+    "inputs": {
+      "prompt": "The 1440p Showstopper Gaming PC Build (7800X3D + 4080 SUPER)",
+      "script": "(0-5s Hook): Tired of ugly, underpowered pre-builts? Is your PC struggling to keep up with modern 1440p/4K titles? (5-25s Showcase): Look at this. Hand-built, tested, and designed for maximum airflow. Powered by the Ryzen 7 7800X3D and the RTX 4080 SUPER. Every component is chosen for performance and aesthetics. (25-30s CTA): Dominate your games and stream effortlessly. Get your bespoke, guaranteed rig for only £2050. Visit pctechguyonline.com to build yours today!",
+      "videoPrompt": "The 1440p Showstopper Gaming PC Build (7800X3D + 4080 SUPER)",
+      "music": false,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_emma",
+      "size": "1920x1080",
+      "length": 30,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "(0-5s Hook): Tired of ugly, underpowered pre-builts? Is your PC struggling to keep up with modern 1440p/4K titles? (5-25s Showcase): Look at this. Hand-built, tested, and designed for maximum airflow. Powered by the Ryzen 7 7800X3D and the RTX 4080 SUPER. Every component is chosen for performance and aesthetics. (25-30s CTA): Dominate your games and stream effortlessly. Get your bespoke, guaranteed rig for only £2050. Visit pctechguyonline.com to build yours today!"
+  },
+  "fe5f18e61d58": {
+    "id": "fe5f18e61d58",
+    "stage": "script",
+    "stageStatus": "pending",
+    "stages": {
+      "script": {
+        "status": "pending",
+        "label": "Script"
+      },
+      "video": {
+        "status": "pending",
+        "label": "Video"
+      },
+      "music": {
+        "status": "pending",
+        "label": "Music"
+      },
+      "voice": {
+        "status": "pending",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1788702373783,
+    "inputs": {}
+  }
+}

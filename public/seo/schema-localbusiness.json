@@ -1,0 +1,39 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "PCTechGuyOnline",
+  "url": "https://pctechguyonline.com",
+  "image": "https://pctechguyonline.com/assets/logo.png",
+  "description": "Custom gaming PCs, PC repair, upgrades, and tech support for Bristol and the UK.",
+  "telephone": "+44-0000-000000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "BS11",
+    "addressLocality": "Bristol",
+    "addressRegion": "England",
+    "postalCode": "BS11",
+    "addressCountry": "UK"
+  },
+  "areaServed": [
+    "BS9",
+    "BS10",
+    "BS11",
+    "Bristol",
+    "United Kingdom"
+  ],
+  "sameAs": [
+    "https://facebook.com/pctechguyonline",
+    "https://instagram.com/pctechguyonline",
+    "https://twitter.com/pctechguyonline",
+    "https://www.youtube.com/@pctechguyonline"
+  ],
+  "openingHours": "Mo-Su 09:00-21:00",
+  "priceRange": "££",
+  "serviceType": [
+    "Custom Gaming PC Builds",
+    "PC Repair",
+    "PC Upgrades",
+    "PC Diagnostics",
+    "Community PC Pitstop Service"
+  ]
+}

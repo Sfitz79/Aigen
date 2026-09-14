@@ -1,0 +1,104 @@
+{
+  "id": "codebase",
+  "title": "How this marketing app (aigen-studio) is built — coding knowledge",
+  "kind": "codebase",
+  "updatedAt": "2026-08-30T00:00:00.000Z",
+  "stack": {
+    "framework": "Next.js 14.2 (App Router, React 18)",
+    "language": "JavaScript (ESM, src/)",
+    "ui": "Tailwind CSS + styled-components (v6, SSR enabled via compiler: { styledComponents: true } in next.config.mjs) + a small pctg-ui kit (src/components/pctg-ui.js)",
+    "state": "React hooks, no heavy store",
+    "generation": "Local Ollama (src/lib/llm.js) + cloud fallback; ComfyUI (src/lib/comfy.js) for image/video/audio; Kokoro/Fish TTS via src/lib/tts.js + ffmpeg (src/lib/mux.js)",
+    "server": "Custom server.js (NOT next start) — reads NODE_ENV to decide dev vs production mode. Always set NODE_ENV=production when running server.js for production."
+  },
+  "dependencies": {
+    "runtime": {
+      "next": "^14.2.5 — the framework. Do NOT upgrade without testing styled-components SSR compatibility.",
+      "react": "^18.3.1",
+      "react-dom": "^18.3.1",
+      "styled-components": "^6.5.1 — CRITICAL: used throughout the app for CSS-in-JS. Requires compiler: { styledComponents: true } in next.config.mjs. Do NOT remove, replace, or change the version without verifying SSR works.",
+      "lucide-react": "^0.400.0 — icon library",
+      "recharts": "^3.10.1 — charting library",
+      "node-forge": "^1.4.0 — used by server.js for self-signed HTTPS certs"
+    },
+    "dev": {
+      "tailwindcss": "^3.4.15",
+      "postcss": "^8.4.49",
+      "autoprefixer": "^10.4.20"
+    }
+  },
+  "nextConfig": {
+    "file": "next.config.mjs",
+    "criticalSettings": {
+      "compiler.styledComponents": true — MUST stay true. Without this, styled-components breaks in SSR and the .next build cache gets corrupted with missing vendor-chunks/styled-components.js errors.",
+      "eslint.ignoreDuringBuilds": true,
+      "typescript.ignoreBuildErrors": true,
+      "reactStrictMode": false
+    },
+    "warning": "NEVER modify next.config.mjs — it is a blocked patch target. If you need to change config, report it as a suggestion only."
+  },
+  "customServer": {
+    "file": "server.js",
+    "description": "Custom Node.js server that wraps Next.js. Handles HTTP + optional HTTPS with self-signed certs, auto-pilot tick timer, and NODE_ENV-based dev/production switching.",
+    "criticalRule": "server.js reads process.env.NODE_ENV. When NODE_ENV is not 'production', Next.js runs in dev mode which regenerates the .next cache on every request. This causes webpack vendor-chunk corruption (missing styled-components.js, missing chunk IDs). ALWAYS ensure NODE_ENV=production when running in production."
+  },
+  "buildCache": {
+    "directory": ".next/",
+    "corruptionRisk": "The .next directory contains webpack-compiled chunks. Dev mode regenerates these on the fly. If dev mode runs with stale or mismatched chunks, you get 'Cannot find module ./vendor-chunks/styled-components.js' or 'Cannot find module ./1682.js' errors.",
+    "fix": "Delete .next/ directory completely, then run 'npm run build' with NODE_ENV=production. Never run dev mode in production."
+  },
+  "keyModules": [
+    "src/lib/config.js — all settings (env + .local/settings.json override). Add new settings here.",
+    "src/lib/llm.js — generateText() + extractJson(). This is how every LLM call happens.",
+    "src/lib/comfy.js — loadWorkflow/injectWorkflow/queueWorkflow/getHistory/extractFiles. Drives ComfyUI.",
+    "src/lib/advertJobs.js — background advert pipeline: script→video→music→voice→mux→MP4, tracked as a job.",
+    "src/lib/tts.js — shared TTS: synthKokoro (local, scripts/kokoro_synth.py) + synthFish (Fish Audio API). Used by the genie chat voice, /api/generate-tts and the advert voice stage.",
+    "src/lib/social.js — Facebook/IG/Messenger/WhatsApp/X/LinkedIn API calls.",
+    "src/lib/socialAuth.js — OAuth flows + token store + getSocialToken().",
+    "src/lib/publisher.js — publishPost() across channels + published.json record.",
+    "src/lib/schedule.js — schedule.json store + runDue() auto-publisher.",
+    "src/lib/knowledge.js — the knowledgebase: brand brief, raw past-marketing, capabilities, projects, codebase, PCPitstop.",
+    "src/lib/market.js — market feeds (HotUKDeals, Reddit) + marketContext() pulse.",
+    "src/lib/competitor.js — competitor feeds/items + stats.",
+    "src/lib/suppliers.js — supplier product feeds + prices.json (used by suggest_build).",
+    "src/lib/genieTools.js — the Genie's tool catalog and dispatcher (runGenieTool).",
+    "src/lib/pcpitstop.js — self-improvement engine: proofing, patch application with backup/rollback, build verification.",
+    "src/lib/appReview.js — app self-review: generates improvement suggestions via LLM, applies via pcpitstop.js.",
+    "src/lib/genieSelf.js — background self-improvement loop: refreshes model knowledge, researches web, runs app_review with auto-apply."
+  ],
+  "apiPattern": "Each route is src/app/api/<path>/route.js exporting GET/POST. Routes call the lib modules directly; they never share business logic inline.",
+  "howToExtend": {
+    "addTool": "Add a function + entry in GENIE_TOOLS in src/lib/genieTools.js; it becomes callable by the Genie automatically.",
+    "addRoute": "Create src/app/api/<name>/route.js with a handler; it appears in the build and in app_health.",
+    "addKnowledge": "Drop a .json doc into public/content/ and expose a reader/context in src/lib/knowledge.js.",
+    "newSetting": "Add a [key, envVar, fallback] row in src/lib/config.js DEFAULTS."
+  },
+  "codingRules": {
+    "importSafety": "Before suggesting a new import (e.g. import X from 'foo'), verify the package is already in package.json dependencies. If not, add it to package.json FIRST or suggest the user install it. Never assume a package is available.",
+    "styledComponents": "styled-components is used throughout the app. All components using styled-components MUST be imported in pages/layouts that need them. The SSR compiler setting in next.config.mjs handles server-side rendering of styles. Do NOT wrap styled-components in dynamic() without 'ssr: false' — it will break the build.",
+    "noConfigFiles": "NEVER suggest changes to: next.config.mjs, package.json, package-lock.json, tsconfig.json, .env, .env.local, middleware.js, middleware.ts, server.js. These are blocked patch targets.",
+    "buildVerification": "After any code change, run 'npm run build' to verify the build succeeds. If the build fails, the change must be rolled back.",
+    "webpackChunks": "The .next/server/webpack-runtime.js references vendor chunks by numeric IDs. If you modify imports, add/remove dependencies, or change component rendering, the chunk IDs change. Always do a clean build (delete .next/ + npm run build) after significant changes.",
+    "noDeleteData": "Never suggest deleting data files (JSON in public/content/, public/schedule/, etc.). Only suggest appending or replacing within files.",
+    "esmModules": "The project uses ESM (import/export). Do NOT suggest CommonJS require() in src/ files. require() is only used in server.js and config files.",
+    "componentPattern": "UI components live in src/components/. Use Tailwind CSS for layout/spacing and styled-components for complex dynamic styles. Do not introduce new CSS frameworks.",
+    "testBeforeApply": "When the self-improvement loop suggests changes, always verify: (1) imports are valid, (2) no new dependencies needed without install, (3) styled-components SSR is not broken, (4) build passes.",
+    "pathAlias": "Always use @/ for imports from src/ (e.g., import { CONFIG } from '@/lib/config'). The @/ alias maps to src/.",
+    "exports": "Named exports preferred for lib files. Default exports only for page components (AIStudio.js, page.js, layout.js).",
+    "styling": "Dual system: Tailwind CSS utility classes + CSS custom variables (--pctg-*). Use bg-[var(--pctg-bg)], text-[var(--pctg-primary)] for theme tokens. globals.css remaps dark Tailwind classes to light values — DO NOT modify these overrides.",
+    "apiRoutes": "Each API route in src/app/api/<name>/route.js exports async function POST/GET(request) with NextResponse.json(). Use try/catch with status 502 for external service errors. Add export const dynamic = 'force-dynamic' for live data routes.",
+    "stateManagement": "React hooks only (useState, useEffect, useRef, useCallback). No external state libraries. Props drilling for component communication.",
+    "fileNaming": "Lib files: camelCase.js. Components: PascalCase.js. API routes: route.js in named directories.",
+    "availablePackages": "ONLY use packages already in package.json: next, react, react-dom, lucide-react, recharts, styled-components, node-forge. Do NOT add new dependencies.",
+    "safeTargets": "Safe to modify: src/components/*.js, src/lib/*.js, src/app/api/*/route.js. NEVER modify: .env.*, package.json, next.config.mjs, middleware.js, server.js."
+  },
+  "developmentGuide": "A comprehensive development guide is available at public/content/app-development-guide.md — read it before suggesting any code changes.",
+  "notes": [
+    "Data lives in public/content/, public/schedule/, public/suppliers/, public/generated/, public/adverts/.",
+    "Credentials live in .env.local and .local/settings.json (git-ignored).",
+    "The release/ folder is the deployable bundle staged by scripts/stage-release.ps1.",
+    "The Genie can report which module an improvement belongs to and how it would be implemented.",
+    "The .next directory is ephemeral — delete and rebuild freely. Never commit it.",
+    "server.js is the custom server entry point. It is NOT a Next.js page or API route."
+  ]
+}

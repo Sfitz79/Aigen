@@ -1,0 +1,12 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "PC Pitstop - Free Labour PC Repair",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "PCTechGuyOnline"
+  },
+  "areaServed": ["BS9", "BS10", "BS11"],
+  "serviceType": "PC Repair and Diagnostics",
+  "description": "Community PC repair service offering free labour for local residents in BS9-BS11."
+}

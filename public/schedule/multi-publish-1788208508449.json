@@ -1,0 +1,25 @@
+{
+  "topic": "RTX 5060 Ti deal",
+  "platforms": [
+    "x"
+  ],
+  "dryRun": true,
+  "results": [
+    {
+      "platform": "x",
+      "ok": true,
+      "dryRun": true,
+      "content": {
+        "title": "",
+        "caption": "🚨 RTX 5060 Ti deal alert! 🔥 Get your hands on this beast before stocks dry up. #PCBuild #GamingDeal",
+        "hashtags": [
+          "PCBuild",
+          "GamingDeal",
+          "GPUDeal"
+        ],
+        "subreddit": "",
+        "flair": ""
+      }
+    }
+  ]
+}

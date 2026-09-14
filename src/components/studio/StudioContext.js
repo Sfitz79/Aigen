@@ -1,0 +1,787 @@
+'use client';
+
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import {
+  Megaphone, FileText, Cpu, Image as ImageIcon, Video, Music, Braces, Boxes,
+  Wand2, Share2, Rss, TrendingUp, BarChart3, Truck, LayoutDashboard, Activity,
+  Brain, PoundSterling, LayoutTemplate, Star, CalendarDays, Users, Home,
+  MessageCircle, Scissors, Workflow, Bot, ScrollText, Settings, Crown, MonitorPlay, Server,
+} from 'lucide-react';
+import {
+  TABS, TAB_GROUPS, TAB_GROUP_BY_ID, VIDEO_PRESETS,
+  SAMPLE_WORKFLOW, KOKORO_VOICES,
+  estimateVideoMb,
+} from './constants';
+
+const StudioContext = createContext(null);
+
+let moduleStopSpeech = null;
+
+const ICON_MAP = {
+  MessageCircle, Home, LayoutDashboard, Activity, Brain, Megaphone, FileText, Cpu,
+  Wand2, ImageIcon: ImageIcon, Scissors, Video, Music, Braces, Share2, Rss,
+  TrendingUp, Users, BarChart3, Truck, PoundSterling, LayoutTemplate, Star,
+  CalendarDays, Boxes, Workflow, Bot, ScrollText, Settings, Crown, MonitorPlay, Server,
+};
+
+export function StudioProvider({ children }) {
+  const router = useRouter();
+  const params = useParams();
+  const rawTab = typeof params?.tab === 'string' ? params.tab : 'home';
+  const activeTab = TABS.some((t) => t.id === rawTab) ? rawTab : 'home';
+  const setActiveTab = useCallback((id) => { if (id && id !== activeTab) router.push(`/${id}`); }, [activeTab, router]);
+
+  useEffect(() => {
+    if (typeof params?.tab === 'string' && !TABS.some((t) => t.id === params.tab)) router.replace('/home');
+  }, [params?.tab, router]);
+
+  const [health, setHealth] = useState({ ollama: null, comfy: null });
+  const [backend, setBackend] = useState({ comfyUrl: '', ollamaUrl: '', pcBuilderUrl: '' });
+  const [settings, setSettings] = useState({});
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsVersion, setSettingsVersion] = useState(0);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [socialStatus, setSocialStatus] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+  const [socialPrefill, setSocialPrefill] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [authEnabled, setAuthEnabled] = useState(false);
+  const [lanUrl, setLanUrl] = useState('');
+  const [lastRefreshed, setLastRefreshed] = useState(null);
+
+  // marketing genie chat
+  const [genieMessages, setGenieMessages] = useState([
+    { role: 'assistant', content: "Hey, I'm your AI CEO and Marketing Genie for the business. I operate as your chief executive across operations, sales, finance, marketing, and growth. I can plan campaigns, monitor leads, model finance, prioritise missed work, and run the execution layer for the business. Ask me for a weekly business brief, your next moves, a sales forecast, a marketing launch, or a task triage: 'what are the three most important actions this week?'" },
+  ]);
+  const [genieBusy, setGenieBusy] = useState(false);
+  const genieAbortRef = useRef(null);
+
+  const pushToast = useCallback((message, kind = 'info') => {
+    const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    setToasts((prev) => [...prev.slice(-3), { id, message, kind }]);
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 4500);
+  }, []);
+
+  const toastRef = useRef(pushToast);
+  toastRef.current = pushToast;
+
+  // generic studio tabs share prompt + runs
+  const [prompt, setPrompt] = useState('');
+  const [runs, setRuns] = useState([]);
+  const lastDoneRunId = runs.reduce((acc, r) => (r.status === 'done' ? r.id : acc), '');
+  const [imageOpts, setImageOpts] = useState({ preset: 'flux', size: '1024x1024', steps: 4 });
+  const [videoOpts, setVideoOpts] = useState({ preset: 'custom', resolution: '832x480', fps: 16, length: 5 });
+  const videoPreset = VIDEO_PRESETS.find((p) => p.id === videoOpts.preset) || VIDEO_PRESETS[0];
+  const videoMaxLen = Math.min(10, videoPreset.maxSec || 10);
+  const videoEstMb = estimateVideoMb(videoOpts.resolution, videoOpts.fps, Number(videoOpts.length) || 0);
+  const videoOverLimit = videoPreset.maxMb < Infinity && videoEstMb > videoPreset.maxMb;
+  const selectVideoPreset = (id) => {
+    const p = VIDEO_PRESETS.find((x) => x.id === id) || VIDEO_PRESETS[0];
+    setVideoOpts((o) => ({
+      preset: id,
+      resolution: p.res.includes(o.resolution) ? o.resolution : (p.defaultRes || o.resolution),
+      fps: p.fps.includes(o.fps) ? o.fps : (p.defaultFps ?? 16),
+      length: Math.min(Number(o.length) || 5, Math.min(10, p.maxSec || 10)),
+    }));
+  };
+  const [audioOpts, setAudioOpts] = useState({ mode: 'tts', voice: 'bm_daniel', duration: 8 });
+  const [posterOpts, setPosterOpts] = useState({ text: '', color: '#ffffff', fontSize: 5, position: 'bottom', size: '1024x1024' });
+  const [workflowJson, setWorkflowJson] = useState(SAMPLE_WORKFLOW);
+  const [injectCustom, setInjectCustom] = useState(true);
+  const [studioRefImage, setStudioRefImage] = useState(null);
+  const [studioRefUploading, setStudioRefUploading] = useState(false);
+
+  // image editor state
+  const [editorImage, setEditorImage] = useState(null);
+  const [editorUploading, setEditorUploading] = useState(false);
+  const [editorMode, setEditorMode] = useState('remove-bg');
+  const [editorPrompt, setEditorPrompt] = useState('');
+  const [editorBusy, setEditorBusy] = useState(false);
+  const [editorResult, setEditorResult] = useState(null);
+  const [editorError, setEditorError] = useState('');
+
+  useEffect(() => {
+    if (settings.kokoroVoice) setAudioOpts((o) => ({ ...o, voice: settings.kokoroVoice }));
+  }, [settings.kokoroVoice]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  // advert studio
+  const [advert, setAdvert] = useState({ form: { prompt: '', script: '', autoScript: true, music: true, musicPrompt: '', size: '832x480', length: 33, steps: 25, voice: 'bm_daniel' }, job: null });
+  const advertPollRef = useRef(null);
+
+  // marketing suite
+  const [marketKind, setMarketKind] = useState('ad');
+  const [market, setMarket] = useState({ prompt: '', status: 'idle', text: '', seo: null, error: '' });
+
+  // hub
+  const [hub, setHub] = useState({ status: 'idle', data: null, error: '' });
+  const loadHub = useCallback(async () => {
+    setHub((s) => ({ ...s, status: 'running', error: '' }));
+    try {
+      const d = await (await fetch('/api/dashboard')).json();
+      setHub((s) => ({ ...s, status: 'done', data: d }));
+      setLastRefreshed(Date.now());
+    } catch (err) { setHub((s) => ({ ...s, status: 'error', error: String(err?.message || err) })); }
+  }, []);
+  useEffect(() => { if (activeTab === 'hub' || activeTab === 'home') loadHub(); }, [activeTab, loadHub]);
+
+  useEffect(() => {
+    if (activeTab !== 'hub' && activeTab !== 'home') return;
+    const t = setInterval(() => { if (document.visibilityState === 'visible') loadHub(); }, 30000);
+    return () => clearInterval(t);
+  }, [activeTab, loadHub]);
+
+  const notifiedRuns = useRef({});
+  useEffect(() => {
+    for (const r of runs) {
+      if (notifiedRuns.current[r.id]) continue;
+      if (r.status === 'done') { notifiedRuns.current[r.id] = true; toastRef.current(`${r.mode || 'Job'} finished`, 'success'); }
+      else if (r.status === 'error') { notifiedRuns.current[r.id] = true; toastRef.current(`${r.mode || 'Job'} failed`, 'error'); }
+    }
+  }, [runs]);
+
+  // build studio
+  const [builds, setBuilds] = useState([]);
+  const [activeBuild, setActiveBuild] = useState(null);
+  const [buildMarket, setBuildMarket] = useState({ status: 'idle', text: '', error: '' });
+
+  // models
+  const [models, setModels] = useState({ ollama: [], comfy: {}, voices: [] });
+  const [installs, setInstalls] = useState([]);
+  const [installForm, setInstallForm] = useState({ ollama: '' });
+
+  const clientIdRef = useRef(typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'aigen-' + Math.random().toString(36).slice(2));
+  const wsRef = useRef(null);
+  const pollersRef = useRef({});
+  const attemptsRef = useRef({});
+  const mountedRef = useRef(true);
+  const savedComfyRef = useRef(new Set());
+
+  const persistRunFile = useCallback(async (pid, f) => {
+    if (!f?.filename) return;
+    const key = `${pid}|${f.filename}|${f.subfolder || ''}`;
+    if (savedComfyRef.current.has(key)) return;
+    savedComfyRef.current.add(key);
+    try {
+      await fetch('/api/generated/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: f.filename, subfolder: f.subfolder || '', type: f.type || 'output' }) });
+    } catch {}
+  }, []);
+
+  const updateRun = useCallback((id, patch) => setRuns((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r))), []);
+
+  const runFinalizeRef = useRef({});
+  const finalizeVideoFile = useCallback(async (runId, fin, files) => {
+    const f = (files || []).find((x) => x.kind === 'video') || files?.[0];
+    if (!f?.filename) { delete runFinalizeRef.current[runId]; return; }
+    try {
+      const res = await fetch('/api/video/finalize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: f.filename, subfolder: f.subfolder || '', type: f.type || 'output', fps: fin.fps, length: fin.length, prompt: fin.prompt }),
+      });
+      const d = await res.json();
+      if (d.error) { updateRun(runId, { status: 'done' }); toastRef.current?.('Video finalize failed: ' + d.error, 'error'); return; }
+      updateRun(runId, { status: 'done', files: [{ url: d.url, filename: d.filename, name: d.filename, kind: 'video', size: d.size }] });
+    } catch (err) {
+      updateRun(runId, { status: 'done' });
+      toastRef.current?.('Video finalize failed: ' + String(err?.message || err), 'error');
+    } finally {
+      delete runFinalizeRef.current[runId];
+    }
+  }, [updateRun]);
+
+  const stopPoll = useCallback((pid) => {
+    if (pollersRef.current[pid]) { clearInterval(pollersRef.current[pid]); delete pollersRef.current[pid]; }
+    delete attemptsRef.current[pid];
+  }, []);
+
+  const pollOnce = useCallback(async (pid, runId) => {
+    try {
+      const res = await fetch(`/api/media-result?prompt_id=${encodeURIComponent(pid)}`);
+      const data = await res.json();
+      if (!mountedRef.current) return;
+      if (data.transient) {
+        attemptsRef.current[pid] = (attemptsRef.current[pid] || 0) + 1;
+        if (attemptsRef.current[pid] > 90) { stopPoll(pid); updateRun(runId, { status: 'error', error: 'ComfyUI stopped responding during generation. Check the ComfyUI window.' }); }
+        return;
+      }
+      const patch = {};
+      if (data.error) { patch.error = data.error; patch.status = 'error'; }
+      if (data.files && data.files.length) {
+        patch.files = data.files; patch.status = 'done';
+        data.files.forEach((f) => persistRunFile(pid, f));
+        const ref = data.files.find((f) => f.kind === 'image');
+        const buildId = runs.find((r) => r.id === runId)?.meta?.buildId;
+        if (ref && buildId) {
+          const build = builds.find((b) => b.id === buildId);
+          if (build) {
+            const referenceImage = `/api/asset?filename=${encodeURIComponent(ref.filename)}&subfolder=${encodeURIComponent(ref.subfolder || '')}&type=${encodeURIComponent(ref.type || 'output')}`;
+            const parts = Object.values(build.selections || {}).flatMap((value) => (Array.isArray(value) ? value : value ? [value] : [])).map((item) => item?.name).filter(Boolean).join(', ');
+            const referencePrompt = `${build.name || 'Custom PC'} product advert using the generated product image as the visual reference. Show the exact real components and specifications only: ${parts}.`;
+            setStudioRefImage({ url: referenceImage, name: ref.filename, type: 'image/generated', buildId });
+            setAdvert((prev) => ({
+              ...prev,
+              form: { ...prev.form, prompt: referencePrompt, referenceImage, referenceBuildId: buildId },
+            }));
+            toastRef.current?.('Builder mockup linked as the advert visual reference', 'success');
+          }
+        }
+        const fin = runFinalizeRef.current[runId];
+        if (fin) {
+          patch.status = 'finalizing';
+          finalizeVideoFile(runId, fin, data.files);
+        }
+      }
+      if (data.done && !patch.files && !patch.status) patch.status = 'done';
+      updateRun(runId, patch);
+      if (data.done || data.error) stopPoll(pid);
+    } catch {
+      if (!mountedRef.current) return;
+      attemptsRef.current[pid] = (attemptsRef.current[pid] || 0) + 1;
+      if (attemptsRef.current[pid] > 90) { stopPoll(pid); updateRun(runId, { status: 'error', error: 'Lost connection to ComfyUI while waiting for results.' }); }
+    }
+  }, [stopPoll, updateRun, persistRunFile, finalizeVideoFile, runs, builds]);
+
+  const startPoll = useCallback((pid, runId) => { stopPoll(pid); pollOnce(pid, runId); pollersRef.current[pid] = setInterval(() => pollOnce(pid, runId), 2000); }, [pollOnce, stopPoll]);
+
+  const handleWSMessage = useCallback((msg) => {
+    const { type, data } = msg || {};
+    if (!data || !data.prompt_id) return;
+    const pid = data.prompt_id;
+    setRuns((prev) => prev.map((r) => {
+      if (r.promptId !== pid) return r;
+      if (type === 'executing') return { ...r, status: data.node === null ? 'finalizing' : 'running', node: data.node ?? r.node };
+      if (type === 'progress') return { ...r, progress: data.max ? Math.round((data.value / data.max) * 100) : r.progress };
+      if (type === 'execution_success') return { ...r, status: 'finalizing' };
+      if (type === 'execution_error') { stopPoll(pid); return { ...r, status: 'error', error: data.exception_message || 'Workflow failed. Check the ComfyUI console.' }; }
+      if (type === 'executed') { pollOnce(pid, r.id); return r; }
+      return r;
+    }));
+  }, [pollOnce, stopPoll]);
+
+  const checkHealth = useCallback(async () => {
+    try { const d = await (await fetch('/api/health')).json(); setHealth({ ollama: !!d.ollama, comfy: !!d.comfy }); }
+    catch { setHealth({ ollama: false, comfy: false }); }
+  }, []);
+
+  const checkSocialStatus = useCallback(async () => {
+    try { const d = await (await fetch('/api/social/status')).json(); setSocialStatus(d); }
+    catch { setSocialStatus(null); }
+  }, []);
+
+  // --- Config + settings init ---
+  useEffect(() => {
+    mountedRef.current = true;
+    (async () => {
+      try {
+        const cfg = await (await fetch('/api/config')).json();
+        setBackend(cfg);
+        setAuthEnabled(!!cfg.authEnabled);
+        setLanUrl(cfg.lanUrl || '');
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem('aigen-settings') || '{}'); } catch {}
+        // Migrate the old Flux default: if the saved image checkpoint is the
+        // previous default model, adopt the server default (now RealVisXL).
+        if (saved.imageCkpt === 'flux1-schnell-fp8.safetensors') delete saved.imageCkpt;
+        setSettings({ ollamaModel: saved.ollamaModel ?? cfg.ollamaModel, llmProvider: saved.llmProvider ?? cfg.llmProvider ?? 'ollama', geminiModel: saved.geminiModel ?? cfg.geminiModel ?? 'gemini-3.6-flash', imageCkpt: saved.imageCkpt ?? cfg.imageCkpt, videoCkpt: saved.videoCkpt ?? cfg.videoCkpt, audioCkpt: saved.audioCkpt ?? cfg.audioCkpt, pcBuilderUrl: saved.pcBuilderUrl ?? cfg.pcBuilderUrl, cloudUrl: saved.cloudUrl ?? cfg.cloudUrl, cloudModel: saved.cloudModel ?? cfg.cloudModel, language: saved.language ?? cfg.language ?? 'en-GB', ttsProvider: saved.ttsProvider ?? cfg.ttsProvider ?? 'kokoro', kokoroVoice: saved.kokoroVoice ?? cfg.kokoroVoice ?? 'bm_daniel', fishVoice: saved.fishVoice ?? cfg.fishVoice ?? '', fishModel: saved.fishModel ?? cfg.fishModel ?? 's2-pro', fbPageId: saved.fbPageId ?? cfg.fbPageId, instagramAccountId: saved.instagramAccountId ?? cfg.instagramAccountId, waPhoneNumberId: saved.waPhoneNumberId ?? cfg.waPhoneNumberId ?? '', waBusinessAccountId: saved.waBusinessAccountId ?? cfg.waBusinessAccountId ?? '', linkedinAuthor: saved.linkedinAuthor ?? cfg.linkedinAuthor, facebookAppId: saved.facebookAppId ?? cfg.facebookAppId, facebookAppSecret: saved.facebookAppSecret ?? cfg.facebookAppSecret, xClientId: saved.xClientId ?? cfg.xClientId, xClientSecret: saved.xClientSecret ?? cfg.xClientSecret, linkedinClientId: saved.linkedinClientId ?? cfg.linkedinClientId, linkedinClientSecret: saved.linkedinClientSecret ?? cfg.linkedinClientSecret });
+      } catch {}
+      checkHealth();
+      checkSocialStatus();
+    })();
+    const healthInterval = setInterval(checkHealth, 30000);
+    const socialInterval = setInterval(checkSocialStatus, 30000);
+    return () => { mountedRef.current = false; clearInterval(healthInterval); clearInterval(socialInterval); Object.values(pollersRef.current).forEach(clearInterval); };
+  }, [checkHealth, checkSocialStatus]);
+
+  // --- WebSocket ---
+  useEffect(() => {
+    if (!backend.comfyUrl) return;
+    let ws; let retryTimer;
+    const connect = () => {
+      const url = backend.comfyUrl.replace(/^http/i, 'ws') + '/ws?clientId=' + clientIdRef.current;
+      ws = new WebSocket(url);
+      ws.onopen = () => setWsConnected(true);
+      ws.onmessage = (ev) => { try { handleWSMessage(JSON.parse(ev.data)); } catch {} };
+      ws.onclose = () => { setWsConnected(false); retryTimer = setTimeout(connect, 5000); };
+      ws.onerror = () => ws.close();
+    };
+    connect();
+    return () => { clearTimeout(retryTimer); if (ws) ws.close(); };
+  }, [backend.comfyUrl, handleWSMessage]);
+
+  const saveSettings = (patch) => {
+    setSettings((prev) => { const next = { ...prev, ...patch }; try { localStorage.setItem('aigen-settings', JSON.stringify(next)); } catch {} return next; });
+  };
+
+  const [samplingVoice, setSamplingVoice] = useState(false);
+  const [sampleError, setSampleError] = useState('');
+  const [applyingVoice, setApplyingVoice] = useState(false);
+  const sampleAudioRef = useRef(null);
+
+  const applyVoiceSettings = async () => {
+    setApplyingVoice(true);
+    const patch = {
+      ttsProvider: settings.ttsProvider || 'kokoro',
+      kokoroVoice: settings.kokoroVoice || 'bm_daniel',
+      fishVoice: settings.fishVoice || '',
+      fishModel: settings.fishModel || 's2-pro',
+    };
+    if (settings.fishApiKey) patch.fishApiKey = settings.fishApiKey;
+    saveSettings(patch);
+    try {
+      const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+      toastRef.current(res.ok ? 'Default voice applied' : 'Failed to save default voice', res.ok ? 'success' : 'error');
+      if (res.ok) {
+        const cfg = await (await fetch('/api/config')).json();
+        setBackend(cfg);
+      }
+    } catch {
+      toastRef.current('Failed to save default voice', 'error');
+    } finally {
+      setApplyingVoice(false);
+    }
+  };
+
+  const sampleGenieVoice = async (provider = 'kokoro') => {
+    const text = "Hey there! I'm your Marketing Genie. This is what I sound like.";
+    const body = { text };
+    if (provider === 'fish') {
+      body.provider = 'fish';
+      body.voice = settings.fishVoice || '';
+      body.model = settings.fishModel || 's2-pro';
+    } else {
+      body.provider = 'kokoro';
+      body.voice = settings.kokoroVoice || 'bm_daniel';
+    }
+    try { window.speechSynthesis?.cancel(); } catch {}
+    try { moduleStopSpeech?.(); } catch {}
+    const prev = sampleAudioRef.current;
+    if (prev) {
+      try { prev.pause(); prev.onended = null; prev.onerror = null; } catch {}
+      sampleAudioRef.current = null;
+    }
+    setSamplingVoice(true);
+    setSampleError('');
+    try {
+      const res = await fetch('/api/genie/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setSampleError(d.error || `TTS failed (${res.status})`);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      sampleAudioRef.current = a;
+      a.onended = () => { if (sampleAudioRef.current === a) sampleAudioRef.current = null; URL.revokeObjectURL(url); };
+      a.onerror = () => { if (sampleAudioRef.current === a) sampleAudioRef.current = null; URL.revokeObjectURL(url); setSampleError('Playback failed'); };
+      a.play().catch(() => { URL.revokeObjectURL(url); setSampleError('Playback failed'); });
+    } catch (err) {
+      setSampleError(String(err?.message || err));
+    } finally {
+      setSamplingVoice(false);
+    }
+  };
+
+  const logout = async () => {
+    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
+    router.replace('/login');
+    router.refresh();
+  };
+
+  const ckptForMode = (mode) => (mode === 'image' || mode === 'poster' ? settings.imageCkpt : mode === 'video' ? settings.videoCkpt : settings.audioCkpt);
+
+  const assetUrl = (f) => `/api/asset?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder)}&type=${encodeURIComponent(f.type)}`;
+
+  const copyText = async (id, text) => { try { await navigator.clipboard.writeText(text); setCopiedId(id); setTimeout(() => setCopiedId(null), 1500); } catch {} };
+
+  const uploadStudioRef = async (file) => {
+    setStudioRefUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('files', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.files?.[0]?.url) setStudioRefImage({ url: data.files[0].url, name: data.files[0].name, type: data.files[0].type });
+    } catch {} finally { setStudioRefUploading(false); }
+  };
+
+  const uploadEditorImage = async (file) => {
+    setEditorUploading(true);
+    setEditorResult(null);
+    setEditorError('');
+    try {
+      const fd = new FormData();
+      fd.append('files', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.files?.[0]?.url) setEditorImage({ url: data.files[0].url, name: data.files[0].name });
+    } catch { setEditorError('Upload failed'); } finally { setEditorUploading(false); }
+  };
+
+  const processEditorImage = async () => {
+    if (!editorImage?.url) return;
+    setEditorBusy(true);
+    setEditorResult(null);
+    setEditorError('');
+    try {
+      const body = { op: editorMode, imageUrl: editorImage.url };
+      if (editorMode !== 'remove-bg' && editorPrompt.trim()) body.prompt = editorPrompt.trim();
+      const res = await fetch('/api/image-editor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.error) { setEditorError(data.error); return; }
+      setEditorResult(data);
+      toastRef.current('Image processed successfully', 'success');
+    } catch (err) { setEditorError(String(err?.message || err)); } finally { setEditorBusy(false); }
+  };
+
+  const startComfyRun = async (opts) => {
+    const mode = opts.mode || activeTab;
+    const run = { id: 'run-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), mode, prompt: opts.prompt, status: 'queued', files: [], text: '', error: '', node: null, progress: 0, createdAt: Date.now(), meta: opts.meta };
+    setRuns((prev) => [run, ...prev].slice(0, 30));
+    if ((mode === 'video' || opts.body?.mode === 'video') && opts.body) {
+      runFinalizeRef.current[run.id] = { fps: Number(opts.body.fps) || 16, length: Number(opts.body.length) || 5, prompt: opts.prompt || '' };
+    }
+    try {
+      const res = await fetch('/api/generate-media', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.body) });
+      const data = await res.json();
+      if (data.error) { delete runFinalizeRef.current[run.id]; updateRun(run.id, { status: 'error', error: data.error }); return run; }
+      run.promptId = data.prompt_id;
+      updateRun(run.id, { promptId: data.prompt_id, status: 'running' });
+      startPoll(data.prompt_id, run.id);
+    } catch (err) { delete runFinalizeRef.current[run.id]; updateRun(run.id, { status: 'error', error: String(err?.message || err) }); }
+    return run;
+  };
+
+  const cancelRun = useCallback(async (run) => {
+    if (run.status === 'running' && run.promptId) {
+      updateRun(run.id, { status: 'cancelled' });
+      stopPoll(run.promptId);
+      try { await fetch('/api/comfy/interrupt', { method: 'POST' }); } catch {}
+    } else if (run.status === 'queued' || run.status === 'running') {
+      updateRun(run.id, { status: 'cancelled' });
+    }
+  }, [updateRun, stopPoll]);
+
+  const handleStudioGenerate = (e) => {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    const mode = activeTab;
+    const body = { prompt, mode, clientId: clientIdRef.current, ckpt: ckptForMode(mode) };
+    if (studioRefImage) body.referenceImage = studioRefImage.url;
+    if (mode === 'image') {
+      const [w, h] = imageOpts.size.split('x').map(Number);
+      Object.assign(body, { preset: imageOpts.preset, steps: Number(imageOpts.steps), width: w, height: h });
+    } else if (mode === 'poster') {
+      const [w, h] = posterOpts.size.split('x').map(Number);
+      Object.assign(body, { width: w, height: h, text: posterOpts.text || prompt, font_size: Number(posterOpts.fontSize), color: posterOpts.color, position: posterOpts.position, align: 'center' });
+    } else if (mode === 'video') {
+      const [w, h] = videoOpts.resolution.split('x').map(Number);
+      Object.assign(body, { steps: 25, length: Number(videoOpts.length), fps: Number(videoOpts.fps), width: w, height: h });
+    } else if (mode === 'audio') {
+      if (audioOpts.mode === 'tts') { startTtsRun(); return; }
+      Object.assign(body, { duration: Number(audioOpts.duration) });
+    } else if (mode === 'custom') {
+      Object.assign(body, { workflow: workflowJson, inject: injectCustom });
+    }
+    startComfyRun({ mode, prompt, body });
+  };
+
+  const startTtsRun = async () => {
+    if (!prompt.trim()) return;
+    const run = { id: 'run-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), mode: 'audio', prompt, status: 'running', files: [], text: '', error: '', node: null, progress: 0, createdAt: Date.now() };
+    setRuns((prev) => [run, ...prev].slice(0, 30));
+    try {
+      const provider = settings.ttsProvider || 'kokoro';
+      const body = { text: prompt, provider };
+      if (provider === 'kokoro') body.voice = audioOpts.voice || settings.kokoroVoice || 'bm_daniel';
+      else if (provider === 'fish') body.voice = settings.fishVoice || '';
+      const res = await fetch('/api/generate-tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.error) { updateRun(run.id, { status: 'error', error: data.error }); return; }
+      updateRun(run.id, { status: 'done', files: [{ url: data.url }] });
+    } catch (err) { updateRun(run.id, { status: 'error', error: String(err?.message || err) }); }
+  };
+
+  // ---------- Advert pipeline ----------
+  const advertPoll = useCallback((jobId) => {
+    clearInterval(advertPollRef.current);
+    const tick = async () => {
+      try {
+        const d = await (await fetch(`/api/advert/status?jobId=${jobId}`)).json();
+        if (!mountedRef.current) return;
+        setAdvert((prev) => ({ ...prev, job: d }));
+        if (d.stageStatus === 'done' || d.stageStatus === 'error' || d.stageStatus === 'cancelled') clearInterval(advertPollRef.current);
+      } catch {}
+    };
+    tick();
+    advertPollRef.current = setInterval(tick, 2500);
+  }, []);
+
+  useEffect(() => () => clearInterval(advertPollRef.current), []);
+
+  const startAdvert = async (e) => {
+    e.preventDefault();
+    const f = advert.form;
+    if (!f.prompt.trim() && !f.script.trim()) return;
+    setAdvert((prev) => ({ ...prev, job: { stageStatus: 'queued', stages: {}, error: '', result: null, script: '' } }));
+    try {
+      const res = await fetch('/api/advert/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) });
+      const d = await res.json();
+      if (d.error) { setAdvert((prev) => ({ ...prev, job: { ...prev.job, stageStatus: 'error', error: d.error } })); return; }
+      advertPoll(d.jobId);
+    } catch (err) { setAdvert((prev) => ({ ...prev, job: { ...prev.job, stageStatus: 'error', error: String(err?.message || err) } })); }
+  };
+
+  const cancelAdvert = async () => {
+    if (advert.job?.id) { await fetch('/api/advert/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobId: advert.job.id }) }); }
+  };
+
+  // ---------- Marketing ----------
+  const runMarketing = async (kind, promptText, opts = {}) => {
+    setMarket({ ...market, status: 'running', error: '' });
+    try {
+      let data;
+      if (kind === 'seo') {
+        const res = await fetch('/api/generate-seo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText, model: settings.ollamaModel, platform: opts.platform, adFormat: opts.adFormat }) });
+        data = await res.json();
+        if (data.error) { setMarket({ ...market, status: 'error', error: data.error }); return; }
+        setMarket({ ...market, status: 'done', seo: data, text: '' });
+      } else {
+        const res = await fetch('/api/generate-text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText, type: kind, model: settings.ollamaModel, platform: opts.platform, adFormat: opts.adFormat }) });
+        data = await res.json();
+        if (data.error) { setMarket({ ...market, status: 'error', error: data.error }); return; }
+        setMarket({ ...market, status: 'done', text: data.result, seo: null });
+      }
+    } catch (err) { setMarket({ ...market, status: 'error', error: String(err?.message || err) }); }
+  };
+
+  const jumpToAdvert = (script, videoPrompt) => {
+    setAdvert((prev) => ({ ...prev, form: { ...prev.form, prompt: videoPrompt || '', script: script || '' } }));
+    setActiveTab('advert');
+  };
+
+  const jumpToPoster = (text) => {
+    setPosterOpts((o) => ({ ...o, text }));
+    setActiveTab('poster');
+  };
+
+  const jumpToSocial = (text) => {
+    setSocialPrefill({ text, ts: Date.now() });
+    setActiveTab('social');
+  };
+
+  const jumpToVideo = (text) => { if (text) setPrompt(text); setActiveTab('video'); };
+  const jumpToImage = (text) => { if (text) setPrompt(text); setActiveTab('image'); };
+  const jumpToVoiceover = (text) => { if (text) setPrompt(text); setAudioOpts((o) => ({ ...o, mode: 'tts' })); setActiveTab('audio'); };
+  const jumpToCampaign = (text) => { if (text) setMarket((s) => ({ ...s, prompt: text })); setActiveTab('marketing'); };
+
+  const genieSendTo = (target, text) => {
+    const body = String(text || '').trim();
+    if (!body) return;
+    if (target === 'video') return jumpToVideo(body);
+    if (target === 'image') return jumpToImage(body);
+    if (target === 'voice') return jumpToVoiceover(body);
+    if (target === 'poster') return jumpToPoster(body);
+    if (target === 'social') return jumpToSocial(body);
+    if (target === 'advert') return jumpToAdvert('', body);
+    if (target === 'campaign') return jumpToCampaign(body);
+  };
+
+  // ---------- Build studio ----------
+  useEffect(() => {
+    const onMsg = (ev) => {
+      const d = ev.data || {};
+      if (d.source !== 'pc-builder' || d.type !== 'pctgbuild:data') return;
+      const list = Array.isArray(d.payload?.builds) ? d.payload.builds : [];
+      setBuilds((prev) => {
+        const merged = [...list];
+        for (const b of prev) if (!list.some((x) => x.id === b.id)) merged.push(b);
+        return merged.slice(0, 30);
+      });
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const computeBuildTotal = (b) => {
+    let total = 0;
+    const sel = b?.selections || {};
+    for (const val of Object.values(sel)) {
+      const items = Array.isArray(val) ? val : val ? [val] : [];
+      for (const it of items) total += (parseFloat(it?.price) || 0) * (it?.qty || 1);
+    }
+    return Math.ceil(total * 1.03);
+  };
+
+  const buildPartsText = (b) => {
+    const sel = b?.selections || {};
+    return Object.entries(sel).map(([cat, val]) => {
+      const items = Array.isArray(val) ? val : val ? [val] : [];
+      return items.map((it) => `${it?.name || ''}${it?.qty > 1 ? ' x' + it.qty : ''}`).join(' + ');
+    }).filter(Boolean).join('\n');
+  };
+
+  const buildSummaryPrompt = (b) => {
+    const sel = b?.selections || {};
+    const pick = (cat) => { const v = sel[cat]; if (Array.isArray(v)) return v[0]?.name || ''; return v?.name || ''; };
+    const cpu = pick('cpu'), gpu = pick('gpu'), ram = pick('ram'), mbd = pick('motherboard'), cs = pick('case'), psu = pick('psu');
+    const title = b?.productName || b?.name;
+    const skuLine = b?.sku ? `SKU: ${b.sku}\n` : '';
+    return `Write factual, conversion-friendly marketing copy for this real custom PC build for pctechguyonline.com.\n\nBuild: ${title}\n${skuLine}CPU: ${cpu}\nGPU: ${gpu}\nRAM: ${ram}\nMotherboard: ${mbd}\nCase: ${cs}\nPSU: ${psu}\nPrice: £${computeBuildTotal(b)}\n\nUse accurate technical detail, a clear value proposition, and a 2-year warranty statement. Do not invent specs, parts or performance claims. Focus on honest performance, upgradeability, cooling, and the build quality.`;
+  };
+
+  const buildMockupPrompt = (b) => {
+    const sel = b?.selections || {};
+    const pick = (cat) => { const v = sel[cat]; if (Array.isArray(v)) return v[0]?.name || ''; return v?.name || ''; };
+    const cs = pick('case'), cpu = pick('cpu'), gpu = pick('gpu');
+    return `realistic e-commerce product photography of a high-quality custom gaming PC, ${cs} tower case, ${cpu} processor, ${gpu} graphics card, clean cable management, practical airflow, premium build quality, neutral studio background, realistic lighting, product shot, no fantasy backgrounds, no exaggerated sci-fi styling`;
+  };
+
+  const makeMockup = (b) => {
+    const [w, h] = posterOpts.size.split('x').map(Number);
+    const body = { prompt: buildMockupPrompt(b), mode: 'poster', clientId: clientIdRef.current, ckpt: settings.imageCkpt, width: w, height: h, text: `${b.name} — £${computeBuildTotal(b)}`, font_size: 4, color: '#ffffff', position: 'bottom', align: 'center' };
+    startComfyRun({ mode: 'poster', prompt: `Mockup: ${b.name}`, body, meta: { buildId: b.id } });
+  };
+
+  const downloadBuildCsv = async (b) => {
+    try {
+      const res = await fetch('/api/build/csv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, price: computeBuildTotal(b) }) });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-listing.csv`;
+      a.click();
+    } catch {}
+  };
+
+  const marketThisBuild = async (b, kind = 'ad') => {
+    setBuildMarket({ status: 'running', text: '', error: '' });
+    try {
+      const res = await fetch('/api/generate-text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildSummaryPrompt(b), type: kind, model: settings.ollamaModel }) });
+      const d = await res.json();
+      setBuildMarket(d.error ? { status: 'error', text: '', error: d.error } : { status: 'done', text: d.result, error: '' });
+    } catch (err) { setBuildMarket({ status: 'error', text: '', error: String(err?.message || err) }); }
+  };
+
+  const publishBuild = async (b) => {
+    try {
+      const res = await fetch('/api/build/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ build: b }) });
+      const d = await res.json();
+      if (d.error) return { error: d.error };
+      const identity = { productName: d.name, sku: d.sku, headline: d.headline, description: d.description, catalogUrl: d.csvUrl };
+      setBuilds((prev) => prev.map((x) => (x.id === b.id ? { ...x, ...identity, publishedAt: Date.now() } : x)));
+      setActiveBuild((prev) => (prev && prev.id === b.id ? { ...prev, ...identity, publishedAt: Date.now() } : prev));
+      return { data: identity };
+    } catch (err) { return { error: String(err?.message || err) }; }
+  };
+
+  // ---------- Models ----------
+  const refreshModels = useCallback(async () => {
+    try { setModels(await (await fetch('/api/models')).json()); } catch {}
+    try { const d = await (await fetch('/api/models/install')).json(); setInstalls(d.installs || []); } catch {}
+  }, []);
+
+  useEffect(() => { if (activeTab === 'models') refreshModels(); }, [activeTab, refreshModels]);
+
+  const installModel = async (source, name, url) => {
+    try {
+      const res = await fetch('/api/models/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source, name, url }) });
+      const d = await res.json();
+      if (d.installId) setTimeout(() => refreshModels(), 1000);
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (activeTab !== 'models') return;
+    const t = setInterval(refreshModels, 5000);
+    return () => clearInterval(t);
+  }, [activeTab, refreshModels]);
+
+  // ---------- Derived values ----------
+  const activeTabMeta = TABS.find((t) => t.id === activeTab);
+  const NAV_SECTIONS = TAB_GROUPS.map((g) => ({ ...g, tabs: TABS.filter((t) => (TAB_GROUP_BY_ID[t.id] || 'system') === g.id) })).filter((g) => g.tabs.length > 0);
+  const activeSection = NAV_SECTIONS.find((sec) => sec.tabs.some((t) => t.id === activeTab)) || NAV_SECTIONS[0];
+
+  const ctx = {
+    // Routing
+    activeTab, setActiveTab, activeTabMeta, NAV_SECTIONS, activeSection,
+    // Health
+    health, setHealth,
+    // Social status
+    socialStatus, setSocialStatus,
+    // Health/status actions
+    checkHealth, checkSocialStatus,
+    // Backend
+    backend, setBackend,
+    // Settings
+    settings, setSettings, saveSettings, settingsOpen, setSettingsOpen, settingsVersion, setSettingsVersion,
+    // WebSocket
+    wsConnected,
+    // Clipboard
+    copiedId, setCopiedId,
+    // Toasts
+    toasts, pushToast,
+    // Auth
+    authEnabled, setAuthEnabled, lanUrl,
+    // Refresh
+    lastRefreshed, setLastRefreshed,
+    // Genie chat
+    genieMessages, setGenieMessages, genieBusy, setGenieBusy, genieSendTo,
+    // Generic studio
+    prompt, setPrompt,
+    runs, setRuns, updateRun, lastDoneRunId,
+    imageOpts, setImageOpts,
+    videoOpts, setVideoOpts, videoPreset, videoMaxLen, videoEstMb, videoOverLimit, selectVideoPreset,
+    audioOpts, setAudioOpts,
+    posterOpts, setPosterOpts,
+    workflowJson, setWorkflowJson,
+    injectCustom, setInjectCustom,
+    studioRefImage, setStudioRefImage, studioRefUploading,
+    // Image editor
+    editorImage, setEditorImage, editorUploading, editorMode, setEditorMode,
+    editorPrompt, setEditorPrompt, editorBusy, editorResult, setEditorResult,
+    editorError, setEditorError,
+    // History
+    historyOpen, setHistoryOpen,
+    // Advert
+    advert, setAdvert,
+    // Marketing
+    marketKind, setMarketKind, market, setMarket,
+    // Hub
+    hub, loadHub,
+    // Builds
+    builds, setBuilds, activeBuild, setActiveBuild, buildMarket, setBuildMarket,
+    // Models
+    models, setModels, installs, setInstalls, installForm, setInstallForm,
+    // Social prefill
+    socialPrefill, setSocialPrefill,
+    // Helpers
+    assetUrl, copyText, logout,
+    // Actions
+    startComfyRun, cancelRun, handleStudioGenerate, startTtsRun,
+    startAdvert, cancelAdvert,
+    runMarketing,
+    jumpToAdvert, jumpToPoster, jumpToSocial, jumpToVideo, jumpToImage, jumpToVoiceover, jumpToCampaign,
+    computeBuildTotal, buildPartsText, makeMockup, downloadBuildCsv, publishBuild, marketThisBuild,
+    uploadStudioRef, uploadEditorImage, processEditorImage,
+    refreshModels, installModel,
+    sampleGenieVoice, applyVoiceSettings, samplingVoice, sampleError, applyingVoice,
+    // Constants
+    KOKORO_VOICES, ICON_MAP,
+  };
+
+  return (
+    <StudioContext.Provider value={ctx}>
+      {children}
+    </StudioContext.Provider>
+  );
+}
+
+export function useStudio() {
+  const ctx = useContext(StudioContext);
+  if (!ctx) throw new Error('useStudio must be used within a StudioProvider');
+  return ctx;
+}

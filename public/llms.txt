@@ -1,0 +1,40 @@
+# PCTechGuy Online
+
+> UK custom PC retailer specialising in gaming and productivity builds. We build, benchmark and deliver custom PCs with price-to-performance guarantees against major UK retailers including Scan, Overclockers, CyberPowerPC and PC Specialist.
+
+## What We Do
+
+PCTechGuy Online builds custom gaming and productivity PCs from component-level selection through to benchmark-tested delivery. Every build is stress-tested, cable-managed and backed by our warranty.
+
+## Key Features
+
+- Custom gaming PC builds with benchmark-tested components
+- Price-to-performance guarantees against major UK retailers (Scan, Overclockers, CyberPowerPC, PC Specialist)
+- Free build, cable management and stress testing service
+- UK-wide delivery with finance options available
+- Expert advice from real PC enthusiasts
+- FPS benchmarks at 1080p, 1440p and 4K for every build
+- Components sourced from leading manufacturers (AMD, NVIDIA, Intel, Corsair, NZXT, etc.)
+
+## Services
+
+- [Custom PC Builds](https://pctechguyonline.com/builds): Tailored gaming and productivity systems
+- [Component Catalogue](https://pctechguyonline.com/components): Browse individual components
+- [System Optimiser](https://pctechguyonline.com/optimiser): PC health and performance optimisation
+- [About Us](https://pctechguyonline.com/about): Our story and expertise
+- [Contact](https://pctechguyonline.com/contact): Get in touch with our team
+
+## Pricing
+
+All builds are priced competitively against UK major retailers. We publish our component costs transparently so you can verify you're getting the best value.
+
+## Content
+
+- Build guides and component reviews
+- Benchmark comparisons at 1080p, 1440p and 4K
+- UK market pricing analysis
+- Gaming performance optimisation tips
+
+## Contact
+
+Website: https://pctechguyonline.com

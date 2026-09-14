@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080">
+<title>Vector Strike RED - Team AMD 1080x1080</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1080px; }
+  body {
+    background:#0A0A10;
+    font-family:'Montserrat',Arial,sans-serif;
+    color:#fff;
+    overflow:hidden;
+    position:relative;
+  }
+  /* team glow */
+  .glow {
+    position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; pointer-events:none;
+  }
+  .glow.r1 { width:560px; height:560px; background:#ED1C24; top:-160px; right:-120px; }
+  .glow.r2 { width:520px; height:520px; background:#7A0610; bottom:-180px; left:-140px; }
+  /* grid overlay */
+  .grid {
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size:54px 54px;
+  }
+  .wrap { position:relative; height:100%; display:flex; flex-direction:column; padding:52px 60px 44px; }
+
+  /* top brand bar */
+  .bar { display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .strikeword { font-size:30px; font-weight:900; letter-spacing:6px; color:#fff; }
+  .strikeword span { color:#ED1C24; }
+  .brandlogo { height:54px; }
+  .brandlogo img { height:54px; }
+
+  /* diagonal strike accent */
+  .strike {
+    position:absolute; top:0; right:-60px; width:44px; height:1080px;
+    background:linear-gradient(180deg,#ED1C24 0%,#7A0610 100%);
+    transform:rotate(12deg); opacity:.9;
+  }
+  .strike2 {
+    position:absolute; top:0; right:-20px; width:14px; height:1080px;
+    background:#fff; opacity:.18; transform:rotate(12deg);
+  }
+
+  .hero { margin-top:auto; }
+  .teamlabel {
+    display:inline-block; font-size:26px; font-weight:700; letter-spacing:3px;
+    color:#ED1C24; border:2px solid rgba(237,28,36,.55); border-radius:40px;
+    padding:10px 24px; margin-bottom:26px; background:rgba(237,28,36,.10);
+  }
+  h1 {
+    font-size:148px; font-weight:900; letter-spacing:2px; line-height:.95;
+    text-transform:uppercase; color:#fff;
+    text-shadow:0 0 40px rgba(237,28,36,.45);
+  }
+  h1 em { font-style:normal; color:#ED1C24; }
+  .tagline {
+    font-size:34px; font-weight:600; color:#D9D9E0; margin-top:14px; letter-spacing:1px;
+  }
+  .tagline b { color:#FF6B6B; }
+
+  /* spec card */
+  .specs {
+    margin-top:44px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.10);
+    border-radius:24px; padding:26px 34px; display:grid; grid-template-columns:1fr 1fr; gap:14px 34px;
+    backdrop-filter:blur(2px);
+  }
+  .spec { display:flex; align-items:center; gap:16px; }
+  .spec .ico {
+    width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:rgba(237,28,36,.18); border:1px solid rgba(237,28,36,.40); font-size:20px;
+  }
+  .spec .lbl { font-size:14px; font-weight:700; color:#8E8E99; text-transform:uppercase; letter-spacing:1.5px; }
+  .spec .val { font-size:22px; font-weight:700; color:#fff; }
+
+  /* chips */
+  .chips { margin-top:30px; display:flex; gap:16px; }
+  .chip {
+    font-size:21px; font-weight:800; letter-spacing:1px; padding:14px 26px; border-radius:40px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); color:#E6E6EC;
+  }
+  .chip.hot { background:#ED1C24; border-color:#ED1C24; color:#fff; box-shadow:0 8px 30px rgba(237,28,36,.5); }
+
+  /* price row */
+  .foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:34px; border-top:1px solid rgba(255,255,255,.12); }
+  .price .from { font-size:20px; color:#8E8E99; font-weight:600; text-transform:uppercase; letter-spacing:2px; }
+  .price .amt { font-size:74px; font-weight:900; color:#fff; line-height:1; letter-spacing:-1px; }
+  .price .amt span { font-size:34px; font-weight:800; color:#ED1C24; }
+  .cta { text-align:right; }
+  .cta .btn {
+    display:inline-block; background:linear-gradient(90deg,#ED1C24,#C10E15); color:#fff; font-size:32px; font-weight:800;
+    padding:22px 40px; border-radius:16px; text-decoration:none; box-shadow:0 12px 40px rgba(237,28,36,.5);
+    letter-spacing:1px;
+  }
+  .cta .url { margin-top:14px; font-size:25px; font-weight:800; color:#CFCFD8; letter-spacing:2px; }
+  .cta .url b { color:#fff; }
+</style>
+</head>
+<body>
+  <div class="glow r1"></div>
+  <div class="glow r2"></div>
+  <div class="grid"></div>
+  <div class="strike"></div>
+  <div class="strike2"></div>
+
+  <div class="wrap">
+    <div class="bar">
+      <div class="strikeword">VECTOR<span>STRIKE</span></div>
+      <div class="brandlogo"><img src="../../public/uploads/brandkit/retail/logos/1788781672447-pctg_no_back_white_out.png" alt="PCTechGuy"></div>
+    </div>
+
+    <div class="hero">
+      <span class="teamlabel">TEAM AMD &bull; ALL RED</span>
+      <h1>RED</h1>
+      <div class="tagline">All AMD. All out. <b>1080p gaming, maxed.</b></div>
+    </div>
+
+    <div class="specs">
+      <div class="spec"><div class="ico">⚙</div><div><div class="lbl">CPU</div><div class="val">AMD Ryzen 7 7500X3D</div></div></div>
+      <div class="spec"><div class="ico">🎮</div><div><div class="lbl">GPU</div><div class="val">Radeon RX 9060 XT</div></div></div>
+      <div class="spec"><div class="ico">🧠</div><div><div class="lbl">MEMORY</div><div class="val">32GB DDR5</div></div></div>
+      <div class="spec"><div class="ico">💾</div><div><div class="lbl">STORAGE</div><div class="val">500GB NVMe + 1TB HDD</div></div></div>
+      <div class="spec"><div class="ico">🔋</div><div><div class="lbl">PSU</div><div class="val">750W 80+ Gold</div></div></div>
+      <div class="spec"><div class="ico">🌬</div><div><div class="lbl">COOLING</div><div class="val">Lian Li Galahad II 360mm</div></div></div>
+    </div>
+
+    <div class="chips">
+      <div class="chip hot">1080P GAMING READY</div>
+      <div class="chip">FULL ARGB SYNC</div>
+      <div class="chip">HAND-BUILT &amp; TESTED</div>
+    </div>
+
+    <div class="foot">
+      <div class="price">
+        <div class="from">Complete build</div>
+        <div class="amt"><span>£</span>1,835</div>
+      </div>
+      <div class="cta">
+        <a class="btn" href="#">BUILD YOURS</a>
+        <div class="url">pctechguyonline<b>.com</b></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

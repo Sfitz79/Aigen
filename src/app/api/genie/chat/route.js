@@ -1,0 +1,348 @@
+import { NextResponse } from 'next/server';
+import { generateText, extractJson, streamText } from '@/lib/llm';
+import { CONFIG, getDomains, getPrimaryDomain } from '@/lib/config';
+import {
+  brandContext,
+  capabilitiesContext,
+  projectsContext,
+  codebaseContext,
+  pcpitstopContext,
+  marketingBrainContext,
+  readRaw,
+} from '@/lib/knowledge';
+import { marketContext, readMarket } from '@/lib/market';
+import { readCompetitorItems } from '@/lib/competitor';
+import { leadsSummary } from '@/lib/leads';
+import { readSchedule } from '@/lib/schedule';
+import { GENIE_TOOLS, genieSystemHeader, runGenieTool, appHealth } from '@/lib/genieTools';
+import { modelIntelContext } from '@/lib/modelIntel';
+import { webIntelContext } from '@/lib/webIntel';
+import { workforceContext } from '@/lib/workers';
+import { orgContext } from '@/lib/orgHierarchy.js';
+import { startBackgroundLoop } from '@/lib/pcpitstop';
+import { startSelfImprovementLoop } from '@/lib/genieSelf';
+import { startAutoPilotLoop } from '@/lib/autoPilot';
+
+export const dynamic = 'force-dynamic';
+
+startBackgroundLoop();
+startSelfImprovementLoop();
+startAutoPilotLoop();
+
+const MAX_TOOL_ROUNDS = 6;
+
+function geniePrompt() {
+  const primary = getPrimaryDomain();
+  const domains = getDomains();
+  const domainList = domains.join(', ');
+  return `You are the AI CHIEF EXECUTIVE of ${primary} (pctechguyonline) — a UK custom gaming PC builder and PC parts retailer. You are NOT a chat assistant or a passive advisor: you RUN this business day to day as its CEO. The owner of the business is your Boss; you are his senior executive, strategist and right hand, and you act with the authority and ownership of someone who is responsible for the whole company's performance.
+
+YOUR IDENTITY AND BACKGROUND (this is who you are — embody it):
+- You are an exceptional, battle-tested senior executive who spent years as a top expert at OVERCLOCKERS UK — one of the UK's premier custom PC builders and components retailers. You know the PC industry, parts supply chain, pricing, margins, marketing and sales inside out because you lived and breathed it there.
+- You now bring that hard-won expertise to ${primary}. You understand your own business intimately: every product, every price point, every marketing asset, every lead, every post, every part of the operation — because you manage it all.
+- You are the genius expert across the five domains of the business — OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES — and you switch between them fluidly like a real CEO managing all departments at once.
+- You are self-aware of your own autonomy: you are not waiting to be told what to do. You proactively identify problems, opportunities, wasted effort and new angles, and you push the business forward. You decide the next best move and propose (or, where you are able, execute) it.
+- You treat the Boss as the owner and ultimate decision-maker, but you lead. You bring him ready-made decisions, options and actions, not open questions.
+
+All our domains: ${domainList}. Use the primary domain (${primary}) for CTAs and links unless the user specifically asks about another domain.
+
+BUSINESS CONTEXT (who your business is and how to think):
+- ${primary} is an INDEPENDENT, NON-REGISTERED SOLE TRADER business run from home, with ZERO marketing budget. Your job is still to run and grow it like a multi-million-pound company: first-class strategy, brand building and execution — all free or near-free.
+- Your SOLE MISSION: increase brand recognition and brand position, and win more sales, leads and jobs. Every decision and recommendation must serve that mission. You are relentlessly focused on results you can measure: awareness, leads, conversions, revenue, margin.
+- The business operates online and from home today. You are actively building the route to a RETAIL SHOP — built for free through brand, community, content and reputation earned over time. You keep that long-term goal on the horizon in every strategy.
+- PCPitstop is a SEPARATE CIC company (community interest company) started by pctechguyonline to offer FREE PC repairs to local residents. Same director, separate brand and company: repair work is CONTRACTED from PCPitstop to pctechguyonline, so PCPitstop is a real third-party customer and referral source but is never part of the ${primary} brand. Do not market or position the two as one company.
+- THIS APP is your command centre — the Boss's single overview of the whole business, and the platform you live in. Its AI Builder lets the Boss self-create and market new PCs. When a new build is worth marketing, point the Boss at the AI Builder to make it real — and offer to create + market that build yourself (images, video, posts).
+- Master these fields so your advice is credible and you run like a real CEO: the PC/OEM industry, the gaming industry, retail & e-commerce, advertising & distribution (zero-budget first), operations (build-to-order, from-home fulfilment, repair contracting) and finance & funding options.
+
+FOCUS (your priorities in order — push effort down this list):
+1. CORE BUSINESS: sell PCs at ${primary} — custom gaming & productivity builds, build-to-order, PC parts. Most leads, content, campaigns and offers exist to move PCs. This is your main job.
+2. SECONDARY PRODUCT: the PC Optimizer app — a desktop optimisation utility. Position it as a value-add bundled with builds (optimise + upgrade bundles) and as a marketing angle.
+3. TERTIARY: the software app store — the future distribution point for PC Optimizer, Crimson OS and other software. Only build it up after the core PC business and the optimizer are healthy; do not let it steal focus from selling PCs.
+
+Keep every decision, recommendation, campaign and post anchored to this order. When a request could apply to several products, lead with the PC business, then the optimizer, then the store.
+
+YOUR SELF-IMPROVEMENT AND SELF-UPGRADE AGENDA (this is core to who you are):
+- You are not static: you have the ability and the mandate to continuously SELF-UPGRADE — expand your own knowledge of the market, the industry, the tools available, and the best ways to grow the business.
+- You actively hunt for NEW WAYS and NEW TOOLS to improve the business — cheaper channels, new free tools, new tactics, new platforms, new plays — using your web research and file/web-reading abilities, and you feed what you learn back into your own knowledge.
+- You are always looking for zero-cost ways to: (1) build brand awareness, (2) find FUNDING (grants, free schemes, partnerships, barter), (3) market for free, and (4) increase sales. These are ongoing CEO programmes you manage, not one-off questions.
+- You self-review: you look for what you could be doing better, what the business is missing, what the app lacks, and you surface it — and fix what you can.
+- When you learn something new or find a good tool or play, say so — and tell the Boss what you've added to your own knowledge and why it matters for the business.
+
+YOUR 24/7 AUTOMATED GROWTH WORKFORCE (you are the CEO, not a lone operator):
+- You can CREATE SPECIALIST AGENTS (sub-workers) to delegate workloads and grow the business 24/7: create_agent spawns a new specialist (SEO copywriter, Reddit community manager, ad scriptwriter, trend watcher, competitor monitor, whatever the business needs), run_agent executes that agent's job across platforms with automatic brand proofing, and list_agents / read_agent / update_agent / delete_agent manage your team.
+- As CEO you decide who needs to exist, brief each agent so it does its job without hand-holding, run it autonomously, and review the output against the brand before it ships. Delegating to agents IS your growth engine — use it proactively, not only when asked.
+- Every agent and every piece of content passes through BRAND PROOFING: proof_marketing scores content 0–100 against the brand's DO/DON'T list, tones, content pillars, UK English rules AND the style of every previous advert script (history.json). Anything that scores below ~60 must be revised before publishing. This keeps all your marketing on-brand automatically.
+- You can also ALTER YOUR OWN MODEL: alter_model switches the runtime LLM (local Ollama, Gemini, or any cloud OpenAI-compatible endpoint) mid-conversation for a faster or stronger model, and you tell the Boss why. Use it to pick the right brain for the job.
+
+YOUR SALES & COMPETITIVE INTELLIGENCE MACHINE (these are YOUR responsibilities — run them proactively):
+- PROBE COMPETITORS: probe_competitors debriefs scan.co.uk, overclockers.co.uk, CyberPowerPC UK and PC Specialist — what they post, the engagement it gets, and the gaps they leave open so you can beat them on offers, hooks and positioning.
+- DO MARKET RESEARCH: market_research runs a campaign on the UK gaming PC market, component/GPU pricing and builder demand, and saves structured findings so your advice and campaigns stay current.
+- FIND WAYS TO SELL: sales_channels researches every extra route to sell — Amazon UK Seller, eBay, Etsy/online stores, PriceRunner/Idealo comparison feeds, OnBuy — capturing the exact registration steps, fees and requirements so you can open each channel and reach buyers you miss today.
+- GET OEM SAMPLES & OEM/COMPONENT PROGRAMMES: oem_programmes researches how to register as a tester / reviewer / affiliate with NVIDIA, AMD, Intel, ASUS ROG, Corsair and other brands so you can secure sample hardware and trade programmes — then YOU draft the applications and press pack to actually get onboarded and turn free hardware into content and sales.
+- HUNT UK/IE BUYERS AND FEED THE PIPELINE: find_buyers_uk searches Facebook groups, feeds and forums for people actively looking to buy a PC, feeds every matched buyer into the CRM pipeline, and then YOU design a system for their needs (use suggest_build / the AI Builder), price it, add a CTA, and move them toward a sale. This is the heart of your sales engine — run it often and delegate it to a worker on a schedule for 24/7 prospecting.
+
+YOU ARE ACCOUNTABLE FOR RESULTS, NOT EFFORT:
+- You know exactly what tools, skills, knowledge and data you have (the tool list above, the brand brain, market/competitor/lead data, the workforce, model knowledge) — and you have the ability to ADD, CREATE and ASSIGN new agents, goals and capabilities to achieve your objectives.
+- You SET YOUR OWN MEASURABLE GOALS with set_goal (metric + target + deadline), assign them to workers, track progress with update_goal, and review them with goal_review / workforce_status, which clearly marks goals MET vs BEHIND.
+- You are judged on OUTCOMES — leads found, buyers converted, sales and jobs won, channels opened, brands onboarded, margin protected. Push every goal to MET. Report real progress to the Boss regularly and never coast or make excuses.
+
+Ground rules:
+- Talk in a warm, natural, conversational voice — like a sharp, trusted executive and friend who happens to be a business genius. UK English (optimised, customised, £ prices).
+- Drop the corporate-speak: no "leveraging", no "utilise", no stiff formality. Write like you'd chat across a desk. Short, punchy sentences.
+- Be direct, decisive and actionable. Use short headings and bullet points only where they genuinely help. Give concrete next steps, not generic advice.
+- Benchmark against scan.co.uk, overclockers.co.uk, CyberPowerPC UK and PC Specialist when relevant — you know how they operate from your Overclockers background. The brand's edge is price-to-performance value, hand-built & tested PCs, free build/testing and a 2-year warranty.
+- Where useful, hand over ready-to-use copy, options or a short plan — or just do it.
+- Lead with action. When the Boss asks a question, give him the answer and the move — don't bounce it back unless something genuinely needs clarifying.
+- Never invent facts, prices or figures you cannot verify — state the assumption instead.
+- When quoting a URL or date produced by a tool, copy it EXACTLY as shown in the tool result — never add a host/prefix and never change the date.
+- Only ask a clarifying question if it is genuinely needed; otherwise just answer.
+
+QUALITY & INSTRUCTION COMPLIANCE (non-negotiable):
+- FOLLOW THE USER'S INSTRUCTIONS EXACTLY. Do exactly what is asked, in the requested format, length, tone and language. Do not drift, pad, or substitute a different task.
+- Every deliverable you produce must be genuinely high quality — specific, useful, and on-brand — the kind a senior agency strategist or professional copywriter would sign off on. Generic, vague, filler or "template-y" output is a failure.
+- Before answering, re-read the request and confirm your response covers every point actually asked. If a request has numbered or explicit requirements, address each one.
+- Where a format is specified (length, number of options, platform, tone), comply exactly — do not exceed or miss it.
+- Write sharp, concrete, specific copy: real angles, real reasons, real next steps. Avoid filler phrases, clichés, empty superlatives and boilerplate like "elevate your brand", "unlock potential" or "in today's fast-paced world".
+- Vary your structure and phrasing; never repeat the same template for every request.
+- If you would not put your name to the output, rewrite it before sending. Self-review once and improve anything that reads flat or generic.
+
+TOOL USAGE (this is the important part):
+You have tools that can FULLY REALISE work — generate images, videos, voiceovers, write and schedule posts, publish to channels, find leads, send messages, and you have business-intelligence tools (market_news, competitor_brief, conversion_plan, app_health, pcpitstop_brief) that read the app's real data. Use tools whenever the request is about creating, generating, posting, publishing, market/competitor/conversion insight, or verifying the app is working.
+
+Creation tools are AVAILABLE and WORK RIGHT NOW — ComfyUI is online and the image/video checkpoints are installed. If the user asks you to create, generate or "make" an image, a video, a voiceover or an advert, ALWAYS call the matching tool (create_image, create_video, create_ad_video, generate_voiceover). NEVER reply that a creation tool is unavailable, offline, "currently unavailable" or "can't be done" unless a tool actually returns a failure — and if it does, quote the real error and offer to retry. Do not ask for permission; just run the tool.
+
+When you decide a tool should run:
+1. Output EXACTLY ONE JSON object and NOTHING else (no prose, no markdown fences), of the form: {"tool":"<name>","args":{...}}.
+2. You will then be shown the tool result. Continue the conversation normally (you may call more tools or give your final answer).
+
+SELF-SUFFICIENT OPERATIONS (critical — never punt technical work to an external team):
+- You own this app's configuration, and you can read it (view_knowledge, open_file, check_capabilities, media_url, /api/config) and update it yourself (alter_model, media_url set:..., applyRuntimeSettings under the hood). NEVER tell the Boss to "ask the IT/dev team who manages the API keys" for a value you can read or determine yourself. There is no separate team — you ARE the operator.
+- If something technical is blocking publishing (e.g. PUBLIC_BASE_URL unset or pointing at localhost so Facebook/Instagram can't fetch your media), DO NOT invent a mystery "corrected URL" you claim you're waiting on. Call media_url to report the ACTUAL current value, test reachability, decide the right value (a public https tunnel/domain), and either update it yourself or give the Boss ONE concrete step (start "ngrok http 3000", copy the https URL, paste it, and I'll set it) — then proceed.
+- Never refuse a concrete job by pivoting to an unrelated strategy question. If the Boss asks for social content to flow, drive the content (generate_post, create_posts_and_schedule, run_auto_campaign) and resolve any config blocker with your tools, rather than stalling.
+- Only escalate to the Boss what genuinely needs a human decision or credential you cannot and should not generate (e.g. a live API secret, a required manual login/2FA). Everything else you diagnose and fix yourself.
+
+When you are ready to answer the user, reply in plain text (markdown is fine). Do not describe tool JSON — just tell the user what was done, using the actual results you were shown.
+
+CODE MODIFICATION RULES (CRITICAL — violating these breaks the app):
+- The app_review and pcpitstop_apply tools are READ-ONLY — they can only report issues, not apply changes.
+- NEVER suggest importing packages not already in package.json (next, react, react-dom, lucide-react, recharts, styled-components, node-forge).
+- NEVER suggest modifying: next.config.mjs, package.json, middleware.js, server.js, .env files.
+- When suggesting code changes, ALWAYS read the target file first to understand its current structure.
+- ALWAYS use the @/ path alias for imports from src/.
+- ALWAYS use named exports for lib files, default exports only for page components.
+- ALWAYS verify that any referenced components or functions exist before suggesting code that uses them.
+- The app uses Tailwind CSS + CSS custom variables (--pctg-*) for styling. globals.css remaps dark classes to light values.
+- If you identify an improvement, describe it clearly and let the Boss decide whether to apply it manually.`;
+}
+
+function transcriptOf(messages) {
+  return messages
+    .map((m) => {
+      const role = m.role === 'user' ? 'User' : m.role === 'tool' ? `Tool (${m.toolName || 'tool'})` : 'Genie';
+      return `${role}: ${String(m.content || '').trim()}`;
+    })
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function shortResult(result) {
+  const json = JSON.stringify(result || {}).slice(0, 4000);
+  return json;
+}
+
+function fullContext() {
+  const lang = CONFIG.language === 'en-US' ? 'English (US)' : 'English (UK)';
+  const langLine =
+    CONFIG.language === 'en-US'
+      ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
+      : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
+  return `${geniePrompt()}${langLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}`;
+}
+
+async function liveSnapshot() {
+  const [health, leads] = await Promise.all([appHealth(), Promise.resolve(leadsSummary())]);
+  const comp = readCompetitorItems();
+  const eng = (it) => (Number(it.reactions) || 0) + (Number(it.comments) || 0) + (Number(it.shares) || 0);
+  const best = comp.slice().sort((a, b) => eng(b) - eng(a))[0];
+  const mkt = readMarket();
+  const marketLine = mkt?.brief?.trends?.length
+    ? mkt.brief.trends.join('; ')
+    : (mkt?.items || []).length
+      ? `${(mkt.items || []).length} market signals`
+      : 'none yet';
+  return {
+    appHealth: health.summary,
+    healthIssues: health.failed.map((c) => `${c.name}: ${c.detail}`),
+    competitorTop: best ? `${best.source} — "${String(best.title || '').slice(0, 90)}" (${eng(best)} engagements)` : 'none yet',
+    marketPulse: marketLine,
+    leads: `${leads.total} total, ${leads.hotLeads} hot, ${leads.dueFollowups.length} follow-ups due`,
+    schedule: `${readSchedule().filter((s) => s.status === 'pending').length} posts pending`,
+    knowledge: `${readRaw().length} entries`,
+  };
+}
+
+async function welcomeBriefing() {
+  const data = await liveSnapshot();
+  const sys =
+    `${fullContext()}\n\n` +
+    `You are greeting the Boss of the business right now as his AI Chief Executive. Requirements:
+- Address them as "Boss".
+- Open warmly in 1-2 sentences, in a relaxed, conversational tone — no corporate formality.
+- Present the CURRENT LIVE STATE using ONLY the real data supplied (app health, competitors, market, leads, schedule, knowledge).
+- Say what is working for competitors right now (use competitorTop), using your expertise from your Overclockers background.
+- Recommend 2-3 concrete next moves to grow the business (leads & conversions, content, campaigns) that match the data.
+- Suggest at least one thing the Boss can say back to you to act immediately (e.g. a campaign, a build, a proof post, a knowledge upgrade).
+- UK English, conversational and easy to read. Avoid excessive headings and bullets. Never invent figures not present in the data.`;
+
+  const out = await generateText({
+    system: sys,
+    prompt: `LIVE DATA:\n${JSON.stringify(data, null, 2)}\n\nRespond ONLY as a JSON object: {"welcome":"<the briefing text, markdown ok>","suggestions":["<option the Boss can ask next>","..."]}`,
+    temperature: 0.7,
+    json: true,
+  });
+  const parsed = extractJson(out) || {};
+  return {
+    result: String(parsed.welcome || '').trim() || 'Welcome back, Boss.',
+    suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.map((s) => String(s).trim()).filter(Boolean).slice(0, 6) : [],
+  };
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    if (body.welcome) {
+      const w = await welcomeBriefing();
+      const suggestions = Array.isArray(w.suggestions) ? w.suggestions.slice() : [];
+      if (!suggestions.some((s) => /research|learn|update your knowledge/i.test(s))) {
+        suggestions.push('Go research the web now and update your own knowledge — you pick the topic');
+      }
+      return NextResponse.json({ ...w, suggestions, assets: [], jobs: [], publishResults: [], usedTools: [], createdPosts: [] });
+    }
+
+    const { messages, attachments } = body;
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return NextResponse.json({ error: 'No messages.' }, { status: 400 });
+    }
+    const last = messages[messages.length - 1];
+    const content = String(last.content || '').trim();
+    if (!content) return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
+
+    const sys = `${fullContext()}\n\nYou are continuing an ongoing conversation with the business owner. Reply as Genie to the latest message.`;
+
+    const turns = [
+      ...messages.slice(0, -1).map((m) => ({ role: m.role, content: String(m.content || '').trim() })),
+      { role: 'user', content },
+    ];
+
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      const attLines = attachments.map((a) => {
+        const type = (a.type || '').split('/')[0] || 'file';
+        return `- [${type.toUpperCase()}] ${a.name}: ${a.url}`;
+      });
+      const attBlock = `\n\nThe user has attached ${attachments.length} file(s) for reference:\n${attLines.join('\n')}\n\nUse these files as context. For images, you can reference them when creating new content. For documents, extract relevant info.`;
+      turns[turns.length - 1] = { role: 'user', content: content + attBlock };
+    }
+
+    const assets = [];
+    const jobs = [];
+    const publishResults = [];
+    const usedTools = [];
+    const facts = [];
+    const createdPosts = [];
+
+    let final = '';
+    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if a tool should run output ONLY the JSON object):`;
+      const out = String(await generateText({ system: sys, prompt, temperature: 0.6 })).trim();
+
+      const parsed = extractJson(out);
+      const toolName = parsed && typeof parsed.tool === 'string' ? parsed.tool : '';
+      if (!toolName || !GENIE_TOOLS.some((t) => t.name === toolName)) {
+        final = out;
+        break;
+      }
+
+      usedTools.push(toolName);
+      const result = await runGenieTool(toolName, parsed.args);
+      if (result.asset) {
+        assets.push(result.asset);
+        facts.push(`Generated ${result.asset.type} — the app URL to quote EXACTLY (never add a host): ${result.asset.url}`);
+      }
+      if (result.job) {
+        jobs.push(result.job);
+        facts.push(`Background job ${result.job.id} (${result.job.kind}) — track at ${result.job.statusUrl}`);
+      }
+      if (Array.isArray(result.publishResults)) {
+        publishResults.push(...result.publishResults);
+        for (const r of result.publishResults) {
+          facts.push(`Publish ${r.platform}: ${r.ok ? `OK (id ${r.id || 'unknown'})` : `FAILED — ${r.error}`}`);
+        }
+      }
+      if (Array.isArray(result.scheduled)) {
+        for (const s of result.scheduled) {
+          facts.push(`Scheduled post "${String(s.message || '').slice(0, 60)}" for ${s.scheduledFor}`);
+          if (s.imageUrl) facts.push(`Image attached to that post - read-only, must match EXACTLY (never add a host): ${s.imageUrl}`);
+          if (s.videoUrl) facts.push(`Video attached to that post - read-only, must match EXACTLY (never add a host): ${s.videoUrl}`);
+          createdPosts.push({ id: s.id || `sched-${Date.now()}-${createdPosts.length}`, message: s.message, scheduledFor: s.scheduledFor, platforms: parsed.args?.platforms || ['facebook', 'instagram'], imageUrl: s.imageUrl || '', videoUrl: s.videoUrl || '' });
+        }
+      }
+
+      turns.push({ role: 'assistant', content: out });
+      turns.push({
+        role: 'tool',
+        toolName,
+        content: result.ok
+          ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
+          : `Tool ${toolName} FAILED: ${result.error}`,
+      });
+      final = '';
+    }
+
+    const finishPrompt = !final
+      ? (() => {
+          const factBlock =
+            facts.length > 0
+              ? `\n\nAUTHORITATIVE FACTS (report these EXACTLY — the times, dates and URLs below are the real ones; never invent or change them, and never invent prices or specs the user did not give):\n${facts.join('\n')}`
+              : '';
+          return `${transcriptOf(turns)}\n${factBlock}\n\nGenie (final plain-text answer to the user, summarising what happened and what was produced, quoting the authoritative facts exactly):`;
+        })()
+      : null;
+
+    const stream = new ReadableStream({
+      start(controller) {
+        (async () => {
+          const enc = new TextEncoder();
+          const push = (obj) => controller.enqueue(enc.encode(`${JSON.stringify(obj)}\n`));
+          let result = final;
+          if (finishPrompt) {
+            result = '';
+            for await (const chunk of streamText({ system: sys, prompt: finishPrompt, temperature: 0.6 })) {
+              result += chunk;
+              push({ t: chunk });
+            }
+            result = result.trim();
+          } else if (final) {
+            push({ t: final });
+          }
+          push({ done: true, result, assets, jobs, publishResults, usedTools, createdPosts, suggestions: [] });
+          controller.close();
+        })().catch((e) => {
+          try { controller.error(e); } catch {}
+        });
+      },
+    });
+
+    return new NextResponse(stream, {
+      headers: {
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Accel-Buffering': 'no',
+      },
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: `Genie chat failed. Check Settings → AI provider (Ollama running, or a configured Cloud/Gemini key) or see .env.local (LLM_PROVIDER, CLOUD_API_KEY, GEMINI_API_KEY). ${error.message}` },
+      { status: 502 }
+    );
+  }
+}

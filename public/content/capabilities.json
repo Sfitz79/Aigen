@@ -1,0 +1,51 @@
+{
+  "id": "capabilities",
+  "title": "Marketing Genie capabilities & available tools",
+  "kind": "capabilities",
+  "updatedAt": "2026-09-01T21:15:00.000Z",
+  "summary": "Everything the Genie can build, generate, and post across the whole stack.",
+  "capabilities": [
+    "Write marketing copy, ads, product descriptions, social posts, blog articles, taglines and advert scripts in the brand voice.",
+    "Generate AI images with ComfyUI (FLUX fast or SD) in landscape, portrait or square aspect.",
+    "Generate AI video clips with ComfyUI (Wan 2.1 text-to-video).",
+    "Use the live PC Builder AI as the canonical source for real build configurations, then turn a generated build mockup into the visual reference for its advert workflow.",
+    "Generate voiceovers locally with Kokoro TTS (20 voices, e.g. 'bf_emma') or via Fish Audio S2-pro.",
+    "Run the full advert pipeline: script → video → voiceover → optional background music → MP4, as a tracked background job.",
+    "Create on-brand posts and auto-schedule them (status pending) so they publish at chosen times without further input.",
+    "Publish instantly to Facebook page, Facebook groups, Instagram (needs a public image URL), X and LinkedIn when connected.",
+    "Search Facebook groups to find lead-generation targets (e.g. UK PC/gaming deal groups).",
+    "Send direct messages via Messenger (PSID) and WhatsApp (international phone number) when configured.",
+    "Run a live business scorecard covering sales pipeline, deal velocity, margin health, supplier coverage and next actions.",
+    "Model funding and cash-flow scenarios for the company, compare finance routes, and flag when a campaign or build plan is over-stretching the operating model.",
+    "Build practical funnel, review capture and retention plans that improve conversion and customer lifetime value.",
+    "Rank suppliers by price, in-stock status and suitability so the sales team can quote smarter and buy with more margin.",
+    "Report its own live capability status: which LLM, ComfyUI checkpoints, voiceover, and social channels are available right now."
+  ],
+  "models": [
+    "LLM: local Ollama or cloud model — copy, strategy, plans, scripts.",
+    "Image checkpoint (FLUX / SD) — AI images and posters.",
+    "Video checkpoint (Wan 2.1) + VAE — AI video clips.",
+    "Audio checkpoint (ACE-Step) — background music.",
+    "Kokoro voice (default bf_emma) or Fish Audio S2-pro — spoken voiceovers."
+  ],
+  "channels": [
+    "Facebook page (pctechguyonline)",
+    "Facebook groups",
+    "Instagram business account",
+    "Messenger",
+    "WhatsApp Business Cloud API",
+    "X (Twitter)",
+    "LinkedIn"
+  ],
+  "pipeline": {
+    "advert": "PC Builder AI build → factual build brief → generated product mockup reference → script → ComfyUI video → Kokoro/Fish voiceover → optional ACE-Step music → ffmpeg mux → MP4 in /generated/",
+    "scheduler": "posts with status pending auto-publish via /api/schedule/tick when their scheduledFor time arrives",
+    "media": "ComfyUI jobs queue to CONFIG.comfyUrl and their outputs are saved under public/generated/ as /generated/ URLs"
+  },
+  "notes": [
+    "If ComfyUI or the LLM is offline, tools that need them will fail — the Genie must say so and offer the next best step.",
+    "Facebook/Instagram publishing requires the page token to include pages_manage_posts and instagram_content_publish scopes (reconnect in Settings if missing).",
+    "Instagram posts require a public image URL.",
+    "WhatsApp requires the WHATSAPP_API_TOKEN / PHONE_NUMBER_ID / BUSINESS_ACCOUNT_ID settings before sending."
+  ]
+}

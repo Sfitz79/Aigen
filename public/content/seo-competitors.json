@@ -1,0 +1,419 @@
+[
+  {
+    "domain": "scan.co.uk",
+    "homepage": {
+      "url": "https://scan.co.uk",
+      "title": "SCAN UK | PC components and online computer shop",
+      "metaDesc": "Scan is the UK&#39;s leading supplier of computer hardware and PC components. Customise PCs for gaming, music production, video editing and graphics creation",
+      "canonical": "https://www.scan.co.uk/",
+      "robots": "",
+      "h1s": [
+        "PC Hardware, parts & peripherals, to build your gaming systems and workstations"
+      ],
+      "h2Count": 1,
+      "imgCount": 12,
+      "imgsNoAlt": 1,
+      "linkCount": 100,
+      "wordCount": 1003,
+      "hasSchema": false,
+      "hasOg": true,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 51,
+      "issues": [
+        "1 of 12 images missing alt text.",
+        "No structured data (JSON-LD schema) detected.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No Organization schema — add brand identity for AI citation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy.",
+        "[AEO] Content does not follow answer-first structure — lead with a direct answer in the first paragraph."
+      ],
+      "textPreview": "SCAN UK | PC components and online computer shop Hello, we are SCAN SITE FEEDBACK Scan.co.uk Award winning Systems and customer service Trustpilot 4.8 rating on Trustpilot From over 49,256 customer reviews PayPal Credit 0% interest up to 4 months Minimum spend applies from £99 Deliver To Inc VAT BUSINESS LOGIN HELP CENTER Search Computer components, peripherals and hardware My Account Login Create Account Close Login Create Account Help Centre Order History Wish Lists Tracking Show Ex Vat Pricing close Search Search Search Computer Hardware Gaming & Sims Music & Pro Audio Camera & Pro Video Visualisation AI & Robotics Cloud Solutions 3XS Systems Today Only Home Scan.co.uk Award winning Systems and customer service Trustpilot 4.8 rating on Trustpilot From over 49,256 customer reviews PayPal Credit 0% interest up to 4 months Minimum spend applies from £99 Scan Memory Price Pledge & Index Tracker • Last Updated: 04/08/2026 • More Info > PC Hardware, parts & peripherals, to build your gaming systems and workstations SCAN Computers provide computer systems, PCs, Desktops and laptops aswell as professional services with video, audio and graphics DPD Delivery Delay February 26, 2026 12:00:00 Latest Update: Orders despatched yesterday via our DPD service before the 8:30pm cut-off are currently experiencing a delay of approximately 24 hours due to an operational issue within DPD’s network. We want to reassure affected customers that parcels have been received into DPD’s network and are being processed for onward delivery. Please continue to check your DPD tracking notifications for the latest updates. Orders placed today are unaffected and normal delivery timescales remain in place. Team Scan, Tech Heart & Soul NVIDIA DGX Spark In Stock Now Find out more This is the house that GeForce made SCAN at GTC 2026 Find out more --> Play Big, Pay Less Cyber Monday Deals Now Live Find Out More --> --> Computer Hardware Discover the latest computer parts and tech from trusted industry partners SHOP PC HARDWARE Award-winning custom-built PCs, hand-crafted to your requirements CUSTOM BUILT PCs We help build your AI strategy. From Dev Boxes & Robotics to B200 SuperPODs, on-premise or cloud, we are NVIDIA's first & respected UK Elite Partner. EXPLORE DEEP LEARNING & AI Pro Audio Instruments and audio tech for production & performance SHOP MUSIC & AUDIO Pro Gaming Gaming PCs and peripherals for the ultimate gaming experience SHOP GAMING & SIMULATION Pro Video End-to-end video solutions for video, live, post and virtual production SHOP CAMERA & VIDEO Scan Visualisation Workstations and tools for creatives and 3D artists SHOP SCAN VISUALISATION --> From the first computer to the intelligent future We are an NVIDIA Elite Partner and award-winning system integrator, having completed thousands of AI projects across a wide range of industry sectors. VISIT SCAN AI Hard drive to Cloud We are partner and maker Speed up deployment time when GPUs are in constraint. Scan Cloud provides hosted GPUs for AI, visualisation and rendering. We are an NVIDIA Elite Partner and award-winning system integrator, having completed thousands of projects across a wide range of industry sectors. GPU CLOUD SOLUTIONS Trustpilot score Trustpilot score rated 4.8 / 5 star based on over 42,000 reviews What our customers have to say \" I've used Scan's services numerous times over the years, with fantastic service every time. \" Louie VIEW ALL REVIEWS Hello & Welcome to SCAN Since 1986, we’ve been dedicated to empowering enthusiasts, professionals and businesses in PC gaming, graphics, video editing, music production, high performance computing, and AI. Watch Our Story Stay in the know... Social Media Follow the Team on social networks. Get the latest information about upcoming webshows and events. Follow us on Facebook Twitter X linkedin YouTube Instagram Discord Scan Content Hub Explore our Content Hub for buyer guides, case studies, blogs, press releases and news stories. View Content ",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": false,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": true,
+        "schemaCount": 0,
+        "aeoScore": 0
+      }
+    },
+    "sitemap": null,
+    "robots": "User-agent: *\r\nDisallow: /et/\r\n\r\nUser-agent: Dynamite Data\r\nDisallow: /\r\n\r\nuser-agent: AhrefsBot\r\ndisallow: / \r\n\r\nUser-agent: MegaIndex.ru/2.0\r\nDisallow: /\r\n\r\nUser-agent: MegaIndex.ru\r\nDisallow: /\r\n\r\nUser-agent: megaIndex.ru\r\nDisallow: /\r\n\r\nUser-Agent: omgilibot\r\nDisallow: /\r\n\r\nUser-Agent: omgili\r\nDisallow: /\r\n\r\nSITEMAP: https://www.scan.co.uk/sitemap/categoryxml\r\nSITEMAP: https://www.scan.co.uk/sitemap/productsxml\r\nSITEMAP: https://www.scan.co.uk/sitemap/tekspek\r\nSITEMAP: https://www.scan.co.uk/oldsitemaps/sitemapcategories.xml\r\nSITEMAP: https://www.scan.co.uk/3xs/sitemap/xml",
+    "robotsSitemap": "https://www.scan.co.uk/sitemap/categoryxml"
+  },
+  {
+    "domain": "overclockers.co.uk",
+    "homepage": null,
+    "sitemap": null,
+    "robots": "User-agent: *\n\nDisallow: /wishlist/*\nDisallow: /wishlist/add-item*\nDisallow: /cart*\nDisallow: /contact*\nDisallow: /customer*\nDisallow: /checkout*\nDisallow: /blog/wp-admin/\n\nSitemap: https://www.overclockers.co.uk/sitemap_index.xml\n",
+    "homepageError": "HTTP 403 for https://overclockers.co.uk",
+    "robotsSitemap": "https://www.overclockers.co.uk/sitemap_index.xml"
+  },
+  {
+    "domain": "ebuyer.com",
+    "homepage": {
+      "url": "https://ebuyer.com",
+      "title": "Laptops, Gaming PCs, 4K Monitors, Graphics Cards | Ebuyer.com",
+      "metaDesc": "Ebuyer is one of the UK&#x2019;s leading online tech retailers, offering top deals on laptops, PCs, components, gaming, and home electronics.",
+      "canonical": "https://www.ebuyer.com",
+      "robots": "INDEX, FOLLOW,NOODP,NOYDIR",
+      "h1s": [],
+      "h2Count": 6,
+      "imgCount": 42,
+      "imgsNoAlt": 4,
+      "linkCount": 151,
+      "wordCount": 720,
+      "hasSchema": false,
+      "hasOg": false,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 44,
+      "issues": [
+        "No <h1> heading found.",
+        "4 of 42 images missing alt text.",
+        "No structured data (JSON-LD schema) detected.",
+        "No Open Graph tags for social sharing.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No Organization schema — add brand identity for AI citation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy."
+      ],
+      "textPreview": "Laptops, Gaming PCs, 4K Monitors, Graphics Cards | Ebuyer.com GoToContentActionLink &times; This is our website. Would you prefer to shop on our website? This is our website. You previously shopped on our website. Would you like to go to our website now? Go to our website Stay on the website Other country sites Menu Computing and Devices Components Gaming Peripherals TVs & Audio Smart Tech Brands Business Account Account Back Account details Track orders Manage payments Address book Change password Contact preferences Sign out Wish list Careers Customer services Customer services Back FAQ&#x27;s Orders & payments Delivery Returns & Cancellations Information Information Back My account Cookie preferences About us About us Back Promotion terms Terms & conditions Corporate Toggle Menu Wish List 0 My Wish List Colour: This product will be delivered by , and may arrive separately to other items in your basket. Personalised: : ( x ) Personalisation: Edit Remove Personalisation Size: Move to bag Remove - + Price: Total: ; We'll hold your wish list for 30 days. Sign in to sync your wish list across all your devices. Sign In View Wish List Checkout Bag is empty Bag items: Basket Checkout total: My Bag Hurry! Items in bag aren&#x27;t reserved! Don&#x27;t miss out and checkout now! Colour: This product will be delivered by , and may arrive separately to other items in your basket. Personalised: : ( x ) Personalisation: Edit Remove Personalisation Size: Move to wish list Remove - + Price: Total: Discount: Total: Basket contains an out of stock item. Please remove to continue View Bag Checkout Sign In {0} {4} {0}, {1} &times; {0} {0} RRP {1} {2} {3} {4} {3} {1} Search < Previous page Next page > Clear Search Computing and Devices Components Gaming Peripherals TVs & Audio Smart Tech Brands Business Get the Latest Tech Arrivals Shop New In Now Next Day Delivery Available from £9.99 Frasers Plus: Buy now, Pay in 3 for interest free Representative APR 29.9% (Variable) Laptops Tablets Speakers Xbox PlayStation Nintendo Shop Now Buy now. Pay later. Earn rewards Representative APR: 29.9% (variable) Credit subject to status. Terms apply. Missed payments may affect your credit score Frasers Plus Shop Offers Read More Shop Now Shop Now Shop Now Shop Now Shop Now Popular Brands Apple Shop Now Kingston Shop Now Playstation Shop Now MSI Shop Now Popular Categories Shop Now Shop Now Shop Now Shop Now Shop Now Shop Now Shop Now Shop By Brand Featured Blogs What the RAM price increases mean for you? Published on 30th January 2026 Top 10 Most Exciting Games of 2026 Published on 23rd February 2026 SSD Buying Guide - How to Spend Wisely on Storage in 2026 Published on 26th March 2026 Memory Prices June 2026: Latest RAM & SSD Trends Explained Published on 5th June 2026 Back to top Stay in the know *By submitting your email address, you agree to receive marketing emails from EBUYER. Click here to read our privacy policy & terms and conditions Customer services FAQ&#x27;s Orders & payments Delivery Returns & Cancellations Track orders Frasers Plus Information My account Refurbished Blog Cookie preferences About us Careers Promotion terms Terms & conditions Corporate Sitemap Ways to pay &copy; 2026 EBYR (Investco) Limited Security & Privacy Sitemap Instagram Facebook Tiktok X Youtube EBYR (Investco) Limited (FRN: 1042339), trading as 'Ebuyer', is an introducer appointed representative of Frasers Group Financial Services Limited (FRN: 311908) who are authorised and regulated by the Financial Conduct Authority as a lender. Frasers Plus is a credit product provided by Frasers Group Financial Services Limited and is subject to your financial circumstances. Missed payments may affect your credit score. * Exclusive access to discounts on selected products for Frasers Plus customers before everyone else. For regulated payment services, Frasers Group Financial Services Limited is a payment agent of Transact Payments Limited, a company authorised and regulated by the Gib",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": false,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": true,
+        "hasTableOfContents": true,
+        "schemaCount": 0,
+        "aeoScore": 20
+      }
+    },
+    "sitemap": {
+      "path": "/sitemap.xml",
+      "count": {
+        "subSitemaps": 6,
+        "total": null
+      }
+    },
+    "robots": "User-agent: *\r\n\r\n\r\n# General\r\nDisallow: /*?*EUR\r\nDisallow: /*?intcmp\r\nDisallow: /*colcode\r\nDisallow: /au/\r\nDisallow: /ch/\r\nDisallow: /cn/\r\nDisallow: /es/\r\nDisallow: /it/\r\nDisallow: /jp/\r\nDisallow: /us/\r\nDisallow: /eu/\r\nDisallow: /gb/\r\nDisallow: /hk/\r\nDisallow: /Default.aspx/*\r\nDisallow: /default.aspx/*\r\nDisallow: /Site-Disallow\r\nDisallow: /Controls/\r\nDisallow: /controls/\r\nDisallow: /mt\r\nDisallow: /customerservices/jobs.aspx\r\nDisallow: /Pipelines/\r\nDisallow: /*default,pd.html\r\nDisallow: /*default,sc.html\r\nDisallow: /*default,pg.html\r\nDisallow: /*.pd\r\nDisallow: /*demandware\r\nDisallow: /*orderhistory\r\nDisallow: /*completethelookwidget\r\nDisallow: /*defaultpd.html\r\nDisallow: /*defaultpg.html\r\nDisallow: /appadvert\r\nDisallow: /store/\r\nDisallow: /*.pl\r\nDisallow: /*.aspx$\r\nDisallow: /images/menus/\r\n\r\n# Login\r\nDisallow: /User/\r\nDisallow: /user/\r\nDisallow: /Login/\r\nDisallow: /Login\r\nDisallow: /login\r\nDisallow: /login?*\r\nDisallow: /Logout*\r\nDisallow: /logout*\r\nDisallow: /SaveForLater.aspx\r\nDisallow: /customerservices/safesender.aspx\r\nDisallow: /saveforlater.aspx\r\nDisallow: /Profile/\r\nDisallow: /profile/\r\nDisallow: /Skins/\r\nDisallow: /skins/\r\nDisallow: /Widgets/\r\nDisallow: /widgets/\r\nDisallow: /updatepassword\r\nDisallow: /passwordupdaterequest\r\nDisallow: /accountinformation\r\nDisallow: /recognition\r\nDisallow: */ctl/logoff\r\nDisallow: /registration*\r\nDisallow: /account/\r\nDisallow: /Account/\r\nDisallow: /*?ctl=logoff\r\n\r\n# Checkout\r\nDisallow: /Checkout*\r\nDisallow: /checkout*\r\nDisallow: /Payment/\r\nDisallow: /payment/\r\nDisallow: /buy/\r\nDisallow: /Cart.aspx\r\nDisallow: /cart.aspx\r\nDisallow: /cart*\r\nDisallow: /Cart*\r\nAllow: /cartier\r\n\r\n# Search/Products\r\nDisallow: /ProductNotFound.aspx\r\nDisallow: /productnotfound.aspx\r\nDisallow: /searchnoresults?*\r\nDisallow: /SearchResults?*\r\nDisallow: /searchresults?*\r\nDisallow: /Search-hide\r\nDisallow: /search-hide\r\nDisallow: /Stores/Search?\r\nDisallow: /stores/search\r\nDisallow: /stores/search?*\r\nDisallow: /DesktopModules/SportsDirect/StoreFinder/Controls/*",
+    "robotsSitemap": "https://www.ebuyer.com/sitemap.xml"
+  },
+  {
+    "domain": "currys.co.uk",
+    "homepage": null,
+    "sitemap": null,
+    "robots": "",
+    "homepageError": "HTTP 403 for https://currys.co.uk"
+  },
+  {
+    "domain": "pcspecialist.co.uk",
+    "homepage": null,
+    "sitemap": null,
+    "robots": "User-agent: *\r\n\r\nSitemap: https://www.pcspecialist.co.uk/sitemap.xml",
+    "homepageError": "HTTP 403 for https://pcspecialist.co.uk",
+    "robotsSitemap": "https://www.pcspecialist.co.uk/sitemap.xml"
+  },
+  {
+    "domain": "awd-it.co.uk",
+    "homepage": {
+      "url": "https://awd-it.co.uk",
+      "title": "Gaming Systems & Packages By Computer Specialists | AWD-IT",
+      "metaDesc": "Welcome to AWD-IT, your premier destination for Gaming PCs. As gaming PC specialists, we&#039;re dedicated to bringing you the latest and greatest in gaming technology at the best prices. Explore our extensive collection of high-performance gaming rigs, components and peripherals designed to take your gaming experience to the next level. Our team have over 50 years of collective intelligence in the industry. Shop today!",
+      "canonical": "https://www.awd-it.co.uk",
+      "robots": "INDEX,FOLLOW",
+      "h1s": [],
+      "h2Count": 0,
+      "imgCount": 109,
+      "imgsNoAlt": 0,
+      "linkCount": 272,
+      "wordCount": 1207,
+      "hasSchema": true,
+      "hasOg": false,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 51,
+      "issues": [
+        "Meta description length outside the ideal 70–160 chars.",
+        "No <h1> heading found.",
+        "No Open Graph tags for social sharing.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy.",
+        "[AEO] Content does not follow answer-first structure — lead with a direct answer in the first paragraph."
+      ],
+      "textPreview": "Gaming Systems & Packages By Computer Specialists | AWD-IT The store will not work correctly when cookies are disabled. JavaScript seems to be disabled in your browser. For the best experience on our site, be sure to turn on Javascript in your browser. Toggle Nav Search Search Search Account My Account Sign In Basket Menu Gaming PCs Gaming PCs Gaming PC Bundles White Gaming PCs Pre-Built Gaming PCs NVIDIA RTX Gaming PCs MSI Gaming PCs Corsair ICUE Gaming PCs ASUS Gaming PCs AMD Gaming PCs Windows 11 Gaming PCs AWD-IT Atlas AMD Ryzen 5, Radeon RX 9070 XT 16GB , 32GB DDR5 RAM, 1TB SSD, Windows 11, Prebuilt Gaming PC £1,699.99 £1,416.66 Out of stock Out of stock AWD-IT Astraeus AMD Ryzen 5, Radeon RX 9070 GRE, 16GB RAM, 1TB SSD, Windows 11 Prebuilt Gaming PC £1,299.99 £1,083.32 Built to order Configure AWD-IT Hecate AMD Ryzen 5, NVIDIA RTX 5050, 16GB RAM, 512GB SSD, Windows 11, Prebuilt Gaming PC £799.99 £666.66 Built to order Configure Next Day PCs Next Day Gaming PCs Next Day Business PCs Pre-Built PCs Pre-Built Gaming PCs Business PCs Business PCs Brands NVIDIA CORSAIR MSI COOLER MASTER WESTERN DIGITAL AMD ASUS GIGABYTE NZXT PCs by Game Choose Your Game Valorant Fortnite League of Legends Call of Duty: Warzone 2 Minecraft Monitors All Monitors OLED Monitors Curved Gaming Monitors 4K Gaming Monitors Ultrawide Gaming Monitors Cheap Gaming Monitors Acer Nitro KG242Y W3 24 Inch IPS 120Hz Gaming Monitor £90.99 £75.82 Out of stock Out of stock AOpen 24 Inch VA 144Hz Gaming Monitor - UM.QC1EE.006 £60.99 £50.82 Out of stock Out of stock Acer Predator X49 X 49 Inch QD-OLED Curved Gaming Monitor - 5120 x 1440 240Hz KVM 90W USB-C £1,076.99 £897.49 Out of stock Out of stock Upgrade Bundles Motherboard and CPU Bundles AMD Bundles AMD Ryzen 9000 Series Bundles AMD Ryzen 7000 Series Bundles AMD Ryzen 5000 Series Bundles AMD Ryzen 3000 Series Bundles ASUS Motherboard and CPU Bundles Intel Bundles Intel 13th Gen Bundles Intel 12th Gen Bundles Components CPU / Processors AMD CPU AMD Ryzen 9000 Series Intel CPU Memory Corsair Memory Crucial Memory Adata Memory G.Skill Memory Cases Corsair Cases Phanteks Cases Cooler Master Cases Case Accessories Solid State Drives - SSD M.2 SATA Graphics Cards AMD GPU NVIDIA GPU GeForce RTX 50 Series GeForce RTX 40 Series INTEL GPU Air Cooling Case and Heatsink Fans CPU Coolers Thermal Compounds Fan Controllers Power Supplies ATX 3.0 PSU Corsair PSU Cooler Master PSU Thermaltake PSU Hard Disk Drives Seagate Western Digital View All Motherboards AMD Motherboards Intel Motherboards ASUS Motherboards MSI Motherboards Gigabyte Motherboards AM4 Motherboards AM5 Motherboards Liquid Cooling All-in-One Liquid Coolers Corsair AIO Coolers Lian Li AIO Coolers Networking Wireless Networking Wired networking Software Operating Systems Microsoft Office VPN & Security Arctic Liquid Freezer III PRO 240mm AIO Liquid CPU Cooler - Black - ACFRE00178A £59.99 £49.99 Out of stock Out of stock Kolink Unity Solar ARGB Mesh Midi-Tower Tempered Glass PC Gaming Case - White £39.99 £33.32 In stock Add to Basket TP-Link UE300C USB 3.0 Type-C to Gigabit Ethernet Network Adapter £12.99 £10.82 Out of stock Out of stock New Peripherals & Setups All Keyboards Razer Keyboards Corsair Keyboards ASUS Keyboards Wireless Keyboards Mechanical Keyboards Keyboard & Mouse Bundles All Mice Razer Mice Corsair Mice ASUS Mice Wireless Mice Gaming Mouse Pads All Gaming Headsets Razer Headsets Corsair Headsets Wireless Gaming Headsets All Gaming Chairs Corsair Gaming Chairs Simulator Products Gaming Desks Streaming Handheld Consoles Simulation COCKPITS WHEELS MOTION PLATFORMS SIMULATOR ADD ONS FLIGHT STANDS DEALS All Deals Open Box & B-Grade Deals INNO3D GeForce RTX 5080 16GB X3 OC White Triple Fan GDDR7 Graphics Card - N50803-16D7X-17605211 £1,499.99 £1,249.99 Out of stock Out of stock GIGABYTE AORUS GeForce RTX 5080 INFINITY WOOD 16G £1,749.99 £1,458.32 In stock Add to Basket GIGABYTE AORUS GeForce RTX 5080 INFINITY 16G Graphics Card £1,674.99 £1,395.82 In s",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": true,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": true,
+        "schemaCount": 1,
+        "aeoScore": 20
+      }
+    },
+    "sitemap": null,
+    "robots": "User-agent: *\r\nAllow: /*?p=*\r\nAllow: /*utm=*\r\nAllow: /*utm_source=*\r\nAllow: /media/catalog/product/*\r\nDisallow: /index.php/\r\nDisallow: /*?\r\nDisallow: /checkout/\r\nDisallow: /app/\r\nDisallow: /lib/\r\nDisallow: /*.php$\r\nDisallow: /pkginfo/\r\nDisallow: /report/\r\nDisallow: /var/\r\nDisallow: /catalog/\r\nDisallow: /customer/\r\nDisallow: /sendfriend/\r\nDisallow: /review/\r\nDisallow: /*SID=\r\nDisallow: */chosen/result/index/*\r\n\r\nSitemap: https://www.awd-it.co.uk/media/sitemap/sitemap.xml\r\n\r\n\n",
+    "robotsSitemap": "https://www.awd-it.co.uk/media/sitemap/sitemap.xml"
+  },
+  {
+    "domain": "chillblast.com",
+    "homepage": null,
+    "sitemap": {
+      "path": "/sitemap.xml",
+      "count": {
+        "subSitemaps": 4,
+        "total": null
+      }
+    },
+    "robots": "Sitemap: https://www.chillblast.com/sitemap.xml\n\nUser-agent: *\n\nDisallow: /myaccount\nDisallow: /account\nDisallow: /basket\nDisallow: /checkout\nDisallow: /error\nDisallow: /customer\nDisallow: /comparison\n\nDisallow: /configurators/\nDisallow: /*configure\nDisallow: /*?attributeRanges=\nDisallow: /*?attributeValues=\nDisallow: /*?minPrice=\nDisallow: /*?maxPrice=\n",
+    "homepageError": "HTTP 403 for https://chillblast.com",
+    "robotsSitemap": "https://www.chillblast.com/sitemap.xml"
+  },
+  {
+    "domain": "stormforcegaming.co.uk",
+    "homepage": null,
+    "sitemap": null,
+    "robots": "",
+    "homepageError": "HTTP 403 for https://stormforcegaming.co.uk"
+  },
+  {
+    "domain": "cclonline.com",
+    "homepage": null,
+    "sitemap": null,
+    "robots": "Sitemap: https://www.cclonline.com/sitemap.xml\n\nUser-agent: *\n\nDisallow: /myaccount\nDisallow: /account\nDisallow: /basket\nDisallow: /checkout\nDisallow: /error\nDisallow: /customer\nDisallow: /comparison\nDisallow: /search\n\nDisallow: /configurators/\nDisallow: /*configure\nDisallow: /*?attributeRanges=\nDisallow: /*?attributeValues=\nDisallow: /*?minPrice=\nDisallow: /*?maxPrice=\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: Riddler\nDisallow: /",
+    "homepageError": "HTTP 403 for https://cclonline.com",
+    "robotsSitemap": "https://www.cclonline.com/sitemap.xml"
+  },
+  {
+    "domain": "cyberpowersystem.co.uk",
+    "homepage": {
+      "url": "https://cyberpowersystem.co.uk",
+      "title": "CyberPowerPC UK - The Best Gaming PC Builders in the UK",
+      "metaDesc": "Budget to High End Gaming PCs, Laptops, Workstations. Expertly Built and Shipped from the UK with 5 Year Warranty and Free Delivery to the UK Mainland.",
+      "canonical": "https://www.cyberpowersystem.co.uk/",
+      "robots": "index,follow,max-image-preview:large",
+      "h1s": [
+        "CyberPowerPC UK - The Gaming PC of choice by today's top gamers."
+      ],
+      "h2Count": 23,
+      "imgCount": 86,
+      "imgsNoAlt": 3,
+      "linkCount": 334,
+      "wordCount": 2769,
+      "hasSchema": true,
+      "hasOg": true,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 65,
+      "issues": [
+        "3 of 86 images missing alt text.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy.",
+        "[AEO] Content does not follow answer-first structure — lead with a direct answer in the first paragraph."
+      ],
+      "textPreview": "CyberPowerPC UK - The Best Gaming PC Builders in the UK Gaming PCs Desktop PCs Workstations & Servers Laptops Consoles PC Finder --> Gear Store Sales & Promotions Business My Account Gaming PCs Desktop PCs Workstations & Servers Laptops Consoles PC Finder --> Gear Store Sales & Promotions Business Cart Load Config Support & Contact Order Status Account Sign In Create an Account Gaming PCs Featured Custom Gaming PCs Prebuilt Gaming PCs Nvidia Gaming PCs Intel Gaming PCs AMD Gaming PCs Featured Best Sellers Gaming PC Bundles VIVID Gaming PCs Mini PC Hyper Liquid Racing Simulators Corsair HydroX Corsair iCue Elgato --> Powered By MSI Award Winning PCs Custom Gaming PCs Intel Configurators AMD Configurators VR Ready Gaming PCs Simulator PCs Esports PCs All Custom Gaming PCs Prebuilt Gaming PCs Next-Day AMD PCs Next-Day Intel PCs Next-Day Nvidia PCs All Prebuilt Gaming PCs Nvidia Gaming PCs GeForce RTX 5090 PCs GeForce RTX 5080 PCs GeForce RTX 5070 PCs GeForce RTX 5060 PCs GeForce RTX 5050 PCs GeForce RTX 3050 PCs All Nvidia Gaming PCs Intel Gaming PCs Intel Core Ultra PCs Intel 14th Gen PCs Intel 12th Gen PCs All Intel Gaming PCs AMD Gaming PCs AMD Ryzen 9000 PCs AMD Ryzen 8000 PCs AMD Ryzen 7000 PCs AMD Radeon RX 9000 PCs All AMD Gaming PCs Desktop PCs Featured Content Creator PCs Home & Office Featured Best Sellers Best Sellers Content Creator PCs Streaming PCs Editing PCs Home & Office MSI Cubi Mini PCs All in One PCs All Home & Office PCs Workstations & Servers AI Workstations Intel AMD Servers AI Workstations DGX SPARK ASUS ExpertCenter Pro ET900N G3 All AI Workstations Windows 11 Pro Intel Xeon Core Ultra All Intel Workstations AMD Threadripper Threadripper Pro Ryzen All AMD Workstations Servers 1U 1U 3U 4U All Servers Laptops Featured Gaming Laptops Professional Laptops Next Day Laptops Nvidia Laptops Intel Laptops Featured Best sellers Gaming Laptops Custom Gaming Laptops --> MSI Gaming Laptops ASUS Gaming Laptops Acer Gaming Laptops Gigabyte Gaming Laptops Razer Gaming Laptops All Gaming Laptops Professional Laptops Business Laptops All Professional Laptops Next Day Laptops Next-Day MSI Laptops Next-Day ASUS Laptops All Next-Day Laptops Nvidia Laptops GeForce RTX 5090 Laptops GeForce RTX 5080 Laptops GeForce RTX 5070 Laptops GeForce RTX 5060 Laptops GeForce RTX 5050 Laptops All Nvidia Laptops Intel Laptops All Intel Laptops Consoles Consoles Handheld Consoles Consoles PlayStation 5 Handheld Consoles MSI Claw --> I have an account Login Don't have an account? Sign Up Forgot password? Reset cart items Featured Best Sellers Gaming PC Bundles VIVID Gaming PCs Mini PC Hyper Liquid Racing Simulators Corsair HydroX Corsair iCue Elgato --> Powered By MSI Award Winning PCs Custom Gaming PCs Intel Configurators AMD Configurators VR Ready Gaming PCs Simulator PCs Esports PCs All Custom Gaming PCs Prebuilt Gaming PCs Next-Day AMD PCs Next-Day Intel PCs Next-Day Nvidia PCs All Prebuilt Gaming PCs Nvidia Gaming PCs GeForce RTX 5090 PCs GeForce RTX 5080 PCs GeForce RTX 5070 PCs GeForce RTX 5060 PCs GeForce RTX 5050 PCs GeForce RTX 3050 PCs All Nvidia Gaming PCs Intel Gaming PCs Intel Core PCs Intel Core Ultra PCs All Intel Gaming PCs AMD Gaming PCs AMD Ryzen 9000 PCs AMD Ryzen 8000 PCs AMD Ryzen 7000 PCs AMD Radeon RX 9000 PCs All AMD Gaming PCs Featured Best Sellers Content Creator PCs Streaming PCs Editing PCs Home & Office MSI Cubi Mini PCs All in One PCs All Home & Office PCs AI Workstations DGX SPARK ASUS ExpertCenter Pro ET900N G3 All AI Workstations Windows 11 Pro Intel Xeon Core Ultra All Intel Workstations AMD Threadripper Threadripper Pro Ryzen All AMD Workstations Servers 1U 2U 3U 4U All Servers Featured Best sellers Handheld Gaming Consoles --> Gaming Laptops Custom Gaming Laptops --> MSI Gaming Laptops ASUS Gaming Laptops Acer Gaming Laptops Gigabyte Gaming Laptops Razer Gaming Laptops All Gaming Laptops Professional Laptops Business Laptops All Professional Laptops Next Day Laptops Next-Day MSI Laptops Next-Day ASUS Laptop",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": true,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": true,
+        "schemaCount": 1,
+        "aeoScore": 20
+      }
+    },
+    "sitemap": {
+      "path": "/sitemap.xml",
+      "count": 721
+    },
+    "robots": "User-agent: *\r\nDisallow: /forum/new_reply_form.asp\r\nDisallow: /forum/report_post.asp\r\nDisallow: /cart/thankyou.aspx\r\nDisallow: /tools/*\r\nDisallow: *?ref=email*\r\nDisallow: *type=*\r\nDisallow: *budget=*\r\nDisallow: *games=*\r\nDisallow: *rush=*\r\nDisallow: *brands=*\r\nDisallow: /getspec.aspx*\r\nDisallow: /showcart.aspx*\r\nDisallow: *CID=*\r\nDisallow: *kw=*\r\n\r\n\r\nSitemap: https://www.cyberpowersystem.co.uk/sitemap.xml",
+    "robotsSitemap": "https://www.cyberpowersystem.co.uk/sitemap.xml"
+  },
+  {
+    "domain": "originpc.com",
+    "homepage": {
+      "url": "https://originpc.com",
+      "title": "ORIGIN PC | Gaming PCs, Gaming Laptops, Custom Computers",
+      "metaDesc": "Custom gaming laptops and gaming PCs built with the best high performance components, overclocked processors, and liquid cooling for your gaming pc.",
+      "canonical": "",
+      "robots": "",
+      "h1s": [
+        "ORIGIN PC Gaming PCs, Gaming Laptops, Custom Gaming PCs",
+        "The Best Gaming PC Deals",
+        "ORIGIN CUSTOM LABS IS BACK!"
+      ],
+      "h2Count": 49,
+      "imgCount": 62,
+      "imgsNoAlt": 1,
+      "linkCount": 191,
+      "wordCount": 1702,
+      "hasSchema": false,
+      "hasOg": false,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 30,
+      "issues": [
+        "No canonical URL declared.",
+        "More than one <h1> heading.",
+        "1 of 62 images missing alt text.",
+        "No structured data (JSON-LD schema) detected.",
+        "No Open Graph tags for social sharing.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No Organization schema — add brand identity for AI citation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy.",
+        "[AEO] Content does not follow answer-first structure — lead with a direct answer in the first paragraph."
+      ],
+      "textPreview": "ORIGIN PC | Gaming PCs, Gaming Laptops, Custom Computers Skip to main content Lifetime Support Chat Sign In Contact Search User Account Cart Gaming PCs Best Selling Gaming PCs ARACHNID Open Air HydroX Cooled GENESIS Elite Custom HydroX Cooled MILLENNIUM Premium Mid & Full Tower NEURON Premium Mid & Full Tower CHRONOS Small Form Factor Power View All Gaming PCs Featured ORIGIN Custom Labs Accessories Custom PC Builder Intel Gaming PCs NVIDIA Gaming PCs NVIDIA DLSS AMD Gamers First Custom PC Gallery More Desktop Buyers Guide --> --> Current Promo Learn More Prebuilt PCs Prebuilt PCs Outlet Store Racing Sim PCs Laptops Gaming Laptops EON18-X: 18in Intel Ultra w/NVIDIA RTX 5090 EON16-X: 16in Intel Ultra 9 w/NVIDIA RTX 5080/5090 EON15-S: 15in Intel Ultra 7 w/Nvidia RTX 5070 and OLED Display View All Gaming Laptops Workstation Laptops NSL-16: 16in Intel Ultra X7 w/AI Boost NS-18: 18in Intel Ultra w/NVIDIA RTX 5090 NX-16: 16in Intel Ultra 9 w/NVIDIA RTX 5080/5090 View All Workstation Laptops Featured CALL OF DUTY EDITION EON16-X Custom PC Gallery More Laptop Buyers Guide --> --> Current PROMO Learn More Workstations Best Selling Workstation S-CLASS EDGE AI Edge AI Developer Kit FlexPrime V50 Pro-Level Mid Tower Workstation FlexPrime V80 Full Tower Power User Workstation View All Desktop Workstations Featured CORSAIR Pro Workstations Ideal for AI Ideal for Engineers​ Ideal for Media & Entertainment Mobile Workstations All Workstations NVIDIA Studio Systems Intel® Xeon® 600 Processors More Desktop Buyers Guide --> --> Special Financing & Leasing Options for Businesses Learn More Simulators Best Selling Simulators GOLF SIM PC - PRO Ryzen™ 7 9700X / RTX 5070 FLIGHT SIM PC - PRO Ryzen™ 7 9800X3D / RTX 5080 RACING SIM PC - ULTRA Intel® Core™ Ultra 9 285K / RTX 5080 Featured Golf Simulators Flight Simulators​ Racing Simulators​ Current PROMO Learn More Shop By Gaming Experience unmatched gaming performance. Business Performance you trust, results you count on. School Your study partner for every challenge ahead. Content Creation Supercharge your 3D rendering, video editing, simulations, and scientific computations. AI PCs Our AI PC lineup combines cutting-edge hardware with AI-ready features, so you can run and build AI tools​. Offers Current Offers Outlet Store ID.me Consumer Financing Business Financing More Featured Blog NVIDIA AI Company About Us Contact Us Support Careers Community Affiliates ORIGINPCFamily Twitch Prime Search Cart Search Search the website Close search ORIGIN PC Gaming PCs, Gaming Laptops, Custom Gaming PCs This is a carousel. Use Next and Previous buttons to navigate. While Others Raise Prices, We’re Cutting Them. Check it out now! This is a carousel with auto-rotating slides. Activate pause buttons to disable rotation. Use Next and Previous buttons to navigate, or jump to a slide with the slide dots. Previous Next Power Up for Class Save Big on ORIGIN PC Back-to-School Gaming Desktops & Laptops AAA Gaming Desktops Esports Gaming Desktops 4K Laptops The Best Gaming PC Deals Aug. 10 - Sep. 13 Get two exciting games plus a bonus game with the purchase of select ORIGIN Gaming PCs powered by Intel&reg; - only during Intel Gamer Days. Shop Now ORIGIN CUSTOM LABS IS BACK! Your dream PC, now with matching peripherals built to complete the look. Shop Now A New Look for Peak Performance Build Your High-Performance Gaming Desktop in Black or White. Shop Millennium Shop Genesis Built for Performance. Styled for You. NEURON Is Now Available in Red and Blue, Alongside Classic Black and White. Shop Neuron Deal of the week! Intel® Core™ Ultra 7 270K Plus and RTX 5080 Performance for $2,999. Only for a Limited Time. Shop Now Performance That Travels. Introducing the EON15-S, Thin, Lightweight, and Built for High-Performance Gaming and Productivity. Shop Now Build Your Ultimate Gaming PC Powered by the Latest Intel® Core™ Ultra Processors Plus up to $1,200 Off. Shop NEURON Shop EON15-S Built For Creators. Designed to Inspire. Save up",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": false,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": true,
+        "schemaCount": 0,
+        "aeoScore": 0
+      }
+    },
+    "sitemap": {
+      "path": "/sitemap.xml",
+      "count": 543
+    },
+    "robots": ""
+  },
+  {
+    "domain": "amazon.co.uk",
+    "homepage": {
+      "url": "https://amazon.co.uk",
+      "title": "",
+      "metaDesc": "",
+      "canonical": "",
+      "robots": "",
+      "h1s": [],
+      "h2Count": 0,
+      "imgCount": 0,
+      "imgsNoAlt": 0,
+      "linkCount": 0,
+      "wordCount": 1,
+      "hasSchema": false,
+      "hasOg": false,
+      "hasViewport": true,
+      "hasHttps": true,
+      "score": 17,
+      "issues": [
+        "Missing <title> tag.",
+        "Missing meta description.",
+        "No canonical URL declared.",
+        "No <h1> heading found.",
+        "No structured data (JSON-LD schema) detected.",
+        "No Open Graph tags for social sharing.",
+        "Very thin content (under ~200 words).",
+        "No internal links found.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No Organization schema — add brand identity for AI citation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy."
+      ],
+      "textPreview": "",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": false,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": false,
+        "schemaCount": 0,
+        "aeoScore": 0
+      }
+    },
+    "sitemap": null,
+    "robots": "User-agent: *\nDisallow: /dp/product-availability/\nDisallow: /dp/rate-this-item/\nDisallow: /exec/obidos/account-access-login\nDisallow: /exec/obidos/change-style\nDisallow: /exec/obidos/dt/assoc/handle-buy-box\nDisallow: /exec/obidos/flex-sign-in\nDisallow: /exec/obidos/handle-buy-box\nDisallow: /exec/obidos/refer-a-friend-login\nDisallow: /exec/obidos/subst/associates/join\nDisallow: /exec/obidos/subst/marketplace/sell-your-collection.html\nDisallow: /exec/obidos/subst/marketplace/sell-your-stuff.html\nDisallow: /exec/obidos/subst/partners/friends/access.html\nDisallow: /exec/obidos/tg/cm/member/\nDisallow: /gp/cart\nDisallow: /gp/content-form\nDisallow: /gp/customer-images\nDisallow: /gp/customer-media/upload\nDisallow: /gp/customer-reviews/common/du\nDisallow: /gp/customer-reviews/write-a-review.html\nDisallow: /gp/flex\nDisallow: /gp/gfix\nDisallow: /gp/history\nDisallow: /gp/item-dispatch\nDisallow: /gp/legacy-handle-buy-box.html\nDisallow: /gp/reader\nDisallow: /gp/registry/wishlist/*/reserve\nDisallow: /gp/richpub/listmania/createpipeline\nDisallow: /gp/music/clipserve\nDisallow: /gp/recsradio\nDisallow: /gp/sign-in\nDisallow: /gp/slides/make-money\nDisallow: /gp/structured-ratings/actions/get-experience.html\nDisallow: /gp/twitter/\nDisallow: /gp/vote\nDisallow: /gp/voting/\nDisallow: /gp/yourstore\nDisallow: /ap/signin\nDisallow: /gp/registry/search.html\nDisallow: /gp/orc/rml/\nDisallow: /gp/dmusic/mp3/player\nDisallow: /gp/entity-alert/external\nDisallow: /gp/customer-reviews/dynamic/sims-box\nDisallow: /review/dynamic/sims-box\nDisallow: /gp/redirect.html\nDisallow: /gp/customer-media/actions/delete/\nDisallow: /gp/customer-media/actions/edit-caption/\nDisallow: /gp/dmusic/\nAllow: /gp/dmusic/promotions/PrimeMusic\nAllow: /gp/dmusic/promotions/AmazonMusicUnlimited\nDisallow: /gp/customer-media/product-gallery/B007HCCOD0\nDisallow: /gp/help/customer/display.html?*nodeId=200534000\nDisallow: /gp/feature.html?*docId=1000632623\nDisallow: /gp/aag\nDisallow: /gp/socialmedia/giveaways\nDisallow: /gp/aw/so.html\nD",
+    "robotsSitemap": ""
+  },
+  {
+    "domain": "ebay.co.uk",
+    "homepage": {
+      "url": "https://ebay.co.uk",
+      "title": "eBay UK | Electronics, Cars, Fashion, Collectibles & More",
+      "metaDesc": "Buy &amp; sell electronics, cars, clothes, collectibles &amp; more on eBay UK&apos;s online marketplace. Top brands, low prices &amp; free shipping on many items.",
+      "canonical": "https://www.ebay.co.uk",
+      "robots": "",
+      "h1s": [
+        "eBay UK | Electronics, Cars, Fashion, Collectibles &amp; More"
+      ],
+      "h2Count": 25,
+      "imgCount": 87,
+      "imgsNoAlt": 33,
+      "linkCount": 399,
+      "wordCount": 1352,
+      "hasSchema": false,
+      "hasOg": true,
+      "hasViewport": false,
+      "hasHttps": true,
+      "score": 37,
+      "issues": [
+        "Meta description length outside the ideal 70–160 chars.",
+        "33 of 87 images missing alt text.",
+        "Missing viewport meta tag (mobile UX).",
+        "No structured data (JSON-LD schema) detected.",
+        "[AEO] No FAQ schema detected — add FAQPage structured data for AI answer engines.",
+        "[AEO] No Speakable schema — add speakable markup for voice assistant optimisation.",
+        "[AEO] No Organization schema — add brand identity for AI citation.",
+        "[AEO] No BreadcrumbList schema — add breadcrumbs for content hierarchy.",
+        "[AEO] Content does not follow answer-first structure — lead with a direct answer in the first paragraph."
+      ],
+      "textPreview": "eBay UK | Electronics, Cars, Fashion, Collectibles & More Skip to main content Hi ! Hello. Sign in or register Collection Deals Fashion Help & Contact Sell Watchlist Expand Watchlist My eBay Expand My eBay Summary Recently Viewed Bids/Offers Watch List Purchase History Selling Saved feed Saved Searches Saved Sellers My Garage Preferences Messages Collection Issue Resolution Center Notifications Loading... Expand Basket Loading... eBay Home Shop by category All Categories Search Advanced eBay UK | Electronics, Cars, Fashion, Collectibles &amp; More Copyright © 1995-2026 eBay Inc. All Rights Reserved. User Agreement , Privacy , Payments Terms of Use , Cookies and AdChoice eBay Live Saved Home Expand: Home Top categories Cook & dine Bedding Rugs & carpets Home decor Lighting Furniture Sofas, armchairs & couches Beds & mattresses More categories Bedroom Living room Kitchen Dining room Better than new homeware Pet supplies Grocery Toys - opens in new window or tab Garden & DIY Expand: Garden & DIY DIY Home decorating Power tools Bathroom & showers Hand tools Kitchen units & sets Heating, cooling & air Building & hardware Central heating & radiators Garden Garden & patio Lawn mowers Garden power tools Garden hand tools Garden furniture Plant care & soil Plants, seeds & bulbs Landscaping & garden materials - opens in new window or tab Electronics Expand: Electronics Top categories Appliances Mobile phones & communication Computing, tablets & networking Sound & vision Video games & consoles Heating, cooling & air Cameras & photography Home entertainment More categories Laptops & netbooks TVs Tablets & eBook readers Desktops & all-in-ones Portable audio & headphones Home audio & HiFi seperates Smart home & surveillance Certified Open Box - opens in new window or tab Refurbished Expand: Refurbished Top categories Computing Mobile phones Haircare Appliances Air quality Audio Furniture TVs Shop by condition Certified Excellent Very Good Good Learn about Refurbished - opens in new window or tab Clothing, shoes and accessories Expand: Clothing, shoes and accessories Top categories Women's fashion Men's fashion Sneakers Luxury handbags Kids' and baby fashion What is Authenticity Guarantee? What is the Pre-loved Partner Programme? Sell your pre-loved clothing Shop by brand M&S AllSaints Reiss Karen Millen Jordan sneakers Adidas sneakers Gucci handbags Louis Vuitton handbags Shop A-Z brands - opens in new window or tab Jewellery & watches Expand: Jewellery & watches Top categories Luxury watches Fine jewellery Fashion jewellery What is Authenticity Guarantee? Shop by brand Rolex OMEGA TAG Heuer Cartier Tiffany & Co. Chopard Ernest Jones - opens in new window or tab Motors Expand: Motors Top categories My Garage Vehicle parts & accessories Automotive deals Certified Recycled parts Tyre fitting eBay Assured Fit Parts & accessories Car parts & accessories Car wheels, tyres & parts Motorcycle parts & accessories Vehicle clothing, protection & merchandise Garage equipment & tools Oils, fluids & lubricants Caravan, campervan & motorhome parts - opens in new window or tab Collectables Expand: Collectables Top categories Art Coins & bullion Collectable card games Comics Sports memorabilia Sports trading cards Stamps Toys & games More categories Model trains Antique furniture Antique solid silver Diecast vehicles LEGO® RC model vehicles Role-playing games Toy models & kits - opens in new window or tab Sports & leisure Expand: Sports & leisure Top categories Sporting goods Fitness, running & yoga Cycling Fishing Golf Camping & hiking Equestrian Musical instruments More categories Skiing & snowboarding Rugby Football Boxing Canoeing & kayaking Guitars Percussion Pro-audio equipment - opens in new window or tab Health & Beauty Expand: Health & Beauty Health Health care Vitamins & dietary supplements Independent living Oral care Natural & alternative remedies Vision care Other health & beauty Sports supplements Beauty Hair care & styling Make-up Nail care,",
+      "aeo": {
+        "hasFaqSchema": false,
+        "hasSpeakable": false,
+        "hasHowTo": false,
+        "hasProduct": false,
+        "hasArticle": false,
+        "hasBreadcrumb": false,
+        "hasOrganization": false,
+        "hasLlmsTxt": false,
+        "hasAnswerFirst": false,
+        "hasTableOfContents": true,
+        "schemaCount": 0,
+        "aeoScore": 0
+      }
+    },
+    "sitemap": null,
+    "robots": "## BEGIN FILE ###\n#\n# allow-all\n# DR\n#\n# The use of robots or other automated means to access the eBay site\n# without the express permission of eBay is strictly prohibited.\n# Notwithstanding the foregoing, eBay may permit automated access to\n# access certain eBay pages but solely for the limited purpose of\n# including content in publicly available search engines. Any other\n# use of robots or failure to obey the robots exclusion standards set\n# forth at <https://www.robotstxt.org/orig.html> is strictly\n# prohibited.\n#\n# Robots & Agent Policy\n#\n# Checkouts are strictly for human users. \n# * Automated scraping, buy-for-me agents, LLM-driven bots, or any \n#   end-to-end flow that attempts to place orders without human review \n#   is strictly prohibited. \n# * Unauthorized use of automated agents in checkout may result in \n#   legal action under our User Agreement: https://www.ebay.com/help/policies/member-behaviour-policies/user-agreement?id=4259 \n# * Approved enterprise integrations must use our official API and \n#   comply with our API License Agreement: https://developer.ebay.com/join/api-license-agreement \n#\n\n\n#v28_COM_July_2026\n### DIRECTIVES ###\n\nUser-agent: *\nDisallow: /*_kw\nDisallow: /*?maspect\nDisallow: /*modules=SEARCH_REFINEMENTS_MODEL_V2\nDisallow: /*redirect=mobile\nDisallow: /*redirect%3Dmobile\nDisallow: /*rt%3Dnc\nDisallow: /*rt=nc\nDisallow: /*src=urllib\nDisallow: /?SSOWebDispatcher&tg=web&ru=\nDisallow: /act/\nDisallow: /adchoice\nDisallow: /buyer-preferences\nDisallow: /motors/fnd/*\nAllow: /ads.txt\nDisallow: /ads\nDisallow: /adsrepository\nDisallow: /afs/\nDisallow: /atc/\nDisallow: */b2ajax/all-filter\nAllow: /b/*?*_mwBanner\nDisallow: /b/*?*_nkw\nDisallow: /b/*?*&\nDisallow: /b/*?*|\nDisallow: /b/*%EF\nDisallow: /b/*LH_\nDisallow: /b/*_sop=\nDisallow: /b/*_pgn=\nDisallow: /b/*,\nDisallow: /b/*_dmd=\nDisallow: /b/*_dcat=\nDisallow: /b/*_sacat=\nDisallow: /b/*_saved\nDisallow: /b/*_sid=\nDisallow: /b/*_stpos=\nDisallow: /b/*udhi=\nDisallow: /b/*udlo=\nDisallow: /b/Test-Category\nDisa",
+    "robotsSitemap": "https://www.ebay.co.uk/lst/AUCTION-3-index.xml"
+  }
+]

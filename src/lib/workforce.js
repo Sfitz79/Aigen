@@ -1,0 +1,750 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { readLeads, parseLeadRow, updateLead } from './leads';
+import { runKeywordSearch } from './leadSearch';
+import { fetchMarketItems, writeMarket } from './market';
+import { runAutoCampaign } from './autoPilot';
+import { sendStaged, stageLeadFromCsv, readOutreachState } from './outreach';
+import { generateDueBriefs } from './ownerPortal';
+import { runIdeation } from './ideation';
+import { autoMaintain } from './genieSelf';
+import { isPcLead, isUkLead } from './pcIntent';
+import { runEmailScan } from './emailScan';
+import { runIgSweep } from './igSweep';
+import { logLedger, readGoals } from './workers';
+import { orgChart, readOrg } from './orgHierarchy.js';
+
+const execFileAsync = promisify(execFile);
+
+const STATE_FILE = () => path.join(process.cwd(), '.local', 'workforce.json');
+const PLAN_FILE = () => path.join(process.cwd(), '.local', 'workforce-plan.md');
+
+// Any job still marked "running" for longer than this is assumed to be a stale
+// lock left by a process that died mid-run, and is retried on the next tick.
+const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour — heavy ComfyUI jobs can run for minutes.
+
+/* ------------------------------------------------------------------ */
+/* System probe (Windows)                                              */
+/* ------------------------------------------------------------------ */
+
+const PROBE_SCRIPT = [
+  "$ErrorActionPreference='SilentlyContinue'",
+  '$cpu = [int][math]::Round((Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average, 0)',
+  '$os = Get-CimInstance Win32_OperatingSystem',
+  '$totGB = [math]::Round($os.TotalVisibleMemorySize/1MB, 2)',
+  '$freeGB = [math]::Round($os.FreePhysicalMemory/1MB, 2)',
+  '$uptimeMin = [int](New-TimeSpan -Start $os.LastBootUpTime -End (Get-Date)).TotalMinutes',
+  '$top = Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 | ForEach-Object { @{ name = $_.ProcessName; cpu = [math]::Round($_.CPU, 1); memMB = [math]::Round($_.WorkingSet64/1MB, 1) } }',
+  '$sig = \'[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr hWnd, out int pid);\'',
+  'Add-Type -MemberDefinition $sig -Name U32 -Namespace Native -ErrorAction SilentlyContinue',
+  '$fg = [IntPtr]::Zero',
+  '$fpid = 0',
+  "try { $fg = [Native.U32]::GetForegroundWindow(); if ($fg -ne [IntPtr]::Zero) { [void][Native.U32]::GetWindowThreadProcessId($fg, [ref]$fpid) } } catch {}",
+  "$fname = ''",
+  "if ($fpid -gt 0) { $fname = (Get-Process -Id $fpid -ErrorAction SilentlyContinue).ProcessName }",
+  '$gpu = $null',
+  'if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {',
+  "  $line = (& nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1)",
+  '  if ($line) { $parts = $line -split \',\'; $gpu = @{ utilPct = [int]$parts[0].Trim(); memUsedMB = [int]$parts[1].Trim(); memTotalMB = [int]$parts[2].Trim(); tempC = [int]$parts[3].Trim() } }',
+  '}',
+  '[pscustomobject]@{ cpuPct = $cpu; ramUsedGB = [math]::Round($totGB - $freeGB, 2); ramTotalGB = $totGB; uptimeMin = $uptimeMin; top = @($top); foreground = $fname; gpu = $gpu } | ConvertTo-Json -Compress -Depth 4',
+].join('\n');
+
+let lastProbePromise = null;
+let lastProbeAt = 0;
+
+export async function probeSystem({ noCache = false } = {}) {
+  const now = Date.now();
+  if (!noCache && lastProbePromise && now - lastProbeAt < 15000) return lastProbePromise;
+
+  lastProbeAt = now;
+  lastProbePromise = (async () => {
+    try {
+      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PROBE_SCRIPT], {
+        timeout: 15000,
+        windowsHide: true,
+        maxBuffer: 1024 * 1024,
+      });
+      const raw = String(stdout || '').trim();
+      const parsed = JSON.parse(raw);
+      return {
+        cpuPct: Math.max(0, Math.min(100, Number(parsed.cpuPct) || 0)),
+        ramUsedGB: Number(parsed.ramUsedGB) || 0,
+        ramTotalGB: Number(parsed.ramTotalGB) || 0,
+        uptimeMin: Number(parsed.uptimeMin) || 0,
+        top: Array.isArray(parsed.top) ? parsed.top : [],
+        foreground: String(parsed.foreground || ''),
+        gpu: parsed.gpu || null,
+        at: now,
+      };
+    } catch (error) {
+      return {
+        cpuPct: 0,
+        ramUsedGB: 0,
+        ramTotalGB: 0,
+        uptimeMin: 0,
+        top: [],
+        foreground: '',
+        gpu: null,
+        error: String(error?.message || error).slice(0, 200),
+        at: now,
+      };
+    }
+  })();
+
+  return lastProbePromise;
+}
+
+/* ------------------------------------------------------------------ */
+/* Gaming detection + mode                                             */
+/* ------------------------------------------------------------------ */
+
+const GAME_PROCESSES = new Set([
+  // Actual games (common exe names, no extension)
+  'cs2', 'csgo', 'counter-strike', 'valorant', 'fortnite', 'fortniteclient', 'warzone', 'cod',
+  'modernwarfare', 'mw3', 'mwii', 'mwiii', 'bo6', 'blackops', 'blackops6', 'apex', 'apexlegends',
+  'titanfall2', 'eldenring', 'cyberpunk2077', 'gta5', 'gtav', 'rdr2', 'reddeadredemption2',
+  'dota2', 'dota', 'leagueoflegends', 'league', 'overwatch', 'overwatch2', 'rust', 'ark',
+  'dayz', 'tarkov', 'escapefromtarkov', 'minecraft', 'terraria', 'stardewvalley', 'hoi4',
+  'hearts of iron4', 'civ6', 'civ7', 'civilization', 'rocketleague', 'pubg', 'halo',
+  'destiny2', 'warframe', 'pathofexile', 'poe2', 'wow', 'worldofwarcraft', 'wowclassic',
+  'ffxiv', 'finalfantasyxiv', 'monsterhunter', 'monsterhunterwilds', 'helldivers2', 'gmod',
+  'garrysmod', 'factorio', 'satisfactory', 'valheim', 'palworld', 'enshrouded', 'hogwartslegacy',
+  'bg3', 'baldursgate3', 'starfield', 'starcitizen', 'elitedangerous', 'nms', 'no mans sky',
+  'rimworld', 'vampiresurvivors', 'hades', 'hades2', 'hollowknight', 'subnautica', 'conanexiles',
+  'newworld', 'lostark', 'guildwars2', 'planetside2', 'eveonline', 'genshinimpact', 'genshin',
+  'honkaistarrail', 'starrail', 'zzz', 'zenless', 'wutheringwaves', 'wuwa', 'celeste', 'tunic',
+  'outerwilds', 'towerunite', 'recroom', 'vrchat', 'beat saber', 'beatsaber', 'bonelab', 'boneworks',
+  'half-life', 'halflife', 'left4dead', 'left4dead2', 'portal2', 'portal', 'teamfortress2', 'tf2',
+  'rocket', 'carxstreet', 'assettocorsa', 'acc', 'dirt', 'f12024', 'f124', 'forza', 'forzahorizon',
+  'forzamotorsport', 'nfs', 'needforspeed', 'minecraftwindows', 'minecraftlauncher', 'stellarcis',
+  // Launchers / storefronts (foreground = treat as gaming so we don't thrash during play sessions)
+  'steam', 'steamwebhelper', 'epicgameslauncher', 'battlenet', 'battle.net', 'blizzard', 'origin',
+  'eaapp', 'goggalaxy', 'ubisoftconnect', 'ubisoft', 'playnite', 'heroiclauncher', 'lutris',
+]);
+
+function isGameProcess(name) {
+  return GAME_PROCESSES.has(String(name || '').toLowerCase().replace(/\.exe$/i, '').trim());
+}
+
+function decideMode(probe, prevMode, streak) {
+  const fg = String(probe.foreground || '').toLowerCase();
+  const topNames = (probe.top || []).map((t) => String(t.name || '').toLowerCase());
+
+  if (isGameProcess(fg)) {
+    return { mode: 'gaming', reason: `foreground app '${fg}' is a game / launcher` };
+  }
+  const hotGame = topNames.find((n) => isGameProcess(n) && !n.startsWith('steamwebhelper'));
+  if (hotGame && (Number(probe.cpuPct) || 0) >= 15) {
+    return { mode: 'gaming', reason: `'${hotGame}' is active at ${probe.cpuPct}% CPU` };
+  }
+  if (prevMode === 'gaming' && streak < 2) {
+    return { mode: 'gaming', reason: 'game recently active — holding low-power mode' };
+  }
+  const cpu = Number(probe.cpuPct) || 0;
+  if (cpu < 15) return { mode: 'idle', reason: `CPU at ${cpu}% - quiet` };
+  return { mode: 'active', reason: `CPU at ${cpu}% - owner busy` };
+}
+
+/* ------------------------------------------------------------------ */
+/* Job definitions                                                     */
+/* ------------------------------------------------------------------ */
+
+async function runLeadsSweep() {
+  const res = await runKeywordSearch();
+  const parts = [];
+  for (const [name, b] of Object.entries(res.bySource || {})) {
+    if (!b.enabled) continue;
+    parts.push(`${name}: ${b.candidates} match(es) / ${b.scanned} scanned`);
+    if (b.error) parts.push(`${name} error: ${b.error}`);
+  }
+  const note = parts.length
+    ? `Keyword sweep: scanned ${res.scanned} post(s) — ${res.filed} new lead(s) filed. [${parts.join(' · ')}]`
+    : 'Keyword sweep: nothing scanned (no sources enabled).';
+  return { status: res.filed ? 'ok' : 'done', scanned: res.scanned, saved: res.filed, note };
+}
+
+async function runMarketPulse() {
+  const items = await fetchMarketItems();
+  writeMarket({ items, brief: null, pulledAt: new Date().toISOString() });
+  const deals = items.filter((i) => i.stockNote || i.price).length;
+  return {
+    status: 'ok',
+    items: items.length,
+    deals,
+    note: `Refreshed market pulse: ${items.length} PC-relevant item(s), ${deals} with price/stock signals.`,
+  };
+}
+
+async function runSelfPlan() {
+  let plan = [];
+  try {
+    const genieState = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8'));
+    const focus = genieState.currentFocus || {};
+    const queued = Array.isArray(genieState.queuedTasks) ? genieState.queuedTasks : [];
+    const active = Array.isArray(genieState.activeTasks) ? genieState.activeTasks : [];
+    if (active.length) plan.push(`Active: ${active.map((t) => t.title || t.name || t).join('; ')}`);
+    if (queued.length) plan.push(`Queued: ${queued.slice(0, 5).map((t) => t.title || t.name || JSON.stringify(t)).join('; ')}`);
+    if (focus.nextStep) plan.push(`Next step: ${focus.nextStep}`);
+  } catch {}
+  const autopilot = (() => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(process.cwd(), '.local', 'auto-pilot.json'), 'utf8'));
+    } catch {
+      return {};
+    }
+  })();
+  if (autopilot.lastTopic) {
+    const topic = Array.isArray(autopilot.lastTopic) ? autopilot.lastTopic.join(', ') : String(autopilot.lastTopic);
+    plan.push(`Last campaign topic: ${topic.slice(0, 120)}`);
+  }
+  plan.push('Priorities: sell PCs + brand (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3).');
+  plan.push('Remember: verify facts, use GBP (never $), UK English, protect the 100% 5-star reputation.');
+
+  const md = [
+    '# Workforce planning note',
+    `Generated: ${new Date().toISOString()}`,
+    '',
+    ...plan.map((line) => `- ${line}`),
+    '',
+    '> Written by the autopilot during low-activity windows. Use this to keep the next shift focused.',
+  ].join('\n');
+  fs.mkdirSync(path.dirname(PLAN_FILE()), { recursive: true });
+  fs.writeFileSync(PLAN_FILE(), md, 'utf8');
+  return { status: 'ok', note: 'Refreshed the workforce planning note (.local/workforce-plan.md).' };
+}
+
+async function runAutoCampaignJob() {
+  const result = await runAutoCampaign({ publishNow: true });
+  if (result.ran === false) {
+    return { status: 'skipped', note: result.reason || 'Not due yet.' };
+  }
+  const publishedOk = (result.published || []).filter((p) => p.ok).length;
+  return {
+    status: 'ok',
+    published: publishedOk,
+    scheduled: result.scheduledCount || 0,
+    note: result.reason || `Auto-campaign done (${publishedOk} published, ${result.scheduledCount || 0} scheduled).`,
+  };
+}
+
+async function runStageLeads() {
+  // Read scored leads from CSV and stage outreach for high-value ones (score >= 60, status=new).
+  // Only stage leads we haven't already pitched — dedup via outbox to field.
+  const { leads: rows } = readLeads();
+  if (!rows.length) return { status: 'ok', staged: 0, note: 'No leads in CSV yet.' };
+
+  const outbox = readOutreachState();
+  const existingKeys = new Set((outbox.items || []).map((it) => it.to));
+  let staged = 0;
+  let skippedNoise = 0;
+  let skippedNonUk = 0;
+  const STAGE_LIMIT = 5; // max per tick to avoid LLM spam
+
+  for (let i = 0; i < rows.length && staged < STAGE_LIMIT; i++) {
+    const lead = parseLeadRow(rows[i]);
+    if (lead.status !== 'new') continue;
+    const score = Number(lead.score) || 0;
+    if (score < 60) continue;
+    if (!isPcLead(lead)) { skippedNoise++; continue; }
+    const ukCheck = isUkLead(lead);
+    if (!ukCheck.uk) { skippedNonUk++; continue; }
+
+    // Dedup: don't stage if we already have a pitch for this URL or lead name.
+    const dedupKey = lead.url || lead.leadName || '';
+    if (existingKeys.has(dedupKey)) continue;
+
+    try {
+      const result = await stageLeadFromCsv(lead);
+      if (result.ok) {
+        existingKeys.add(dedupKey);
+        staged++;
+        // Mark as staged in the CSV so we don't re-process it.
+        updateLead(i, { status: 'staged', followup: new Date().toISOString() });
+      }
+    } catch {
+      // Skip — don't let one bad lead block the rest.
+    }
+  }
+
+  const noteParts = [];
+  if (staged) noteParts.push(`staged ${staged} high-score UK PC lead(s)`);
+  if (skippedNoise) noteParts.push(`skipped ${skippedNoise} non-PC noise`);
+  if (skippedNonUk) noteParts.push(`skipped ${skippedNonUk} non-UK lead(s)`);
+  return {
+    status: 'ok',
+    staged,
+    skippedNoise,
+    note: noteParts.length
+      ? `Stage leads: ${noteParts.join('; ')}.`
+      : 'No new high-score leads to stage (all already staged or below threshold).',
+  };
+}
+
+async function runOutreachSend() {
+  const result = await sendStaged();
+  return {
+    status: 'ok',
+    attempted: result.attempted || 0,
+    sent: result.sent || 0,
+    note: result.attempted
+      ? `Auto-sent ${result.sent}/${result.attempted} staged outreach message(s).`
+      : 'No staged outreach to send right now.',
+  };
+}
+
+async function runPartnershipPrep() {
+  const { readPartnerships, updatePartnership } = await import('./partnerships');
+  const st = readPartnerships();
+  const targets = (st.partners || []).filter((p) => p.status === 'new');
+  // Don't spam all of them in one tick — do one per tick so the funnel is steady.
+  const target = targets[0];
+  if (!target) {
+    return { status: 'ok', prepared: 0, note: 'No untouched partnership targets left — all are in the funnel.' };
+  }
+  updatePartnership(target.id, { status: 'prepared' });
+  return {
+    status: 'ok',
+    prepared: 1,
+    note: `Prepared outreach for "${target.name}" - next step: send the generated copy (see /api/partnerships).`,
+  };
+}
+
+const STANDUP_FILE = () => path.join(process.cwd(), '.local', 'org-standup.md');
+
+/**
+ * Company-wide per-department standup. Reads the org (orgHierarchy), the live
+ * workforce job records (.local/workforce.json) and the goal ledger, then
+ * writes a plain-markdown briefing to .local/org-standup.md. Light, no LLM.
+ */
+export function deptStandup() {
+  const org = readOrg();
+  const chart = orgChart();
+  const goals = readGoals() || [];
+  const st = readState();
+  const mode = st.mode || 'idle';
+
+  const openTasks = org.tasks.filter((t) => t.status !== 'done');
+  const activeGoals = goals.filter((g) => g.status === 'active');
+  const openByDept = {};
+  for (const t of openTasks) openByDept[t.deptId || ''] = (openByDept[t.deptId || ''] || 0) + 1;
+  const goalsByDept = {};
+  for (const g of goals) if (g.dept) goalsByDept[g.dept] = g;
+
+  const deptJobs = {};
+  const officeJobs = [];
+  const deptNames = new Set(org.departments.map((d) => d.name));
+  for (const job of JOB_DEFS) {
+    const rec = st.jobs?.[job.id];
+    const last = Number(rec?.lastRunAtMs || 0);
+    const entry = {
+      id: job.id,
+      name: job.name,
+      status: rec?.status || 'idle',
+      lastRunAt: last ? new Date(last).toISOString() : null,
+      note: (rec?.note || '').slice(0, 120),
+    };
+    const tag = job.dept || 'Genie office';
+    if (!deptNames.has(tag)) officeJobs.push(entry);
+    else (deptJobs[tag] = deptJobs[tag] || []).push(entry);
+  }
+
+  const lines = [];
+  lines.push(`# Company standup — ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
+  lines.push('');
+  lines.push(`Mode: ${mode} · Org: ${chart.totals.departments} departments, ${chart.totals.members} members · ${openTasks.length} open task(s) · ${goals.length} goal(s) (${activeGoals.length} active).`);
+  lines.push('');
+
+  const headName = {};
+  for (const m of org.members) if (m.level === 'senior') headName[m.deptId || ''] = m.name;
+
+  for (const d of org.departments) {
+    const team = org.members.filter((m) => m.deptId === d.id);
+    const managers = team.filter((m) => m.level === 'manager');
+    const workers = team.filter((m) => m.level !== 'manager');
+    const open = openByDept[d.id] || 0;
+    const goal = goals.find((g) => g.dept === d.name || g.dept === d.id);
+    const jobs = deptJobs[d.name] || [];
+    lines.push(`## ${d.name}`);
+    lines.push(`Head: ${headName[d.id] || '(vacant)'} — team ${team.length} (${managers.length} manager(s), ${workers.length} worker(s))`);
+    if (open) lines.push(`Open tasks: ${open}`);
+    if (goal) lines.push(`Goal: [${goal.priority}] ${goal.goal} — ${goal.current}/${goal.target ?? 'n/a'} ${goal.metric} — ${goal.status}${goal.deadline ? ` (by ${goal.deadline})` : ''}`);
+    if (jobs.length) {
+      lines.push(`Jobs: ${jobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' · ')}`);
+    }
+    lines.push('');
+  }
+
+  if (officeJobs.length) {
+    lines.push(`## Genie office (owner reporting)`);
+    lines.push(`Jobs: ${officeJobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' · ')}`);
+    lines.push('');
+  }
+
+  const text = lines.join('\n');
+  try {
+    fs.mkdirSync(path.dirname(STANDUP_FILE()), { recursive: true });
+    fs.writeFileSync(STANDUP_FILE(), text, 'utf8');
+  } catch (err) {
+    console.warn('[workforce] failed to write standup:', err?.message);
+  }
+  logLedger({ kind: 'org', action: 'standup', deptCount: chart.totals.departments, tasksOpen: openTasks.length });
+  return {
+    status: 'ok',
+    deptCount: chart.totals.departments,
+    members: chart.totals.members,
+    openTasks: openTasks.length,
+    activeGoals: activeGoals.length,
+    text,
+  };
+}
+
+const JOB_DEFS = [
+  {
+    id: 'leads-sweep',
+    name: 'Keyword lead sweep',
+    desc: 'Run the keyword search engine across RSS deal feeds, Reddit, X and Facebook group feeds; score + file UK/Eire PC leads.',
+    icon: 'Users',
+    dept: 'Sales',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 45, active: 60, gaming: 20 },
+    run: runLeadsSweep,
+  },
+  {
+    id: 'stage-leads',
+    name: 'Stage scored leads',
+    desc: 'Turn high-score CSV leads (score >= 60, status=new) into outreach pitches for manual follow-up.',
+    icon: 'Inbox',
+    dept: 'Sales',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 45, active: 60, gaming: 20 },
+    run: runStageLeads,
+  },
+  {
+    id: 'email-scan',
+    name: 'Email inbox scan',
+    desc: 'Scan unread inbox messages for buyer-intent leads and auto-reply with a tailored pitch or build quote.',
+    icon: 'Mail',
+    dept: 'Sales',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 30, active: 45, gaming: 20 },
+    run: runEmailScan,
+  },
+  {
+    id: 'ig-comment-sweep',
+    name: 'Instagram comment sweep',
+    desc: 'Mine recent comments on our IG posts for UK/Eire buying-intent leads.',
+    icon: 'Instagram',
+    dept: 'Sales',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 60, active: 90, gaming: 30 },
+    run: runIgSweep,
+  },
+  {
+    id: 'market-pulse',
+    name: 'Market pulse refresh',
+    desc: 'Refresh deal-board + builder-community signals for the Market tab.',
+    icon: 'Activity',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 240, active: 360, gaming: 120 },
+    run: runMarketPulse,
+  },
+  {
+    id: 'self-plan',
+    name: 'Self-improvement plan',
+    desc: 'Read Genie state + campaign history and refresh the planning note.',
+    icon: 'Brain',
+    dept: 'Training & Onboarding',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 45, active: 60, gaming: 30 },
+    run: runSelfPlan,
+  },
+  {
+    id: 'auto-campaign',
+    name: 'Auto-campaign',
+    desc: 'Generate + schedule image/video posts (heavy: ComfyUI). Runs in idle + active modes.',
+    icon: 'Megaphone',
+    dept: 'Marketing',
+    allowedModes: ['idle', 'active'],
+    intervals: { idle: 360, active: 480 },
+    run: runAutoCampaignJob,
+  },
+  {
+    id: 'outreach-send',
+    name: 'Outreach auto-send',
+    desc: 'Send staged buyer-intent outreach (WhatsApp/Messenger where configured). Light.',
+    icon: 'Send',
+    dept: 'Sales',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 10, active: 20, gaming: 12 },
+    run: runOutreachSend,
+  },
+  {
+    id: 'partnership-prep',
+    name: 'Partnership scout',
+    desc: 'Move untouched partnership/funding targets into the funnel one per tick. Light.',
+    icon: 'Handshake',
+    dept: 'Finance',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 45, active: 60, gaming: 30 },
+    run: runPartnershipPrep,
+  },
+  {
+    id: 'owner-brief',
+    name: 'Owner Portal briefs',
+    desc: 'Generate the 9am morning and 7pm evening briefs when their time arrives. Light.', 
+    icon: 'Crown',
+    dept: 'Owner Portal',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 10, active: 15, gaming: 10 },
+    run: async () => {
+      const generated = generateDueBriefs();
+      return {
+        status: 'ok',
+        generated,
+        note: generated.length
+          ? `Owner brief check: ${generated.map((g) => `${g.kind} ${g.generated ? 'generated' : 'cached'}`).join(', ')}.`
+          : 'Owner brief check: nothing due right now.',
+      };
+    },
+  },
+  {
+    id: 'ideation',
+    name: 'Idea engine',
+    desc: 'INVENT once an hour, every hour: campaigns, content angles, app improvements and learning topics from live market/competitor/calendar/brain signals. Never standby.',
+    icon: 'Lightbulb',
+    dept: 'Marketing',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 120, active: 240, gaming: 60 },
+    run: runIdeation,
+  },
+  {
+    id: 'self-improve',
+    name: 'Self-improvement / learning',
+    desc: 'Runs the AI + web learning loop: model intel, rotating web research (docs/), and automatic app review with auto-applied fixes. Drives continuous app improvement.',
+    icon: 'Brain',
+    dept: 'Training & Onboarding',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 360, active: 480, gaming: 180 },
+    run: async () => {
+      const r = await autoMaintain({ force: false });
+      const parts = [];
+      if (r.modelIntel.ran) parts.push(`models: ${r.modelIntel.modelCount ?? 'ok'}`);
+      else parts.push('models: not due');
+      if (r.research.ran) parts.push(`research: "${r.research.topic || ''}"`);
+      else parts.push(r.research.skipped ? `research: ${r.research.skipped}` : 'research: skipped');
+      if (r.review.ran) parts.push(`app-review: applied ${r.review.applied ?? 0}/${r.review.suggested ?? 0} of ${r.review.suggested ?? 0} suggestion(s)`);
+      else parts.push(`app-review: ${r.review.skipped || 'skipped'}`);
+      return { status: 'ok', ...r, note: `Self-improve: ${parts.join(' · ')}.` };
+    },
+  },
+  {
+    id: 'dept-standup',
+    name: 'Department standup',
+    desc: 'Refresh the company-wide per-department standup (org chart + workforce job state + goals) for the owner and the Genie. Light.',
+    icon: 'Briefcase',
+    dept: 'Owner Portal',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 20, active: 30, gaming: 20 },
+    run: async () => {
+      const s = deptStandup();
+      return { status: 'ok', ...s, note: `Standup refreshed: ${s.deptCount} departments · ${s.members} members · ${s.openTasks} open tasks.` };
+    },
+  },
+];
+
+function intervalFor(job, mode) {
+  return Math.max(5, Number(job.intervals[mode] || job.intervals.idle || 60));
+}
+
+// The machine's visible plan: when each job last ran and when it will next run,
+// so "is it doing anything?" is answerable at a glance.
+export function workforceNextRuns(st = readState()) {
+  const mode = st.mode || 'idle';
+  const out = {};
+  for (const job of JOB_DEFS) {
+    const rec = st.jobs?.[job.id];
+    const last = Number(rec?.lastRunAtMs || 0);
+    const spanMs = intervalFor(job, mode) * 60000;
+    out[job.id] = {
+      name: job.name,
+      dept: job.dept || null,
+      lastRunAt: last ? new Date(last).toISOString() : null,
+      nextRunAt: last ? new Date(last + spanMs).toISOString() : null,
+      inMinutes: last ? Math.max(0, Math.round((last + spanMs - Date.now()) / 60000)) : null,
+      allowedInThisMode: job.allowedModes.includes(mode),
+    };
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* State persistence                                                   */
+/* ------------------------------------------------------------------ */
+
+function readState() {
+  try {
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function writeState(st) {
+  try {
+    fs.mkdirSync(path.dirname(STATE_FILE()), { recursive: true });
+    fs.writeFileSync(STATE_FILE(), JSON.stringify(st, null, 2), 'utf8');
+  } catch {}
+}
+
+function jobRecord(job) {
+  return {
+    id: job.id,
+    name: job.name,
+    desc: job.desc,
+    dept: job.dept || null,
+    allowedModes: job.allowedModes,
+    status: 'idle',
+    lastRunAt: null,
+    lastRunAtMs: 0,
+    lastResult: null,
+    history: [],
+  };
+}
+
+// Merge the live JOB_DEFS metadata (name/desc/dept) into the stored job records,
+// so records persisted before a metadata change still report the correct dept.
+export function workforceJobsWithMeta(st = readState()) {
+  const records = st.jobs || {};
+  for (const job of JOB_DEFS) {
+    const rec = records[job.id];
+    if (rec) {
+      rec.name = job.name;
+      rec.desc = job.desc;
+      rec.dept = job.dept || null;
+      rec.allowedModes = job.allowedModes;
+    }
+  }
+  return records;
+}
+
+function pushHistory(rec, entry) {
+  rec.history = [entry, ...(rec.history || [])].slice(0, 8);
+}
+
+let busy = false;
+
+export function isWorkforceBusy() {
+  return busy;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tick                                                                */
+/* ------------------------------------------------------------------ */
+
+export async function runWorkforceTick({ force = false } = {}) {
+  if (busy) return { busy: true, ok: false };
+  busy = true;
+  const started = Date.now();
+  try {
+    const probe = await probeSystem();
+    const st = readState();
+    const prevMode = st.mode || 'idle';
+    const streak = Number(st.modeStreak || 0);
+    const decision = decideMode(probe, prevMode, streak);
+    const mode = decision.mode;
+    const jobs = st.jobs || {};
+    const ran = [];
+
+    for (const job of JOB_DEFS) {
+      const rec = jobs[job.id] || jobRecord(job);
+      jobs[job.id] = rec;
+      // Keep stored record metadata in sync with the live definitions (job
+      // records persist across code changes).
+      rec.id = job.id;
+      rec.name = job.name;
+      rec.desc = job.desc;
+      rec.allowedModes = job.allowedModes;
+      // A forced tick runs EVERY job regardless of mode — the Boss's "run the
+      // whole business now" button. Normal ticks still respect mode gating.
+      if (!force && !job.allowedModes.includes(mode)) continue;
+      const dueMs = intervalFor(job, mode) * 60000;
+      const elapsed = Date.now() - Number(rec.lastRunAtMs || 0);
+      if (!force && elapsed < dueMs) continue;
+      // Recover jobs left stuck in 'running' by a prior process that died
+      // mid-run: if the run started over STALE_RUN_MS ago (or never recorded a
+      // completed run), clear the lock so the job can be retried on this tick.
+      if (rec.status === 'running') {
+        const startedAt = Number(rec.runStartedAtMs || rec.lastRunAtMs || 0);
+        const runningFor = Date.now() - startedAt;
+        if (startedAt <= 0 || runningFor > STALE_RUN_MS) {
+          rec.status = 'idle';
+          rec.stuckRecoveredAt = new Date().toISOString();
+          rec.lastNote = 'Recovered from a stale "running" lock left by a previous process crash — retrying now.';
+          logLedger({ kind: 'workforce', action: 'recover-stuck', job: job.id });
+        } else {
+          continue;
+        }
+      }
+
+      rec.status = 'running';
+      rec.runStartedAtMs = Date.now();
+      if (force) rec.forcedAt = new Date().toISOString();
+      writeState({ ...st, mode, modeStreak: mode === prevMode ? streak + 1 : 0, jobs });
+
+      let result;
+      try {
+        result = await job.run();
+        rec.status = 'done';
+        rec.lastResult = result;
+        rec.lastNote = result.note || '';
+      } catch (error) {
+        result = { status: 'error', error: String(error?.message || error).slice(0, 300) };
+        rec.status = 'error';
+        rec.lastResult = result;
+        rec.lastNote = result.note || result.error || '';
+      }
+      rec.lastRunAt = new Date().toISOString();
+      rec.lastRunAtMs = Date.now();
+      rec.runStartedAtMs = 0;
+      pushHistory(rec, {
+        at: rec.lastRunAt,
+        mode,
+        status: rec.status,
+        note: rec.lastNote,
+      });
+      ran.push({ id: job.id, status: rec.status, note: rec.lastNote });
+    }
+
+    st.jobs = jobs;
+    st.mode = mode;
+    st.modeReason = decision.reason;
+    st.modeStreak = mode === prevMode ? streak + 1 : 0;
+    st.modeChangedAt = mode === prevMode && st.modeChangedAt ? st.modeChangedAt : new Date().toISOString();
+    st.probe = probe;
+    st.lastTickAt = new Date().toISOString();
+    st.tickCount = Number(st.tickCount || 0) + 1;
+    writeState(st);
+
+    return {
+      ok: true,
+      mode,
+      modeReason: decision.reason,
+      probe,
+      tickCount: st.tickCount,
+      ran,
+      finishedInMs: Date.now() - started,
+    };
+  } catch (error) {
+    return { ok: false, error: String(error?.message || error).slice(0, 300) };
+  } finally {
+    busy = false;
+  }
+}
+
+export function readWorkforceState() {
+  return readState();
+}

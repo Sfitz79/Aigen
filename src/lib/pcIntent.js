@@ -1,0 +1,64 @@
+/**
+ * pcIntent.js — PC-relevance + UK/Eire-relevance gates shared by the lead pipeline.
+ *
+ * Deal boards and inboxes match broad "deal/discount/budget" keywords, so raw
+ * leads frequently turn out to be TVs, blenders, trainers or boiler spam. This
+ * module provides two quality gates:
+ *   1. isPcLead  — only leads that mention PC parts make it into outreach.
+ *   2. isUkLead  — only leads from UK or Eire sources get filed.  Non-UK/Eire
+ *                  leads are rejected at the source (appendLead) so they never
+ *                  enter the pipeline or waste outreach capacity.
+ */
+
+export const PC_RELEVANCE_RE = /(gaming|gamer|pc\b|desktop|computer|build|rig|gpu|graphics|video card|cpu|processor|ram|memory|ssd|drive|motherboard|mobo|psu|power supply|cooler|fan|case\b|keyboard|mouse|monitor|display|headset|webcam|5700x3d|7800x3d|9800x3d|intel|amd|ryzen|core i\d|rtx|g?tx|radeon|vega|arc\b|ddr4|ddr5|pcie|windows 1[01]|fps|144hz|240hz|360hz|g-sync|free\s?sync|xbox|playstation|steam|esports|null\s?display)/i;
+
+/** UK + Eire identifying signals in a lead's text or source metadata. */
+const UK_SIGNALS = /(\u00a3|gbp|uk\b|united kingdom|britain|british|england|scotland|wales|london|manchester|birmingham|leeds|liverpool|bristol|sheffield|newcastle|nottingham|southampton|derby|coventry|norwich|york|cambridge|oxford|brighton|bath|edinburgh|glasgow|cardiff|belfast|northern ireland|eire|ireland|dublin|cork|galway|limerick|waterford|wexford|donegal|kilkenny|sligo|mayo|clare|kerry|tipperary|meath|kildare|wicklow|scan\.co\.uk|overclockers\.uk|cclonline|amazon\.co\.uk|currys\.co\.uk|very\.co\.uk|ao\.com|ebuyer\.com|aria\.co\.uk|palicomp|cyberpowersystem\.uk|gamingpc\.uk|dabs\.com|novatech\.co\.uk| komplett\.ie|harvey\.ie|powercity\.ie|shop\.ie)/i;
+
+/** Non-UK/Eire signals that override — these indicate the lead is NOT UK/Eire-based. */
+const NON_UK_SIGNALS = /(\b\d{1,7}(?:,\d{3})*\s*(?:usd|cad|aud|nzd|sek|nok|dkk|eur|inr|aed|kwd|qar|sar|jpy|cny|kr\b|won\b|euros?)\b|\b(?:kuwait|denmark|sweden|norway|finland|netherlands|germany|france|spain|italy|canada|australia|new zealand|india|japan|china|south korea|korea|dubai|abu dhabi|singapore|hong kong|philippines|poland|usa|america|california|texas|florida|new york|colorado|ohio)\b|(?<!\w)(?:\$|€|¥)\s?\d{1,7}(?:,\d{3})*|(?<!\w)\d{1,7}(?:,\d{3})*\s*(?:\$|€|¥)(?!\w)|\bu\.?s\.?(?:\s|$))/i;
+
+/** UK/Eire-specific subreddits and sources that don't need text-level proof. */
+const UK_SOURCES = /(?:buildapcsalesuk|hotukdeals|uk(?:pc|gaming|build)|irishdeals|boards\.ie)/i;
+
+/**
+ * Determine whether a lead is UK or Eire-based.
+ * Returns { uk: boolean, confidence: 'high'|'medium'|'low', reason: string }.
+ *
+ * Only UK and Eire leads are allowed through.  Everything else is rejected.
+ *
+ * Order of evaluation:
+ *   1. EXPLICIT non-UK/Eire signals win ALWAYS (foreign currencies, named foreign
+ *      countries/cities, u.s., "$" prices) — regardless of the source feed.
+ *   2. UK or Eire signals in the text (pounds, towns, retailer URLs).
+ *   3. UK/Eire-only source feeds (r/buildapcsalesuk, HotUKDeals, Boards.ie).
+ *   4. No geographic signals at all — REJECT (we can't confirm UK/Eire).
+ */
+export function isUkLead(lead) {
+  const text = `${lead.messageSnippet || ''} ${lead.leadName || ''} ${lead.groupName || ''} ${lead.source || ''}`;
+  const groupName = lead.groupName || '';
+
+  const hasNonUk = NON_UK_SIGNALS.test(text);
+  if (hasNonUk) {
+    return { uk: false, confidence: 'high', reason: 'Non-UK/Eire signals detected' };
+  }
+
+  const hasUk = UK_SIGNALS.test(text);
+  if (hasUk) {
+    return { uk: true, confidence: 'medium', reason: 'UK/Eire signals in text' };
+  }
+
+  if (UK_SOURCES.test(groupName) || UK_SOURCES.test(lead.source || '')) {
+    return { uk: true, confidence: 'high', reason: 'UK/Eire source feed' };
+  }
+
+  // No geographic signals — reject.  We can't confirm this lead is UK/Eire.
+  return { uk: false, confidence: 'low', reason: 'No UK/Eire geographic signals — rejected' };
+}
+
+export function isPcLead(lead) {
+  const text = `${lead.messageSnippet || ''} ${lead.leadName || ''} ${lead.groupName || ''}`;
+  return PC_RELEVANCE_RE.test(text);
+}
+
+export default { PC_RELEVANCE_RE, isPcLead, isUkLead };

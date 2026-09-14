@@ -1,0 +1,11 @@
+[
+  { "name": "Black Friday Week", "type": "sale", "start": "2026-11-23", "end": "2026-11-30", "note": "Biggest UK PC sale period. Prepare offers + stock 3 weeks ahead." },
+  { "name": "Cyber Monday", "type": "sale", "start": "2026-11-30", "end": "2026-11-30", "note": "Extend Black Friday offers to the Monday after." },
+  { "name": "Boxing Day / Jan Sales", "type": "sale", "start": "2026-12-26", "end": "2027-01-15", "note": "Clearance + new-year upgrades. People treat themselves in January." },
+  { "name": "Back to School / University", "type": "seasonal", "start": "2026-08-20", "end": "2026-09-30", "note": "Students need PCs for study + gaming. Target with bundle offers." },
+  { "name": "Amazon Prime Day (UK)", "type": "sale", "start": "2026-10-13", "end": "2026-10-14", "note": "Component prices move — check margin before promoting builds." },
+  { "name": "Nvidia GPU launch window", "type": "hardware", "start": "2026-09-01", "end": "2026-12-31", "note": "High-end GPU launches drive demand. Publish build guides + pre-order content." },
+  { "name": "AMD CPU/GPU launch window", "type": "hardware", "start": "2026-10-01", "end": "2027-02-28", "note": "Ryzen / Radeon launches. Compare builds against big retailers quickly." },
+  { "name": "Steam Summer Sale", "type": "seasonal", "start": "2026-06-25", "end": "2026-07-09", "note": "Gamers feel the itch — push upgrade bundles and FPS benchmarks." },
+  { "name": "Christmas / Gifting", "type": "seasonal", "start": "2026-11-15", "end": "2026-12-24", "note": "Build shipping lead times matter — advertise last-order dates." }
+]

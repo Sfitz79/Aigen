@@ -1,0 +1,209 @@
+[
+  {
+    "id": "sup-1",
+    "name": "Westcoast Ltd",
+    "type": "distributor",
+    "url": "https://www.westcoast.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "One of the largest UK IT distributors. Acquired Spire Technology's component arm; major brands, OEM components, enterprise/retail hardware."
+  },
+  {
+    "id": "sup-2",
+    "name": "TD SYNNEX UK",
+    "type": "distributor",
+    "url": "https://uk.tdsynnex.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Global broadline distributor; semiconductors to end-user PC systems."
+  },
+  {
+    "id": "sup-3",
+    "name": "Ingram Micro UK",
+    "type": "distributor",
+    "url": "https://uk.ingrammicro.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Global distributor with large UK presence; core components, enterprise hardware, logistics, trade accounts."
+  },
+  {
+    "id": "sup-4",
+    "name": "Target Components Ltd",
+    "type": "distributor",
+    "url": "https://www.targetcomponents.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Employee-owned, strictly trade-only; independent IT retailers, builders, repair shops. No minimum order."
+  },
+  {
+    "id": "sup-5",
+    "name": "Spire Technology Ltd",
+    "type": "distributor",
+    "url": "https://www.spire.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Trade-only distributor; PC components, storage media, cooling, graphics cards, system building options."
+  },
+  {
+    "id": "sup-6",
+    "name": "VIP Computer Centre Ltd (VIP IT)",
+    "type": "distributor",
+    "url": "https://www.vip-computers.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Independent distributor; PC gaming components, enthusiast hardware, graphics cards, memory, peripherals."
+  },
+  {
+    "id": "sup-7",
+    "name": "A One Distribution UK Ltd",
+    "type": "distributor",
+    "url": "https://www.aone.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Authorised UK distributor for Gigabyte, CiT, Aerocool, Powercool. Cases, PSUs, cooling, foundational components."
+  },
+  {
+    "id": "sup-8",
+    "name": "CMS Distribution",
+    "type": "distributor",
+    "url": "https://www.cmsdistribution.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Value-added distributor; data storage, technology solutions, hardware, consumer tech components."
+  },
+  {
+    "id": "sup-9",
+    "name": "Exertis UK",
+    "type": "distributor",
+    "url": "https://www.exertis.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Technology distributor; PC components, consumer electronics, enterprise IT hardware."
+  },
+  {
+    "id": "sup-10",
+    "name": "Core IT Distribution",
+    "type": "distributor",
+    "url": "https://www.corefm-it.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Trade supplier; SSDs, internal storage, graphics cards, desktop memory upgrades."
+  },
+  {
+    "id": "sup-11",
+    "name": "Tech Supplier Ltd (TW House)",
+    "type": "distributor",
+    "url": "https://www.twhouse.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Bulk peripherals, cables, monitors, desktop add-ons for office rollouts."
+  },
+  {
+    "id": "sup-12",
+    "name": "RS Group plc (RS Components)",
+    "type": "distributor",
+    "url": "https://uk.rs-online.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Industrial/electronic component distribution giant; niche hardware, SBCs, wiring, connectors."
+  },
+  {
+    "id": "sup-13",
+    "name": "Rapid Electronics Ltd",
+    "type": "distributor",
+    "url": "https://www.rapidonline.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Specialist distributor; electronic components, cables, cases, power supplies, assembly hardware."
+  },
+  {
+    "id": "sup-14",
+    "name": "CPC Farnell",
+    "type": "distributor",
+    "url": "https://cpc.farnell.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Broad-line distributor; consumer PC accessories, components, Raspberry Pi hardware, tools."
+  },
+  {
+    "id": "sup-15",
+    "name": "BulkDevices",
+    "type": "distributor",
+    "url": "https://bulkdevices.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Bulk sourcing, enterprise components, hard-to-find hardware, infrastructure upgrades."
+  },
+  {
+    "id": "sup-16",
+    "name": "RPC Components",
+    "type": "distributor",
+    "url": "https://www.rpccomponents.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Wholesale computers, laptops, parts, IT hardware for trade refurbishers, bulk buyers, exporters."
+  },
+  {
+    "id": "sup-17",
+    "name": "Scan Computers International Ltd",
+    "type": "supplier",
+    "url": "https://www.scan.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Leading UK retail and managed business supplier; high-end components, enterprise AI hardware, custom systems. Live site scraping blocked by Cloudflare — use the PCPartPicker UK catalog or a Byparr-based scrape instead."
+  },
+  {
+    "id": "sup-18",
+    "name": "Overclockers UK (OcUK)",
+    "type": "supplier",
+    "url": "https://www.overclockers.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Enthusiast and creator hardware retailer; performance tuning, GPUs, PC components."
+  },
+  {
+    "id": "sup-19",
+    "name": "Novatech Ltd",
+    "type": "supplier",
+    "url": "https://www.novatech.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Individual PC parts plus corporate, education, defense system building."
+  },
+  {
+    "id": "sup-20",
+    "name": "AWD-IT (Computer Orbit / Amega Sciences)",
+    "type": "supplier",
+    "url": "https://www.awd-it.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Consumer retailer and trade supplier; gaming components, processors, graphics cards, storage."
+  },
+  {
+    "id": "sup-21",
+    "name": "CCL Computers / Box Ltd",
+    "type": "supplier",
+    "url": "https://www.cclonline.com",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "Desktop components, workstation gear, consumer electronic upgrades."
+  },
+  {
+    "id": "sup-22",
+    "name": "PC Upgrade (Stockport)",
+    "type": "supplier",
+    "url": "https://www.pcupgrade.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "PC parts vendor; consumer sales plus registered B2B trade accounts."
+  },
+  {
+    "id": "sup-23",
+    "name": "PcPartsUK",
+    "type": "supplier",
+    "url": "https://pcpartsuk.co.uk",
+    "feedUrl": "",
+    "feedType": "rss",
+    "notes": "E-commerce supplier; genuine branded components shipped from domestic UK warehouses."
+  }
+]
