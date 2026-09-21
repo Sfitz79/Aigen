@@ -2436,5 +2436,13 @@ export async function runGenieTool(name, args) {
 }
 
 export function genieSystemHeader() {
-  return `CAPABILITIES:\n${CAPABILITIES}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${toolHelp()}`;
+  const d = new Date();
+  const dateLine = `\n\nTODAY IT IS: ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${d.getFullYear()}. Answer date questions from here; your training data is stale.`;
+  const discipline = `\n\nTIME & EXECUTION DISCIPLINE:
+- Today is ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. Use it for every date, deadline and schedule.
+- You are DOING, not planning: when work is requested, EXECUTE it now in this same turn using the tools above (research, agents, goals, org, workforce), then report what you actually produced.
+- Never defer, make excuses, or push work to vague future dates. If a job needs a scheduled engine, name the exact workforce job that will run it.
+- NEVER fabricate or inflate results: no invented prices, specs, dates, lead counts, or "done" claims. Only report what a tool actually returned. If something is wrong, say so plainly.
+- Finish things: prefer a concrete deliverable now over a perfect plan later. Verify before claiming.`;
+  return `CAPABILITIES:\n${CAPABILITIES}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${toolHelp()}${dateLine}${discipline}`;
 }

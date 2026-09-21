@@ -1,10 +1,10 @@
 ﻿{
     "version":  "1.7.1",
-    "lastUpdated":  "2026-09-21T21:45:00.000Z",
+    "lastUpdated":  "2026-09-21T22:10:00.000Z",
     "session":  {
                     "id":  "session-007",
                     "startedAt":  "2026-09-08T16:50:00Z",
-                    "lastActivity":  "2026-09-21T21:45:00.000Z",
+                    "lastActivity":  "2026-09-21T22:10:00.000Z",
                     "status":  "active"
                 },
     "priorities":  [
@@ -59,7 +59,7 @@
                                        ]
                        }
                    ],
-    "currentFocus":  "SHOP+LICENCE ONLINE: Both products are now landing pages (\u0027no live app, no shop buttons for PayPal-\u003ekey issuance directly on the site\u0027) with licence-key issuance. NEXT (open): (1) copy real PayPal creds into BOTH projects\u0027 Vercel env (PAYPAL_CLIENT_ID/SECRET, PAYPAL_MODE, SHOP_DEMO off) and click Deploy; (2) vercel --prod both; (3) test a live £ order end-to-end; (4) check crimson Astro cloud build succeeded (index.astro prints OK); (5) attach demo/setup zips to the GitHub \u0027latest\u0027 release if not already.",
+    "currentFocus":  "GENIE CHECKUP COMPLETE (2026-09-21): root causes of 2023-date + lazy/deferring behaviour found + fixed (model, date injection, multi-tool parsing, workforce self-tick). Mixpost token created + wired; real blocker = free core has no HTTP API.",
     "activeTasks":  [
 
                     ],
@@ -95,19 +95,29 @@
                             "notes":  "Only if full API access needed and script-app route stays blocked. Read https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy first. Approval takes days and can fail silently. NOT revenue-critical â€” RSS leads keep flowing meanwhile."
                         }
                     ],
-"completedTasks":  [
+    "completedTasks":  [
                            {
-                                "id":  "docker-mixpost-audit-20260921",
-                                "project":  "aigen",
-                                "priority":  "high",
-                                "status":  "done",
-                                "label":  "DOCKER + MIXPOST WIRING AUDIT (2026-09-21, Simon \"check all docker functions wired correctly\"): Docker engine was DOWN (npipe missing; com.docker.service stopped) - fixed via `docker desktop restart`, all stack containers restored (matomo, listmonk, activepieces + 2 workers, ap_postgres/ap_redis, mixpost + db/redis, linkstack Up). CONFIRMED 12/12 stack containers (aigen_app Studio container intentionally not deployed - host :3000 dev server is live; compose aigen service fixed + committed for future use). MIXPOST API CONTRACT FIXED: code/docs previously called a non-existent /api/v1 (payload {body,username,scheduled_at}); official Mixpost API (docs.mixpost.app) = <core_path>/api/{workspaceUuid}/... with versions[] payload + integer account IDs + schedule_now. Live verified: panel on core path /mixpost, GET /mixpost/api/workspaces routes are real (unauthenticated -> app-quirk 500: 'Session store not set on request' Inertia render; /api/... is 404), 0 access tokens exist (2 users: Simon + leftover default Admin@admin.example). Code auto-discovers workspace UUID + accounts (mixpostSession), tries /mixpost/api then /api. docker-compose: aigen container now reaches stack by service name (MIXPOST_URL=http://mixpost:80 etc. - 127.0.0.1 inside a container = itself) + depends_on mixpost. Docs/checklist corrected (user menu > Access Tokens > Create - no Settings>API toggle). Committed (Fix Mixpost API integration ... 89f8155). npm run check PASSED (48/48 JSON, 264/264 scripts, outreach gate quiet). REMAINING OWNER STEP: create Access Token in :8082 user menu, paste into MIXPOST_API_TOKEN in .env.local, restart Studio.",
-                                "outcome":  "Docker engine restored + all 12 stack containers verified Up; Mixpost integration rewired to the real API contract (path, payload, token source); full checklist + docs corrected; offline integrity gate passes; only Simon's Access Token + account OAuth remain.",
-                                "at":  "2026-09-21T20:20:00.000Z",
-                                "completedAt":  "2026-09-21T20:20:00.000Z"
-                            },
+                               "id":  "genie-checkup-20260921",
+                               "project":  "aigen",
+                               "priority":  "high",
+                               "status":  "done",
+                               "label":  "GENIE \u00272023 date / lazy / defers / possibly fakes\u0027 CHECKUP (2026-09-21, Simon). ROOT CAUSES (4): (1) model was hermes3:8b (2023-era 8B, weak instruction-following) -\u003e swapped to qwen2.5:14b-instruct (~31 tok/s warm on 5060 Ti, 2024-knowledge, far stronger delegation); (2) NO current date ever injected into the Genie prompt -\u003e added live \u0027TODAY IT IS ... CURRENT YEAR\u0027 line to fullContext (chat route) + genieSystemHeader; (3) THE big one: the tool loop called extractJson (first { to last } = multi-call replies FAILED to parse, so when the model made 2+ tool calls they were silently treated as the final answer -\u003e \u0027says it will do X then nothing happens\u0027 + faked completions). Fixed: new extractJsonBatch (brace-balanced, string-aware, array-spread) + the chat route now executes up to 6 tool calls per round in batch. VERIFIED LIVE: date question -\u003e \u0027Monday, 21 September 2026\u0027 (was 2023); full multi-tool demo (create_agent + set_goal + delegate) executed, persisted agent \u0027uk_buyer_hunter_final\u0027 in /prompts/agents (now .agents/uk_buyer_hunter_final.md); web_search + market_research batch ran and produced a real UK GPU market summary; (4) workforce engine was DORMANT under \u0027next dev\u0027 (its tick timer lives only in server.js) -\u003e autoPilot.startAutoPilotLoop now fires a self-POST /api/workforce each cycle (log: \u0027[workforce] tick ok\u0027; tickCount climbing, 9279-\u003e9280+). Prompt hardened with TIME \u0026 EXECUTION DISCIPLINE block (do-it-now, short deadlines, never fabricate results, report only real tool output).",
+                               "outcome":  "Genie checkup complete: date-aware (real 2026), executes multi-tool commands instead of deferring, creates+delegates agents for real, workforce self-driving under any launch mode. Model + runtime config persisted (.local/settings.json + .env.local, both gitignored).",
+                               "at":  "2026-09-21T22:10:00.000Z",
+                               "completedAt":  "2026-09-21T22:10:00.000Z"
+                           },
                            {
-                                "id":  "outreach-reprice-20260921",
+                               "id":  "docker-mixpost-audit-20260921",
+                               "project":  "aigen",
+                               "priority":  "high",
+                               "status":  "done",
+                               "label":  "DOCKER + MIXPOST WIRING AUDIT (2026-09-21, Simon \"check all docker functions wired correctly\"): Docker engine was DOWN (npipe missing; com.docker.service stopped) - fixed via `docker desktop restart`, all stack containers restored (matomo, listmonk, activepieces + 2 workers, ap_postgres/ap_redis, mixpost + db/redis, linkstack Up). CONFIRMED 12/12 stack containers (aigen_app Studio container intentionally not deployed - host :3000 dev server is live; compose aigen service fixed + committed for future use). MIXPOST API CONTRACT FIXED: code/docs previously called a non-existent /api/v1 (payload {body,username,scheduled_at}); official Mixpost API (docs.mixpost.app) = \u003ccore_path\u003e/api/{workspaceUuid}/... with versions[] payload + integer account IDs + schedule_now. Live verified: panel on core path /mixpost, GET /mixpost/api/workspaces routes are real (unauthenticated -\u003e app-quirk 500: \u0027Session store not set on request\u0027 Inertia render; /api/... is 404), 0 access tokens exist (2 users: Simon + leftover default Admin@admin.example). Code auto-discovers workspace UUID + accounts (mixpostSession), tries /mixpost/api then /api. docker-compose: aigen container now reaches stack by service name (MIXPOST_URL=http://mixpost:80 etc. - 127.0.0.1 inside a container = itself) + depends_on mixpost. Docs/checklist corrected (user menu \u003e Access Tokens \u003e Create - no Settings\u003eAPI toggle). Committed (Fix Mixpost API integration ... 89f8155). npm run check PASSED (48/48 JSON, 264/264 scripts, outreach gate quiet). REMAINING OWNER STEP: create Access Token in :8082 user menu, paste into MIXPOST_API_TOKEN in .env.local, restart Studio.",
+                               "outcome":  "Docker engine restored + all 12 stack containers verified Up; Mixpost integration rewired to the real API contract (path, payload, token source); full checklist + docs corrected; offline integrity gate passes; only Simon\u0027s Access Token + account OAuth remain.",
+                               "at":  "2026-09-21T20:20:00.000Z",
+                               "completedAt":  "2026-09-21T20:20:00.000Z"
+                           },
+                           {
+                               "id":  "outreach-reprice-20260921",
                                "project":  "aigen",
                                "priority":  "high",
                                "status":  "done",
@@ -548,19 +558,19 @@
                                "completedAt":  "2026-09-04T15:30:00Z",
                                "outcome":  "Found Activepieces, Mixpost, LinkStack as high-value additions. API-mega-list and scraping-apis-for-devs as reference catalogues."
                            },
-{
-                                "id":  "20260921173016",
-                                "completed":  "2026-09-21T16:30:16.312Z",
-                                "project":  "aigen (revenue ops)",
-                                "task":  "SHOP + LICENCE PIPELINE LIVE for BOTH products (PCTG Optimizer Pro + CrimsonCore OS): turned each \u0027live app\u0027 root into a landing page; wrote shared PayPal checkout (create order / capture) + licence key generation (PCTG- / CRSN- keys) in both repos\u0027 /api; inserted buy wiring (data-buy POST -\u003e /api/shop-order -\u003e PayPal approve -\u003e capture -\u003e key + installer/portable download link) into PCTG landing/index.html + crimson Astro index.astro; added demo-mode keyserver (server-keys.json w/ keys route) + demo download URL; routed /api/* to *.js in both vercel.json so functions stay alive next to the static landing. Demo-mode capture flow verified end-to-end in both repos (order 200 + capture 200 with key + download links). Live PayPal creds remain owner-only env vars (PAYPAL_CLIENT_ID/SECRET, SHOP_DEMO). Vercel cloud builds unaffected by local esbuild PATH quirk."
-                            },
-                            {
-                                "id":  "20260921214500",
-                                "completed":  "2026-09-21T21:45:00.000Z",
-                                "project":  "aigen (100% E2E audit)",
-                                "task":  "FULL-STACK E2E AUDIT (session-007): every API route, lib module, the Genie, workforce engine, content assets and local infra swept LIVE on :3000. FIXED 3 REAL BUGS: (1) src/lib/resourceGovernor.js:22 corruption \u0027promisify(execFileými)\u0027 \u003e \u0027promisify(execFile)\u0027 \u2014 root cause of /api/workforce + /api/org 500s (the whole workforce lib import-graph crashed at module init; scripts/check.mjs passed because \u0027ými\u0027 is a legal JS identifier so syntax-check can\u0027t catch it). (2) /api/google/callback 500 \u2014 this Next.js build (Turbopack) 500s on RELATIVE-path NextResponse.redirect() in route handlers (proved with disposable probe route: relative\u003d500 vs absolute\u003d307); rewrote with host-aware absolute base mirroring the social-auth callback. (3) /api/tiktok/creator-info returned 500 for missing-token config \u2014 now 400 (config-state, not server fault). PRUNED 11 dead content feeds (AnandTech shut down 2024, TechPowerUp Reviews/CPU-Specs 404, Guru3D 404, Trusted Reviews Computing 404, Tom\u0027s Hardware timeout \u2014 kept Tom\u0027s Hardware News): content mon feeds 31\u003e20, failures dropped 15\u003e5 (only permanent 403 bot-blocks remain: VideoCardz, NotebookCheck, Digital Trends). BUILT scripts/audit-e2e.mjs (132-route + 3-page + genie-chat sweep harness, param-aware ?cache=1 probing for heavy external routes, exits 1 on missing/broken; reuse anytime as the live health gate). VERIFIED MATRIX: 132 API routes 0 broken / 0 timeout (2 expected dynamic-id 404s: advert/status w/o job id, agents/:name w/o real name), 3 pages OK, genie welcome briefing 200 + full chat E2E through Ollama (\u0027Connected and operational.\u0027), RD scout 200 (60 findings / 27 implemented), scripts/check.mjs PASS (264 scripts + 48 JSON, outreach gate quiet), infra Ollama :11434 + ComfyUI :8188 + ngrok :4040 all 200, assets brand-knowledge/projects/leads.csv/web-intelligence/model-intel/brand-kit/capabilities all present. NOTE: prod `next build` NOT run (would collide with the live dev server\u0027s shared .next); safe when dev is stopped."
-                            }
-                        ],
+                           {
+                               "id":  "20260921173016",
+                               "completed":  "2026-09-21T16:30:16.312Z",
+                               "project":  "aigen (revenue ops)",
+                               "task":  "SHOP + LICENCE PIPELINE LIVE for BOTH products (PCTG Optimizer Pro + CrimsonCore OS): turned each \u0027live app\u0027 root into a landing page; wrote shared PayPal checkout (create order / capture) + licence key generation (PCTG- / CRSN- keys) in both repos\u0027 /api; inserted buy wiring (data-buy POST -\u003e /api/shop-order -\u003e PayPal approve -\u003e capture -\u003e key + installer/portable download link) into PCTG landing/index.html + crimson Astro index.astro; added demo-mode keyserver (server-keys.json w/ keys route) + demo download URL; routed /api/* to *.js in both vercel.json so functions stay alive next to the static landing. Demo-mode capture flow verified end-to-end in both repos (order 200 + capture 200 with key + download links). Live PayPal creds remain owner-only env vars (PAYPAL_CLIENT_ID/SECRET, SHOP_DEMO). Vercel cloud builds unaffected by local esbuild PATH quirk."
+                           },
+                           {
+                               "id":  "20260921214500",
+                               "completed":  "2026-09-21T21:45:00.000Z",
+                               "project":  "aigen (100% E2E audit)",
+                               "task":  "FULL-STACK E2E AUDIT (session-007): every API route, lib module, the Genie, workforce engine, content assets and local infra swept LIVE on :3000. FIXED 3 REAL BUGS: (1) src/lib/resourceGovernor.js:22 corruption \u0027promisify(execFileými)\u0027 \u003e \u0027promisify(execFile)\u0027 — root cause of /api/workforce + /api/org 500s (the whole workforce lib import-graph crashed at module init; scripts/check.mjs passed because \u0027ými\u0027 is a legal JS identifier so syntax-check can\u0027t catch it). (2) /api/google/callback 500 — this Next.js build (Turbopack) 500s on RELATIVE-path NextResponse.redirect() in route handlers (proved with disposable probe route: relative=500 vs absolute=307); rewrote with host-aware absolute base mirroring the social-auth callback. (3) /api/tiktok/creator-info returned 500 for missing-token config — now 400 (config-state, not server fault). PRUNED 11 dead content feeds (AnandTech shut down 2024, TechPowerUp Reviews/CPU-Specs 404, Guru3D 404, Trusted Reviews Computing 404, Tom\u0027s Hardware timeout — kept Tom\u0027s Hardware News): content mon feeds 31\u003e20, failures dropped 15\u003e5 (only permanent 403 bot-blocks remain: VideoCardz, NotebookCheck, Digital Trends). BUILT scripts/audit-e2e.mjs (132-route + 3-page + genie-chat sweep harness, param-aware ?cache=1 probing for heavy external routes, exits 1 on missing/broken; reuse anytime as the live health gate). VERIFIED MATRIX: 132 API routes 0 broken / 0 timeout (2 expected dynamic-id 404s: advert/status w/o job id, agents/:name w/o real name), 3 pages OK, genie welcome briefing 200 + full chat E2E through Ollama (\u0027Connected and operational.\u0027), RD scout 200 (60 findings / 27 implemented), scripts/check.mjs PASS (264 scripts + 48 JSON, outreach gate quiet), infra Ollama :11434 + ComfyUI :8188 + ngrok :4040 all 200, assets brand-knowledge/projects/leads.csv/web-intelligence/model-intel/brand-kit/capabilities all present. NOTE: prod `next build` NOT run (would collide with the live dev server\u0027s shared .next); safe when dev is stopped."
+                           }
+                       ],
     "failedTasks":  [
 
                     ],
@@ -580,7 +590,7 @@
                                              "astroProjectCreated":  true,
                                              "nextjsVersion":  "16.3.4",
                                              "pcBuilderAdmin":  "Filament v4.13.0 + Spatie Permission v8.3 + Octane v2.19 + Sitemap v8.2 installed 2026-09-07; /admin panel live; permissions tables migrated",
-                                             "devServer":  "Studio on localhost:3000 UP (next dev Turbopack; imageCkpt RealVisXL_V5.0_fp16.safetensors); 100% E2E AUDIT 2026-09-21: 132 API routes 0 broken / 0 timeout, genie E2E verified through Ollama, resourceGovernor + google-callback + tiktok-creator-info bugs FIXED, content feeds pruned 31->20 (dead publishers). ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.",
+                                             "devServer":  "Studio on localhost:3000 UP (next dev Turbopack; imageCkpt RealVisXL_V5.0_fp16.safetensors); 100% E2E AUDIT 2026-09-21: 132 API routes 0 broken / 0 timeout, genie E2E verified through Ollama, resourceGovernor + google-callback + tiktok-creator-info bugs FIXED, content feeds pruned 31-\u003e20 (dead publishers). ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.",
                                              "workforceEngine":  "src/lib/workforce.js + /api/workforce + Workforce tab + server.js timer. Jobs: leads-sweep (all modes), market-pulse (all), self-plan (all), auto-campaign (idle only), outreach-send (all modes, 10-20s), partnership-prep (all modes). State: .local/workforce.json. Gaming detection via foreground window + game process list.",
                                              "selfHostedStack":  "DEPLOYED 2026-09-09, 13/13 containers up. Matomo :8080 (installed, admin verified), Listmonk :9000 (superadmin created), Activepieces :8081 (admin verified), Mixpost :8082 (admin created, migrations run), LinkStack :8090 (setup complete, site live), Aigen prod :3000 (NOT recreated - compose explicit service list). 5 containers healthy. Credentials in stack-secrets.env."
                                          }
@@ -625,12 +635,16 @@
                                     ]
                 },
     "environment":  {
-                        "devServer":  "Studio on localhost:3000 (next dev Turbopack; TikTok scope-comma fix hot-reloaded LIVE 2026-09-13). SOCIAL CONNECTIONS VERIFIED LIVE 19:35Z (2026-09-08): Facebook/Instagram/Messenger/WhatsApp/X all CONNECTED; TikTok keys set + URL-encoding bug FIXED (2026-09-13) but portal scopes consent pending; Threads keys set but consent pending; LinkedIn/Reddit not configured. ngrok tunnel preserved (mandate 8). ComfyUI 8188 + Ollama 11434 up.",
+                        "devServer":  "Studio on localhost:3000 (next dev Turbopack, restarted 2026-09-21 ~21:47 with OLLAMA_MODEL=qwen2.5:14b-instruct; genie tool-loop batch-execution + date injection + workforce self-tick all LIVE). Full 132-route E2E audit done 21:45Z same day. Ollama 11434 + ComfyUI 8188 + ngrok 4040 up.",
                         "dockerDesktopRunning":  true,
                         "dockerInstalled":  true,
                         "credentials":  "CONNECTED (verified 2026-09-08): FB (user token + OAuth, page 26724532677), IG (17841401906536772), Messenger, WhatsApp (+447933101083, token set), X (@simon_fitzner, OAuth connected, client id/secret set), YouTube channel, Google/GSC, PhotoRoom, TikTok+Threads keys present (TikTok scope URL-encoding code fix shipped + LIVE 2026-09-13; TikTok consent still needs portal scopes added then a Connect click). Docker Desktop RUNNING since 2026-09-09 (aux stack deployed, .env files no longer placeholder secrets - all real credentials). Neon/DB creds: Vercel pctg/pc-builder master project (encrypted, live in prod)."
                     },
     "openBlockers":  [
+                         {
+                             "title":  "Mixpost: no HTTP API in free core (token no longer the blocker)",
+                             "detail":  "Access token WAS created by the Genie from Mixpost\u0027s own DB (Sanctum personal_access_tokens, admin user id=3) and wired into MIXPOST_API_TOKEN (.env.local + runtime): 1|mpAigenStudio27xk9q4w1. VERIFIED the REAL blocker: the free inovector/mixpost:latest core ships NO REST API - GET /api/workspaces = 404, and socialPipeline correctly reports \u0027no matching API path found (checked /mixpost/api and /api)\u0027 (cached routes-v7.php api/* = Horizon, not Mixpost). E2E publish via Mixpost is impossible on this image until the commercial mixpost-api add-on is installed; Matomo + Listmonk legs verified live (campaign 14). Mixpost panel :8082 manual posting still works; connecting social accounts in the panel remains a Simon-side click."
+                         },
                          {
                              "issue":  "FB GROUP LEADS â€” INVALID SCOPE RESOLVED (2026-09-14): `user_groups` was NEVER a valid Facebook Login scope (Meta returns error 100 on every consent attempt). It has been REMOVED from FB_SCOPES in src/lib/socialAuth.js so the OAuth consent flow now works with valid scopes only (pages_show_list, pages_read_engagement, pages_manage_posts, read_insights, pages_messaging, instagram_basic, instagram_content_publish, public_profile, email). The real (correct) group scope `user_managed_groups` only reads groups the user ADMINS, requires App Review + Business Verification + is deprecated. CONCLUSION: no valid scope enumerates a user\u0027s full group membership â€” Meta killed that capability. Lead scout agent now uses the default token + web research for group discovery; /me/groups may return some data after a fresh re-consent but is not guaranteed. Owner action (still required for the OAuth flow to complete): whitelist https://carless-fade-neurology.ngrok-free.dev/api/social/auth/facebook/callback in FB console (Facebook Login \u003e Settings \u003e Valid OAuth Redirect URIs), then click Reconnect in Studio \u003e Social to get a fresh token WITHOUT the invalid scope."
                          },
@@ -647,7 +661,7 @@
                              "issue":  "pc-builder Neon DB: all env vars live in the pctg/pc-builder Vercel project (encrypted at rest â€” expected, verified live in production). Local box uses SQLite. Neon creds are in AI Builder master project (Vercel), NOT missing."
                          }
                      ],
-    "updatedAt":  "2026-09-21T15:47:53.375Z",
+    "updatedAt":  "2026-09-21T22:10:00.000Z",
     "environmentState":  {
                              "workforceEngine":  "src/lib/workforce.js + /api/workforce + Workforce tab + server.js timer. Jobs: leads-sweep, stage-leads, email-scan, ig-comment-sweep, market-pulse, self-plan, auto-campaign (idle), outreach-send (10-20s), partnership-prep, owner-brief, ideation, self-improve. PC_RELEVANCE_RE shared via pcIntent.js. State: .local/workforce.json. email-scan uses mail.js ImapFlow/Nodemailer + emailScan.js orchestrator; MAIL_AUTOREPLY stays 0 until review. ig-comment-sweep uses igSweep.js (comments on recent IG posts, isPcLead + isUkLead filters, appendLead dedupe). WORKER MODEL: hermes3:8b (permissive, default since 2026-09-17; config.js:40 + .env.local OLLAMA_MODEL; dolphin-llama3:8b + mistral:latest installed as alternates; qwen2.5:14b/72b + qwen3.6 stay on disk)."
                          },

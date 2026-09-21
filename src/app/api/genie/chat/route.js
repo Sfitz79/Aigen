@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { generateText, extractJson, streamText } from '@/lib/llm';
+import { generateText, extractJson, extractJsonBatch, streamText } from '@/lib/llm';
 import { CONFIG, getDomains, getPrimaryDomain } from '@/lib/config';
 import {
   brandContext,
@@ -34,6 +34,7 @@ startSelfImprovementLoop();
 startAutoPilotLoop();
 
 const MAX_TOOL_ROUNDS = 6;
+const MAX_TOOLS_PER_ROUND = 6;
 
 function ceoGeniePrompt() {
   const primary = getPrimaryDomain();
@@ -228,7 +229,9 @@ function fullContext(role = 'ceo') {
     CONFIG.language === 'en-US'
       ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
       : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
-  return `${geniePrompt(role)}${langLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}`;
+  const now = new Date();
+  const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
+  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}`;
 }
 
 async function liveSnapshot() {
@@ -326,49 +329,58 @@ export async function POST(request) {
 
     let final = '';
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if a tool should run output ONLY the JSON object):`;
+      const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if tools should run output ONLY the JSON tool call(s), one per line — no other text. You may run several tools in a single reply: {"tool":"create_agent","args":{...}} then the next call on a new line):`;
       const out = String(await generateText({ system: sys, prompt, temperature: 0.6 })).trim();
 
-      const parsed = extractJson(out);
-      const toolName = parsed && typeof parsed.tool === 'string' ? parsed.tool : '';
-      if (!toolName || !GENIE_TOOLS.some((t) => t.name === toolName)) {
+      const calls = extractJsonBatch(out).filter(
+        (c) => c && typeof c.tool === 'string' && GENIE_TOOLS.some((t) => t.name === c.tool)
+      );
+      if (calls.length === 0) {
         final = out;
         break;
       }
 
-      usedTools.push(toolName);
-      const result = await runGenieTool(toolName, parsed.args);
-      if (result.asset) {
-        assets.push(result.asset);
-        facts.push(`Generated ${result.asset.type} — the app URL to quote EXACTLY (never add a host): ${result.asset.url}`);
-      }
-      if (result.job) {
-        jobs.push(result.job);
-        facts.push(`Background job ${result.job.id} (${result.job.kind}) — track at ${result.job.statusUrl}`);
-      }
-      if (Array.isArray(result.publishResults)) {
-        publishResults.push(...result.publishResults);
-        for (const r of result.publishResults) {
-          facts.push(`Publish ${r.platform}: ${r.ok ? `OK (id ${r.id || 'unknown'})` : `FAILED — ${r.error}`}`);
-        }
-      }
-      if (Array.isArray(result.scheduled)) {
-        for (const s of result.scheduled) {
-          facts.push(`Scheduled post "${String(s.message || '').slice(0, 60)}" for ${s.scheduledFor}`);
-          if (s.imageUrl) facts.push(`Image attached to that post - read-only, must match EXACTLY (never add a host): ${s.imageUrl}`);
-          if (s.videoUrl) facts.push(`Video attached to that post - read-only, must match EXACTLY (never add a host): ${s.videoUrl}`);
-          createdPosts.push({ id: s.id || `sched-${Date.now()}-${createdPosts.length}`, message: s.message, scheduledFor: s.scheduledFor, platforms: parsed.args?.platforms || ['facebook', 'instagram'], imageUrl: s.imageUrl || '', videoUrl: s.videoUrl || '' });
-        }
-      }
-
       turns.push({ role: 'assistant', content: out });
-      turns.push({
-        role: 'tool',
-        toolName,
-        content: result.ok
-          ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
-          : `Tool ${toolName} FAILED: ${result.error}`,
-      });
+      const executed = [];
+      for (const call of calls.slice(0, MAX_TOOLS_PER_ROUND)) {
+        const toolName = call.tool;
+        usedTools.push(toolName);
+        const result = await runGenieTool(toolName, call.args);
+        executed.push(toolName);
+        if (result.asset) {
+          assets.push(result.asset);
+          facts.push(`Generated ${result.asset.type} — the app URL to quote EXACTLY (never add a host): ${result.asset.url}`);
+        }
+        if (result.job) {
+          jobs.push(result.job);
+          facts.push(`Background job ${result.job.id} (${result.job.kind}) — track at ${result.job.statusUrl}`);
+        }
+        if (Array.isArray(result.publishResults)) {
+          publishResults.push(...result.publishResults);
+          for (const r of result.publishResults) {
+            facts.push(`Publish ${r.platform}: ${r.ok ? `OK (id ${r.id || 'unknown'})` : `FAILED — ${r.error}`}`);
+          }
+        }
+        if (Array.isArray(result.scheduled)) {
+          for (const s of result.scheduled) {
+            facts.push(`Scheduled post "${String(s.message || '').slice(0, 60)}" for ${s.scheduledFor}`);
+            if (s.imageUrl) facts.push(`Image attached to that post - read-only, must match EXACTLY (never add a host): ${s.imageUrl}`);
+            if (s.videoUrl) facts.push(`Video attached to that post - read-only, must match EXACTLY (never add a host): ${s.videoUrl}`);
+            createdPosts.push({ id: s.id || `sched-${Date.now()}-${createdPosts.length}`, message: s.message, scheduledFor: s.scheduledFor, platforms: call.args?.platforms || ['facebook', 'instagram'], imageUrl: s.imageUrl || '', videoUrl: s.videoUrl || '' });
+          }
+        }
+        turns.push({
+          role: 'tool',
+          toolName,
+          content: result.ok
+            ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
+            : `Tool ${toolName} FAILED: ${result.error}`,
+        });
+      }
+      if (executed.length === 0) {
+        final = out;
+        break;
+      }
       final = '';
     }
 

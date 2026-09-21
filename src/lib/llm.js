@@ -19,6 +19,53 @@ export function extractJson(text) {
   return null;
 }
 
+/**
+ * Extracts MULTIPLE consecutive top-level JSON values (objects or arrays) from a model reply.
+ * Models that run several tools at once reply with one JSON object per line; a single
+ * extractJson() would slice from the first `{` to the last `}` and fail to parse. This
+ * scans brace balance (string-aware) so nested args parse correctly.
+ */
+export function extractJsonBatch(text) {
+  const t = String(text || '');
+  if (!t.trim()) return [];
+  const first = t.trim()[0];
+  if (first === '[') {
+    const arr = extractJson(t);
+    return Array.isArray(arr) ? arr : [];
+  }
+  const out = [];
+  let depth = 0;
+  let start = -1;
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') {
+      inStr = true;
+      continue;
+    }
+    if (c === '{') {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (c === '}') {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        try {
+          out.push(JSON.parse(t.slice(start, i + 1)));
+        } catch {}
+        start = -1;
+      }
+    }
+  }
+  return out;
+}
+
 function openAIMessages({ system, prompt }) {
   return [
     { role: 'system', content: system },

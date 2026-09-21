@@ -221,6 +221,16 @@ export function startAutoPilotLoop() {
   if (globalThis.__autoPilotLoopStarted) return;
   globalThis.__autoPilotLoopStarted = true;
   const intervalMin = Math.max(1, Number(CONFIG.autoPilotTickMinutes) || 2);
+  const workforceTick = () => {
+    const port = Number(process.env.PORT) || 3000;
+    fetch(`http://127.0.0.1:${port}/api/workforce`, { method: 'POST' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json().catch(() => ({}));
+      })
+      .then((j) => console.log('[workforce] tick:', JSON.stringify({ ok: !!j.ok, jobs: j.jobs?.length, ran: j.ranJobs, busy: !!j.busy })))
+      .catch((e) => console.warn('[workforce] tick failed:', e?.message));
+  };
   const run = () => {
     runAutoPilot()
       .then((r) => {
@@ -235,6 +245,7 @@ export function startAutoPilotLoop() {
             finishedInMs: r.finishedInMs,
           })
         );
+        workforceTick();
       })
       .catch((e) => console.error('[auto-pilot] run failed:', e?.message));
   };
