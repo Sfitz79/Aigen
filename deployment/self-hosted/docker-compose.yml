@@ -236,6 +236,11 @@ services:
     environment:
       - OLLAMA_URL=http://host.docker.internal:11434
       - COMFYUI_URL=http://host.docker.internal:8188
+      # Inside the container 127.0.0.1 is the container itself — the distribution
+      # stack is reached by docker service name (bridge network aigen_net).
+      - MIXPOST_URL=http://mixpost:80
+      - MATOMO_URL=http://matomo:80
+      - LISTMONK_URL=http://listmonk:9000
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -243,6 +248,7 @@ services:
     depends_on:
       - listmonk
       - matomo
+      - mixpost
     networks:
       - aigen_net
 

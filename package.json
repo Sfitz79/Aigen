@@ -11,7 +11,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "node server.js",
-    "start:http": "next start"
+    "start:http": "next start",
+    "check": "node scripts/check.mjs",
+    "check:live": "node scripts/e2e-check.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.102.8",

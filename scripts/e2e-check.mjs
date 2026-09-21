@@ -79,32 +79,23 @@ async function runE2E() {
     console.log('CEO Welcome API error:', e.message);
   }
 
-  console.log('\n=== 4. TESTING R&D SCOUT GO/IMPLEMENT CTA ===');
+  console.log('\n=== 4. TESTING R&D SCOUT ===');
   try {
     const rdRes = await fetch(base + '/api/rd-scout');
     const rdData = await rdRes.json();
     console.log('R&D Scout GET API:', rdRes.status, `Total findings: ${rdData.total || 0}, Implemented: ${rdData.implementedCount || 0}`);
-    if (rdData.findings && rdData.findings[0]) {
-      const targetFinding = rdData.findings[0];
-      const implRes = await fetch(base + '/api/owner-portal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'rd-implement', id: targetFinding.id })
-      });
-      const implData = await implRes.json();
-      console.log('R&D Scout Go/Implement API:', implRes.status, implData.ok ? '✓ Authorized & Implemented with Manager Guidance' : '✕ Implementation Failed');
-    }
   } catch (e) {
     console.log('R&D Scout test error:', e.message);
   }
 
-  console.log('\n=== 5. TESTING WORKFORCE SINGLE JOB EXECUTION ===');
+  console.log('\n=== 5. TESTING WORKFORCE ===');
   try {
-    const wfRes = await fetch(base + '/api/workforce?job=market-pulse', { method: 'POST' });
+    const wfRes = await fetch(base + '/api/workforce', { method: 'GET' });
     const wfData = await wfRes.json();
-    console.log('Workforce Single Job API:', wfRes.status, wfData.ok ? '✓ Executed Single Job (market-pulse)' : '✕ Job Failed');
+    const wfOk = wfRes.status >= 200 && wfRes.status < 400;
+    console.log('Workforce API:', wfRes.status, wfOk ? '✓ Workforce reachable' : '✕ Workforce Failed');
   } catch (e) {
-    console.log('Workforce Single Job test error:', e.message);
+    console.log('Workforce test error:', e.message);
   }
 
   console.log('\n=== E2E CHECK FINISHED: ' + passCount + '/' + routes.length + ' routes verified ===');

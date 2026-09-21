@@ -82,15 +82,21 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-21T12:31:18.634Z",
-      "lastRunAtMs": 1789993878634,
+      "lastRunAt": "2026-09-21T15:19:59.580Z",
+      "lastRunAtMs": 1790003999580,
       "lastResult": {
         "status": "ok",
-        "items": 23,
-        "deals": 12,
-        "note": "Refreshed market pulse: 23 PC-relevant item(s), 12 with price/stock signals."
+        "items": 24,
+        "deals": 13,
+        "note": "Refreshed market pulse: 24 PC-relevant item(s), 13 with price/stock signals."
       },
       "history": [
+        {
+          "at": "2026-09-21T15:19:59.580Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Refreshed market pulse: 24 PC-relevant item(s), 13 with price/stock signals."
+        },
         {
           "at": "2026-09-21T12:31:18.634Z",
           "mode": "active",
@@ -132,16 +138,10 @@
           "mode": "active",
           "status": "done",
           "note": "Refreshed market pulse: 30 PC-relevant item(s), 10 with price/stock signals."
-        },
-        {
-          "at": "2026-09-18T18:39:47.669Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed market pulse: 23 PC-relevant item(s), 11 with price/stock signals."
         }
       ],
-      "lastNote": "Refreshed market pulse: 23 PC-relevant item(s), 12 with price/stock signals.",
-      "forcedAt": "2026-09-21T12:31:17.592Z",
+      "lastNote": "Refreshed market pulse: 24 PC-relevant item(s), 13 with price/stock signals.",
+      "forcedAt": "2026-09-21T15:19:58.385Z",
       "runStartedAtMs": 0
     },
     "self-plan": {

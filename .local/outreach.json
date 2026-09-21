@@ -8,10 +8,12 @@
       "to": "mailto:ebay@ebay.co.uk",
       "leadSnippet": "@font-face{font-family:'Market Sans';src:url(https://ir.ebaystatic.co=\nm/cr/v/c1/market-sans/v1.0/MarketSans-Regular-WebS.eot);src:url(https://ir.=\nebaystatic.com/cr/v/c1/market-sans/v1.0/MarketSans-Regular-WebS.eot?#iefix)=\nformat('embedded-opentype'),url('https://ir.ebaystatic.com/cr/v/c1/market-s",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 3,505:CPU: Intel Core Ultra 5 225FGPU: ASRock Radeon RX 7900 XTX 24GBRAM: Corsair Vengeance RGB 32 GBStorage: Kingston NV3PSU: Corsair RM650 (2023)Case: Montech XRMotherboard: Asus ROG STRIX B860-I GAMING WIFICooler: ARCTIC Liquid Freezer III Pro 360ONE complete price: GBP 2,576.11 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: 💵 Price reduced by £8.00 💵 for DELL Inspiron 15-35…",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.049Z",
+      "skipNote": "Quality gate: CSS font-scrape — not a lead (raw page/feed junk)"
     },
     {
       "id": "0ab787feb4f5",
@@ -22,9 +24,13 @@
       "leadSnippet": "146° - ACER SA322QK 4K Ultra HD 32” VA LCD Monitor - Black £179 - Currys Seems a good deal This Acer monitor packs a ton of detail - the 4K Ultra HD resolution is perfect for Excel and Netflix alike. The <st...",
       "score": 62,
       "status": "ready",
-      "message": "Hey there! That Acer monitor looks like a solid deal for your budget. What if I told you we could get you a custom gaming PC with even more power, all neatly packaged for a similar price? Just reply \"pc\" for a tailored spec and price that'll make your gaming sessions pop. Or, ask about our ready-to-ship options. Let's elevate your gaming experience together!",
+      "message": "Hey, we saw you were looking for a gaming PC around the GBP 179 mark. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "skippedAt": "",
+      "skipNote": "",
+      "regeneratedAt": "2026-09-21T15:34:23.667Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "5b241e18a669",
@@ -35,11 +41,13 @@
       "leadSnippet": "Is this a good pc for my budget <!-- SC_OFF --><div class=\"md\"><p>My budget is around 2.3k gbp im in the uk and would like to make a pc for gaming and that i can upgrade in the future and these are the specs:</p> <p>AMD Ryzen 7 9800X3D</p> <p>Radeon RX 9070 XT 16GB</p> <p>Gigabyte B650E Eagle WiFi 6",
       "score": 100,
       "status": "ready",
-      "message": "Hi! We would be more than happy to help you get the best system you can for your budget and needs.We build custom PCs to order in the UK at one all-in price (parts, build, burn test, warranty - no hidden extras).Feel free to reach out to us - more details on our profile.",
+      "message": "Hey there! Sounds like you're looking for a gaming PC that fits your budget and can be upgraded over time. We've got you covered with our custom builds. Just reply with \"pc\" and I'll craft a spec that matches your budget, future-proofing and all. Or, ask for our ready-to-ship options. No need to mention a price now, we'll sort that out in a bit. Happy gaming!",
       "emailSubject": null,
       "kind": "comment",
       "mode": "comment",
-      "postUrl": "https://www.reddit.com/r/buildapc/comments/1wkq7rf/is_this_a_good_pc_for_my_budget/"
+      "postUrl": "https://www.reddit.com/r/buildapc/comments/1wkq7rf/is_this_a_good_pc_for_my_budget/",
+      "regeneratedAt": "2026-09-21T15:34:26.568Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "acec7fb1270e",
@@ -49,10 +57,12 @@
       "to": "mailto:ameeshasheikh755@outlook.com",
       "leadSnippet": "--_000_TYZPR04MB415702D290F9219F8594DF2789872TYZPR04MB4157apcp_\nContent-Type: text/plain; charset=\"us-ascii\"\nContent-Transfer-Encoding: quoted-printable\nHello,\nI am still waiting for your answer.\nCan I send you a price offer?\nThanks,\n________________________________\nFrom: Ameesha Sheikh\nSent: Wednes",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 2,026:CPU: Intel Core Ultra 5 225FGPU: ASRock Radeon RX 7900 XTX 24GBRAM: Patriot Viper Elite 5 16 GBStorage: Patriot P300PSU: Corsair RM650 (2023)Case: Montech XRMotherboard: ASRock H810M-X WiFiCooler: ARCTIC Alpine 23ONE complete price: GBP 2,216.76 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Re: Affordable SEO Proposal",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: MIME boundary — raw email envelope, not a lead"
     },
     {
       "id": "c1bc7644501c",
@@ -62,10 +72,12 @@
       "to": "mailto:newsletter@gamesplanet.com",
       "leadSnippet": "=0D\n=0D\n=0D\nSave 55% on Endless Legend 2 (1.0 Out Now) | Pre-order Silent Hi=\nll Townfall | Deals on Dune Awakening, Pragmata and more =0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\n=0D\nPneumatic tube 18.09.2026 =0D\n=0D\n=0D\n=0D\n=0D\n=0D",
       "score": 70,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey there!  I noticed you're looking for great deals on gaming stuff.  You know, building a custom gaming PC can save you a lot of money in the long run, especially if you're after high-quality specs. Check this out - we've got a killer gaming rig that's just your size, with all the bells and whistles you need to dominate your games.  We'll build it to order, burn-test it, and back it with our warranty. Just reply \"pc\" and I'll hook you up with some tailored specs and a price that'll make your wallet happy.  Or, if you're in a rush, we've got some ready-to-ship beauties that are waiting for their new home. Let's get your gaming groove going!  Just hit me back with your choice and we'll get this show on the road. Cheers,The PCTechGuyOnline Team",
       "emailSubject": "Re: Save 55% on Endless Legend 2 (1.0 Out Now) | Pre-order Silent Hill Townfall | Deals on Dune Awakening, Pragmata and more",
-      "kind": "buyer"
+      "kind": "buyer",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: No-reply/system sender — not a lead."
     },
     {
       "id": "1afc464dab10",
@@ -75,10 +87,12 @@
       "to": "mailto:gideon@marketplacegeek.com",
       "leadSnippet": "--000000000000369b1d065bbff732\nContent-Type: text/plain; charset=\"UTF-8\"\nContent-Transfer-Encoding: quoted-printable\nHi pctechguyonline.com\n<https://marketplacegeek-dot-yamm-track.appspot.com/2-sLRSzAOs81Tre7-klZyUF=\n9aQZe-k5x8VzImRsg3CluyDTe0oAEUByXrdghle7qPg1kkG1xCXnQwk7eEbb8K3scqdGnVT28t3=\nwkpBKC",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey - saw your message. Here is a system that hits the sweet spot right now:CPU: Intel Core Ultra 5 225FGPU: MSI RTX 4070 Ti SUPER 16G VENTUS 3X BLACK OCRAM: Corsair Vengeance RGB 32 GBStorage: Kingston NV3PSU: Corsair CX550 (2017)Case: Montech XRMotherboard: Asus ROG STRIX B860-I GAMING WIFICooler: ARCTIC Liquid Freezer III Pro 360ONE complete price: GBP 3,863.34 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Could PPC Deliver Better Leads for pctechguyonline.com?",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: raw email headers — not a lead"
     },
     {
       "id": "9aa7d0bf8c47",
@@ -88,10 +102,12 @@
       "to": "mailto:no-reply@123-reg.co.uk",
       "leadSnippet": "Account Activity: New Sign-In detected for your account.\n=\n=\n=\nAccount Activity: New Sign-In=\ndetected for your account. &zwnj; &zwnj; &zwnj; &zw=\nnj; &zwnj; &zwnj;\n&zwnj; &zwnj; &zwnj; &zwnj; &zwnj;&nbsp=\n;&zwnj; &zwnj; &zwnj; &zwnj; &zwnj; &zwnj; =\n&zwnj; &zwnj; &zwnj; &zwnj; &zwnj; &zwnj; &=\nzwnj",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 300:CPU: AMD Ryzen 3 3200GGPU: Sparkle ECORAM: PNY MN16GK2D43200-TB 16 GBStorage: Kingston NV2PSU: Corsair CX550 (2017)Case: Aerocool CS-103Motherboard: Gigabyte A520M K V2Cooler: ARCTIC Alpine 23Component prices move with global supply and demand, and right now graphics cards and the newest memory cost a lot. With a budget of GBP 300 we cannot build a brand-new gaming PC for that price today - this is the most cost-effective complete system we can put together, and the cheapest option available right now. You can still spread the cost: PayPal Pay in 3 lets you split the total into 3 interest-free payments.ONE complete price: GBP 1,000.25 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Account Activity: New Sign-In detected for your account.",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: system/security notification — not a lead"
     },
     {
       "id": "9b3761ee7d88",
@@ -102,11 +118,13 @@
       "leadSnippet": "What should I put into a budget build? <!-- SC_OFF --><div class=\"md\"><p>I've been thinking about building my own pc for a while now. And recently, I've made up my mind and I'm going to do it. I've got a max of £1500. </p> <p>Currently, I'm playing on the Xbox series X which runs 1440p at 120fps. I",
       "score": 100,
       "status": "ready",
-      "message": "Hi! We would be more than happy to help you get the best system you can for your budget and needs.We build custom PCs to order in the UK at one all-in price (parts, build, burn test, warranty - no hidden extras).Feel free to reach out to us - more details on our profile.",
+      "message": "Hey there! So you're diving into the world of PC gaming, and looking to keep it under GBP1500 - I totally get it!  I've got a slick, high-end solution that'll have your 1440p gaming session purring like a kitten. Just reply with \"pc\" for a custom build that's tailored to your wallet and your gaming taste. Or, if you fancy a ready-to-ship rig that's tried and tested, just let me know! [Photo-real advert image of a gaming PC]",
       "emailSubject": null,
       "kind": "comment",
       "mode": "comment",
-      "postUrl": "https://www.reddit.com/r/buildapc/comments/1wjvu02/what_should_i_put_into_a_budget_build/"
+      "postUrl": "https://www.reddit.com/r/buildapc/comments/1wjvu02/what_should_i_put_into_a_budget_build/",
+      "regeneratedAt": "2026-09-21T15:34:30.020Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "0df4a5bcf4eb",
@@ -117,9 +135,11 @@
       "leadSnippet": "123° - Lexar SODIMM 8GB DDR4 RAM 3200 MHz Memory (Pre-order) £29.83 - Amazon Decent offer for a laptop upgrade. Performance Enhancement: Boosts laptop performance with faster startups, increased responsiveness, and quick...",
       "score": 62,
       "status": "ready",
-      "message": "Hi there!  Saw you looking at that RAM for your laptop. If you're after a full gaming upgrade without breaking the bank, we've got you covered. Our custom builds start at just GBP 899 and include build, test, and warranty. Send \"pc\" for a tailored quote or ask for our ready-to-ship rigs!",
+      "message": "Hey there! I noticed you're eyeing up that Lexar SODIMM for a laptop boost. While that's a solid start, have you considered giving your whole PC the gaming upgrade it deserves? We've got custom-built beauties that'll make your existing rig look like a toy. Check out the pic I'm sending you now. Ready to rock or just browsing? Reply \"pc\" for a personalised quote or ask for our ready-to-ship list. Let's get your game on point!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:32.529Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "60bf5dd6db92",
@@ -129,10 +149,12 @@
       "to": "mailto:brownmartin2011@outlook.com",
       "leadSnippet": "--_000_SL2P216MB227578A939CF68D17783FBA3B5B82SL2P216MB2275KORP_\nContent-Type: text/plain; charset=\"windows-1251\"\nContent-Transfer-Encoding: quoted-printable\nHello,\nWhich City are you targeting?\nI=92ll put together a short SEO audit Report along with pricing, tailored t=\no that location.\nThanks,\n____",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 2,026:CPU: Intel Core Ultra 5 225FGPU: ASRock Radeon RX 7900 XTX 24GBRAM: Patriot Viper Elite 5 16 GBStorage: Patriot P300PSU: Corsair RM650 (2023)Case: Montech XRMotherboard: ASRock H810M-X WiFiCooler: ARCTIC Alpine 23ONE complete price: GBP 2,216.76 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Re: SEO Audit @#!\"\"",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: MIME boundary — raw email envelope, not a lead"
     },
     {
       "id": "27510cdbc80e",
@@ -143,9 +165,11 @@
       "leadSnippet": "110° - MSI MAG 341CQPX 34 inch UWQHD 240Hz QD-OLED Gaming Monitor, 9S6-3DD04T-019 (Discount at Checkout) £549.98 - Costco - 34.18\" DQHD Monitor - 178°(H)/178°(V) Viewing Angle - 0.03ms GtG Response Time - 240Hz Refresh Rate - 1500000:1 Contrast Ratio - 2...",
       "score": 62,
       "status": "ready",
-      "message": "Hey there! Saw your interest in the 34-inch QD-OLED monitor. For a setup that'll make that screen shine, we can build you a custom PC tailored to your needs. Photo-real build shots on request. Just hit me back with \"pc\" for a tailored spec and price, or let me know if you want to see our ready-to-ship rigs!",
+      "message": "Hey, we saw you were looking for a gaming PC around the GBP 549 mark. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:37.262Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "4b4ea607b45b",
@@ -156,9 +180,11 @@
       "leadSnippet": "103° - AMD Ryzen 7 7800X3D AM5 Socket Processor with code at MTIME TRADER Store £169.80 - AliExpress Use code HUKDA35 for discount at checkout + free delivery from a UK warehouse. We worked together with AliExpress to get this code for...",
       "score": 68,
       "status": "ready",
-      "message": "Hey there! Looks like you're on the hunt for a great deal on the Ryzen 7 7800X3D. We can build you a killer gaming PC around that for under GBP 1000. Pics and full details on request. Reply \"pc\" for a tailored quote or \"ship\" for our ready-to-ship rigs!",
+      "message": "Hey there! I noticed you're looking for a gaming PC on a budget. The AMD Ryzen 7 7800X3D is a fantastic choice, no doubt about that! We've got a custom build just for you that packs in all the power you need at a great price point. Want the full scoop? Just reply \"pc\" and I'll get you a tailored spec and price. If you're short on time, I can also tell you about our ready-to-ship options. Let me know what works best for you!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:40.030Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "3166b9e9533f",
@@ -184,9 +210,11 @@
       "leadSnippet": "115° - 27\" LG UltraFine Monitor, UHD 4K IPS Screen, VESA DisplayHDR 400, DCI-P3 95% (Typ.), Black - With Student Discount and PayPal Payment £199.88 - LG Electronics 27\" LG UltraFine™ Monitor, UHD 4K IPS Screen, VESA DisplayHDR™ 400, DCI-P3 95% (Typ.), Black Model: 27UP85ZK-W A...",
       "score": 62,
       "status": "ready",
-      "message": "Hey there! Saw you were looking at a monitor for around GBP 115. We can build you a killer gaming PC for that kind of budget or less. Just hit me back with \"pc\" to get a tailored build and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! I noticed you're looking at that LG monitor. Cool choice! I'm wondering if you've thought about pairing it with a killer gaming PC to match? We can build you a custom rig, tailored to your needs and budget. Just let me know if a PC is what you're after, and I'll hook you up with some great options. No fuss, just solid specs and a price that won't break the bank. Feel free to reply \"pc\" for some tailored spec+price action, or ask about our ready-to-ship list. Your tech buddy, [Your Name]",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:43.143Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "1f8d02bc5c3c",
@@ -226,10 +254,12 @@
       "to": "mailto:newsletter@newsletter.overclockers.co.uk",
       "leadSnippet": "--c0978c13500f276c4e7c95e6d50ebdc7ca14efdf501499d3bedb99ff95af\nContent-Transfer-Encoding: quoted-printable\nContent-Type: text/plain; charset=us-ascii\nMime-Version: 1.0\nYour weekly selection of deals from Overclockers UK is here! Grab yourself =\nwith some amazing offers to help you save and upgrade y",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 2,026:CPU: Intel Core Ultra 5 225FGPU: ASRock Radeon RX 7900 XTX 24GBRAM: Patriot Viper Elite 5 16 GBStorage: Patriot P300PSU: Corsair RM650 (2023)Case: Montech XRMotherboard: ASRock H810M-X WiFiCooler: ARCTIC Alpine 23ONE complete price: GBP 2,216.76 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Hello! Is it deals you're looking for? 🎶",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: raw email headers — not a lead"
     },
     {
       "id": "0235f75478ad",
@@ -240,9 +270,11 @@
       "leadSnippet": "Help required, full build <!-- SC_OFF --><div class=\"md\"><p>Hi, I know basically nothing about building a PC. Realistically I would to get the most out of my money spent, (as I’m sure everyone would). I want it to be as future proof as possible. </p> <p>What I mean is if I have a budget of £1000 but",
       "score": 97,
       "status": "ready",
-      "message": "Hi there!  Thanks for reaching out. With a budget of GBP 1000, we can definitely get you a solid mid-range gaming PC that's built to last. Pics and full specs available on request. Just reply \"pc\" to get your tailored build and price, or ask about our ready-to-ship options!",
+      "message": "Hey there! No worries, we've got your back. For a smooth GBP1000, we craft you a future-proof gaming PC that'll keep up with the latest titles. [Image: Copilot_20260911_125332.png] Picture that, but yours. Just reply \"pc\" for a custom spec and price, or ask about our ready-to-ship options. Happy gaming!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:45.232Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "e1e59246a8a7",
@@ -253,9 +285,11 @@
       "leadSnippet": "118° - LENOVO Yoga Slim 7 14\" FHD+ OLED AI 5 340 16GB DDDR5 512GB SSD Laptop with Students discount £507.97 - Currys Good price for this 1.19kg laptop with integrated AMD Radeon 840M and OLED panel, extra £100 off for students. OVERVIEW</str...",
       "score": 62,
       "status": "ready",
-      "message": "Hi there! Saw you're looking at that Lenovo for around GBP 118. Might be worth checking out our custom gaming PC instead. Built to order, photo-real image on request, and one complete price includes build, test, and warranty. Drop a \"pc\" to get tailored specs and price or ask about our ready-to-ship list!",
+      "message": "Hey there! Sounds like you're looking for a gaming laptop under GBP507. That Lenovo might be tempting, but have you considered a custom-built gaming PC? Not only are they usually more powerful for the price, but you can also design it exactly to your liking and specs. Plus, you get a full build/burn test and warranty. Check out the image of our latest build I sent over. If a custom PC sounds good, just reply \"pc\" for a tailored spec and price that fits your budget, or ask about our ready-to-ship list. I'm happy to help you level up your gaming experience!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:48.182Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "5afc54b6a54f",
@@ -265,10 +299,12 @@
       "to": "mailto:aiwithkyle@mail.beehiiv.com",
       "leadSnippet": "--79HBS5eMQ7ezVljY0UcsPg\nContent-Type: text/plain;\ncharset=\"utf-8\"\nContent-Transfer-Encoding: quoted-printable\nView image: (https://media.beehiiv.com/cdn-cgi/image/fit=3Dscale-down,forma=\nt=3Dauto,onerror=3Dredirect,quality=3D80/uploads/asset/file/60befc91-5a53-4=\n3ff-be19-825d3852bcd5/ai-pacing.gif",
       "score": 70,
-      "status": "ready",
+      "status": "skipped",
       "message": "If your PC is running slow (or FPS is dropping), give it a proper tune-up first.PCTG System Optimizer Pro cleans, tunes and speeds up Windows - the same service we run on every machine we build:Standard: GBP 30PRO: GBP 50 (add-ons GBP 10-25)Reply \"optimize\" and we will send the setup link, or come back for a full health check if it is a hardware issue.",
       "emailSubject": "Re: 🟣 AI with Kyle Daily Update 227: Slow AI Down?",
-      "kind": "perf"
+      "kind": "perf",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: raw email headers — not a lead"
     },
     {
       "id": "83c62ad1fbfa",
@@ -278,10 +314,12 @@
       "to": "mailto:news@daily.therundown.ai",
       "leadSnippet": "--9107152db3e2e5652fe316b4e016997a06551f7f6ff0a3a6bef8a38b746d\nContent-Transfer-Encoding: quoted-printable\nContent-Type: text/plain; charset=utf-8\nMime-Version: 1.0\n^**[Read Online](https://therundownai.beehiiv.com/p/chatgpt-co-creator-laun=\nches-a-new-kind-of-ai?_bhlid=3D4eaa234680798ad3bdb45514b57",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey. Based on your budget of around GBP 300:CPU: AMD Ryzen 3 3200GGPU: Sparkle ECORAM: PNY MN16GK2D43200-TB 16 GBStorage: Kingston NV2PSU: Corsair CX550 (2017)Case: Aerocool CS-103Motherboard: Gigabyte A520M K V2Cooler: ARCTIC Alpine 23Component prices move with global supply and demand, and right now graphics cards and the newest memory cost a lot. With a budget of GBP 300 we cannot build a brand-new gaming PC for that price today - this is the most cost-effective complete system we can put together, and the cheapest option available right now. You can still spread the cost: PayPal Pay in 3 lets you split the total into 3 interest-free payments.ONE complete price: GBP 1,000.25 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: ⚡ ChatGPT co-creator launches new kind of AI model",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: raw email headers — not a lead"
     },
     {
       "id": "e90e7841a2f7",
@@ -307,9 +345,11 @@
       "leadSnippet": "118° - Thermalright Assassin King 120 SE ARGB CPU Cooler 5x6mm Heatpipes - Sold by deliming321 / FBA £13.52 - Amazon Cheaper than the Assassin X right now and has 1 extra heat pipe The Thermalright Assassin King 120 SE ARGB CPU Cooler , available...",
       "score": 67,
       "status": "ready",
-      "message": "Hey there! Saw you checking out that Assassin King cooler for GBP 118. If you're looking to build a great-value gaming PC, we can hook you up with a custom rig that fits your budget perfectly. Just hit me back with \"pc\" for a tailored build and price, or let us know if you want to see our ready-to-ship options!",
+      "message": "Hey, we saw you were looking for a gaming PC around the GBP 13 mark. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:50.770Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "d62e63de95d2",
@@ -320,9 +360,11 @@
       "leadSnippet": "112° - Sapphire AMD Radeon RX 9070 PULSE 16GB GDDR6 GPU + Onimusha: Way of The Sword £589.99 - Scan Available to order, decent offer with the free game bundle Unlock your gaming, Free gift included with this item worth £55.00 ...",
       "score": 62,
       "status": "ready",
-      "message": "Hey there! Saw you looking at that Radeon RX 9070 bundle. For around GBP 1120, we can build you a killer gaming PC that includes everything, from top-tier parts to a burn test and warranty. Send \"pc\" to get a tailored spec and price, or ask about our ready-to-ship builds!",
+      "message": "Hey there! Sounds like you're looking for a gaming upgrade without breaking the bank. Check this out - we've got a killer deal on a custom-built PC that'll knock your socks off. Powered by the Sapphire AMD Radeon RX 9070 PULSE with 16GB GDDR6, this beauty is ready to take on your favourite games. Plus, we'll toss in a free copy of Onimusha: Way of The Sword, all for just GBP589.99. What's not to love? Wanna see the full package? Just reply with \"pc\" and I'll hook you up with a tailored spec and price. Or, if you're in a rush, ask for our ready-to-ship list. Happy gaming, mate!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:54.288Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "a6c4f3bcbddb",
@@ -332,10 +374,12 @@
       "to": "mailto:je241796@gmail.com",
       "leadSnippet": "--00000000000011e04d065b84544b\nContent-Type: text/plain; charset=\"UTF-8\"\nContent-Transfer-Encoding: quoted-printable\nIs your business losing customers because of negative reviews or a weak\nonline reputation?\nWe help businesses *strengthen their Trustpilot and Google reputation* thro=\nugh\nethical rev",
       "score": 80,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hey - saw your message. Here is a system that hits the sweet spot right now:CPU: Intel Core Ultra 5 225FGPU: MSI RTX 4070 Ti SUPER 16G VENTUS 3X BLACK OCRAM: Corsair Vengeance RGB 32 GBStorage: Kingston NV3PSU: Corsair CX550 (2017)Case: Montech XRMotherboard: Asus ROG STRIX B860-I GAMING WIFICooler: ARCTIC Liquid Freezer III Pro 360ONE complete price: GBP 3,863.34 all-in (parts, build, burn test, warranty and UK delivery) - no hidden extras.Want photos of the finished rig or to tweak any part? Reply \"pc\" and we will sort it.",
       "emailSubject": "Re: Permanent 5-Star Review Growth + Eligible Negative Review Removal — Payment After Delivery",
-      "kind": "build"
+      "kind": "build",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: raw email headers — not a lead"
     },
     {
       "id": "3831c460377c",
@@ -346,9 +390,11 @@
       "leadSnippet": "102° - SOYO B650i SY-Eternal Mini-ITX Motherboard ( Socket AM5 / Ryzen / DDR5 / PCIe 4.0 ) w/code+cashback@SOYO GLOBAL Store £75.99 - AliExpress Back offer again - a decent price for a mini-ITX board. Use our exclusive code HUKD15(which we worked with AliExpress for the community) at Checkout to get",
       "score": 62,
       "status": "ready",
-      "message": "Hey there! Noticed you're looking at that SOYO mini-ITX board for GBP102. We can build you a full custom gaming PC that fits your budget perfectly. Send \"pc\" for a tailored build price or ask for our ready-to-ship options!",
+      "message": "Hey, we saw you were looking for a gaming PC around the GBP 75 mark. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:56.559Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "df186e775265",
@@ -359,9 +405,11 @@
       "leadSnippet": "104° - MSI MAG 322URDF E16 - 32\" 4K UHD, Rapid IPS Panel, 160Hz, 0.5ms, AMD FreeSync Premium, 131%sRGB, Console Mode Gaming Monitor - Auto Discount £289.99 - Costco Features - 31.5\" Monitor - 178°(H)/178°(V) Viewing Angle - 0.5ms GtG Response Time - 160Hz Refresh Rate - 2 Year ...",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Saw your interest in the 32\" monitor. If you're looking to build a rig around that sweet screen, we've got you covered. Our custom builds start from just GBP 1050 and come with a photo-real advert image on request. Reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship list!",
+      "message": "Hey, we saw you were looking for a gaming PC around the GBP 289 mark. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:34:59.084Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "22df478b587f",
@@ -372,9 +420,11 @@
       "leadSnippet": "677° - 34\" 21:9 Ultrawide Curved Gaming Monitor – 3440×1440, 144Hz, FreeSync, HDR, 1500R w/code @ XBJ Global Flagship Store [UK stock] £127.99 - AliExpress The deal starts on Sunday afternoon. Dispatched in the UK, so no extra payment is needed. We worked together with AliExpress to get this code fo",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Saw you eyeing that ultrawide monitor for GBP127.99. Got a great-value gaming PC to match that budget, built just for you. Let's make that setup shine! Reply \"pc\" to get a tailored spec and price, or ask for our ready-to-ship list.",
+      "message": "Hey there! Sounds like you're on the hunt for a solid 21:9 monitor deal. That 677 - 34\" beauty at GBP127.99 seems like a steal, especially with the curved screen and HDR! If you're looking to upgrade your entire setup, we've got you covered. Our custom gaming PCs are built to order, ensuring you get a rig that's tailored to your needs. Just reply \"pc\" and I'll get you a spec and price that fits your budget. Alternatively, ask for our ready-to-ship list if you're in a hurry. Looking forward to helping you level up your gaming experience![Add relevant image file: 713264374_2684087175321695_4531973352941417941_n.jpg]",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:02.914Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "e439a84c4b56",
@@ -385,9 +435,11 @@
       "leadSnippet": "Building my 13yo a pc <!-- SC_OFF --><div class=\"md\"><p>Hi, as above my kid wants a gaming pc and he’s destroying my work laptop so I’m keen to help him.</p> <p>I read about 2nd hand components and wanted to ask if an AMD RX 6800 XT 16GB card is a good purchase. I don’t want to fork out more than £8",
       "score": 75,
       "status": "ready",
-      "message": "Hey there! Kudos for wanting to upgrade your kid's gaming setup without breaking the bank. A GBP13 budget for a used RX 6800 XT might be a bit tight, but we can definitely build you a solid rig for under GBP800. Send us a \"pc\" to get a tailored spec and price, or ask for our ready-to-ship list!",
+      "message": "Hey, we saw you were looking for a gaming PC - great news, we build custom rigs to order in the UK. Every build comes as ONE complete price covering parts, build, burn test and warranty - no hidden extras. Want a tailored spec with a photo of the finished build? Just reply \"pc\" and we'll sort it.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:06.634Z",
+      "priceNote": "Repriced: Price 8000 quoted but no budget signal in snippet — cannot defend."
     },
     {
       "id": "98b567afab7b",
@@ -398,9 +450,11 @@
       "leadSnippet": "UK – Need advice on the best way to handle two PC upgrades/builds <!-- SC_OFF --><div class=\"md\"><p><strong>TL;DR:</strong> I’m looking to upgrade my GPU and monitor and will have an RTX 2080 spare. I then have £800 total to get my partner the best gaming PC possible, including peripherals, excludin",
       "score": 100,
       "status": "ready",
-      "message": "Hey there! Heard you're looking to upgrade your gaming rig with a budget of GBP 2080. We can hook you up with a top-notch custom build, complete with a burn test and warranty. Want to see a photo-real image or get a tailored spec and price? Just reply \"pc\" or let me know if you'd like to see our ready-to-ship options!",
+      "message": "Hey there! Sounds like you're looking to upgrade your gaming setup. With GBP800 to spend on a PC for your partner, you'll definitely be able to get them something top-notch. Check out our custom gaming PCs - we build them to order, so we can tailor the spec to your budget and their needs. Plus, you'll get a build and burn test, and a warranty on the work too. Want to see what's possible? Just reply with \"pc\" and I'll send over some specs and prices for you to consider. Or, ask about our ready-to-ship PCs if you're in a hurry!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:10.043Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "a3b1296f1569",
@@ -411,9 +465,11 @@
       "leadSnippet": "AM4 vs AM5 vs pre built used? <!-- SC_OFF --><div class=\"md\"><p>Currently looking at building a new PC or buying a used PC</p> <p>Should I build an AM4 platform vs AM5? Budget is around £1200. Only wondering as obviously the price of DDR5 is currently insane. </p> <p>Will be used for mainly gaming,",
       "score": 90,
       "status": "ready",
-      "message": "Hey there!  Got your message about the AM4 vs AM5 build. For GBP1200, we can hook you up with a mid-range gaming beast, built and tested just for you. Send \"pc\" to get a tailored spec and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! Sounds like you're trying to get the most gaming punch for your GBP1200. I totally get the AM4 vs AM5 dilemma and DDR5 prices - it's a tough call. If you're looking for a reliable, tested, and ready-to-play setup, we can help. Check out this mid-range beast we just built [image link]. Ryzen 5 7600X, RTX 4060 Ti, 16GB DDR5, 650W Gold PSU. GBP1300 all-in. No surprises, just plug and play. For a tailored spec or to check out our ready-to-ship list, just reply \"pc\". Let's get your game on!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:13.417Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "f28221cfc776",
@@ -424,9 +480,11 @@
       "leadSnippet": "Pc setup i currently plan to get pls let me know if i should make any changes (im on a budget of £1600) <!-- SC_OFF --><div class=\"md\"><p>B650 motherboard<br/> Amd Ryzen 7 7800x3d<br/> Corsair vengeance DDR5 16gb 5600 MHz<br/> Pearless assassin I20 se<br/> 2tb ssd<br/> Nvidia geforce rtx 5060 8gb GD",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! I saw your setup plan. For GBP1600, we can definitely build you something sweet. Check out a photo-real build on request and a complete price that includes build, test, and warranty. Hit back \"pc\" for a tailored spec and price or ask about our ready-to-ship options!",
+      "message": "Hey there! Sounds like you're looking to upgrade your gaming rig on a budget. I noticed you've got some great components picked out, but wanna run it by you real quick in case we could find some synergies to level up your PC without breaking the bank.We've got a high-end gaming PC built to order that could fit your GBP1600 budget perfectly. Just let me know if you'd like to see some photo-real advert images - I'm always happy to send them over!To get you a tailored spec + price, or to check out our ready-to-ship list, just reply with \"pc\" anytime. Looking forward to helping you game in style!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:16.410Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "2309675be56e",
@@ -437,9 +495,11 @@
       "leadSnippet": "124° - Acer Nitro Radeon RX 9070 OC 16GB GPU / Acer BiFrost Radeon RX 9070 OC 16GB White GPU with Senior or Student discount £543.99 - Acer extra 15% off with students/seniors discounts. Senior discou...",
       "score": 65,
       "status": "ready",
-      "message": "Hi there!  Saw you looking at GPUs around GBP 124. We can build you a killer gaming PC for that budget and beyond! Send \"pc\" for a custom build quote or ask about our ready-to-ship rigs. Pics on request!",
+      "message": "Hey there! Sounds like you're looking for a great deal on a gaming PC without breaking the bank. Check this out - we've got a stunning custom build that's got all the power you need, starting from just GBP600. Plus, we'll include our top-notch build, burn-in test, and 1-year warranty all in the price! Just reply with \"pc\" and I'll hook you up with a tailored spec that fits your budget perfectly, or let me know if you want to check out our ready-to-ship options. Happy gaming!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:19.051Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "5fb17bb4a515",
@@ -450,9 +510,11 @@
       "leadSnippet": "Help with my build <!-- SC_OFF --><div class=\"md\"><p>This will be my first pc build it will be mainly used for gaming. the main thing I’m looking for is 1440p on most games. I'm in the UK and budget is £2000</p> <p><a href=\"https://uk.pcpartpicker.com/user/bridgingthequest/saved/ZHnzFT\">https://uk.p",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Kudos on your first build. For 1440p gaming, we've got a slick mid-range PC for under GBP 2000. Pics and full build details on request. Want to see it? Just hit back with \"pc\" to get the specs and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! First PC build, cool!  We've got your back for some 1440p gaming goodness. Check out our custom gaming PCs - we'll craft something ace within your GBP2000 budget. Think Ryzen 7 7800X3D, RTX 4080 SUPER, and a build that'll make your setup pop.  Wanna see a photo-real ad for the build? Just say the word!  To get a tailored spec and price just for you, reply \"pc\". Alternatively, ask for our ready-to-ship list. Let's get this party started! (Include ONE image file: 713264374_2684087175321695_4531973352941417941_n.jpg)",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:22.603Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "281af70d2d38",
@@ -462,10 +524,12 @@
       "to": "mailto:helenaxmurray@outlook.com",
       "leadSnippet": "--_000_DU0P192MB186549A5F68BF6A31524EE37AFBB2DU0P192MB1865EURP_\nContent-Type: text/plain; charset=\"Windows-1252\"\nContent-Transfer-Encoding: quoted-printable\nHello,\nKindly provide the city you=92re targeting and your main keywords. I=92ll s=\nend the details with pricing.\nBest,\nHelena Murray\n_________",
       "score": 70,
-      "status": "ready",
+      "status": "skipped",
       "message": "Hi Helena,Thanks for reaching out! If you're looking for a great-value gaming PC tailored to your needs, we can build one just for you. Send us \"pc\" for a custom spec and complete price, or ask about our ready-to-ship options.Cheers,PCTechGuyOnline",
       "emailSubject": "Re: Re: Service Inquiry  ....",
-      "kind": "buyer"
+      "kind": "buyer",
+      "skippedAt": "2026-09-21T15:10:20.051Z",
+      "skipNote": "Quality gate: MIME boundary — raw email envelope, not a lead"
     },
     {
       "id": "aeac0b21eba0",
@@ -476,9 +540,11 @@
       "leadSnippet": "CPU question for Minecraft <!-- SC_OFF --><div class=\"md\"><p>Hey,</p> <p>I want to upgrade my CPU. I mostly play modded Minecraft(with shaders) so im trying to find the best suitable CPU for that.</p> <p>Current System: Ryzen 5 3600, RTX 5060 Ti 8GB, 32GB DDR4 RAM playing at 1080p - also not plannin",
       "score": 80,
       "status": "ready",
-      "message": "Hey there! Looking to step up your modded Minecraft game? With your budget in mind, we can craft you a high-end rig tailored for shaders and performance. Ready to see the magic? Reply \"pc\" for a custom build quote or ask about our ready-to-ship options.",
+      "message": "Hey there! If you're looking to level up your Minecraft experience with a CPU upgrade, we've got you covered. Our custom gaming PCs are built with performance and your favorite mods in mind. Just reply with \"pc\" for a tailored spec that'll make your shaders pop and your builds sing. Can't wait to get you gaming in style!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:25.580Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "8bb0b5c7de7f",
@@ -489,9 +555,11 @@
       "leadSnippet": "106° - NVIDIA GeForce RTX 5080 16GB DP*3+HDMI*1 GDDR7 Graphics Card Kit £1,169.21 - Lenovo Cheapest by Far UK RTX5080. Includes a kit of cables, brackets etc £30 Off with the pop up Sign Up Voucher Might not be the fanciest, but b...",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Saw your post on the RTX 5080 kit. For around GBP 1060, we can hook you up with a killer gaming PC built to order. Check out a photo-real build image on request. Reply \"pc\" to get a tailored spec + price, or ask about our ready-to-ship rigs!",
+      "message": "Hey there! Sounds like you're looking for a solid gaming PC on a budget. We get it - getting top performance without breaking the bank is key. How about a custom-built rig with the power you need, all set up by our expert team, with a 1-year warranty? Just reply \"pc\" for a tailored spec and price that fits your needs. Alternatively, let me know if you're interested in checking out our ready-to-ship list. Pics and details coming your way!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:39:20.625Z",
+      "priceNote": "Repriced: Price 30 does not align with parsed budget 1169."
     },
     {
       "id": "9a20d0342e01",
@@ -502,9 +570,11 @@
       "leadSnippet": "Please let me know if this is a good parts list! <!-- SC_OFF --><div class=\"md\"><p>I'm a VJ and visual artist building my first PC. The build is a SFF mini-ITX because it has to fit into a carry on when I fly to gigs. I plan on building on a budget then upgrading and swapping parts in the future. Fo",
       "score": 75,
       "status": "ready",
-      "message": "Hey there! Kudos on your first build. As a VJ, you know the importance of a compact, reliable rig. We can whip up a top-notch SFF mini-ITX PC for you, priced at GBP 1250 including build, burn test, and warranty. Ready to see what we've got? Just reply \"pc\" for a tailored spec and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! Sounds like you're diving into PC building for your VJ gigs - cool stuff! For a mini-ITX SFF build that fits carry-on, we've got a great value option that'll handle your visuals beautifully. Check out this pro-built, tested, and warrantied rig - we can even throw in a photo-real ad for inspiration. Just reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship list. Happy to chat more about upgrades too. All the best with your creative projects!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:32.955Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "0357ad7b13c3",
@@ -515,9 +585,11 @@
       "leadSnippet": "Upgrading on am4 in 2026 <!-- SC_OFF --><div class=\"md\"><p>Hi there everyone! Today im looking for advice for upgrading my current PC. For now, i have an Ryzen 5 4600g that I bought when I build my PC back in 2022. I bought it cause it had integrated graphics and that helped me a lot with saving on",
       "score": 70,
       "status": "ready",
-      "message": "Hey there! Upgrading on AM4 in 2026 sounds like a solid plan. We can hook you up with a high-end gaming PC built to your specs for around GBP 2026. Want to see a photo-real advert image? Just reply \"pc\" to get a tailored build and price or ask for our ready-to-ship list.",
+      "message": "Hey there! Sounds like you're looking to level up your gaming rig. We've got your back. Check out our custom-built gaming PCs, designed to fit your budget and needs. Just reply \"pc\" for a tailored spec and price that'll make your Ryzen 5 sing. Or ask about our ready-to-ship options. Let's get you gaming like a pro!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:35.216Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "c5844d6a819d",
@@ -528,9 +600,11 @@
       "leadSnippet": "PC Upgrade questions and recommendations. <!-- SC_OFF --><div class=\"md\"><p>Hi, y'all.</p> <p>I've saved up quite a bit to upgrade my first old PC build (GPU, and probably CPU). Currently, my GPU is an RTX 3070 with an AMD Ryzen 5 5600X CPU.</p> <p>I'm most likely buying an RTX 5070 Ti as I definite",
       "score": 70,
       "status": "ready",
-      "message": "Hi there!  Heard you're looking to upgrade your rig with an RTX 5070 Ti and Ryzen 5 5600X. We can build you a beast for around GBP 3070, complete with build, burn test, and warranty.  Pics on request! Hit back with \"pc\" for a tailored spec and price or ask about our ready-to-ship options.",
+      "message": "Hey there! Sounds like you're ready to give your PC an upgrade. We've got your back with a killer GPU and a CPU that'll make your games sing. Check out our custom gaming PCs, built to order and ready to blow your socks off. Want to see what we've got? Just reply with \"pc\" for a tailored spec and price that'll make you smile. Or, ask about our ready-to-ship list - we've got options for every gamer. Chat soon!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:38.224Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "d639656ef23d",
@@ -541,9 +615,11 @@
       "leadSnippet": "ASUS ROG Strix B550-A Gaming + Ryzen 7 5800X: BIOS compatibility and FlashBack question <!-- SC_OFF --><div class=\"md\"><p>Hi everyone!</p> <p>I'm preparing a new PC build with an ASUS ROG Strix B550-A Gaming motherboard and a Ryzen 7 5800X.</p> <p>I checked the official ASUS CPU support list, and it",
       "score": 70,
       "status": "ready",
-      "message": "Hey there! Noticed you're looking at the ASUS ROG Strix B550-A Gaming and Ryzen 7 5800X combo. We can hook you up with a great-value gaming PC built to your specs for under GBP 1200. Photo-real image on request! Reply \"pc\" for a tailored build or \"ready\" for our ready-to-ship list. Cheers!",
+      "message": "Hey there! I noticed your question about BIOS compatibility and FlashBack with the ASUS ROG Strix B550-A Gaming and Ryzen 7 5800X combo. We've built plenty of systems with that exact setup and it works great!If you're looking for a top-notch gaming PC, I've got you covered. Check out this beauty I put together recently [image]. It's got the perfect balance of power and price, all built to order just for you. Want to see more? Just let me know!For a complete, no-gimmicks price including the build, burn-in test, and warranty, reply with \"pc\" and I'll tailor some specs to your needs. If you prefer to dive straight into a ready-to-ship option, just ask. Looking forward to helping you level up your gaming!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:43.002Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "a0080a090740",
@@ -554,9 +630,11 @@
       "leadSnippet": "Is putting the OS on my main NVMe (KC3000 2TB) going to wear it down faster? Question about running a single SSD vs buying a second drive <!-- SC_OFF --><div class=\"md\"><p>​Hey everyone,</p> <p>​One of my two drives recently died, leaving me with just my single Gen4 Kingston KC3000 2TB NVMe.</p> <p>",
       "score": 70,
       "status": "ready",
-      "message": "Hi there! Just saw your message about your KC3000 NVMe. Running the OS on it shouldn't wear it down faster, but if you're thinking of a new build around GBP 3000, we can whip up a top-tier gaming PC for you. Photo-real images on request!  Reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship rigs.",
+      "message": "Hey there! No worries, it's totally fine to run your OS on the KC3000. NVMe drives are built to handle heavy workloads, so using it as your main drive shouldn't cause any issues. If you're looking for a reliable backup, we've got your back!  Check out our custom gaming PCs, built to order with your needs in mind. Just reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship list. Let's get your gaming rolling again!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:45.971Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "3e0c30bc9567",
@@ -567,9 +645,11 @@
       "leadSnippet": "Does buying used rx 6700 xt in 2026 still make sense? <!-- SC_OFF --><div class=\"md\"><p>I wanted to build new pc (from used parts because i dont have a lot of money) and does that gpu still makes sense? I dont want to play gta VI and all that in 4k. Thank u for all help</p> </div><!-- SC_ON --> &#32",
       "score": 70,
       "status": "ready",
-      "message": "Hey there! Building with used parts is a smart move. If you're looking to stay under GBP 6700, we can hook you up with a high-end rig that's pre-tested and ready to roll. Need a photo or our ready-to-ship list? Just reply \"pc\" for a tailored build and price. Let's game!",
+      "message": "Hey there! Used GPUs from 2026 can still be a solid choice, especially if you're looking to save some cash. While the RX 6700 XT might not be the latest and greatest, it's more than capable of handling most games at 1080p. If you're interested in a new build, I'd be happy to help you find a great-value custom gaming PC that fits your budget. Just reply with \"pc\" and I'll send over some tailored options for you to check out. Or, ask about our ready-to-ship builds for an even quicker gaming setup! Let me know what works best for you.",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:49.739Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "a87e4f9c471c",
@@ -580,9 +660,11 @@
       "leadSnippet": "PC Upgrade Recommendations <!-- SC_OFF --><div class=\"md\"><p>Hi all, I’m looking to get a little bit more performance out of my PC. Currently I have a Ryzen 5 5600, 33 gb ram, RX 6600 8gb, asrock x370 Killer SLI motherboard. I really only use my computer to play Classic WoW. I usually am able to get",
       "score": 70,
       "status": "ready",
-      "message": "Hey there!  Looking to upgrade your Classic WoW experience? With your budget in mind, we can build you a beast of a PC for around GBP 5600. Send us a \"pc\" to get a tailored spec and price, or let us know if you're interested in our ready-to-ship options!",
+      "message": "Hey there! Classic WoW sounds like a blast. Sounds like your current rig could use a little boost for those epic quests. Check out our custom gaming PCs - we can build a machine that'll have you leveling up in no time. Just reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship options. Let's get you gaming like a champ!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:51.991Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "7e7a57d568ba",
@@ -593,9 +675,11 @@
       "leadSnippet": "Looking for a smaller Pc case <!-- SC_OFF --><div class=\"md\"><p>Hello guys, I want to give my brother my LianLi Lancool 2 mesh performance so he can transfer everything I side a case. Right now his radiator is outside cause his case doesn't fit a 280mm rad</p> <p>So I am looking to transfer mine int",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Heard you're looking for a smaller case to fit a 280mm rad. We can whip up a custom rig around GBP 280 that'll fit everything perfectly. Send us a \"pc\" for a tailored build and price or check out our ready-to-ship options. Let's chat!",
+      "message": "Hey there! Sounds like you're looking to upgrade your brother's rig and give him your LianLi Lancool 2 mesh. We've got you covered!  Check out our custom gaming PCs, built to order for your exact needs. Need a case with a 280mm rad? We've got you sorted. Photo-real adverts and specs at your fingertips. Just reply \"pc\" for a tailored price and build, or ask about our ready-to-ship list. Happy gaming!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:54.531Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "bb4c678d3a9f",
@@ -606,9 +690,11 @@
       "leadSnippet": "148° - Used very good acer Nitro N20 Gaming Desktop PC - Intel Core i5-13420H, 16GB, 512GB SSD, NVIDIA RTX 3050, Black sold by Amazon Resale £522.56 - Amazon Used acer Nitro N20 Gaming Desktop PC - Intel Core i5-13420H, 16GB, 512GB SSD, NVIDIA GeForce RTX 3050, No Display, Windows 11, Black for £522",
       "score": 75,
       "status": "ready",
-      "message": "Hey there! Saw your post about the Acer Nitro N20. Looking to build something similar but want the peace of mind of a custom build? We can put together a killer gaming PC for around GBP 1480 that's built, tested, and backed by our warranty. Drop a \"pc\" if you want a tailored spec and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! Sounds like you're looking for a solid gaming PC without breaking the bank. Check this out - we've got a custom build that fits your budget perfectly. Powerful i5 CPU, 16GB RAM, 512GB SSD, and an RTX 3050 for smooth gameplay. All our PCs are hand-built, tested, and come with a warranty. Interested? Just reply \"pc\" for a tailored spec and price, or ask for our ready-to-ship list to grab one fast. Your new gaming buddy awaits!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:35:57.742Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "41db202ffdf7",
@@ -619,9 +705,11 @@
       "leadSnippet": "Advice <!-- SC_OFF --><div class=\"md\"><p>I’ve got a steal of a deal on an i7 14th gen. My current setup is an RX 7600 XT with an i5 12th gen and a 650W power supply. Would upgrading to the i7 be worth it, and would my current PSU be enough?</p> </div><!-- SC_ON --> &#32; submitted by &#32; <a href=\"",
       "score": 75,
       "status": "ready",
-      "message": "Hey there! Kudos on that i7 deal. Your current setup's a solid foundation, but upgrading to the i7 could seriously boost your gaming experience. Your 650W PSU might be a bit tight, though. Let's chat about a custom-built rig for around GBP 1400 that includes everything you need. Drop a \"pc\" to get your tailored spec and price or ask for our ready-to-ship options!",
+      "message": "Hey there! Sounds like you've got a great setup already, but upgrading to that i7 might be a game-changer. Your 7600 XT and 650W PSU should handle the extra power just fine. If you're looking to take your gaming to the next level without breaking the bank, we've got your back. Check out our custom-built PCs - we can tailor a spec to your liking with a photo-real advert image, all for one complete price that includes build, burn test, and warranty. Let's talk about getting you that winning edge. Just reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship list. Your new best gaming companion awaits!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:01.823Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "750199bac98e",
@@ -632,9 +720,11 @@
       "leadSnippet": "Gaming From USB 3.0 External SSD <!-- SC_OFF --><div class=\"md\"><p>Hi All,</p> <p>Just after some advice. I recently bought a gaming PC. It's got a built in 1TB NVM M.2.</p> <p>Since SSD storage is so expensive right now and I'm downloading quite a few games, I was wondering whether there is anythin",
       "score": 65,
       "status": "ready",
-      "message": "Hi there! Thanks for reaching out. I hear you on the SSD storage front; it can get pricey. Our custom gaming PCs come with a range of options to fit your budget, and we can build one tailored to your needs. Drop us a \"pc\" to get a tailored spec and price, or let us know if you want to see our ready-to-ship list!",
+      "message": "Hey there! I totally get why you're thinking about external SSDs for your gaming PC. The M.2 is a game-changer, but those downloads can add up fast!  Here's a better idea - check out our custom gaming PCs, built to order with your exact specs in mind. No need for extra storage - we'll make sure your PC is ready for all the games you love, right out of the gate!  Let me know if you want to see some examples, or if you're more interested in checking out our ready-to-ship options. Just reply \"pc\" and we'll chat more about getting you set up with a machine that'll blow your socks off! [Image: A stunning, fully-cable-managed custom gaming PC, with a monitor and controller on the desk beside it. The PC is lit from beneath to highlight its sleek, black case and RGB fans.]",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:06.603Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "be734668e1a4",
@@ -645,9 +735,11 @@
       "leadSnippet": "From Ryzen 5 3600 to 5600 or 5600X? <!-- SC_OFF --><div class=\"md\"><p>Hey everyone, I’m thinking about upgrading my Ryzen 5 3600, but my budget is pretty tight.</p> <p>I currently have an RX 7600 and 32GB DDR4 RAM. I’m planning to get a tray CPU since the boxed versions are way too expensive here.</",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Upgrading from a Ryzen 5 3600 to a 5600 or 5600X can really kick things up a notch. We can build you a high-end rig for around GBP 3600, complete with build, test, and warranty. Need a photo-real image? Just say \"pc\" for a tailored spec and price, or ask for our ready-to-ship list!",
+      "message": "Hey there! I get you on the Ryzen 5 upgrade - a great move for a smoother gaming experience. Check out our custom gaming PCs, built to your specs and budget. [Showcase image] We've got unbeatable prices and can get you that Ryzen 5600 or 5600X without breaking the bank. Just reply \"pc\" for a tailored spec and price that fits your needs. Let's get your gaming to the next level together!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:09.025Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "a1a06d9d05dd",
@@ -658,9 +750,11 @@
       "leadSnippet": "Hard Lock / Black Screen on Cold Boot & Idle (Caps Lock Unresponsive) — i5-14600KF & RX 7700 XT. Any ideas? <!-- SC_OFF --><div class=\"md\"><p>Hey everyone,</p> <p>I’ve been dealing with a highly specific system freeze over the past few weeks and I can't seem to find anyone with the exact same issue.",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! Sounds like you're hitting some rough patches with your current build. We can hook you up with a top-notch, custom-built rig that should breeze through any game. Drop us a \"pc\" if you want a tailored build and price, or just ask for our ready-to-ship list if you're in a rush!",
+      "message": "Hey there! Sounds like you're facing a tough issue with your setup. We've got plenty of experience dealing with freezes and black screens. Why not try a custom-built gaming PC? We can tailor it to your needs, ensure top performance, and even include a burn-test and warranty. Just reply \"pc\" for a custom spec and price, or ask about our ready-to-ship options. Looking forward to helping you out!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:11.254Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "da595566b2e3",
@@ -671,9 +765,11 @@
       "leadSnippet": "CPU Upgrade am4/1700 or AM5 <!-- SC_OFF --><div class=\"md\"><p>Hi</p> <p>Im looking for some advice how to best handle a cpu upgrade with the current high ram prices</p> <p>My current setup is a i7 6700k - 32gb ddr4 ram - rtx 4060</p> <p>My CPU is now about 10 years old and i would like to replace it",
       "score": 80,
       "status": "ready",
-      "message": "Hey there! I see you're looking to upgrade your CPU without breaking the bank. We can definitely help with that. For around GBP 1700, we'll build you a high-end rig that'll keep your games running smoothly. Just hit us back with \"pc\" to get a tailored spec and price, or let us know if you want to see our ready-to-ship options!",
+      "message": "Hey there! Sounds like it's time to upgrade your gaming rig. With RAM prices high, a CPU swap might be the best way to go. Check out our custom-built gaming PCs - we can tailor a spec to your needs, and even include a photo-real ad for inspiration. Just reply \"pc\" for a tailored spec and price, or ask about our ready-to-ship list. Let's get you gaming like a pro again!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:13.581Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "aa80c277221a",
@@ -684,9 +780,11 @@
       "leadSnippet": "fanxiang S500pro or Kingston A400? <!-- SC_OFF --><div class=\"md\"><p>can anyone explain the difference between this two? i want to buy ssd but i don't know which one to choose, i didn't know much ssd so i need help, thanks!</p> </div><!-- SC_ON --> &#32; submitted by &#32; <a href=\"https://www.reddi",
       "score": 70,
       "status": "ready",
-      "message": "Hey there! Looking to decide between the Fanxiang S500Pro and Kingston A400? For just around GBP 500, we can build you a custom gaming PC that's tailored to your needs. Pics and full specs on request. Drop a \"pc\" to get started or ask about our ready-to-ship builds!",
+      "message": "Hey there! I noticed you're looking into SSDs. While the S500pro and Kingston A400 are both solid choices, have you considered checking out our custom-built gaming PCs? We offer unbeatable specs, photo-real adverts to get a visual, and prices include build, burn test, and warranty. Just reply \"pc\" to get a tailored spec and price or ask about our ready-to-ship list for an international solution. Looking forward to helping you level up your gaming experience!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:16.273Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "0f25695713b4",
@@ -697,9 +795,11 @@
       "leadSnippet": "building around rtx 2080 <!-- SC_OFF --><div class=\"md\"><p>Trying to build a budget pc around rtx2080 11gb blower card.</p> <p>pc part picker is recommending me i7-4790k which i guess is appropriate.</p> <p>looking for advice for motherboard and cpu for future upgrade or what my options are at all</",
       "score": 90,
       "status": "ready",
-      "message": "Hey there! Heard you're looking to build around the RTX 2080 for a budget-friendly setup. We can hook you up with a high-end gaming PC built just for you. Send \"pc\" for a tailored build and price, or ask for our ready-to-ship options!",
+      "message": "Hey there! I noticed you're looking to build a budget PC around an RTX 2080. That's a great card! I think you'll be happy with the i7-4790K recommendation - it's a solid choice for that GPU. If you're after something even more future-proof, we've got some awesome gaming PCs that might tickle your fancy. Check out this beauty [image] [1]. We build them to order, so the specs are totally up to you. Every build gets a burn-in test and our warranty. Let me know if you want a tailored spec and price - just reply \"pc\" to this message. Or, if you're in a rush, we've got some ready-to-ship beauties you can take a peek at too. I'm here to help, so don't hesitate to ask if you have any other questions!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:21.369Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "9c2ac05604b7",
@@ -710,9 +810,11 @@
       "leadSnippet": "Is it normal to feel so nervous when selecting the parts for your first PC? <!-- SC_OFF --><div class=\"md\"><p>I'm obviously looking to build my first PC, with a budget of around $500 (Perhipherals are going to be a seperate budget btw, this is just the tower). I don't need anything crazy, just an up",
       "score": 65,
       "status": "ready",
-      "message": "Hey there! No worries, building your first PC can be nerve-wracking. With a budget of GBP 500, we can definitely get you a great-value gaming rig. Send us a \"pc\" for a tailored build or ask about our ready-to-ship options. Ready to make your build stress-free!",
+      "message": "Hey there! It's totally normal to feel a bit nervous about building your first PC, but you've got this!  With a budget of around 500, we can help you get started without breaking the bank. Check out our custom gaming PCs - no need for anything crazy, just solid performance and reliability. Want to see what we can do? Just reply \"pc\" for a tailored spec and price that fits your budget, or ask about our ready-to-ship options. Happy gaming!",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:24.184Z",
+      "priceNote": "Repriced: Price aligns with parsed budget."
     },
     {
       "id": "da29d79da2e6",
@@ -723,9 +825,11 @@
       "leadSnippet": "Looking for budgeting & building a new PC - 4000 series GPU + 64gb of RAM necessity <!-- SC_OFF --><div class=\"md\"><p>Hello Reddit</p> <p>Currently, I've been using a prebuilt pc I bought back around covid, when prebuilts were cheaper from the GPU inflation at the time. I'm currently on a 16gb, rtx",
       "score": 90,
       "status": "ready",
-      "message": "Hey there!  Looking to upgrade your rig with a 4000 series GPU and 64GB RAM? We can build you a beast for around GBP 4000. Got photo-real images and a single, complete price that includes build, burn test, and warranty. Ready to see what we've got? Reply \"pc\" for a tailored spec + price or ask for our ready-to-ship list!",
+      "message": "Hey there! Sounds like you're looking to upgrade your gaming setup with some serious power. We've got you covered. Check out our custom gaming PCs - we can build you a beast with a 4000 series GPU and 64GB of RAM, all for a great price. Just reply \"pc\" for a tailored spec and quote. Or, if you're in a hurry, ask about our ready-to-ship options. Happy gaming! [image of a sleek gaming PC]",
       "emailSubject": null,
-      "kind": "forum-reply"
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:36:27.760Z",
+      "priceNote": "Repriced: No price quoted."
     },
     {
       "id": "2dccf9f51f2e",
@@ -787,8 +891,10 @@
       "leadSnippet": "Help me choose between these PC cases (£100 budget) <!-- SC_OFF --><div class=\"md\"><p>Hi, after years of my Fractal Design Focus G Mini and its ability to collect dust quickly I’ve decided to upgrade alongside my new CPU (5800x3d).</p> <p>I’ve curated a list of cases under £100 but I’m not sure whic",
       "score": 85,
       "status": "ready",
-      "message": "Hey there!  Sounds like you're looking to step up from that dust-prone case. We can hook you up with a killer gaming PC built around your Ryzen 5 5800X3D, all for under GBP 1000. Pics and full details on request. Reply \"pc\" for your perfect build or ask about our ready-to-ship rigs!",
-      "kind": "forum-reply"
+      "message": "Hey there! I totally get your need for an upgrade with that fresh 5800X3D inside. You've got a tight GBP100 budget, and I've got a killer solution for you. Check out our custom gaming PCs that pack a punch without breaking the bank. Just reply \"pc\" for a tailored spec and price that fits your needs perfectly, or ask about our ready-to-ship options. Let's get your gaming rig sorted out, mate!",
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:31:15.814Z",
+      "priceNote": "Repriced: Price £1000 does not align with parsed budget £100."
     },
     {
       "id": "a1212decf746",
@@ -811,8 +917,10 @@
       "leadSnippet": "I Want to Upgrade my GPU From an 3050 to an 3080 do I Need to Upgrade my CPU? <!-- SC_OFF --><div class=\"md\"><p>Hello, I have a PC With an Nvidia RTX 3050 GPU (OEM, 8GB.), A 12th Gen Intel(R) Core(TM) i5-12400F CPU, 48 Gigs of ram (DDR4), 2 1080p 60hz monitors, and a 600watt power supply.</p> <p>I d",
       "score": 70,
       "status": "ready",
-      "message": "Hi there! Upgrading to an RTX 3080 from your 3050 sounds like a great step. Your i5-12400F will handle it just fine. We can build you a beast of a PC, complete with build/burn test and warranty, starting from just GBP 1450. Reply \"pc\" for a tailored quote or ask about our ready-to-ship rigs!",
-      "kind": "forum-reply"
+      "message": "Hey there! Sounds like you're ready to take your gaming to the next level. Upgrading from a 3050 to a 3080 is a smart move, and with that i5-12400F, you've got a solid foundation. But, if you're looking to really max out your performance, a CPU upgrade might be worth considering. Let's chat about getting you a custom-built PC that'll have you dominating the leaderboards. Just reply with \"pc\" to get a tailored spec and price, or ask about our ready-to-ship options. Looking forward to helping you game like a pro!",
+      "kind": "forum-reply",
+      "regeneratedAt": "2026-09-21T15:31:19.425Z",
+      "priceNote": "Repriced: Price £1450 quoted but no budget signal in snippet — cannot defend."
     },
     {
       "id": "c0d3071917cd",

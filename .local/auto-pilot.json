@@ -1,10 +1,10 @@
 {
-  "lastCampaignAt": "2026-09-20T17:20:56.060Z",
-  "lastTopic": "Buyers are currently looking for: 127° - Forza Horizon 6 Premium Edition (PC / Xbox Series X|S / Microsoft Store Key); 125° - Resident Evil HD Remaster (Steam Deck Verified) - PC/Steam.",
-  "campaigns": 15,
+  "lastCampaignAt": "2026-09-21T17:02:10.416Z",
+  "lastTopic": "Buyers are currently looking for: 102° - Vampire: The Masquerade – Swansong (PC / Steam); 125° - WD_BLACK P10 4TB Game Drive for Xbox.",
+  "campaigns": 16,
   "lastCampaign": {
-    "at": "2026-09-20T17:20:56.060Z",
-    "topic": "Buyers are currently looking for: 127° - Forza Horizon 6 Premium Edition (PC / Xbox Series X|S / Microsoft Store Key); 125° - Resident Evil HD Remaster (Steam Deck Verified) - PC/Steam.",
+    "at": "2026-09-21T17:02:10.416Z",
+    "topic": "Buyers are currently looking for: 102° - Vampire: The Masquerade – Swansong (PC / Steam); 125° - WD_BLACK P10 4TB Game Drive for Xbox.",
     "platforms": [
       "facebook",
       "instagram",
@@ -14,11 +14,11 @@
     "scheduledIds": [],
     "published": [],
     "batchErrors": [
-      "image: Posts failed brand proofing twice (40 then 60/100) and were not scheduled. Revise the topic or brand knowledge before retrying.",
-      "video: Posts failed brand proofing twice (40 then 40/100) and were not scheduled. Revise the topic or brand knowledge before retrying."
+      "image: Posts failed brand proofing twice (40 then 40/100) and were not scheduled. Revise the topic or brand knowledge before retrying.",
+      "video: Posts failed brand proofing twice (30 then 30/100) and were not scheduled. Revise the topic or brand knowledge before retrying."
     ]
   },
-  "lastRunAt": "2026-09-21T12:32:04.651Z",
+  "lastRunAt": "2026-09-21T20:00:09.371Z",
   "lastPublishAt": "2026-09-13T17:53:27.653Z",
   "publishes": 8
 }

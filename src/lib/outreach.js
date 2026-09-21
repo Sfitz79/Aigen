@@ -73,22 +73,24 @@ async function generatePitch({ lead = {}, channel = 'whatsapp', prioritize = '' 
   const ukCheck = isUkLead(lead);
   const uk = ukCheck.uk !== false;
   const money = uk ? 'GBP' : 'local currency';
-  const budgetWish = /\u00a3?\s?(\d{2,5})|under\s?[\u00a3$€]\s?(\d{2,5})|budget.*?(\d{2,5})/i.exec(snippet);
-  const budget = budgetWish ? Number(budgetWish[1] || budgetWish[2] || budgetWish[3]) : 0;
+  const budget = parseBudgetFromSnippet(snippet);
+  // If a budget signal exists but the figure couldn't be parsed (truncated snippet,
+  // decimal/range like "more than £8xx" cut off), never let the model invent a price.
+  const budgetSignalNoPrice = !budget && /(?:under|less than|around|about|more than|max(?:imum)?|budget|spend|spent|limit|priced?)\s?[\u00a3$€]?/i.test(snippet) && /[\u00a3$€]|\b(?:gbp|usd|eur|k)\b/i.test(snippet);
 
   const prio = prioritize || (budget >= 1500 ? 'high-end gaming PC' : budget >= 900 ? 'mid-range gaming PC' : 'great-value gaming PC');
 
   let themed;
   try {
     themed = await generateText({
-      system: `You are the outreach assistant for pctechguyonline.com, a UK custom gaming PC builder. Write a short, natural, helpful outreach message in the brand's voice. UK English. No hype, no corporate jargon. Be genuinely useful. Reference what the prospect actually said. Include ONE clear CTA (see the product or get a quote). Never mention parts prices or itemised costs — always ONE complete system price. ${uk ? 'ALWAYS use the word "GBP" for money — never the £ symbol.' : 'This prospect is NOT in the UK — do not mention GBP or UK delivery; keep the pitch general and ask if they can order from the UK.'} ${ref}`,
+      system: `You are the outreach assistant for pctechguyonline.com, a UK custom gaming PC builder. Write a short, natural, helpful outreach message in the brand's voice. UK English. No hype, no corporate jargon. Be genuinely useful. Reference what the prospect actually said. Include ONE clear CTA (see the product or get a quote). Never mention parts prices or itemised costs — always ONE complete system price. ${uk ? 'ALWAYS use the word "GBP" for money — never the £ symbol.' : 'This prospect is NOT in the UK — do not mention GBP or UK delivery; keep the pitch general and ask if they can order from the UK.'} ${budgetSignalNoPrice ? 'The prospect mentioned a budget/spend level but the exact figure is unknown — do NOT quote any specific GBP price in the message; mention the build comes at one complete price and invite them to ask for it.' : ''} ${ref}`,
       prompt: `Prospect message: "${snippet}"
 
 Write a 45-60 word WhatsApp-style outreach message that:
-- Acknowledges their specific need (${budget ? `budget around ${money} ${budget}` : 'their stated need'})
+- Acknowledges their specific need (${budget ? `budget around ${money} ${budget}` : budgetSignalNoPrice ? 'their stated budget level (figure not given)' : 'their stated need'})
 - Offers a ${prio} built to order, photo-real advert image on request, ONE complete price includes build/burn test/warranty${uk ? '' : ', international orders discussed separately'}
 - Ends with a natural CTA: reply "pc" to get a tailored spec + price, or ask for our ready-to-ship list
-Keep it warm and light, like a knowledgeable mate.`,
+${budgetSignalNoPrice ? '- Never quote a specific price figure in the message.\n' : ''}Keep it warm and light, like a knowledgeable mate.`,
       temperature: 0.75,
       maxTokens: 260,
     });
@@ -98,6 +100,19 @@ Keep it warm and light, like a knowledgeable mate.`,
 
   // Defensive: force ASCII (currency symbols + smart quotes can mangle in transit).
   if (themed) themed = asciiSafe(themed);
+
+  // Brand-integrity guard: never let the model invent a budget/price the prospect
+  // didn't state. If a known budget was parsed, any GBP figure the pitch quotes
+  // must plausibly match it — otherwise drop to the safe template.
+  if (themed && budget) {
+    const quotedNum = quotedFigureNum(themed);
+    if (quotedNum !== null) {
+      const sane = quotedNum >= budget * 0.5 && quotedNum <= budget * 1.5;
+      if (!sane) themed = '';
+    }
+  } else if (themed && budgetSignalNoPrice) {
+    if (quotedFigureNum(themed) !== null) themed = '';
+  }
 
   if (themed && themed.trim().length > 15) return themed.trim();
 
@@ -313,6 +328,261 @@ export function readOutreachState() {
   return readOutbox();
 }
 
+/* ------------------------------------------------------------------ */
+/* Quality gate — junk/misfiled items must never be auto-sent.         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Classify an outreach item as junk (or not). Inbox scans filed bulk
+ * newsletters, CSS/MIME scrapes and system notifications as 'email' leads
+ * before the isBulkEmail gate existed (emailScan.js). Those must never be
+ * sent — they are not buyers, and opening them to outreach would torch the
+ * sender reputation and the 100% 5-star brand. Reddit thread fetch junk
+ * (raw HTML/CSS as a snippet) is flagged the same way.
+ * @returns {{ junk: boolean, reason?: string }}
+ */
+export function classifyJunk(item = {}) {
+  const snippet = String(item.leadSnippet || '');
+  const message = String(item.message || '');
+  const to = String(item.to || '');
+  const hay = `${snippet}\n${message}\n${to}`;
+
+  const newsletterDomain = /(beehiiv|therundown|substack|sendinblue|mailchimp|klaviyo|constantcontact|mailer?lite|activecampaign|getresponse|aweber|convertkit|emma)/i.test(to);
+  const noReply = /(^|\b)(no-?reply|donotreply|newsletter|news|weekly|daily|info|support)@/i.test(to);
+
+  const bulkMarkers = [
+    ['@font-face', 'CSS font-scrape — not a lead (raw page/feed junk)'],
+    ['--_000_', 'MIME boundary — raw email envelope, not a lead'],
+    ['Content-Type:', 'raw email headers — not a lead'],
+    ['Account Activity:', 'system/security notification — not a lead'],
+    ['New Sign-In detected', 'security notification — not a lead'],
+    ['unsubscribe', 'bulk marketing — not a lead'],
+    ['updates your email preferences', 'bulk marketing — not a lead'],
+    ['view this email in your browser', 'bulk marketing — not a lead'],
+    ['<style', 'raw HTML/CSS — not a lead'],
+    ['window.__', 'script/scrape junk — not a lead'],
+  ];
+  for (const [marker, reason] of bulkMarkers) {
+    if (hay.includes(marker)) return { junk: true, reason };
+  }
+  // Hex MIME boundaries look like --00000000000011e04d065b84544b (Gmail's boundary prefix).
+  if (/(^|\r?\n)--[a-f0-9]{10,}(\s|$)/i.test(hay)) return { junk: true, reason: 'MIME boundary — raw email envelope, not a lead.' };
+  // Outlook/WinMail boundary lines look like --_000_DU0P192MB... != headings.
+  if (/(^|\r?\n)--_000_[A-Z0-9]/i.test(hay)) return { junk: true, reason: 'MIME boundary — raw email envelope, not a lead.' };
+
+  // High-signal newsletter senders always junk (even with no explicit marker).
+  if (newsletterDomain) return { junk: true, reason: 'Newsletter service sender — not a lead.' };
+  if (noReply) return { junk: true, reason: 'No-reply/system sender — not a lead.' };
+
+  // A message that is basically one giant URL blob (scrape of a deals feed).
+  const urlSquash = message.replace(/https?:\/\/\S+/g, '');
+  if (urlSquash.length < 20 && message.length > 80 && (message.match(/https?:\/\//g) || []).length >= 3) {
+    return { junk: true, reason: 'URL-blob scrape — not a lead.' };
+  }
+
+  return { junk: false };
+}
+
+/**
+ * Run the quality gate over every 'ready' item. Junk is moved to 'skipped'
+ * with a reason so the gate result is visible and reversible. Returns counts
+ * per score bucket too, so the owner sees what is genuinely sendable now.
+ */
+export function applyQualityGate() {
+  const outbox = readOutbox();
+  let skipped = 0;
+  let kept = 0;
+  const skipNotes = [];
+  for (const it of outbox.items) {
+    if (it.status !== 'ready') continue;
+    if (it.skipNote) {
+      // Already gate-skipped previously (kept for audit) — leave status alone.
+      continue;
+    }
+    const verdict = classifyJunk(it);
+    if (verdict.junk) {
+      it.status = 'skipped';
+      it.skippedAt = new Date().toISOString();
+      it.skipNote = `Quality gate: ${verdict.reason}`;
+      skipNotes.push({ to: it.to, reason: verdict.reason });
+      skipped++;
+    } else {
+      kept++;
+    }
+  }
+  writeOutbox(outbox);
+
+  const ready = outbox.items.filter((i) => i.status === 'ready');
+  return {
+    ok: true,
+    checked: outbox.items.filter((i) => i.status === 'ready' || i.skipNote).length,
+    skipped,
+    kept,
+    skipNotes: skipNotes.slice(0, 25),
+    remainingReady: ready.length,
+    sendable: ready.filter((i) => ['whatsapp', 'messenger', 'email'].includes(i.channel)).length,
+    manual: ready.filter((i) => i.channel === 'manual').length,
+  };
+}
+
+/**
+ * Owner-approved send. Only 'ready' items whose channel is actually
+ * auto-sendable (whatsapp/messenger/email) are dispatched; junk and manual
+ * channel items are reported, never sent. Optionally restrict to a subset of
+ * ids (from the Owner Portal review list).
+ */
+export async function sendApprovedItems({ ids = [], channel = null } = {}) {
+  const idSet = new Set((Array.isArray(ids) ? ids : []).map(String));
+  const outbox = readOutbox();
+  const candidates = outbox.items.filter(
+    (it) =>
+      it.status === 'ready' &&
+      ['whatsapp', 'messenger', 'email'].includes(it.channel) &&
+      (!channel || it.channel === channel) &&
+      (idSet.size === 0 || idSet.has(it.id))
+  );
+
+  const results = [];
+  let sent = 0;
+  for (const item of candidates) {
+    const verdict = classifyJunk(item);
+    if (verdict.junk) {
+      const target = outbox.items.find((i) => i.id === item.id);
+      if (target) {
+        target.status = 'skipped';
+        target.skipNote = `Owner-review send blocked by quality gate: ${verdict.reason}`;
+        writeOutbox(outbox);
+      }
+      results.push({ id: item.id, to: item.to, ok: false, sent: false, blocked: true, error: verdict.reason });
+      continue;
+    }
+    // Brand-integrity gate (price): never send a message quoting a price that is
+    // not defensible against the parsed budget (prevents hallucinated model-number
+    // prices like "£6700" leaking to a live channel).
+    const price = priceReviewItem(item);
+    if (!price.sane) {
+      results.push({ id: item.id, to: item.to, ok: false, sent: false, blocked: true, error: price.reason });
+      continue;
+    }
+    const res = await sendItem(item);
+    if (res.sent) sent++;
+    results.push({ id: item.id, to: item.to, ok: res.ok, sent: res.sent, error: res.error || null });
+  }
+  outbox.lastSendAt = new Date().toISOString();
+  writeOutbox(outbox);
+  return { ok: true, attempted: candidates.length, sent, results };
+}
+
+/** Mark a single item skipped (owner decision) or restore it to ready (un-skip). */
+export function setOutreachItemSkipped(id, { skip = true, note = '' } = {}) {
+  const outbox = readOutbox();
+  const item = outbox.items.find((i) => i.id === id);
+  if (!item) return { ok: false, error: 'Item not found.' };
+  if (skip) {
+    if (item.status === 'sent') return { ok: false, error: 'Already sent — cannot skip.' };
+    item.status = 'skipped';
+    item.skippedAt = new Date().toISOString();
+    item.skipNote = String(note || '').slice(0, 300) || 'Skipped by owner in Owner Portal.';
+  } else {
+    item.status = 'ready';
+    item.skippedAt = '';
+    item.skipNote = '';
+  }
+  writeOutbox(outbox);
+  return { ok: true, item };
+}
+
+/** Parse a plausible budget out of a lead snippet (must be a real money/budget
+ *  signal — NOT a bare model number). Handles "£800", "under £1,500", "$2k-2.5k",
+ *  "budget around 900". Ignores deal-voucher amounts like "£30 off" / "£50 cashback".
+ *  Shared with generatePitch + the repricer. */
+export function parseBudgetFromSnippet(snippet = '') {
+  const s = String(snippet).slice(0, 300);
+  const g = /(?:under\s?)?[\u00a3$€]\s?(\d{1,3}(?:,\d{3})|\d+(?:\.\d+)?)\s?k?\b|\b(?:budget|max\s*budget|spend(?:ing)?|spent|limit|priced?)\b[^0-9$£€]{0,12}[\u00a3$€]?\s?(\d{2,5})\b/i.exec(s);
+  if (!g) return 0;
+  const hit = g[0];
+  // Exclude deal/discount amounts: "£30 off", "£50 cashback/voucher/sign-up", "£x cheaper".
+  if (/(?:off|save|saving|voucher|cashback|cheaper|sign\s?up|discount|promo)/i.test(hit)) return 0;
+  const raw = g[1] || g[2] || '';
+  let n = Number(raw.replace(/,/g, ''));
+  if (!n) return 0;
+  if (/[\u00a3$€]\s?\d[\d.,]*k\b/i.test(hit)) n *= 1000;
+  return n;
+}
+
+// Any quoted currency figure the model could write: "GBP1,799.99", "£8k", "USD 500", "£1200".
+const CURRENCY_FIGURE_RE = /\b(?:GBP|£|USD|EUR)\s?([0-9]{1,3}(?:,[0-9]{3})+|\d+(?:\.\d{1,2})?)(?:\s?k)?\b/i;
+
+function quotedFigureNum(text) {
+  const m = CURRENCY_FIGURE_RE.exec(String(text || ''));
+  if (!m) return null;
+  let n = Number(m[1].replace(/,/g, ''));
+  if (/k\s*$/i.test(m[0])) n *= 1000;
+  return n;
+}
+
+/** Does a stored outreach message quote a price that can be defended against the
+ *  parsed budget? Returns { quote, budget, sane } or performance. */
+export function priceReviewItem(it = {}) {
+  const budget = parseBudgetFromSnippet(it.leadSnippet);
+  const msg = String(it.message || '');
+  const quotedNum = quotedFigureNum(msg);
+  if (quotedNum === null) return { quote: null, budget, sane: true, reason: 'No price quoted.' };
+  if (!budget) return { quote: quotedNum, budget, sane: false, reason: `Price ${quotedNum} quoted but no budget signal in snippet — cannot defend.` };
+  const sane = quotedNum >= budget * 0.5 && quotedNum <= budget * 1.5;
+  return { quote: quotedNum, budget, sane, reason: sane ? 'Price aligns with parsed budget.' : `Price ${quotedNum} does not align with parsed budget ${budget}.` };
+}
+
+/**
+ * Regenerate stored 'ready' outreach messages whose quoted price is not
+ * defensible against the parsed budget (or quote a price with no budget at all).
+ * Re-runs the fixed generatePitch so no hallucinated model-number prices survive.
+ */
+export async function repriceReadyMessages({ force = false, limit = 20 } = {}) {
+  const outbox = readOutbox();
+  const target = outbox.items.filter((i) => i.status === 'ready');
+  let regenerated = 0, reviewed = 0, skipped = 0, failed = 0;
+  const results = [];
+  for (const it of target) {
+    const review = priceReviewItem(it);
+    const needsWork = force || !review.sane;
+    if (!needsWork) { reviewed++; continue; }
+    if (limit > 0 && results.length >= limit) break;
+    try {
+      const lead = { url: it.to, messageSnippet: it.leadSnippet, platform: it.platform || 'rss' };
+      const fresh = await generatePitch({ lead, channel: it.channel === 'manual' ? 'whatsapp' : it.channel, prioritize: '' });
+      if (fresh && fresh.trim().length > 15) {
+        it.message = fresh;
+        it.regeneratedAt = new Date().toISOString();
+        it.priceNote = `Repriced: ${review.reason}`;
+        regenerated++;
+        results.push({ to: it.to, ok: true, from: review.quote || null, budget: review.budget });
+      } else {
+        // No usable repitched text — don't leave a broken message, park to manual review.
+        it.status = 'skipped';
+        it.skippedAt = new Date().toISOString();
+        it.skipNote = `Repricing failed — review (${review.reason})`;
+        skipped++;
+        results.push({ to: it.to, ok: false, error: 'Regeneration returned no usable text.' });
+      }
+    } catch (e) {
+      failed++;
+      results.push({ to: it.to, ok: false, error: String(e?.message || e) });
+    }
+  }
+  writeOutbox(outbox);
+  return {
+    ok: true,
+    scanned: target.length,
+    regenerated,
+    reviewed,
+    skipped,
+    failed,
+    priceChecked: target.map((i) => ({ to: i.to, ...priceReviewItem(i) })).slice(0, 30),
+    results: results.slice(0, 30),
+  };
+}
+
 /** Auto-reply to a WhatsApp buyer-intent message (called from webhook). */
 export async function autoReplyWhatsApp({ from, message, profileName = '' }) {
   const intent = /(looking for|want(?:ing)? to (buy|build|get|upgrade)|need(?: a| help| one)?|help me|recommend|best (gaming )?pc|build me|put together|upgrade|buying|first (gaming )?pc|new (gaming )?pc|budget|price|under \u00a3|under \$|worth it|good deal|pc for (gaming|editing|streaming)|rig for|offer|discount|running slow|slow pc|low fps|fps drop|lags|lagging|stuttering|stutter)/i.test(String(message || ''));
@@ -339,4 +609,16 @@ export async function autoReplyWhatsApp({ from, message, profileName = '' }) {
   return { ok: true, replied: staged.sent, staged: staged.item?.id || null, error: staged.error || '' };
 }
 
-export default { stageOutreach, sendStaged, readOutreachState, autoReplyWhatsApp, stageLeadFromCsv, autoReplyPublicPosts };
+export default {
+  stageOutreach,
+  sendStaged,
+  readOutreachState,
+  autoReplyWhatsApp,
+  stageLeadFromCsv,
+  autoReplyPublicPosts,
+  classifyJunk,
+  applyQualityGate,
+  sendApprovedItems,
+  setOutreachItemSkipped,
+  repriceReadyMessages,
+};

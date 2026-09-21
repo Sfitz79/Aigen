@@ -37,7 +37,7 @@ Write platform-aware content, conduct research, and execute tasks with deep doma
 3. **AI Model Data & Tooling**:
    - Direct access to local LLM models (Ollama), image and video generation pipelines (ComfyUI / Wan 2.1), voiceover synthesis (Kokoro TTS), and model intelligence benchmark databases.
 4. **Available APIs & Self-Improvement**:
-   - Full access to application tools and endpoints (/api/genie/tools, /api/rd-scout, /api/model-intel, /api/web-intel, /api/agents, /api/social/schedule) to continually learn, discover market gaps, audit performance, and self-improve skills.
+   - Full access to application tools and endpoints (/api/genie/chat, /api/rd-scout, /api/knowledge/models, /api/knowledge/raw, /api/agents, /api/schedule) to continually learn, discover market gaps, audit performance, and self-improve skills.
 
 ## Platform Guidelines
 ### TikTok

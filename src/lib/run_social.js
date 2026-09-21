@@ -79,7 +79,7 @@ function loadAgentKnowledge() {
     }
   } catch {}
   try {
-    const modelIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'model-intelligence.json'), 'utf8'));
+    const modelIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'model-intel.json'), 'utf8'));
     if (modelIntel && Array.isArray(modelIntel.models)) {
       parts.push(`=== AI MODEL & CAPABILITY DATA ===\nAvailable Models: ${modelIntel.models.slice(0, 6).map((m) => m.name || m.id).join(', ')}`);
     }

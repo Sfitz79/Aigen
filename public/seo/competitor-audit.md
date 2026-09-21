@@ -8,7 +8,6 @@
 | PCSpecialist | Massive configurator, strong domain authority | Generic branding, slow pages | Local SEO, personalised builds, community service |
 | Scan 3XS | High-end builds, strong reviews | Expensive, intimidating for beginners | Budget-friendly builds, simpler UX |
 | Overclockers UK | Huge community, strong backlinks | Chaotic site, cluttered navigation | Clean UI, fast load times, modern branding |
-| AWD-IT | Aggressive pricing, strong PPC | Lower build quality perception | Premium build quality messaging |
 | Chillblast | Award-winning, trusted | Higher prices, corporate tone | Gamer-centric branding wins |
 | Stormforce Gaming | Retail presence | Limited customisation | Promote full custom builds |
 | CCL Computers | Broad product range | Not specialised in gaming PCs | Niche gaming focus + BS11 local trust |
@@ -39,7 +38,7 @@ best gaming pc brands uk
 - Add JSON-LD schema (see schema-*.json files in this folder)
 - Create local landing pages (BS9, BS10, BS11)
 - Publish weekly hardware news (using the RSS feeds in news-feeds.txt)
-- Build comparison pages: "PCSpecialist vs PCTechGuyOnline", "AWD-IT vs PCTechGuyOnline", "Best Gaming PC Builder in Bristol"
+- Build comparison pages: "PCSpecialist vs PCTechGuyOnline", "Best Gaming PC Builder in Bristol"
 
 ### Medium-Impact
 - Add product schema to every build

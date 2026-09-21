@@ -30,7 +30,7 @@
   "nextConfig": {
     "file": "next.config.mjs",
     "criticalSettings": {
-      "compiler.styledComponents": true — MUST stay true. Without this, styled-components breaks in SSR and the .next build cache gets corrupted with missing vendor-chunks/styled-components.js errors.",
+      "compiler.styledComponents": "true — MUST stay true. Without this, styled-components breaks in SSR and the .next build cache gets corrupted with missing vendor-chunks/styled-components.js errors.",
       "eslint.ignoreDuringBuilds": true,
       "typescript.ignoreBuildErrors": true,
       "reactStrictMode": false

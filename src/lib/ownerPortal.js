@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLeads, parseLeadRow } from './leads';
-import { readOutreachState } from './outreach';
+import { readOutreachState, classifyJunk } from './outreach';
 import { readPartnerships, updatePartnership } from './partnerships';
 import { LEAD_CATEGORIES, categorizeLead } from './leadCategories';
 import { buildAgentInsights } from './agentInsights';
@@ -702,8 +702,27 @@ export function readPortal() {
       sent: (outreach.items || []).filter((it) => it.status === 'sent').length,
       errored: (outreach.items || []).filter((it) => it.status === 'error').length,
       needsAction: (outreach.items || []).filter((it) => it.status === 'needs_action').length,
+      skipped: (outreach.items || []).filter((it) => it.status === 'skipped').length,
       lastSendAt: outreach.lastSendAt || null,
       recent: (outreach.items || []).slice(0, 8),
+      readyItems: (outreach.items || [])
+        .filter((it) => it.status === 'ready')
+        .slice(0, 40)
+        .map((it) => ({
+          id: it.id,
+          createdAt: it.createdAt,
+          channel: it.channel,
+          platform: it.platform,
+          kind: it.kind,
+          to: it.to,
+          postUrl: it.postUrl || null,
+          emailSubject: it.emailSubject || null,
+          score: it.score != null ? it.score : 0,
+          leadSnippet: String(it.leadSnippet || '').slice(0, 220),
+          message: String(it.message || '').slice(0, 300),
+          sendable: ['whatsapp', 'messenger', 'email'].includes(it.channel),
+          junk: classifyJunk(it),
+        })),
     },
     partnerships: partnerStats,
     adverts: { list: advertList, total: (Array.isArray(adverts) ? adverts : []).length },

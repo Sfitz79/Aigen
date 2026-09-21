@@ -42,9 +42,20 @@ export function pipelineStatus() {
     enabled,
     activepiecesWebhook: cfg.webhookUrl || null,
     listmonk: cfg.listmonkToken ? `connected (${cfg.listmonkUrl}, list ${cfg.listmonkListId || '?'})` : 'needs LISTMONK_API_TOKEN',
-    mixpost: cfg.mixpostToken ? `connected (${cfg.mixpostUrl})` : 'needs MIXPOST_API_TOKEN',
+    mixpost: cfg.mixpostToken ? `connected (${cfg.mixpostUrl}, ${Array.isArray(cfg.mixpostAccounts) && cfg.mixpostAccounts.length ? cfg.mixpostAccounts.length + ' account(s)' : '0 accounts - NOT publishing yet'})` : 'needs MIXPOST_API_TOKEN',
     matomo: cfg.matomoToken && cfg.matomoSiteId ? `connected (${cfg.matomoUrl}, site ${cfg.matomoSiteId})` : 'needs MATOMO_API_TOKEN + MATOMO_SITE_ID',
   };
+}
+
+/**
+ * Mixpost post would-be platforms. A post only becomes a LIVE external publish
+ * when at least one social account is connected AND the API accepts it with a
+ * non-empty accounts list. Everything else is tracking/newsletter plumbing.
+ * @returns {string[]}
+ */
+export function mixpostLivePlatforms() {
+  const cfg = pipelineConfig();
+  return (Array.isArray(cfg.mixpostAccounts) ? cfg.mixpostAccounts : []).filter(Boolean).map(String);
 }
 
 /**
@@ -135,34 +146,105 @@ export async function distributePost({ message = '', platforms = [], imageUrl = 
     steps.push({ step: 'listmonk', ok: false, skipped: 'LISTMONK_API_TOKEN not configured' });
   }
 
-  // 3) Mixpost (only when the API token exists AND the API is enabled in Mixpost).
+  // 3) Mixpost — THE ONLY step that actually reaches Facebook/Instagram/X/LinkedIn.
+  //    It refuses to claim a "published" post unless at least one connected
+  //    social account exists. Real Mixpost API (docs.mixpost.app/api): the URL
+  //    is <core_path>/api/<workspaceUuid>/... and the payload is versions[]-based
+  //    and takes integer account IDs, so we resolve the core path + workspace
+  //    UUID first (both core-path styles are tried — the docker image may serve
+  //    the panel at the root instead of /mixpost).
   if (cfg.mixpostToken) {
-    try {
-      const res = await fetch(`${cfg.mixpostUrl}/api/v1/posts`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${cfg.mixpostToken}`,
-        },
-        body: JSON.stringify({
-          body: String(message || '').slice(0, 500),
-          username: 'aigen',
-          scheduled_at: null,
-          accounts: [],
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      steps.push({ step: 'mixpost', ok: res.ok, status: res.status });
-      if (!res.ok) console.warn('[social-pipeline] mixpost schedule skipped', res.status);
-    } catch (err) {
-      steps.push({ step: 'mixpost', ok: false, error: err?.message || String(err) });
+    const session = await mixpostSession();
+    if (!session) {
+      steps.push({ step: 'mixpost', ok: false, error: 'MIXPOST_URL/MIXPOST_API_TOKEN not configured or API unreachable' });
+    } else if (session.error) {
+      steps.push({ step: 'mixpost', ok: false, error: session.error });
+      console.warn('[social-pipeline] mixpost unavailable:', session.error);
+    } else if (!session.accountIds.length) {
+      steps.push({ step: 'mixpost', ok: false, skipped: 'No connected social accounts in Mixpost (connect FB/IG/X in http://localhost:8082 Accounts) — NOT published to any platform.' });
+      console.warn('[social-pipeline] mixpost publish BLOCKED — no connected accounts, refusing to claim a fake publish');
+    } else {
+      try {
+        const res = await fetch(`${session.base}/${session.workspaceUuid}/posts`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Authorization: `Bearer ${cfg.mixpostToken}`,
+          },
+          body: JSON.stringify({
+            schedule_now: true,
+            accounts: session.accountIds,
+            versions: [
+              {
+                account_id: 0,
+                is_original: true,
+                content: [{ body: String(message || '').slice(0, 500), media: [] }],
+                options: {},
+              },
+            ],
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const ok = res.ok;
+        steps.push({ step: 'mixpost', ok, status: res.status, publishedTo: session.platformLabels.join(',') });
+        if (!ok) {
+          const data = await res.json().catch(() => ({}));
+          console.warn('[social-pipeline] mixpost publish failed', res.status, data?.message || data?.error || '');
+        }
+      } catch (err) {
+        steps.push({ step: 'mixpost', ok: false, error: err?.message || String(err) });
+      }
     }
   } else {
-    steps.push({ step: 'mixpost', ok: false, skipped: 'MIXPOST_API_TOKEN not configured' });
+    steps.push({ step: 'mixpost', ok: false, skipped: 'MIXPOST_API_TOKEN not configured — NOT published to Facebook/Instagram/X.' });
   }
 
-  return { ok: steps.some((s) => s.ok), steps };
+  // Truth gate: a publish is only `ok` when a REAL platform accepted the post
+  // (Mixpost with a connected account). Matomo tracking + Listmonk draft are
+  // telemetry/newsletter plumbing, NOT platform publishes — so they never
+  // upgrade a skipped Mixpost into a claimed "posted to Facebook/Instagram".
+  const realPublish = steps.find((s) => s.step === 'mixpost' && s.ok);
+  return { ok: !!realPublish?.publishedTo, steps, publishedTo: realPublish?.publishedTo || '' };
+}
+
+/**
+ * Resolve the Mixpost API base, workspace UUID and connected accounts in one pass.
+ * Real Mixpost API (docs.mixpost.app/api):
+ *   GET <core_path>/api/workspaces -> {data:[{id,uuid,name,...}]}  (pick first UUID)
+ *   GET <core_path>/api/{workspaceUuid}/accounts -> {data:[{id,name,provider,authorized}]}
+ * Both core-path styles (with and without the default `mixpost` segment) are tried
+ * because the docker image may serve the panel at the root.
+ * @returns {Promise<null | {error?: string, base?: string, workspaceUuid?: string, accountIds?: number[], platformLabels?: string[]}>}
+ */
+async function mixpostSession() {
+  const cfg = pipelineConfig();
+  if (!cfg.mixpostToken) return null;
+  const bases = [`${cfg.mixpostUrl}/mixpost/api`, `${cfg.mixpostUrl}/api`];
+  const common = { headers: { Accept: 'application/json', Authorization: `Bearer ${cfg.mixpostToken}` } };
+  for (const base of bases) {
+    try {
+      const wsRes = await fetch(`${base}/workspaces`, { ...common, signal: AbortSignal.timeout(8000) });
+      if (wsRes.status === 404) continue;
+      if (!wsRes.ok) return { error: `workspaces HTTP ${wsRes.status} (token rejected?)` };
+      const wsData = await wsRes.json().catch(() => ({}));
+      const ws = Array.isArray(wsData?.data) ? wsData.data[0] : null;
+      if (!ws?.uuid) return { error: 'no workspace UUID returned — create an Access Token with workspace access first' };
+      const accRes = await fetch(`${base}/${ws.uuid}/accounts`, { ...common, signal: AbortSignal.timeout(8000) });
+      if (!accRes.ok) return { error: `accounts HTTP ${accRes.status}` };
+      const accData = await accRes.json().catch(() => ({}));
+      const accounts = Array.isArray(accData?.data) ? accData.data : [];
+      return {
+        base,
+        workspaceUuid: ws.uuid,
+        accountIds: accounts.map((a) => Number(a?.id)).filter((n) => Number.isInteger(n) && n > 0),
+        platformLabels: accounts.filter((a) => a?.id).map((a) => String(a?.provider || a?.platform || '')).filter(Boolean),
+      };
+    } catch (err) {
+      return { error: err?.message || String(err) };
+    }
+  }
+  return { error: 'no matching API path found (checked /mixpost/api and /api)' };
 }
 
 /**

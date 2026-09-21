@@ -5,7 +5,7 @@ import {
   Activity, Archive, Bot, Boxes, Brain, Briefcase, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Copy, Crown, Download,
   FlaskConical, Gauge, HeartPulse, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquare, MessageSquareReply, Mic,
   Moon, Play, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, StopCircle, Sunrise, Target, Trash2, TrendingUp,
-  UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink,
+  UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink, Shell, ShellIcon,
 } from 'lucide-react';
 import { PanelLabel } from '../StudioUi';
 import { useStudio } from '../StudioContext';
@@ -188,6 +188,10 @@ function CeoDirectPromptBox({ onRefresh }) {
       localStorage.setItem('aigen-owner-ceo-thread', JSON.stringify(msgs.slice(-15)));
     } catch {}
   };
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, busy]);
 
   const executivePresets = [
     { label: '📋 CEO Brief & Priorities', prompt: "Give me today's CEO brief — top priorities, performance health, and our next 3 moves." },
@@ -1288,16 +1292,114 @@ export default function OwnerPortalPanel() {
         </Card>
 
         <Card>
-          <SectionHeader icon={MessageSquareReply} title="Lead responses / outreach" info="Staged + sent outreach messages from .local/outreach.json (auto-sent via WhatsApp/Messenger where connected)." />
+          <SectionHeader icon={MessageSquareReply} title="Lead responses / outreach" info="Staged + sent outreach messages from .local/outreach.json. The quality gate flags junk that must NEVER be sent (newsletters, MIME/CSS scrapes, security notices). Approve individual items or send the batch — only clean items go out, and only via a connected channel (WhatsApp/Messenger/email)." />
           <div className="mt-4 grid grid-cols-4 gap-3">
             <Stat icon={Send} label="Ready" value={outreach.ready || 0} tone="text-amber-300" />
             <Stat icon={CheckCircle2} label="Sent" value={outreach.sent || 0} tone="text-emerald-300" />
-            <Stat icon={ShieldAlert} label="Failed" value={outreach.errored || 0} tone="text-rose-300" />
-            <Stat icon={Users} label="Needs action" value={outreach.needsAction || 0} />
+            <Stat icon={ShieldAlert} label="Skipped (junk)" value={outreach.skipped || 0} tone="text-rose-400" />
+            <Stat icon={ShellIcon} label="Failed" value={outreach.errored || 0} tone="text-rose-300" />
           </div>
-          <div className="mt-3 text-[10px] uppercase tracking-[0.18em] text-slate-500">Recent</div>
-          <div className="mt-2 max-h-52 space-y-1.5 overflow-y-auto pr-1">
-            {(outreach.recent || []).map((it) => (
+
+          {/* Quality gate + batch send controls */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/60 pt-3">
+            <button
+              type="button"
+              onClick={() => runAction('outreach-gate', {}, {})}
+              disabled={!!busy}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-[11px] font-semibold text-white hover:border-[var(--pctg-primary)]/50 disabled:opacity-50"
+            >
+              {busy === 'outreach-gate' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldAlert className="h-3.5 w-3.5" />} Re-run quality gate
+            </button>
+<button
+              type="button"
+              onClick={() => runAction('outreach-send', {}, {})}
+              disabled={!!busy || !(outreach.readyItems?.some((i) => i.sendable && !i.junk?.junk))}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-40 disabled:saturate-50 transition-all"
+            >
+              {busy === 'outreach-send' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Send approved queue
+            </button>
+            <button
+              type="button"
+              onClick={() => window.confirm('Re-pitch ready messages whose quoted price is not backed by the lead budget (e.g. model numbers as £ figures)? This regenerates the message so no hallucinated prices ship.') && runAction('outreach-reprice', {}, {})}
+              disabled={!!busy}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50"
+              title="Regenerate messages with undefendable quoted prices"
+            >
+              {busy === 'outreach-reprice' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Reprice check
+            </button>
+            <span className="ml-auto text-[10px] text-slate-500">
+              {outreach.readyItems?.filter((i) => i.sendable && !i.junk?.junk).length || 0} clean &amp; sendable · {outreach.readyItems?.filter((i) => i.channel === 'manual').length || 0} manual (Reddit/forum)
+            </span>
+          </div>
+
+          {/* Review queue */}
+          <div className="mt-3 text-[10px] uppercase tracking-[0.18em] text-slate-500">Review queue · approval required to send</div>
+          <div className="mt-2 max-h-72 space-y-2 overflow-y-auto pr-1">
+            {(outreach.readyItems || []).map((it) => {
+              const isManual = it.channel === 'manual';
+              const isJunk = it.junk?.junk;
+              return (
+                <div key={it.id} className="rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2 text-[11px]">
+                  <div className="flex items-center gap-2">
+                    <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${isJunk ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : isManual ? 'border-slate-700 bg-slate-800/70 text-slate-400' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'}`}>
+                      {isJunk ? 'junk' : isManual ? 'manual' : 'ready'}
+                    </span>
+                    <span className="text-slate-400">{it.channel}</span>
+                    {it.score > 0 && <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] text-cyan-300">{it.score}</span>}
+                    <span className="ml-auto shrink-0 text-slate-600">{relativeTime(it.createdAt)}</span>
+                  </div>
+                  {isJunk && it.junk?.reason && <div className="mt-1 text-[10px] text-rose-300/90"><span className="font-semibold">Blocked:</span> {it.junk.reason}</div>}
+                  <div className="mt-1 truncate text-slate-400" title={it.to}>{String(it.to || '').replace(/^mailto:/i, '')}</div>
+                  <div className="mt-1 text-slate-500">{String(it.leadSnippet || '').slice(0, 160)}</div>
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedTasks((p) => ({ ...p, [`osend:${it.id}`]: !p[`osend:${it.id}`] }))}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-1 text-[10px] font-medium text-slate-300 hover:text-white"
+                    >
+                      {expandedTasks[`osend:${it.id}`] ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />} Preview message
+                    </button>
+                    {!isJunk && isManual ? (
+                      <span className="text-[10px] text-slate-500">Needs Reddit/manual reply — not auto-sendable</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => runAction('outreach-send', { ids: [it.id] }, {})}
+                        disabled={!!busy || isJunk}
+                        title={isJunk ? 'Blocked by quality gate' : 'Send now'}
+                        className="ml-auto inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-40"
+                      >
+                        {busy === 'outreach-send' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Send
+                      </button>
+                    )}
+                    {!isJunk && (
+                      <button
+                        type="button"
+                        onClick={() => runAction('outreach-skip', { id: it.id, skip: true, note: 'Skipped by owner in review.' }, {})}
+                        disabled={!!busy}
+                        title="Skip this lead — not a fit."
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-40"
+                      >
+                        <XCircle className="h-3 w-3" /> Skip
+                      </button>
+                    )}
+                  </div>
+                  {expandedTasks[`osend:${it.id}`] && (
+                    <div className="mt-2 rounded-md border border-slate-800 bg-slate-950/60 p-2">
+                      <div className="text-[10px] text-slate-500">{it.emailSubject || 'Draft message'}</div>
+                      <div className="mt-1 whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300">{String(it.message || '').slice(0, 500)}</div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {(outreach.readyItems || []).length === 0 && <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-3 text-xs text-emerald-200">Nothing waiting — all ready items handled, sent, or gated as junk.</div>}
+          </div>
+
+          {/* Recently sent / errored */}
+          <div className="mt-3 text-[10px] uppercase tracking-[0.18em] text-slate-500">Recent activity</div>
+          <div className="mt-2 max-h-36 space-y-1.5 overflow-y-auto pr-1">
+            {(outreach.recent || []).filter((it) => it.status !== 'ready').map((it) => (
               <div key={it.id} className="rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-1.5 text-[11px]">
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${it.status === 'sent' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : it.status === 'error' ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-slate-700 bg-slate-800/60 text-slate-400'}`}>{it.status}</span>
@@ -1307,7 +1409,7 @@ export default function OwnerPortalPanel() {
                 <div className="mt-1 truncate text-slate-400">{String(it.message || '').slice(0, 100)}</div>
               </div>
             ))}
-            {(outreach.recent || []).length === 0 && <div className="text-xs text-slate-500">No outreach staged yet.</div>}
+            {(outreach.recent || []).filter((it) => it.status !== 'ready').length === 0 && <div className="text-xs text-slate-500">No outreach sent yet.</div>}
           </div>
         </Card>
       </div>

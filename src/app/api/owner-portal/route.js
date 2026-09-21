@@ -88,6 +88,27 @@ export async function POST(request) {
         if (!result.ok) return apiError(result.error);
         return apiOk({ ...result, rdScout: readPortal().rdScout });
       }
+      case 'outreach-gate': {
+        const { applyQualityGate } = await import('@/lib/outreach');
+        const result = applyQualityGate();
+        return apiOk({ ...result, outreach: readPortal().outreach });
+      }
+      case 'outreach-send': {
+        const { sendApprovedItems } = await import('@/lib/outreach');
+        const result = await sendApprovedItems({ ids: Array.isArray(body.ids) ? body.ids : [], channel: body.channel || null });
+        return apiOk({ ...result, outreach: readPortal().outreach, insights: readPortal().insights, manualActions: readPortal().manualActions });
+      }
+      case 'outreach-skip': {
+        const { setOutreachItemSkipped } = await import('@/lib/outreach');
+        const result = setOutreachItemSkipped(body.id, { skip: body.skip !== false, note: body.note });
+        if (!result.ok) return apiError(result.error);
+        return apiOk({ ...result, outreach: readPortal().outreach, manualActions: readPortal().manualActions });
+      }
+      case 'outreach-reprice': {
+        const { repriceReadyMessages } = await import('@/lib/outreach');
+        const result = await repriceReadyMessages({ force: body.force === true, limit: Number.isInteger(body.limit) ? body.limit : 20 });
+        return apiOk({ ...result, outreach: readPortal().outreach });
+      }
       default:
         return apiError(`Unknown action "${action}".`);
     }

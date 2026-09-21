@@ -83,14 +83,16 @@ Body (richtext):
 Then schedule/send it: `POST /api/campaigns/{id}` (manual campaign) or create a
 campaign with a `send_at` timestamp for scheduled sending.
 
-### 3. Mixpost — schedule the same creative (once accounts are connected)
+### 3. Mixpost — publish to social platforms (after accounts + token configured)
 
-Mixpost exposes an API once enabled (Settings → API). Add `MIXPOST_API_TOKEN`
-when available, then an **HTTP Request** (POST) to `http://localhost:8082/api/v1/posts`
-with `Authorization: Bearer {MIXPOST_API_TOKEN}` and the post payload
-(accounts, message, image URL, scheduled_at). Until the Mixpost social accounts
-are connected (Simon's OAuth task) keep this branch disabled — the flow still
-works for Matomo + Listmonk meanwhile.
+Mixpost's public API (docs.mixpost.app/api) is `POST <core_path>/api/{workspaceUuid}/posts`
+with `Authorization: Bearer {MIXPOST_API_TOKEN}`. You need the workspace UUID from
+`GET http://localhost:8082/mixpost/api/workspaces` (first `data[].uuid`). The Studio's
+`src/lib/socialPipeline.js` resolves all of this automatically — it discovers the
+workspace, lists connected accounts and publishes with a versions[] payload, using
+`schedule_now: true` for immediate posting. Only enable this branch once Mixpost social
+accounts are connected (see checklist below); until then the flow still works for
+Matomo + Listmonk.
 
 ## Mixpost — Simon-side setup checklist (OAuth accounts + API)
 
@@ -99,11 +101,12 @@ works for Matomo + Listmonk meanwhile.
    (options: connect via Mixpost's bundled OAuth config, or bring your own app keys for
    each provider). Mixpost supports X / FB / IG / LinkedIn / TikTok / YouTube / Bluesky /
    Pinterest / Mastodon / Threads — connect the ones Simon wants scheduled from the Studio.
-3. **Enable the API**: *Settings → API* → toggle **Enable public API**. Mixpost shows an
-   API token — copy it into `MIXPOST_API_TOKEN` in `.env.local` (plus `MIXPOST_URL` already set).
+3. **Create an Access Token**: user menu (top-right) → *Access Tokens* → **Create** → name it
+   (e.g. "aigen-studio") → copy the token (shown once) into `MIXPOST_API_TOKEN` in `.env.local`.
+   The API is enabled by default once a token exists — no separate "enable API" toggle.
 4. Restart the Studio (`node server.js`) and verify `GET /api/social-pipeline` shows
    **mixpost: connected**. The `POST /api/social-pipeline` test will then attempt a
-   real Mixpost schedule too.
+   real Mixpost publish too.
 
 ## Environment variables (Studio `.env.local`)
 
@@ -117,7 +120,7 @@ LISTMONK_URL=http://localhost:9000
 LISTMONK_API_TOKEN=
 LISTMONK_LIST_ID=1
 
-# Mixpost (enable once social accounts connected)
+# Mixpost (token from user menu → Access Tokens → Create; workspace UUID auto-discovered)
 MIXPOST_URL=http://localhost:8082
 MIXPOST_API_TOKEN=
 

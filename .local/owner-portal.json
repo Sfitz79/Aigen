@@ -27,14 +27,14 @@
     "morning": {
       "kind": "morning",
       "date": "2026-09-21",
-      "at": "2026-09-21T12:27:45.577Z",
-      "body": "Morning briefing - Monday, 21 September 2026\n\nFocus: No focus task set in genie-state yet.\n- Currently active: None in flight right now.\n\nToday’s plan (queued by priority):\n- No queued tasks - plan the next campaign or review pipeline.\n\nLeads: 58 total filed, 0 new today, 67 outreach message(s) ready to send.\nPartnerships: 0 targets tracked (0 OEM/partnership, 0 funding, 0 client finance, 0 affiliate, 0 support).\n- App improvement last review: 18:35\n- Last campaign: 20:31\n\nPriorities for today: sell PCs + brand (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3). Verify facts, use GBP, protect the 5-star reputation."
+      "at": "2026-09-21T16:52:59.164Z",
+      "body": "Morning briefing - Monday, 21 September 2026\n\nFocus: No focus task set in genie-state yet.\n- Currently active: None in flight right now.\n\nToday’s plan (queued by priority):\n- No queued tasks - plan the next campaign or review pipeline.\n\nLeads: 58 total filed, 0 new today, 56 outreach message(s) ready to send.\nPartnerships: 0 targets tracked (0 OEM/partnership, 0 funding, 0 client finance, 0 affiliate, 0 support).\n- App improvement last review: 18:35\n- Last campaign: 17:52\n\nPriorities for today: sell PCs + brand (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3). Verify facts, use GBP, protect the 5-star reputation."
     },
     "evening": {
       "kind": "evening",
-      "date": "2026-09-20",
-      "at": "2026-09-20T17:14:30.578Z",
-      "body": "Evening briefing - Sunday, 20 September 2026\n\nFocus today: No focus task set in genie-state yet.\n- Workforce jobs completed today: 14\n\n\n- New leads filed today: 2\n\n- Campaign publishes to date: 8\n\n\n\nAny failed jobs or unanswered leads are queued as tomorrow’s priority."
+      "date": "2026-09-21",
+      "at": "2026-09-21T16:53:01.442Z",
+      "body": "Evening briefing - Monday, 21 September 2026\n\nFocus today: No focus task set in genie-state yet.\n- Workforce jobs completed today: 1\n\n\n\n\n- Campaign publishes to date: 8\n\n\n\nAny failed jobs or unanswered leads are queued as tomorrow’s priority."
     }
   },
   "appHealth": {
@@ -151,5 +151,5 @@
     "file": "/portal/builder-systems-2026-09-08.csv",
     "rows": 0
   },
-  "updatedAt": "2026-09-21T12:27:45.577Z"
+  "updatedAt": "2026-09-21T16:53:01.442Z"
 }

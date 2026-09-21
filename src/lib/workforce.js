@@ -16,6 +16,7 @@ import { runEmailScan } from './emailScan';
 import { runIgSweep } from './igSweep';
 import { logLedger, readGoals } from './workers';
 import { orgChart, readOrg } from './orgHierarchy.js';
+import { resourceGovernorTick } from './resourceGovernor';
 
 const execFileAsync = promisify(execFile);
 
@@ -674,6 +675,14 @@ export async function runWorkforceTick({ force = false } = {}) {
     const streak = Number(st.modeStreak || 0);
     const decision = decideMode(probe, prevMode, streak);
     const mode = decision.mode;
+    // Best-effort gaming resource governor: when the workforce clock decides
+    // `gaming` (fullscreen game / launcher foreground, or a hot game process)
+    // the governor throttles OUR side of the machine only — worker, Ollama and
+    // ComfyUI drop to BelowNormal priority with a leaner CPU affinity, plus an
+    // optional GPU clock clamp (nvidia-smi). It is a no-op unless
+    // PCTG_GOVERNOR=1, and it never touches the game itself.
+    const governor = await resourceGovernorTick(mode).catch(() => null);
+    if (governor && (governor.active !== undefined)) logLedger({ kind: 'governor', action: mode === 'gaming' ? 'engage' : 'release', mode });
     const jobs = st.jobs || {};
     const ran = [];
 
