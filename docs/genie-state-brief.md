@@ -76,10 +76,10 @@
 - selfHostedStack: DEPLOYED 2026-09-09, 13/13 containers up. Matomo :8080 (installed, admin verified), Listmonk :9000 (superadmin created), Activepieces :8081 (admin verified), Mixpost :8082 (admin created, migrations run), LinkStack :8090 (setup complete, site live), Aigen prod :3000 (NOT recreated - compose explicit service list). 5 containers healthy. Credentials in stack-secrets.env.
 
 ## Recent Completed (latest first)
+- **** (2026-09-21T20:20:00.000Z): Docker engine restored + all 12 stack containers verified Up; Mixpost integration rewired to the real API contract (path, payload, token sou...
 - **** (2026-09-21T15:47:42.946Z): 56/56 staged outreach messages now defensible; 42 regenerated (26 had bad prices, rest safe) — price-hallucination class eliminated at sourc...
 - **** (2026-09-21T21:55:42.098Z): 
 - **** (2026-09-21T15:47:42.946Z): 
-- **** (2026-09-21T15:23:26.852Z): 
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*

@@ -95,9 +95,19 @@
                             "notes":  "Only if full API access needed and script-app route stays blocked. Read https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy first. Approval takes days and can fail silently. NOT revenue-critical â€” RSS leads keep flowing meanwhile."
                         }
                     ],
-    "completedTasks":  [
+"completedTasks":  [
                            {
-                               "id":  "outreach-reprice-20260921",
+                                "id":  "docker-mixpost-audit-20260921",
+                                "project":  "aigen",
+                                "priority":  "high",
+                                "status":  "done",
+                                "label":  "DOCKER + MIXPOST WIRING AUDIT (2026-09-21, Simon \"check all docker functions wired correctly\"): Docker engine was DOWN (npipe missing; com.docker.service stopped) - fixed via `docker desktop restart`, all stack containers restored (matomo, listmonk, activepieces + 2 workers, ap_postgres/ap_redis, mixpost + db/redis, linkstack Up). CONFIRMED 12/12 stack containers (aigen_app Studio container intentionally not deployed - host :3000 dev server is live; compose aigen service fixed + committed for future use). MIXPOST API CONTRACT FIXED: code/docs previously called a non-existent /api/v1 (payload {body,username,scheduled_at}); official Mixpost API (docs.mixpost.app) = <core_path>/api/{workspaceUuid}/... with versions[] payload + integer account IDs + schedule_now. Live verified: panel on core path /mixpost, GET /mixpost/api/workspaces routes are real (unauthenticated -> app-quirk 500: 'Session store not set on request' Inertia render; /api/... is 404), 0 access tokens exist (2 users: Simon + leftover default Admin@admin.example). Code auto-discovers workspace UUID + accounts (mixpostSession), tries /mixpost/api then /api. docker-compose: aigen container now reaches stack by service name (MIXPOST_URL=http://mixpost:80 etc. - 127.0.0.1 inside a container = itself) + depends_on mixpost. Docs/checklist corrected (user menu > Access Tokens > Create - no Settings>API toggle). Committed (Fix Mixpost API integration ... 89f8155). npm run check PASSED (48/48 JSON, 264/264 scripts, outreach gate quiet). REMAINING OWNER STEP: create Access Token in :8082 user menu, paste into MIXPOST_API_TOKEN in .env.local, restart Studio.",
+                                "outcome":  "Docker engine restored + all 12 stack containers verified Up; Mixpost integration rewired to the real API contract (path, payload, token source); full checklist + docs corrected; offline integrity gate passes; only Simon's Access Token + account OAuth remain.",
+                                "at":  "2026-09-21T20:20:00.000Z",
+                                "completedAt":  "2026-09-21T20:20:00.000Z"
+                            },
+                           {
+                                "id":  "outreach-reprice-20260921",
                                "project":  "aigen",
                                "priority":  "high",
                                "status":  "done",
