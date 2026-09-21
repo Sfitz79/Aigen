@@ -135,18 +135,24 @@ async function callGemini(endpoint, key, model, { system, prompt, json, temperat
   return text || '';
 }
 
-async function callOllama({ system, prompt, model, json, temperature, maxTokens }) {
+async function callOllama({ system, prompt, model, json, temperature, maxTokens, signal }) {
   const modelName = model || CONFIG.ollamaModel;
   const messages = [];
   if (system) messages.push({ role: 'system', content: system });
   if (prompt) messages.push({ role: 'user', content: prompt });
 
-  // 1. Prefer /api/chat with full context window and chat templating
+  const timeout = AbortSignal.timeout(900000);
+  const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
+
+  // 1. Prefer /api/chat with full context window and chat templating.
+  // When an external `signal` is wired (client-disconnect cancellation) we
+  // stream so that aborting actually stops the generation server-side —
+  // a non-stream request keeps burning GPU even after the client hangs up.
   try {
     const chatPayload = {
       model: modelName,
       messages,
-      stream: false,
+      stream: !!signal,
       options: {
         temperature,
         num_predict: maxTokens,
@@ -158,21 +164,53 @@ async function callOllama({ system, prompt, model, json, temperature, maxTokens 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(chatPayload),
-      signal: AbortSignal.timeout(900000),
+      signal: sig,
     });
     if (res.ok) {
-      const data = await res.json();
-      return data?.message?.content ?? data?.response ?? '';
+      if (!signal || !res.body) {
+        const data = await res.json();
+        return data?.message?.content ?? data?.response ?? '';
+      }
+      // Streamed aggregation (Ollama sends per-token deltas in message.content).
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let content = '';
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx;
+          while ((idx = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, idx).trim();
+            buffer = buffer.slice(idx + 1);
+            if (!line) continue;
+            try {
+              const j = JSON.parse(line);
+              const resp = j?.message?.content;
+              if (typeof resp === 'string' && resp) content += resp;
+              if (j?.done) return content;
+            } catch {}
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      return content;
     }
   } catch (err) {
-    // If chat endpoint had a network/timeout error, proceed to fallback
+    // If the client disappeared, stop immediately — never fall back into
+    // another 15-minute generation with nobody listening.
+    if (signal && /abort/i.test(String(err?.name || ''))) throw err;
+    // Otherwise (network/timeout error) proceed to fallback.
   }
 
   // 2. Fallback to /api/generate
   const payload = {
     model: modelName,
     prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
-    stream: false,
+    stream: !!signal,
     options: {
       temperature,
       num_predict: maxTokens,
@@ -184,11 +222,39 @@ async function callOllama({ system, prompt, model, json, temperature, maxTokens 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(900000),
+    signal: sig,
   });
   if (!res.ok) throw new Error(`Ollama returned HTTP ${res.status}.`);
-  const data = await res.json();
-  return data.response ?? '';
+  if (!signal) {
+    const data = await res.json();
+    return data.response ?? '';
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let content = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, idx).trim();
+        buffer = buffer.slice(idx + 1);
+        if (!line) continue;
+        try {
+          const j = JSON.parse(line);
+          const resp = j?.response;
+          if (typeof resp === 'string' && resp) content += resp;
+          if (j?.done) return content;
+        } catch {}
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return content;
 }
 
 async function* streamCallOpenAICompatible(endpoint, key, model, { system, prompt, temperature, maxTokens }, signal) {
@@ -442,7 +508,7 @@ export function llmProviderInfo() {
   return { provider: 'ollama', configured: true, model: CONFIG.ollamaModel, label: 'Local Ollama' };
 }
 
-export async function generateText({ system, prompt, model, json = false, temperature = 0.8, maxTokens = 16000 }) {
+export async function generateText({ system, prompt, model, json = false, temperature = 0.8, maxTokens = 16000, signal }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
   const firstError = { error: null, provider };
 
@@ -475,7 +541,7 @@ export async function generateText({ system, prompt, model, json = false, temper
 
   // Ollama (explicit provider or automatic fallback)
   try {
-    return await callOllama({ system, prompt, model, json, temperature, maxTokens });
+    return await callOllama({ system, prompt, model, json, temperature, maxTokens, signal });
   } catch (err) {
     if (provider === 'ollama') throw err;
     throw new Error(`${firstError.provider} failed (${firstError.error}); Ollama fallback also failed: ${err.message}`);

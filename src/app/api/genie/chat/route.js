@@ -330,7 +330,7 @@ export async function POST(request) {
     let final = '';
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if tools should run output ONLY the JSON tool call(s), one per line — no other text. You may run several tools in a single reply: {"tool":"create_agent","args":{...}} then the next call on a new line):`;
-      const out = String(await generateText({ system: sys, prompt, temperature: 0.6 })).trim();
+      const out = String(await generateText({ system: sys, prompt, temperature: 0.6, signal: request.signal })).trim();
 
       const calls = extractJsonBatch(out).filter(
         (c) => c && typeof c.tool === 'string' && GENIE_TOOLS.some((t) => t.name === c.tool)
@@ -402,7 +402,7 @@ export async function POST(request) {
           let result = final;
           if (finishPrompt) {
             result = '';
-            for await (const chunk of streamText({ system: sys, prompt: finishPrompt, temperature: 0.6 })) {
+            for await (const chunk of streamText({ system: sys, prompt: finishPrompt, temperature: 0.6, signal: request.signal })) {
               result += chunk;
               push({ t: chunk });
             }
