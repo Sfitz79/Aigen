@@ -12,6 +12,8 @@ export async function GET(request) {
     const info = await tiktokCreatorInfo();
     return NextResponse.json({ ok: true, ...info });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
+    const msg = String(err?.message || err);
+    const isConfig = /not configured|access token/i.test(msg);
+    return NextResponse.json({ ok: false, error: msg }, { status: isConfig ? 400 : 500 });
   }
 }

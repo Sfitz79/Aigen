@@ -1,10 +1,10 @@
 ﻿{
     "version":  "1.7.1",
-    "lastUpdated":  "2026-09-21T15:40:46.358Z",
+    "lastUpdated":  "2026-09-21T21:45:00.000Z",
     "session":  {
                     "id":  "session-007",
                     "startedAt":  "2026-09-08T16:50:00Z",
-                    "lastActivity":  "2026-09-21T15:47:53.375Z",
+                    "lastActivity":  "2026-09-21T21:45:00.000Z",
                     "status":  "active"
                 },
     "priorities":  [
@@ -548,20 +548,26 @@
                                "completedAt":  "2026-09-04T15:30:00Z",
                                "outcome":  "Found Activepieces, Mixpost, LinkStack as high-value additions. API-mega-list and scraping-apis-for-devs as reference catalogues."
                            },
-                           {
-                               "id":  "20260921173016",
-                               "completed":  "2026-09-21T16:30:16.312Z",
-                               "project":  "aigen (revenue ops)",
-                               "task":  "SHOP + LICENCE PIPELINE LIVE for BOTH products (PCTG Optimizer Pro + CrimsonCore OS): turned each \u0027live app\u0027 root into a landing page; wrote shared PayPal checkout (create order / capture) + licence key generation (PCTG- / CRSN- keys) in both repos\u0027 /api; inserted buy wiring (data-buy POST -\u003e /api/shop-order -\u003e PayPal approve -\u003e capture -\u003e key + installer/portable download link) into PCTG landing/index.html + crimson Astro index.astro; added demo-mode keyserver (server-keys.json w/ keys route) + demo download URL; routed /api/* to *.js in both vercel.json so functions stay alive next to the static landing. Demo-mode capture flow verified end-to-end in both repos (order 200 + capture 200 with key + download links). Live PayPal creds remain owner-only env vars (PAYPAL_CLIENT_ID/SECRET, SHOP_DEMO). Vercel cloud builds unaffected by local esbuild PATH quirk."
-                           }
-                       ],
+{
+                                "id":  "20260921173016",
+                                "completed":  "2026-09-21T16:30:16.312Z",
+                                "project":  "aigen (revenue ops)",
+                                "task":  "SHOP + LICENCE PIPELINE LIVE for BOTH products (PCTG Optimizer Pro + CrimsonCore OS): turned each \u0027live app\u0027 root into a landing page; wrote shared PayPal checkout (create order / capture) + licence key generation (PCTG- / CRSN- keys) in both repos\u0027 /api; inserted buy wiring (data-buy POST -\u003e /api/shop-order -\u003e PayPal approve -\u003e capture -\u003e key + installer/portable download link) into PCTG landing/index.html + crimson Astro index.astro; added demo-mode keyserver (server-keys.json w/ keys route) + demo download URL; routed /api/* to *.js in both vercel.json so functions stay alive next to the static landing. Demo-mode capture flow verified end-to-end in both repos (order 200 + capture 200 with key + download links). Live PayPal creds remain owner-only env vars (PAYPAL_CLIENT_ID/SECRET, SHOP_DEMO). Vercel cloud builds unaffected by local esbuild PATH quirk."
+                            },
+                            {
+                                "id":  "20260921214500",
+                                "completed":  "2026-09-21T21:45:00.000Z",
+                                "project":  "aigen (100% E2E audit)",
+                                "task":  "FULL-STACK E2E AUDIT (session-007): every API route, lib module, the Genie, workforce engine, content assets and local infra swept LIVE on :3000. FIXED 3 REAL BUGS: (1) src/lib/resourceGovernor.js:22 corruption \u0027promisify(execFileými)\u0027 \u003e \u0027promisify(execFile)\u0027 \u2014 root cause of /api/workforce + /api/org 500s (the whole workforce lib import-graph crashed at module init; scripts/check.mjs passed because \u0027ými\u0027 is a legal JS identifier so syntax-check can\u0027t catch it). (2) /api/google/callback 500 \u2014 this Next.js build (Turbopack) 500s on RELATIVE-path NextResponse.redirect() in route handlers (proved with disposable probe route: relative\u003d500 vs absolute\u003d307); rewrote with host-aware absolute base mirroring the social-auth callback. (3) /api/tiktok/creator-info returned 500 for missing-token config \u2014 now 400 (config-state, not server fault). PRUNED 11 dead content feeds (AnandTech shut down 2024, TechPowerUp Reviews/CPU-Specs 404, Guru3D 404, Trusted Reviews Computing 404, Tom\u0027s Hardware timeout \u2014 kept Tom\u0027s Hardware News): content mon feeds 31\u003e20, failures dropped 15\u003e5 (only permanent 403 bot-blocks remain: VideoCardz, NotebookCheck, Digital Trends). BUILT scripts/audit-e2e.mjs (132-route + 3-page + genie-chat sweep harness, param-aware ?cache=1 probing for heavy external routes, exits 1 on missing/broken; reuse anytime as the live health gate). VERIFIED MATRIX: 132 API routes 0 broken / 0 timeout (2 expected dynamic-id 404s: advert/status w/o job id, agents/:name w/o real name), 3 pages OK, genie welcome briefing 200 + full chat E2E through Ollama (\u0027Connected and operational.\u0027), RD scout 200 (60 findings / 27 implemented), scripts/check.mjs PASS (264 scripts + 48 JSON, outreach gate quiet), infra Ollama :11434 + ComfyUI :8188 + ngrok :4040 all 200, assets brand-knowledge/projects/leads.csv/web-intelligence/model-intel/brand-kit/capabilities all present. NOTE: prod `next build` NOT run (would collide with the live dev server\u0027s shared .next); safe when dev is stopped."
+                            }
+                        ],
     "failedTasks":  [
 
                     ],
     "context":  {
-                    "currentProject":  "aigen (mail integration)",
-                    "lastFileAccessed":  "src/lib/mail.js + src/lib/emailScan.js + src/lib/pcIntent.js + src/lib/outreach.js + src/lib/workforce.js + src/lib/config.js + src/app/api/config/route.js + src/app/api/mail/*/*.js + src/components/studio/panels/MailPanel.js + src/components/studio/PanelRegistry.js + src/components/studio/constants.js",
-                    "lastCommandRun":  "npm install imapflow nodemailer; npm run build clean; node --check all new/edited lib files; endpoint tests: /api/mail/status 200, /api/config mail fields 200, /api/workforce email-scan job done",
+                    "currentProject":  "aigen (100% E2E audit)",
+                    "lastFileAccessed":  "src/lib/resourceGovernor.js + src/app/api/google/callback/route.js + src/app/api/tiktok/creator-info/route.js + public/content/feeds.json + scripts/audit-e2e.mjs",
+                    "lastCommandRun":  "node scripts/audit-e2e.mjs (0 broken / 0 timeout); node scripts/check.mjs PASS; genie chat E2E probe 200; infra probes ollama/comfy/ngrok 200",
                     "environmentState":  {
                                              "dockerInstalled":  true,
                                              "dockerDesktopRunning":  true,
@@ -574,7 +580,7 @@
                                              "astroProjectCreated":  true,
                                              "nextjsVersion":  "16.3.4",
                                              "pcBuilderAdmin":  "Filament v4.13.0 + Spatie Permission v8.3 + Octane v2.19 + Sitemap v8.2 installed 2026-09-07; /admin panel live; permissions tables migrated",
-                                             "devServer":  "Studio on localhost:3000 UP (next dev Turbopack; TikTok scope-comma fix hot-reloaded LIVE 2026-09-13; imageCkpt RealVisXL_V5.0_fp16.safetensors); workforce LIVE + verified (mode-aware 6-job engine w/ outreach-send + partnership-prep); /api/outreach + /api/partnerships 200; pc-builder php -S verified (catalog 200) + vite build OK. ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.",
+                                             "devServer":  "Studio on localhost:3000 UP (next dev Turbopack; imageCkpt RealVisXL_V5.0_fp16.safetensors); 100% E2E AUDIT 2026-09-21: 132 API routes 0 broken / 0 timeout, genie E2E verified through Ollama, resourceGovernor + google-callback + tiktok-creator-info bugs FIXED, content feeds pruned 31->20 (dead publishers). ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.",
                                              "workforceEngine":  "src/lib/workforce.js + /api/workforce + Workforce tab + server.js timer. Jobs: leads-sweep (all modes), market-pulse (all), self-plan (all), auto-campaign (idle only), outreach-send (all modes, 10-20s), partnership-prep (all modes). State: .local/workforce.json. Gaming detection via foreground window + game process list.",
                                              "selfHostedStack":  "DEPLOYED 2026-09-09, 13/13 containers up. Matomo :8080 (installed, admin verified), Listmonk :9000 (superadmin created), Activepieces :8081 (admin verified), Mixpost :8082 (admin created, migrations run), LinkStack :8090 (setup complete, site live), Aigen prod :3000 (NOT recreated - compose explicit service list). 5 containers healthy. Credentials in stack-secrets.env."
                                          }

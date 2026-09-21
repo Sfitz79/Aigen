@@ -8,8 +8,8 @@
 ## Session Status
 - **Status:** active
 - **Session id:** session-007
-- **Last activity (state file):** 2026-09-21T15:47:53.375Z
-- **State last written:** 2026-09-21T15:40:46.358Z
+- **Last activity (state file):** 2026-09-21T21:45:00.000Z
+- **State last written:** 2026-09-21T21:45:00.000Z
 
 ## Current Focus
 - (none set)
@@ -71,7 +71,7 @@
 - astroProjectCreated: True
 - nextjsVersion: 16.3.4
 - pcBuilderAdmin: Filament v4.13.0 + Spatie Permission v8.3 + Octane v2.19 + Sitemap v8.2 installed 2026-09-07; /admin panel live; permissions tables migrated
-- devServer: Studio on localhost:3000 UP (next dev Turbopack; TikTok scope-comma fix hot-reloaded LIVE 2026-09-13; imageCkpt RealVisXL_V5.0_fp16.safetensors); workforce LIVE + verified (mode-aware 6-job engine w/ outreach-send + partnership-prep); /api/outreach + /api/partnerships 200; pc-builder php -S verified (catalog 200) + vite build OK. ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.
+- devServer: Studio on localhost:3000 UP (next dev Turbopack; imageCkpt RealVisXL_V5.0_fp16.safetensors); 100% E2E AUDIT 2026-09-21: 132 API routes 0 broken / 0 timeout, genie E2E verified through Ollama, resourceGovernor + google-callback + tiktok-creator-info bugs FIXED, content feeds pruned 31->20 (dead publishers). ComfyUI 8188 + Ollama 11434 + ngrok 4040 UP.
 - workforceEngine: src/lib/workforce.js + /api/workforce + Workforce tab + server.js timer. Jobs: leads-sweep (all modes), market-pulse (all), self-plan (all), auto-campaign (idle only), outreach-send (all modes, 10-20s), partnership-prep (all modes). State: .local/workforce.json. Gaming detection via foreground window + game process list.
 - selfHostedStack: DEPLOYED 2026-09-09, 13/13 containers up. Matomo :8080 (installed, admin verified), Listmonk :9000 (superadmin created), Activepieces :8081 (admin verified), Mixpost :8082 (admin created, migrations run), LinkStack :8090 (setup complete, site live), Aigen prod :3000 (NOT recreated - compose explicit service list). 5 containers healthy. Credentials in stack-secrets.env.
 

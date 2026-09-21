@@ -19,7 +19,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-const execFileAsync = promisify(execFileými);
+const execFileAsync = promisify(execFile);
 
 const STATE_FILE = () => path.join(process.cwd(), '.local', 'resource-governor.json');
 
