@@ -101,6 +101,16 @@
       "goals": [],
       "createdAt": "2026-09-14T13:44:57.151Z",
       "active": true
+    },
+    {
+      "id": "dept-e2a4dfb5",
+      "name": "Rapid QA Completion",
+      "mandate": "Accelerate the QA sign-off process for the AI Builder and CrimsonCore OS core functionality by completing tasks within 3 days",
+      "note": "This department is responsible for accelerating the QA sign-off process for the AI Builder and CrimsonCore OS core functionality by completing tasks within 3 days.",
+      "headId": "mem-2d7f46b9",
+      "goals": [],
+      "createdAt": "2026-09-20T17:25:27.878Z",
+      "active": true
     }
   ],
   "members": [
@@ -403,6 +413,26 @@
       },
       "createdAt": "2026-09-14T13:44:57.168Z",
       "updatedAt": "2026-09-14T13:44:57.168Z"
+    },
+    {
+      "id": "mem-2d7f46b9",
+      "name": "Rapid QA Completion Director",
+      "level": "senior",
+      "deptId": "dept-e2a4dfb5",
+      "role": "Rapid QA Completion department head",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-20T17:25:27.881Z",
+      "updatedAt": "2026-09-20T17:25:27.881Z"
     }
   ],
   "tasks": [
@@ -424,5 +454,5 @@
     }
   ],
   "reviews": [],
-  "updatedAt": "2026-09-14T14:40:51.159Z"
+  "updatedAt": "2026-09-20T17:25:27.882Z"
 }

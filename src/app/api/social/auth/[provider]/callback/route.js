@@ -86,6 +86,13 @@ export async function GET(request, { params }) {
 
     return NextResponse.redirect(`${home}?social=connected&provider=${encodeURIComponent(provider)}`);
   } catch (err) {
+    try {
+      fs.appendFileSync(
+        path.join(process.cwd(), '.local', 'oauth-debug.log'),
+        `${new Date().toISOString()} provider=${provider} exchange_error=${err?.message || String(err)}\n`,
+        'utf8',
+      );
+    } catch {}
     return NextResponse.redirect(`${home}?social=error&provider=${encodeURIComponent(provider)}&detail=${encodeURIComponent(err.message)}`);
   }
 }

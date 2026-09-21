@@ -89,11 +89,49 @@ async function callGemini(endpoint, key, model, { system, prompt, json, temperat
 }
 
 async function callOllama({ system, prompt, model, json, temperature, maxTokens }) {
+  const modelName = model || CONFIG.ollamaModel;
+  const messages = [];
+  if (system) messages.push({ role: 'system', content: system });
+  if (prompt) messages.push({ role: 'user', content: prompt });
+
+  // 1. Prefer /api/chat with full context window and chat templating
+  try {
+    const chatPayload = {
+      model: modelName,
+      messages,
+      stream: false,
+      options: {
+        temperature,
+        num_predict: maxTokens,
+        num_ctx: 32768,
+      },
+      ...(json ? { format: 'json' } : {}),
+    };
+    const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(chatPayload),
+      signal: AbortSignal.timeout(900000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data?.message?.content ?? data?.response ?? '';
+    }
+  } catch (err) {
+    // If chat endpoint had a network/timeout error, proceed to fallback
+  }
+
+  // 2. Fallback to /api/generate
   const payload = {
-    model: model || CONFIG.ollamaModel,
-    prompt: `${system}\n\nRequest:\n${prompt}`,
+    model: modelName,
+    prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
     stream: false,
-    options: { temperature, num_predict: maxTokens, ...(json ? { format: 'json' } : {}) },
+    options: {
+      temperature,
+      num_predict: maxTokens,
+      num_ctx: 32768,
+      ...(json ? { format: 'json' } : {}),
+    },
   };
   const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
     method: 'POST',
@@ -192,11 +230,71 @@ async function* streamCallGemini(endpoint, key, model, { system, prompt, tempera
 }
 
 async function* streamCallOllama({ system, prompt, model, temperature, maxTokens }, signal) {
+  const modelName = model || CONFIG.ollamaModel;
+  const messages = [];
+  if (system) messages.push({ role: 'system', content: system });
+  if (prompt) messages.push({ role: 'user', content: prompt });
+
+  let usedChat = false;
+  try {
+    const chatPayload = {
+      model: modelName,
+      messages,
+      stream: true,
+      options: {
+        temperature,
+        num_predict: maxTokens,
+        num_ctx: 32768,
+      },
+    };
+    const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(chatPayload),
+      signal: signal || AbortSignal.timeout(900000),
+    });
+    if (res.ok && res.body) {
+      usedChat = true;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx;
+          while ((idx = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, idx).trim();
+            buffer = buffer.slice(idx + 1);
+            if (!line) continue;
+            try {
+              const j = JSON.parse(line);
+              const resp = j?.message?.content ?? j?.response;
+              if (typeof resp === 'string' && resp) yield resp;
+              if (j?.done) return;
+            } catch {}
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      return;
+    }
+  } catch (err) {
+    if (usedChat) throw err;
+  }
+
+  // Fallback to /api/generate
   const payload = {
-    model: model || CONFIG.ollamaModel,
-    prompt: `${system}\n\nRequest:\n${prompt}`,
+    model: modelName,
+    prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
     stream: true,
-    options: { temperature, num_predict: maxTokens },
+    options: {
+      temperature,
+      num_predict: maxTokens,
+      num_ctx: 32768,
+    },
   };
   const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
     method: 'POST',

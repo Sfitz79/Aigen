@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity, Boxes, Brain, Briefcase, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Copy, Crown, Download,
-  Gauge, HeartPulse, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquareReply,
-  Moon, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, Sunrise, Target, TrendingUp,
-  Users, VideoOff, Wrench, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink,
+  Activity, Archive, Bot, Boxes, Brain, Briefcase, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Copy, Crown, Download,
+  FlaskConical, Gauge, HeartPulse, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquare, MessageSquareReply, Mic,
+  Moon, Play, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, StopCircle, Sunrise, Target, Trash2, TrendingUp,
+  UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink,
 } from 'lucide-react';
 import { PanelLabel } from '../StudioUi';
+import { useStudio } from '../StudioContext';
+import Markdown from './Markdown';
 
 const HEALTH_STYLES = {
   'all-up': { label: 'All apps up', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
@@ -43,8 +45,8 @@ function Stat({ icon: Icon, label, value, sub, tone = 'text-white' }) {
   );
 }
 
-function Card({ children, className = '' }) {
-  return <section className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 ${className}`}>{children}</section>;
+function Card({ children, className = '', id }) {
+  return <section id={id} className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 ${className}`}>{children}</section>;
 }
 
 function SectionHeader({ icon: Icon, title, info, right }) {
@@ -161,13 +163,404 @@ function CounterRow({ counters }) {
   );
 }
 
+function CeoDirectPromptBox({ onRefresh }) {
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [listening, setListening] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+  const [speakingId, setSpeakingId] = useState(null);
+  const scrollRef = useRef(null);
+  const abortCtrlRef = useRef(null);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('aigen-owner-ceo-thread') || '[]');
+      if (Array.isArray(saved) && saved.length > 0) {
+        setMessages(saved);
+      }
+    } catch {}
+  }, []);
+
+  const saveHistory = (msgs) => {
+    try {
+      localStorage.setItem('aigen-owner-ceo-thread', JSON.stringify(msgs.slice(-15)));
+    } catch {}
+  };
+
+  const executivePresets = [
+    { label: '📋 CEO Brief & Priorities', prompt: "Give me today's CEO brief — top priorities, performance health, and our next 3 moves." },
+    { label: '🎯 Hot Leads & Pipeline', prompt: 'Review our hot leads and tell me who needs immediate follow-up today to close a sale.' },
+    { label: '🔍 Audit Marketing Genie & QC', prompt: 'Audit the Marketing Genie agent workload and review our active marketing campaigns for brand quality control.' },
+    { label: '🌐 Web Research & R&D Scout', prompt: 'Search the web for current UK GPU pricing, competitor moves, and scout high-demand product/feature gaps.' },
+    { label: '🧠 Self-Improvement & Intel', prompt: 'Run a self-improvement cycle: refresh model intelligence, update web research findings, and check app health.' },
+    { label: '💰 Finance & Margin Strategy', prompt: 'Model our current build margins, cashflow outlook, and zero-cost funding/partnership opportunities.' },
+  ];
+
+  const stopGeneration = () => {
+    if (abortCtrlRef.current) {
+      abortCtrlRef.current.abort();
+      abortCtrlRef.current = null;
+    }
+  };
+
+  const speakClean = (text) => {
+    return String(text || '')
+      .replace(/[#*`>[\]|_\\/=]/g, ' ')
+      .replace(/&/g, ' and ')
+      .replace(/@/g, ' at ')
+      .replace(/£/g, ' pounds ')
+      .replace(/[\u{1F600}-\u{1F9FF}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  const speak = async (msgId, text) => {
+    if (speakingId === msgId) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setSpeakingId(null);
+      return;
+    }
+    const clean = speakClean(text);
+    if (!clean) return;
+    try {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setSpeakingId(msgId);
+      const res = await fetch('/api/genie/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean.slice(0, 1500), provider: 'kokoro', voice: 'bm_daniel' }),
+      });
+      if (!res.ok) throw new Error('TTS failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        setSpeakingId(null);
+        URL.revokeObjectURL(url);
+      };
+      audio.onerror = () => {
+        setSpeakingId(null);
+        URL.revokeObjectURL(url);
+      };
+      audio.play();
+    } catch {
+      setSpeakingId(null);
+    }
+  };
+
+  const copyResponse = (id, text) => {
+    try {
+      navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {}
+  };
+
+  const sendMessage = async (textToSend) => {
+    const text = String(textToSend || input).trim();
+    if (!text || busy) return;
+    setInput('');
+    const userMsg = { role: 'user', content: text, at: new Date().toISOString() };
+    const nextMsgs = [...messages, userMsg];
+    setMessages(nextMsgs);
+    setBusy(true);
+
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+
+    const assistantIdx = nextMsgs.length;
+    setMessages((prev) => [...prev, { role: 'assistant', content: '', partial: true, at: new Date().toISOString() }]);
+
+    try {
+      const res = await fetch('/api/genie/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: nextMsgs.map((m) => ({ role: m.role, content: m.content })),
+          target: 'ceo',
+          role: 'ceo',
+        }),
+        signal: ctrl.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+        throw new Error(err?.error || `HTTP ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let acc = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buffer.indexOf('\n')) >= 0) {
+          const line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (!line) continue;
+          let obj;
+          try { obj = JSON.parse(line); } catch { continue; }
+          if (typeof obj.t === 'string') {
+            acc += obj.t;
+            setMessages((prev) => prev.map((m, i) => (i === assistantIdx ? { ...m, content: acc } : m)));
+          } else if (obj.done) {
+            const finalMsg = {
+              role: 'assistant',
+              content: obj.result || acc,
+              partial: false,
+              usedTools: obj.usedTools || [],
+              at: new Date().toISOString(),
+            };
+            setMessages((prev) => {
+              const updated = prev.map((m, i) => (i === assistantIdx ? finalMsg : m));
+              saveHistory(updated);
+              return updated;
+            });
+            if (onRefresh) onRefresh();
+            return;
+          }
+        }
+      }
+
+      const finalMsg = { role: 'assistant', content: acc, partial: false, at: new Date().toISOString() };
+      setMessages((prev) => {
+        const updated = prev.map((m, i) => (i === assistantIdx ? finalMsg : m));
+        saveHistory(updated);
+        return updated;
+      });
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setMessages((prev) => prev.map((m, i) => (i === assistantIdx ? { ...m, content: m.content || 'Direct prompt cancelled by user.', partial: false } : m)));
+      } else {
+        setMessages((prev) => prev.map((m, i) => (i === assistantIdx ? { ...m, content: `Error communicating with AI CEO: ${err.message}`, error: true, partial: false } : m)));
+      }
+    } finally {
+      setBusy(false);
+      abortCtrlRef.current = null;
+    }
+  };
+
+  const startListening = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    const rec = new SR();
+    rec.lang = 'en-GB';
+    rec.onresult = (e) => {
+      const t = e.results?.[0]?.[0]?.transcript || '';
+      if (t) setInput((v) => (v ? `${v} ${t}` : t));
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    setListening(true);
+    rec.start();
+  };
+
+  const clearThread = () => {
+    setMessages([]);
+    localStorage.removeItem('aigen-owner-ceo-thread');
+  };
+
+  return (
+    <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-900/95 via-slate-950 to-[#100c24] shadow-[0_15px_35px_rgba(8,12,30,0.5)]">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--pctg-primary)] to-cyan-500 text-white shadow-md shadow-cyan-500/20">
+            <Crown className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-white tracking-wide">Direct Input to AI Genie (CEO / COO)</span>
+              <span className="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-cyan-300">
+                Executive Command
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Direct line to your AI Chief Executive. Give strategic commands, request decisions, triage workloads, or get real-time business audits.
+            </p>
+          </div>
+        </div>
+        {messages.length > 0 && (
+          <div className="flex items-center gap-2">
+            {busy && (
+              <button
+                type="button"
+                onClick={stopGeneration}
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+              >
+                <StopCircle className="h-3.5 w-3.5" /> Stop
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={clearThread}
+              title="Clear direct command history"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-slate-200"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Clear thread
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Preset Action Pills */}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {executivePresets.map((preset, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => sendMessage(preset.prompt)}
+            disabled={busy}
+            className="rounded-full border border-slate-700/80 bg-slate-800/50 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-cyan-500/50 hover:bg-cyan-500/10 hover:text-cyan-200 transition-colors disabled:opacity-50"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Thread display */}
+      {messages.length > 0 && (
+        <div ref={scrollRef} className="mt-4 max-h-96 space-y-3 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+          {messages.map((m, idx) => (
+            <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div
+                className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  m.role === 'user'
+                    ? 'bg-[var(--pctg-primary)] text-white rounded-br-sm'
+                    : 'border border-slate-800 bg-slate-900/90 text-slate-200 rounded-bl-sm'
+                }`}
+              >
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  {m.role === 'user' ? (
+                    <span className="text-white/90">Simon (Owner / Boss)</span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-cyan-300">
+                      <Crown className="h-3 w-3" /> AI Genie (CEO / COO)
+                    </span>
+                  )}
+                  {m.at && <span className="text-slate-500 ml-auto">{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+                </div>
+                {m.role === 'user' ? (
+                  <p className="whitespace-pre-wrap">{m.content}</p>
+                ) : (
+                  <div className="space-y-2 text-slate-200">
+                    <Markdown text={m.content} />
+                    {Array.isArray(m.usedTools) && m.usedTools.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {m.usedTools.map((t, ti) => (
+                          <span key={ti} className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] text-cyan-300">
+                            ⚙ {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {!m.partial && m.content && (
+                      <div className="mt-2 flex items-center gap-2 border-t border-slate-800/80 pt-1.5 text-slate-400">
+                        <button
+                          type="button"
+                          onClick={() => copyResponse(`ceo-${idx}`, m.content)}
+                          className="inline-flex items-center gap-1 text-[10px] hover:text-white"
+                        >
+                          {copiedId === `ceo-${idx}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />} Copy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => speak(`ceo-${idx}`, m.content)}
+                          className="inline-flex items-center gap-1 text-[10px] hover:text-cyan-300"
+                        >
+                          <Volume2 className={`h-3 w-3 ${speakingId === `ceo-${idx}` ? 'text-cyan-300 animate-pulse' : ''}`} />
+                          {speakingId === `ceo-${idx}` ? 'Speaking…' : 'Read aloud'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+          {busy && (
+            <div className="flex justify-start">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs text-slate-400">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />
+                <span>AI Genie is analyzing business state and formulating executive response…</span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Input Form */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          sendMessage();
+        }}
+        className="mt-3 space-y-2"
+      >
+        <div className="relative">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            rows={2}
+            placeholder="Type a direct command or strategic query to the AI Genie CEO/COO (e.g. 'Review lead follow-ups and tell me today\'s priority moves'). Press Enter to send..."
+            className="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 p-3 pr-24 text-xs text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 resize-none"
+          />
+          <div className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={startListening}
+              title={listening ? 'Listening...' : 'Voice prompt'}
+              className={`rounded-lg p-1.5 transition-colors ${
+                listening ? 'bg-rose-500 text-white animate-pulse' : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800'
+              }`}
+            >
+              <Mic className="h-4 w-4" />
+            </button>
+            <button
+              type="submit"
+              disabled={!input.trim() || busy}
+              className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+            >
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              <span>Direct</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
 export default function OwnerPortalPanel() {
+  const { ownerFocus, setOwnerFocus } = useStudio();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [flashManual, setFlashManual] = useState(false);
   const [form, setForm] = useState({ systemName: '', systemPrice: '', systemSpecs: '', eventType: 'system-built', eventDelta: 1, b2bTitle: '', b2bStatus: 'open' });
   const [expandedTasks, setExpandedTasks] = useState({});
+  const [showArchive, setShowArchive] = useState(false);
+  const [rdFilter, setRdFilter] = useState('all');
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -189,6 +582,22 @@ export default function OwnerPortalPanel() {
     const t = setInterval(() => load({ silent: true }), 60000);
     return () => clearInterval(t);
   }, [load]);
+
+  // Deep-link support: bell/sidebar set ownerFocus='manual-actions' → scroll to + flash the Manual actions card
+  useEffect(() => {
+    if (ownerFocus !== 'manual-actions') return;
+    if (loading) return; // wait until data is rendered
+    const t = setTimeout(() => {
+      const el = document.getElementById('owner-manual-actions');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setFlashManual(true);
+        setTimeout(() => setFlashManual(false), 2500);
+      }
+      setOwnerFocus(null);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [ownerFocus, loading, data, setOwnerFocus]);
 
   const runAction = async (action, payload = {}, opts = {}) => {
     setBusy(action);
@@ -268,6 +677,9 @@ export default function OwnerPortalPanel() {
         </div>
       </div>
 
+      {/* Direct Line to AI Genie (CEO / COO) */}
+      <CeoDirectPromptBox onRefresh={() => load({ silent: true })} />
+
       {/* Daily briefs */}
       <section className="grid gap-4 lg:grid-cols-2">
         <BriefCard
@@ -286,10 +698,56 @@ export default function OwnerPortalPanel() {
         />
       </section>
 
+      {/* Agent insights — synthesised "what would I do next" from live state */}
+      <Card>
+        <SectionHeader icon={Sparkles} title="Agent insights — what the Genie would do next" info="A live synthesis of the workforce + lead + outreach + R&D state, ranked by impact. The Genie's own decision-maker showing its hand, so you always know the highest-value next action." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">{data?.insights?.count || 0} · updated {relativeTime(data?.insights?.updatedAt)}</span>} />
+        <div className="mt-4 space-y-2">
+          {(data?.insights?.items || []).map((ik) => {
+            const priStyle = PRIORITY_STYLES[String(ik.priority || 'LOW').toUpperCase()] || PRIORITY_STYLES.LOW;
+            const InIcon = ik.type === 'alert' ? ShieldAlert : ik.type === 'opportunity' ? Target : ik.type === 'recommendation' ? Lightbulb : Activity;
+            const isRdPending = ik.id === 'rd-top' && ik.findingId && ik.findingStatus !== 'implemented';
+            return (
+              <div key={ik.id} className="rounded-xl border border-slate-800 bg-slate-900/50 px-3 py-2.5">
+                <div className="flex items-center gap-2">
+                  <InIcon className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                  <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${priStyle}`}>{ik.priority}</span>
+                  <span className="min-w-0 truncate text-xs font-medium text-slate-200">{ik.title}</span>
+                  <span className="ml-auto shrink-0 text-[10px] text-slate-500">{ik.type}</span>
+                </div>
+                {ik.detail && <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{ik.detail}</div>}
+                <div className="mt-1 flex items-center gap-2">
+                  {ik.action && <span className="text-[11px] leading-relaxed text-cyan-200/90"><span className="font-semibold text-cyan-300">Do:</span> {ik.action}</span>}
+                  {ik.source && <span className="ml-auto truncate font-mono text-[10px] text-slate-500" title={ik.source}>{ik.source}</span>}
+                </div>
+                {isRdPending && (
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
+                    <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                      <Crown className="h-3 w-3 text-amber-400" /> Delegated execution under Genie CEO/COO manager guidance
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => runAction('rd-implement', { id: ik.findingId }, {})}
+                      disabled={!!busy}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+                    >
+                      {busy === 'rd-implement' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
+                      <span>Go / Implement</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {(data?.insights?.items || []).length === 0 && (
+            <div className="rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-3 text-xs text-slate-500">No actions flagged right now — the business is healthy, leads are quiet and R&D has no open findings.</div>
+          )}
+        </div>
+      </Card>
+
       {/* Manual actions needed — owner-only items, sorted by priority */}
-      {data?.manualActions && data.manualActions.length > 0 && (
-        <Card>
-          <SectionHeader icon={AlertTriangle} title="Manual actions needed" info="Items the Genie cannot handle alone — outreach leads, OEM/partnership applications, OAuth re-consents, blockers waiting on the owner. Sorted by priority." />
+      {((data?.manualActions && data.manualActions.length > 0) || (data?.manualArchive && data.manualArchive.length > 0)) && (
+        <Card id="owner-manual-actions">
+          <SectionHeader icon={AlertTriangle} title="Manual actions needed" info="Items the Genie cannot handle alone — outreach leads, OEM/partnership applications, OAuth re-consents, blockers waiting on the owner. Sorted by priority. Mark done when you've actioned it, or skip if it's not needed." />
           <div className="mt-3 space-y-2">
             {data.manualActions.slice(0, 12).map((a, i) => {
               const priStyle = PRIORITY_STYLES[a.priority] || PRIORITY_STYLES.LOW;
@@ -303,27 +761,47 @@ export default function OwnerPortalPanel() {
                     <span className="ml-auto text-[10px] text-slate-500">{a.kind}</span>
                   </div>
                   {a.detail && <div className="mt-1 whitespace-pre-wrap text-[11px] leading-relaxed text-slate-400">{a.detail.slice(0, 200)}{a.detail.length > 200 ? '…' : ''}</div>}
-                  <div className="mt-2 flex items-center gap-3">
+                  <div className="mt-2 flex items-center gap-2">
                     {a.at && <span className="text-[10px] text-slate-500">{relativeTime(a.at)}</span>}
-                    {a.url ? (
-                      <a
-                        href={a.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0]"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" /> {a.action || 'Open source'}
-                      </a>
-                    ) : (
+                    <div className="ml-auto flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setExpandedTasks((prev) => ({ ...prev, [`action:${a.id || i}`]: !prev[`action:${a.id || i}`] }))}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                        onClick={() => runAction('manual-action', { id: a.id, resolution: 'done', title: a.title }, {})}
+                        disabled={!!busy}
+                        title={a.url ? 'Mark as done — you completed this action' : 'Mark as done — you sent / completed this action'}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
                       >
-                        {expandedTasks[`action:${a.id || i}`] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                        {expandedTasks[`action:${a.id || i}`] ? 'Hide' : 'Recommended action'}
+                        {busy === 'manual-action' ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />} Done
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => runAction('manual-action', { id: a.id, resolution: 'skip', title: a.title }, {})}
+                        disabled={!!busy}
+                        title="Skip this — not needed. Archived out of the list."
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
+                      >
+                        <XCircle className="h-3 w-3" /> Skip
+                      </button>
+                      {a.url ? (
+                        <a
+                          href={a.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" /> {a.action || 'Open source'}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedTasks((prev) => ({ ...prev, [`action:${a.id || i}`]: !prev[`action:${a.id || i}`] }))}
+                          className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                        >
+                          {expandedTasks[`action:${a.id || i}`] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          {expandedTasks[`action:${a.id || i}`] ? 'Hide' : 'Recommended action'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {!a.url && expandedTasks[`action:${a.id || i}`] && (
                     <div className="mt-2 rounded-lg border border-cyan-500/20 bg-slate-950/60 p-3">
@@ -342,7 +820,34 @@ export default function OwnerPortalPanel() {
                 </div>
               );
             })}
+            {(data.manualActions || []).length === 0 && (
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-3 text-xs text-emerald-200">Nothing left needing you — all manual actions are actioned or archived.</div>
+            )}
           </div>
+          {/* Archived (actioned / skipped) */}
+          {(data?.manualArchive || []).length > 0 && (
+            <div className="mt-3 border-t border-slate-800/60 pt-2">
+              <button type="button" onClick={() => setShowArchive((v) => !v)} className="flex w-full items-center gap-2 px-1 py-1 text-[11px] font-medium text-slate-400 hover:text-slate-200">
+                <Archive className="h-3.5 w-3.5" />
+                Archived ({data.manualArchive.length})
+                {showArchive ? <ChevronDown className="ml-auto h-3.5 w-3.5" /> : <ChevronRight className="ml-auto h-3.5 w-3.5" />}
+              </button>
+              {showArchive && (
+                <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto pr-1">
+                  {data.manualArchive.map((e) => (
+                    <div key={`${e.id}-${e.at}`} className="flex items-center gap-2 rounded-md border border-slate-800/70 bg-slate-900/40 px-2 py-1.5 text-[11px]">
+                      <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${e.resolution === 'done' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-600/60 bg-slate-800/60 text-slate-400'}`}>
+                        {e.resolution === 'done' ? 'done' : 'skipped'}
+                      </span>
+                      <span className="truncate text-slate-300">{e.title || e.id}</span>
+                      {e.note && <span className="truncate text-slate-500" title={e.note}>· {e.note}</span>}
+                      <span className="ml-auto shrink-0 text-slate-500">{relativeTime(e.at)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </Card>
       )}
 
@@ -487,6 +992,183 @@ export default function OwnerPortalPanel() {
           </div>
         </Card>
       </div>
+
+      {/* R&D scout — 24/7 app + market-gap research */}
+      <Card>
+        <SectionHeader
+          icon={FlaskConical}
+          title="R&D scout — 24/7 app + market research"
+          info="Rotates deep-dives into Aigen, PCTG Optimizer, Crimson OS and the AI Builder for design/layout/function/feature improvements, plus scouting for market gaps worth filling. Full log in docs/rd-scout.md."
+          right={
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => runAction('rd-scan', {}, {})}
+                disabled={!!busy}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:border-[var(--pctg-primary)]/50 disabled:opacity-50"
+              >
+                {busy === 'rd-scan' ? <Loader2 className="h-3 w-3 animate-spin" /> : <FlaskConical className="h-3 w-3" />} Run R&D scan now
+              </button>
+            </div>
+          }
+        />
+        <div className="mt-4 grid gap-3 md:grid-cols-4">
+          <Stat icon={FlaskConical} label="Findings logged" value={data?.rdScout?.total || 0} tone="text-violet-300" />
+          <Stat icon={CheckCircle2} label="Implemented" value={data?.rdScout?.implementedCount || 0} tone="text-emerald-300" />
+          <Stat icon={Target} label="Runs" value={data?.rdScout?.runCount || 0} />
+          <Stat icon={TrendingUp} label="Last scan" value={relativeTime(data?.rdScout?.updatedAt)} sub={data?.rdScout?.lastAgenda || '—'} />
+        </div>
+
+        {/* Filter Tabs */}
+        <div className="mt-4 flex items-center gap-1.5 border-b border-slate-800 pb-2">
+          {[
+            { id: 'all', label: `All (${(data?.rdScout?.recent || []).length})` },
+            { id: 'pending', label: `Ready to implement (${(data?.rdScout?.recent || []).filter((f) => f.status !== 'implemented').length})` },
+            { id: 'implemented', label: `Implemented (${(data?.rdScout?.recent || []).filter((f) => f.status === 'implemented').length})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setRdFilter(tab.id)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                rdFilter === tab.id
+                  ? 'bg-slate-800 text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 max-h-96 space-y-2.5 overflow-y-auto pr-1">
+          {(data?.rdScout?.recent || [])
+            .filter((f) => {
+              if (rdFilter === 'pending') return f.status !== 'implemented';
+              if (rdFilter === 'implemented') return f.status === 'implemented';
+              return true;
+            })
+            .map((f) => {
+              const isImplemented = f.status === 'implemented';
+              const priStyle = PRIORITY_STYLES[String(f.priority || '').toUpperCase()] || PRIORITY_STYLES.LOW;
+              const isExpanded = !!expandedTasks[`rd:${f.id}`];
+
+              return (
+                <div
+                  key={f.id}
+                  className={`rounded-xl border p-3 transition-all ${
+                    isImplemented
+                      ? 'border-emerald-500/30 bg-slate-900/70 shadow-[0_0_15px_rgba(16,185,129,0.05)]'
+                      : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${priStyle}`}>{f.priority}</span>
+                    <span className="rounded-full border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-slate-400">{f.category}</span>
+                    <span className="rounded-full border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 text-[9px] font-semibold text-cyan-300">Effort {f.effort}</span>
+
+                    {isImplemented ? (
+                      <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-300 flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Implemented ✓
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-medium text-cyan-300 flex items-center gap-1">
+                        <Lightbulb className="h-3 w-3 text-cyan-400" /> Proposed
+                      </span>
+                    )}
+
+                    <span className="min-w-0 font-medium text-xs text-slate-100">{f.title}</span>
+                  </div>
+
+                  {f.why && <div className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{f.why}</div>}
+                  {f.action && (
+                    <div className="mt-1 text-[11px] leading-relaxed text-cyan-200/90">
+                      <span className="font-semibold text-cyan-300">Suggested Action:</span> {f.action}
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-800/60 pt-2">
+                    {f.source && (
+                      <span className="max-w-[280px] truncate font-mono text-[10px] text-slate-500" title={f.source}>
+                        {f.source}
+                      </span>
+                    )}
+                    <span className="text-[10px] text-slate-500">{relativeTime(f.at)}</span>
+
+                    <div className="ml-auto flex items-center gap-2">
+                      {!isImplemented ? (
+                        <button
+                          type="button"
+                          onClick={() => runAction('rd-implement', { id: f.id }, {})}
+                          disabled={!!busy}
+                          title="Authorize the agent to implement this change with full authority under Genie CEO/COO manager guidance"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+                        >
+                          {busy === 'rd-implement' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+                          <span>Go / Implement</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedTasks((prev) => ({ ...prev, [`rd:${f.id}`]: !prev[`rd:${f.id}`] }))}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20"
+                        >
+                          {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          <span>{isExpanded ? 'Hide Sign-Off & Deliverables' : 'View Implementation Details'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Expanded Implementation Details */}
+                  {isImplemented && isExpanded && (
+                    <div className="mt-3 space-y-2 rounded-lg border border-emerald-500/20 bg-slate-950/80 p-3 text-xs">
+                      <div className="flex items-center gap-2 text-emerald-300 font-semibold text-[11px]">
+                        <Crown className="h-3.5 w-3.5 text-amber-400" /> Executive Manager Guidance (AI Genie CEO/COO)
+                      </div>
+                      <p className="rounded border border-slate-800 bg-slate-900/80 p-2 text-[11px] leading-relaxed text-slate-300">
+                        {f.managerGuidance || f.implementation?.managerGuidance || 'Approved with full executive authority under CEO/COO standards.'}
+                      </p>
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <span className="text-[10px] uppercase tracking-wider text-slate-500">Executing Agent:</span>
+                        <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300 flex items-center gap-1">
+                          <Bot className="h-3 w-3" /> {f.assignedAgent || f.implementation?.assignedAgent || 'Specialist Agent'}
+                        </span>
+                        {f.implementedAt && (
+                          <span className="ml-auto text-[10px] text-slate-500">Completed {relativeTime(f.implementedAt)}</span>
+                        )}
+                      </div>
+
+                      {f.implementation?.executionSummary && (
+                        <div className="pt-1">
+                          <div className="text-[10px] uppercase tracking-wider text-slate-500">Execution Summary:</div>
+                          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{f.implementation.executionSummary}</p>
+                        </div>
+                      )}
+
+                      {Array.isArray(f.implementation?.deliverables) && f.implementation.deliverables.length > 0 && (
+                        <div className="pt-1">
+                          <div className="text-[10px] uppercase tracking-wider text-slate-500">Deliverables Produced:</div>
+                          <ul className="mt-1 space-y-1 pl-3 text-[11px] text-slate-300 list-disc">
+                            {f.implementation.deliverables.map((d, di) => (
+                              <li key={di} className="leading-relaxed">{d}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          {(data?.rdScout?.recent || []).length === 0 && (
+            <div className="rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-3 text-xs text-slate-500">
+              No R&D findings yet — run a scan now or wait for the <span className="font-mono text-slate-400">rd-scout</span> workforce job.
+            </div>
+          )}
+        </div>
+      </Card>
 
       {/* Adverts + where launched */}
       <Card>

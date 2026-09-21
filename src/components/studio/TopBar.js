@@ -13,8 +13,7 @@ function modeStyle(mode) {
 }
 
 export default function TopBar() {
-  const { activeTabMeta, setActiveTab, setSettingsOpen } = useStudio();
-  const [portal, setPortal] = useState(null);
+  const { activeTabMeta, setActiveTab, setSettingsOpen, manualCount, openOwnerPortal } = useStudio();
   const [workforce, setWorkforce] = useState(null);
   const mounted = useRef(true);
   const [now, setNow] = useState(0);
@@ -22,12 +21,8 @@ export default function TopBar() {
 
   const load = async () => {
     try {
-      const [p, w] = await Promise.all([
-        (await fetch('/api/owner-portal')).json(),
-        (await fetch('/api/workforce')).json(),
-      ]);
+      const w = await (await fetch('/api/workforce')).json();
       if (!mounted.current) return;
-      setPortal(p);
       setWorkforce(w);
     } catch {}
   };
@@ -41,9 +36,8 @@ export default function TopBar() {
     return () => { mounted.current = false; clearInterval(t); clearInterval(clock); };
   }, []);
 
-  const manualCount = portal?.manualActions?.length ?? 0;
-  const mode = workforce?.mode || portal?.workforce?.mode || 'idle';
-  const tickCount = workforce?.tickCount ?? portal?.workforce?.tickCount ?? 0;
+  const mode = workforce?.mode || 'idle';
+  const tickCount = workforce?.tickCount ?? 0;
   const ms = modeStyle(mode);
   const title = activeTabMeta?.name || 'Command Center';
   const desc = activeTabMeta?.desc || 'Your AI CEO running the business.';
@@ -64,9 +58,9 @@ export default function TopBar() {
           </div>
           <button
             type="button"
-            onClick={() => setActiveTab('owner')}
+            onClick={() => openOwnerPortal('manual-actions')}
             className="relative flex items-center gap-1 rounded-full border border-[#D1D5DB] bg-[#F5F5F7] px-2.5 py-1.5 hover:bg-[#EDEEF2] transition-colors"
-            title={`${manualCount} manual actions need you`}
+            title={manualCount > 0 ? `${manualCount} manual action${manualCount === 1 ? '' : 's'} need${manualCount === 1 ? 's' : ''} you — jump to Owner Portal` : 'Open Owner Portal'}
           >
             <Bell className="w-3.5 h-3.5 text-[#111827]" />
             {manualCount > 0 && (
@@ -112,10 +106,15 @@ export default function TopBar() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('owner')}
+            onClick={() => openOwnerPortal('manual-actions')}
             className="flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-[#F5F5F7] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#EDEEF2] transition-colors"
           >
             <Crown className="w-3.5 h-3.5 text-[#C026D3]" /> Owner Portal
+            {manualCount > 0 && (
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F97316] px-1 text-[10px] font-bold text-white">
+                {manualCount > 99 ? '99+' : manualCount}
+              </span>
+            )}
           </button>
         </div>
       </div>

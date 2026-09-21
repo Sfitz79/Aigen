@@ -23,10 +23,10 @@ import crypto from 'node:crypto';
 import { CONFIG } from './config';
 import { generateText } from './llm';
 import { brandProofContext } from './brandProof';
-import { whatsappSend, messengerSend } from './social';
+import { whatsappSend, messengerSend, redditComment } from './social';
 import { getSocialToken } from './socialAuth';
 import { asciiSafe } from './text';
-import { createSmartReply } from './leadReplies';
+import { createSmartReply, createIntroComment } from './leadReplies';
 import { sendEmail, mailConfig } from './mail';
 import { isUkLead } from './pcIntent';
 
@@ -58,6 +58,13 @@ function toE164(phone) {
 
 function leadKey(lead) {
   return lead.phone || lead.url || lead.groupId || lead.leadName || lead.messageSnippet || '';
+}
+
+/** Reddit thread URLs (mostly from the RSS lead feeds) — the public-post source we can reply on. */
+const REDDIT_POST_RE = /reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/i;
+
+function isPublicPost(lead) {
+  return REDDIT_POST_RE.test(String(lead.url || ''));
 }
 
 async function generatePitch({ lead = {}, channel = 'whatsapp', prioritize = '' } = {}) {
@@ -108,7 +115,7 @@ Keep it warm and light, like a knowledgeable mate.`,
  * Sends immediately if the channel is configured and autoSend !== false.
  * Pass `message` to use a pre-computed reply instead of the LLM pitch.
  */
-export async function stageOutreach({ lead = {}, channel = 'whatsapp', autoSend = true, prioritize = '', message = null, kind = 'generic', subject = null } = {}) {
+export async function stageOutreach({ lead = {}, channel = 'whatsapp', autoSend = true, prioritize = '', message = null, kind = 'generic', subject = null, extra = {} } = {}) {
   const key = leadKey(lead);
   if (!key) return { ok: false, error: 'No reachable lead contact (phone/url/name) to stage outreach for.' };
 
@@ -131,6 +138,7 @@ export async function stageOutreach({ lead = {}, channel = 'whatsapp', autoSend 
     message: reply,
     emailSubject,
     kind,
+    ...extra,
   };
   if (!existing) outbox.items.unshift(item);
   writeOutbox(outbox);
@@ -185,8 +193,11 @@ async function sendItem(item) {
 
 /**
  * Stage outreach for a scored CSV lead. Uses channel='manual' so sendStaged
- * skips it (no phone number to WhatsApp). Pitch is generated for Simon to
- * action via the Outreach panel or manually (forum reply, DM, etc.).
+ * skips it (no phone number to WhatsApp). 
+ *   - Public post (Reddit thread): stage a low-key public intro COMMENT that the
+ *     autoReplyPublicPosts job posts on the thread as soon as Reddit is connected.
+ *   - Otherwise: a DM-style pitch is generated for Simon to action via the
+ *     Outreach panel or manually (forum reply, DM, etc.).
  */
 export async function stageLeadFromCsv(csvLead) {
   const lead = {
@@ -200,7 +211,72 @@ export async function stageLeadFromCsv(csvLead) {
     score: csvLead.score != null ? Number(csvLead.score) : 0,
     status: 'new',
   };
+  if (isPublicPost(lead)) {
+    const intro = createIntroComment();
+    return stageOutreach({
+      lead,
+      channel: 'manual',
+      autoSend: false,
+      kind: 'comment',
+      message: intro.reply,
+      extra: { mode: 'comment', postUrl: lead.url },
+    });
+  }
   return stageOutreach({ lead, channel: 'manual', autoSend: false, kind: 'forum-reply' });
+}
+
+/**
+ * Auto-post the staged public intro comments (mode='comment') on their source
+ * threads. Today that means Reddit (token via Settings → Social → Reddit).
+ * Items stay 'ready' while Reddit is not connected — they post the moment it is,
+ * so nothing is lost and nothing errors out pointlessly. `sendStaged` skips
+ * these (channel is 'manual'), so this is the sole place they get dispatched.
+ */
+export async function autoReplyPublicPosts() {
+  const outbox = readOutbox();
+  const comments = outbox.items.filter((it) => it.mode === 'comment' && it.status === 'ready');
+  if (!comments.length) return { ok: true, attempted: 0, posted: 0, errored: 0, notConnected: 0, note: 'No public intro comments waiting.' };
+
+  let token = null;
+  try {
+    const t = await getSocialToken('reddit');
+    token = t?.token || null;
+  } catch {
+    token = null;
+  }
+  if (!token) {
+    return { ok: true, attempted: comments.length, posted: 0, errored: 0, notConnected: comments.length, note: `Reddit not connected - ${comments.length} intro comment(s) staged and ready to auto-post.` };
+  }
+
+  let posted = 0;
+  let errored = 0;
+  for (const item of comments) {
+    try {
+      const res = await redditComment({ postUrl: item.postUrl || item.to, text: item.message }, token);
+      const target = outbox.items.find((it) => it.id === item.id);
+      if (!target) continue;
+      target.status = 'sent';
+      target.sentAt = new Date().toISOString();
+      target.commentId = res.id || '';
+      target.raw = `posted on ${res.parent || item.postUrl}`;
+      posted++;
+    } catch (error) {
+      const target = outbox.items.find((it) => it.id === item.id);
+      if (!target) continue;
+      target.status = 'error';
+      target.error = String(error?.message || error).slice(0, 300);
+      errored++;
+    }
+  }
+  writeOutbox(outbox);
+  return {
+    ok: true,
+    attempted: comments.length,
+    posted,
+    errored,
+    notConnected: 0,
+    note: `Auto-posted ${posted} intro comment(s)${errored ? ` (${errored} failed)` : ''}.`,
+  };
 }
 
 /** Send every outbox item whose channel is auto-sendable (whatsapp/messenger/email).
@@ -263,4 +339,4 @@ export async function autoReplyWhatsApp({ from, message, profileName = '' }) {
   return { ok: true, replied: staged.sent, staged: staged.item?.id || null, error: staged.error || '' };
 }
 
-export default { stageOutreach, sendStaged, readOutreachState, autoReplyWhatsApp };
+export default { stageOutreach, sendStaged, readOutreachState, autoReplyWhatsApp, stageLeadFromCsv, autoReplyPublicPosts };

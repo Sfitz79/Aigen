@@ -64,10 +64,35 @@ function getPlatformRules(platform) {
   return rules[platform] || { maxCaption: 2000, maxHashtags: 5, tone: 'professional', cta: 'Check out our website' };
 }
 
+function loadAgentKnowledge() {
+  const parts = [];
+  try {
+    const brief = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json'), 'utf8'));
+    if (brief) {
+      parts.push(`=== BRAND KNOWLEDGE ===\nBrand: pctechguyonline.com (UK custom gaming PC builder)\nVoice: ${brief.voice || 'Enthusiast, knowledgeable, authentic'}\nAudience: ${brief.audience || 'UK gamers and PC buyers'}\nKey USPs: 2-year warranty, hand-built in the UK, thermal tested, free build & testing.`);
+    }
+  } catch {}
+  try {
+    const webIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'web-intelligence.json'), 'utf8'));
+    if (webIntel && Array.isArray(webIntel.findings) && webIntel.findings.length) {
+      parts.push(`=== LIVE WEB & MARKET INTELLIGENCE ===\n${webIntel.findings.slice(0, 5).map((f) => `- ${f.topic || f.title}: ${f.insight || f.summary || ''}`).join('\n')}`);
+    }
+  } catch {}
+  try {
+    const modelIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'model-intelligence.json'), 'utf8'));
+    if (modelIntel && Array.isArray(modelIntel.models)) {
+      parts.push(`=== AI MODEL & CAPABILITY DATA ===\nAvailable Models: ${modelIntel.models.slice(0, 6).map((m) => m.name || m.id).join(', ')}`);
+    }
+  } catch {}
+  return parts.join('\n\n');
+}
+
 async function generatePlatformContent(topic, platform, agentPrompt) {
   const rules = getPlatformRules(platform);
-  const systemPrompt = `You are a social media content expert for pctechguyonline.com, a UK custom PC retailer.
+  const knowledgeContext = loadAgentKnowledge();
+  const systemPrompt = `You are a specialized AI agent and social media content expert for pctechguyonline.com, a UK custom PC retailer.
 ${agentPrompt ? `\nAgent instructions:\n${agentPrompt}\n` : ''}
+${knowledgeContext ? `\n${knowledgeContext}\n` : ''}
 Generate a single social media post for ${platform.toUpperCase()}.
 
 Platform rules:
@@ -77,7 +102,8 @@ Platform rules:
 - CTA style: ${rules.cta}
 ${rules.note ? `- Special note: ${rules.note}` : ''}
 - UK English throughout (optimised, customised, £)
-- Sound like a real enthusiast, not corporate marketing`;
+- Sound like a real enthusiast, not corporate marketing
+- You have full web access and AI knowledge database integration — ensure all hardware specs, prices, and features are accurate.`;
 
   const prompt = `Create a ${platform} post about: "${topic}"
 

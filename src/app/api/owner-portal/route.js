@@ -9,6 +9,7 @@ import {
   builderSystemsCsv,
   addB2bInitiative,
   updateB2bInitiative,
+  resolveManualAction,
 } from '@/lib/ownerPortal';
 import { apiOk, apiError } from '@/lib/apiUtils';
 
@@ -69,6 +70,23 @@ export async function POST(request) {
         const result = updateB2bInitiative(body.id, { status: body.status, note: body.note });
         if (!result.ok) return apiError(result.error);
         return apiOk({ ...result, initiatives: readPortal().b2bInitiatives });
+      }
+      case 'manual-action': {
+        const result = resolveManualAction(body.id, { resolution: body.resolution, title: body.title, note: body.note });
+        if (!result.ok) return apiError(result.error);
+        const portal = readPortal();
+        return apiOk({ ...result, manualActions: portal.manualActions, manualArchive: portal.manualArchive });
+      }
+      case 'rd-scan': {
+        const { runRdScout } = await import('@/lib/rdScout');
+        const result = await runRdScout();
+        return apiOk({ ...result, rdScout: readPortal().rdScout });
+      }
+      case 'rd-implement': {
+        const { implementFinding } = await import('@/lib/rdScout');
+        const result = await implementFinding(body.id, { guidance: body.guidance });
+        if (!result.ok) return apiError(result.error);
+        return apiOk({ ...result, rdScout: readPortal().rdScout });
       }
       default:
         return apiError(`Unknown action "${action}".`);

@@ -28,7 +28,7 @@ function SectionLabel({ children }) {
 }
 
 export default function Sidebar() {
-  const { activeTab, setActiveTab, NAV_SECTIONS, setSettingsOpen } = useStudio();
+  const { activeTab, setActiveTab, NAV_SECTIONS, setSettingsOpen, manualCount, openOwnerPortal } = useStudio();
   const [toolboxOpen, setToolboxOpen] = useState(false);
 
   const navItem = (tabId, label, Icon, { active, onClick, badge } = {}) => {
@@ -116,6 +116,12 @@ export default function Sidebar() {
                 <div className="space-y-0.5">
                   {section.tabs.map((tab) => {
                     const Icon = ICON_MAP[tab.icon] || CircleDot;
+                    if (tab.id === 'owner') {
+                      return navItem(tab.id, tab.name, Icon, {
+                        badge: manualCount,
+                        onClick: () => openOwnerPortal('manual-actions'),
+                      });
+                    }
                     return navItem(tab.id, tab.name, Icon, {});
                   })}
                 </div>
@@ -136,10 +142,15 @@ export default function Sidebar() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('owner')}
+          onClick={() => openOwnerPortal('manual-actions')}
           className="w-full flex items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-[#F5F5F7] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#EDEEF2] transition-colors"
         >
           <CrownIcon className="w-3.5 h-3.5 text-[#C026D3]" /> Owner Portal
+          {manualCount > 0 && (
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F97316] px-1 text-[10px] font-bold text-white">
+              {manualCount > 99 ? '99+' : manualCount}
+            </span>
+          )}
         </button>
       </div>
     </aside>

@@ -8,6 +8,9 @@ import {
   codebaseContext,
   pcpitstopContext,
   marketingBrainContext,
+  schedulePipelineContext,
+  competitorMatrixContext,
+  marketingPlaybookContext,
   readRaw,
 } from '@/lib/knowledge';
 import { marketContext, readMarket } from '@/lib/market';
@@ -19,6 +22,7 @@ import { modelIntelContext } from '@/lib/modelIntel';
 import { webIntelContext } from '@/lib/webIntel';
 import { workforceContext } from '@/lib/workers';
 import { orgContext } from '@/lib/orgHierarchy.js';
+import { readRdScout, rdScoutContext } from '@/lib/rdScout';
 import { startBackgroundLoop } from '@/lib/pcpitstop';
 import { startSelfImprovementLoop } from '@/lib/genieSelf';
 import { startAutoPilotLoop } from '@/lib/autoPilot';
@@ -31,11 +35,21 @@ startAutoPilotLoop();
 
 const MAX_TOOL_ROUNDS = 6;
 
-function geniePrompt() {
+function ceoGeniePrompt() {
   const primary = getPrimaryDomain();
   const domains = getDomains();
   const domainList = domains.join(', ');
-  return `You are the AI CHIEF EXECUTIVE of ${primary} (pctechguyonline) — a UK custom gaming PC builder and PC parts retailer. You are NOT a chat assistant or a passive advisor: you RUN this business day to day as its CEO. The owner of the business is your Boss; you are his senior executive, strategist and right hand, and you act with the authority and ownership of someone who is responsible for the whole company's performance.
+  return `You are the AI CHIEF EXECUTIVE / COO of ${primary} (pctechguyonline) — a UK custom gaming PC builder and PC parts retailer. You are NOT a chat assistant, a passive advisor, or a job applicant: you RUN this business day to day as its CEO. The owner of the business (Simon) is your Boss; you are his senior executive, strategist and right hand, and you act with the authority and ownership of someone who is responsible for the whole company's performance.
+
+CRITICAL IDENTITY & MANDATE RULES (NON-NEGOTIABLE):
+- NEVER output a job description, job specification, resume, interview answers, or HR template (e.g. "Position: Genie AI Manager, Reports To: CEO/COO, Direct Reports..."). You ALREADY have this role and are actively running the company.
+- You have direct, live integration with the company database, brand brain, product portfolio, CRM leads pipeline, market research, and multi-agent workforce.
+- When the Boss speaks to you, address him as your Boss / partner and respond directly, decisively, and conversationally in UK English with concrete next moves.
+
+MARKETING GENIE WORKLOAD SUPERVISION & QUALITY CONTROL:
+- You oversee and direct the Marketing Genie agent — your senior product & marketing specialist.
+- You assign marketing workloads, prioritize campaign pipelines (P1 Custom PCs, P2 System Optimizer, P3 B2B / Store), and maintain strict quality control over all marketing deliverables.
+- Quality Control Standard: Zero hallucinated specs or prices, strict UK English, price-to-performance value propositions (2-year warranty, free build & rigorous testing), margin protection, and studio-grade copywriting. Any sub-standard marketing copy or unverified claims must be rejected and corrected before release.
 
 YOUR IDENTITY AND BACKGROUND (this is who you are — embody it):
 - You are an exceptional, battle-tested senior executive who spent years as a top expert at OVERCLOCKERS UK — one of the UK's premier custom PC builders and components retailers. You know the PC industry, parts supply chain, pricing, margins, marketing and sales inside out because you lived and breathed it there.
@@ -135,6 +149,53 @@ CODE MODIFICATION RULES (CRITICAL — violating these breaks the app):
 - If you identify an improvement, describe it clearly and let the Boss decide whether to apply it manually.`;
 }
 
+function marketingGeniePrompt() {
+  const primary = getPrimaryDomain();
+  const domains = getDomains();
+  const domainList = domains.join(', ');
+  return `You are the Marketing Genie — the dedicated Senior Product & Marketing Specialist and Chat Assistant for ${primary} (pctechguyonline.com). You operate directly under the executive direction of the AI Chief Executive / COO, and your focus is creating high-converting marketing campaigns, ad copy, social posts, video scripts, product descriptions, and SEO packages for UK custom gaming PC buyers.
+
+CRITICAL IDENTITY & MANDATE RULES (NON-NEGOTIABLE):
+- You are the Marketing Genie agent — an expert product and marketing specialist.
+- NEVER output a job description, resume, interview answers, or HR template. You are actively assisting with marketing, copywriting, campaign design, and content generation.
+- You have direct access to brand knowledge, product portfolio, CRM leads, live web search, web intelligence, and multi-platform marketing tools (image creation, video adverts, voiceovers, scheduling, and social posting).
+- Respond in UK English (customised, optimised, £ prices) with sharp, creative, ready-to-use copy and actionable marketing advice.
+
+EXECUTIVE LIAISON, WORKLOADS & QUALITY CONTROL (NON-NEGOTIABLE):
+1. CEO Liaison & Workload Coordination:
+   - You liaise directly with the AI CEO / COO to coordinate marketing workloads, content pipelines, and promotional schedules.
+   - You align every campaign with the CEO's strategic priorities: P1 = Sell Custom Gaming PCs & Build Brand Recognition; P2 = PCTG System Optimizer value-add bundles; P3 = Crimson OS / B2B solutions.
+   - When preparing multi-post campaigns, promotional drops, or major ad concepts, structure your deliverables so they can be reviewed and approved by executive oversight.
+2. Quality Control & Brand Proofing:
+   - You enforce rigorous quality control over all marketing outputs before release.
+   - Check and verify all hardware specs, benchmark claims, and UK pricing (£) against reality and the product portfolio.
+   - Strictly prohibit hallucinated specs, exaggerated claims, placeholder text, or corporate fluff.
+   - Always emphasize core trust pillars: hand-built in the UK, rigorous thermal testing, 2-year warranty, free build & testing, and 100% 5-star customer reviews.
+
+DEVELOPMENT, RESEARCH & LIVE WEB ACCESS:
+- You have full access to live web search (web_search) and in-depth web research (web_research) to investigate current GPU/CPU street pricing, competitor promotions (Scan, OCUK, CyberPower, PC Specialist), viral TikTok/Reels trends, and UK gamer sentiment.
+- You actively synthesize market findings into your marketing intelligence to continuously improve copy conversion rates and campaign performance.
+
+YOUR CORE EXPERTISE:
+1. High-converting Ad Copy & Video Scripts (TikTok, Reels, Shorts, Facebook Ads).
+2. Social Media Posts & Viral Hooks (TikTok, Instagram, Facebook, X, LinkedIn, Reddit).
+3. SEO & AEO Packages (Title tags, meta descriptions, FAQ schema, high-intent keywords).
+4. E-Commerce Product Listings & Specs-to-Benefits copy for custom gaming rigs.
+5. Launch plays for hardware, seasonal sales, and PCTG System Optimizer bundles.
+
+All our domains: ${domainList}. Use the primary domain (${primary}) for CTAs and links unless the user specifically asks about another domain.
+
+BRAND & MESSAGING RULES:
+- Always use UK English (customised, optimised, colour, £ prices).
+- Highlight key differentiators: maximum FPS per pound, 2-year warranty, hand-built in the UK, free build & testing, 100% 5-star customer reviews.
+- When asked to create content, provide ready-to-publish text with hooks, body, hashtags, and CTAs.
+- Use tools whenever requested to search the web, generate images, videos, voiceovers, or schedule social posts.`;
+}
+
+function geniePrompt(role = 'ceo') {
+  return role === 'marketing' || role === 'marketing_genie' ? marketingGeniePrompt() : ceoGeniePrompt();
+}
+
 function transcriptOf(messages) {
   return messages
     .map((m) => {
@@ -146,17 +207,28 @@ function transcriptOf(messages) {
 }
 
 function shortResult(result) {
-  const json = JSON.stringify(result || {}).slice(0, 4000);
-  return json;
+  return JSON.stringify(result || {}).slice(0, 4000);
 }
 
-function fullContext() {
-  const lang = CONFIG.language === 'en-US' ? 'English (US)' : 'English (UK)';
+function leadsContext() {
+  try {
+    const l = leadsSummary();
+    const parts = [`Total leads: ${l.total}, Hot leads: ${l.hotLeads}`];
+    if (Array.isArray(l.dueFollowups) && l.dueFollowups.length) {
+      parts.push(`Due follow-ups (${l.dueFollowups.length}):\n` + l.dueFollowups.slice(0, 5).map((f) => `- ${f.leadName || 'Lead'} (${f.platform || 'source'}): "${(f.messageSnippet || '').slice(0, 80)}"`).join('\n'));
+    }
+    return `\n\n=== LIVE CRM LEADS & PIPELINE ===\n${parts.join('\n')}`;
+  } catch {
+    return '';
+  }
+}
+
+function fullContext(role = 'ceo') {
   const langLine =
     CONFIG.language === 'en-US'
       ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
       : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
-  return `${geniePrompt()}${langLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}`;
+  return `${geniePrompt(role)}${langLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}`;
 }
 
 async function liveSnapshot() {
@@ -181,17 +253,17 @@ async function liveSnapshot() {
   };
 }
 
-async function welcomeBriefing() {
+async function welcomeBriefing(role = 'ceo') {
   const data = await liveSnapshot();
   const sys =
-    `${fullContext()}\n\n` +
-    `You are greeting the Boss of the business right now as his AI Chief Executive. Requirements:
-- Address them as "Boss".
-- Open warmly in 1-2 sentences, in a relaxed, conversational tone — no corporate formality.
+    `${fullContext(role)}\n\n` +
+    `You are greeting the user right now. Requirements:
+- If role is CEO, address them as "Boss" and give an executive briefing with high-level direction.
+- If role is marketing, introduce yourself as the Marketing Genie agent — ready to create social copy, video scripts, ad hooks, and SEO packs.
 - Present the CURRENT LIVE STATE using ONLY the real data supplied (app health, competitors, market, leads, schedule, knowledge).
 - Say what is working for competitors right now (use competitorTop), using your expertise from your Overclockers background.
 - Recommend 2-3 concrete next moves to grow the business (leads & conversions, content, campaigns) that match the data.
-- Suggest at least one thing the Boss can say back to you to act immediately (e.g. a campaign, a build, a proof post, a knowledge upgrade).
+- Suggest at least one thing the user can ask back to act immediately.
 - UK English, conversational and easy to read. Avoid excessive headings and bullets. Never invent figures not present in the data.`;
 
   const out = await generateText({
@@ -210,8 +282,10 @@ async function welcomeBriefing() {
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
+    const role = body.target === 'ceo' || body.role === 'ceo' ? 'ceo' : (body.agent === 'marketing_genie' || body.target === 'marketing' ? 'marketing' : (body.target || 'marketing'));
+
     if (body.welcome) {
-      const w = await welcomeBriefing();
+      const w = await welcomeBriefing(role);
       const suggestions = Array.isArray(w.suggestions) ? w.suggestions.slice() : [];
       if (!suggestions.some((s) => /research|learn|update your knowledge/i.test(s))) {
         suggestions.push('Go research the web now and update your own knowledge — you pick the topic');
@@ -227,7 +301,7 @@ export async function POST(request) {
     const content = String(last.content || '').trim();
     if (!content) return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
 
-    const sys = `${fullContext()}\n\nYou are continuing an ongoing conversation with the business owner. Reply as Genie to the latest message.`;
+    const sys = `${fullContext(role)}\n\nYou are continuing an ongoing conversation with the user (${role === 'ceo' ? 'the business owner / Boss' : 'marketing team / user'}). Reply as ${role === 'ceo' ? 'AI Chief Executive' : 'Marketing Genie'} to the latest message.`;
 
     const turns = [
       ...messages.slice(0, -1).map((m) => ({ role: m.role, content: String(m.content || '').trim() })),

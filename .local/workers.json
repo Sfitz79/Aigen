@@ -16,799 +16,806 @@
       "dept": "Development & Products"
     }
   ],
-  "updatedAt": "2026-09-14T18:57:46.261Z",
+  "updatedAt": "2026-09-20T19:18:16.026Z",
   "ledger": [
     {
-      "id": "f5a5abb29fc3",
-      "at": "2026-09-14T18:57:46.261Z",
+      "id": "6ad3e5c76afa",
+      "at": "2026-09-20T19:18:16.026Z",
       "kind": "org",
       "action": "standup",
-      "deptCount": 9,
+      "deptCount": 10,
       "tasksOpen": 0
     },
     {
-      "id": "ee14ed461a28",
-      "at": "2026-09-14T18:29:42.892Z",
+      "id": "96557069f08b",
+      "at": "2026-09-20T18:47:16.055Z",
       "kind": "org",
       "action": "standup",
-      "deptCount": 9,
+      "deptCount": 10,
       "tasksOpen": 0
     },
     {
-      "id": "5f19f7d785ea",
-      "at": "2026-09-14T17:59:20.462Z",
+      "id": "b570d2a988c0",
+      "at": "2026-09-20T18:17:15.999Z",
       "kind": "org",
       "action": "standup",
-      "deptCount": 9,
+      "deptCount": 10,
       "tasksOpen": 0
     },
     {
-      "id": "0b52a2bc28e6",
-      "at": "2026-09-14T17:57:42.838Z",
+      "id": "f6341e5b3129",
+      "at": "2026-09-20T17:47:15.994Z",
       "kind": "org",
       "action": "standup",
-      "deptCount": 9,
+      "deptCount": 10,
       "tasksOpen": 0
     },
     {
-      "id": "bddd59b75bb3",
-      "at": "2026-09-14T17:26:54.566Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "e61c7f2ea829",
-      "at": "2026-09-14T16:55:42.856Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "92781fd8632c",
-      "at": "2026-09-14T16:25:39.622Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "7395feca3268",
-      "at": "2026-09-14T15:53:42.783Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "e4d73887945e",
-      "at": "2026-09-14T15:23:08.556Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "c2e894d60737",
-      "at": "2026-09-14T15:01:29.791Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "633d0a017d8b",
-      "at": "2026-09-14T14:42:45.985Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "24b5aaa752a6",
-      "at": "2026-09-14T14:41:04.290Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "9d7abbdcede9",
-      "at": "2026-09-14T14:41:02.175Z",
-      "kind": "goal",
-      "action": "update",
-      "goal": "Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality.",
-      "current": 1
-    },
-    {
-      "id": "707bcfa9c001",
-      "at": "2026-09-14T14:40:51.160Z",
-      "kind": "org",
-      "action": "task_done",
-      "task": "QA-check the new company org + standup endpoints: verify /api/org returns the seeded 9-department / 15-member org, and /api/org?standup=1 returns a truthful per-department standup with the active QA goal surfaced under Development & Products.",
-      "status": "done"
-    },
-    {
-      "id": "b5c7c074d7a1",
-      "at": "2026-09-14T14:40:51.160Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 15,
-      "deptCount": 9
-    },
-    {
-      "id": "ad65e0d5b66e",
-      "at": "2026-09-14T14:40:51.133Z",
-      "kind": "org",
-      "action": "delegate",
-      "task": "QA-check the new company org + standup endpoints: verify /api/org returns the seeded 9-department / 15-member org, and /api/org?standup=1 returns a truthful per-department standup with the active QA goal surfaced under Development & Products.",
-      "to": "Head of Development",
-      "priority": "high"
-    },
-    {
-      "id": "cf036a4d2306",
-      "at": "2026-09-14T14:40:51.132Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 15,
-      "deptCount": 9
-    },
-    {
-      "id": "5236c17a2009",
-      "at": "2026-09-14T14:40:18.632Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "0aa4eaa3470f",
-      "at": "2026-09-14T14:40:08.232Z",
-      "kind": "goal",
-      "action": "update",
-      "goal": "guard test target5",
-      "current": 5
-    },
-    {
-      "id": "d070987fc3eb",
-      "at": "2026-09-14T14:40:08.230Z",
-      "kind": "goal",
-      "action": "update",
-      "goal": "guard test target0",
-      "current": 5
-    },
-    {
-      "id": "57bb7036599f",
-      "at": "2026-09-14T14:40:08.229Z",
-      "kind": "goal",
-      "action": "create",
-      "goal": "guard test target5",
-      "target": 5
-    },
-    {
-      "id": "d3a7c40244af",
-      "at": "2026-09-14T14:40:08.227Z",
-      "kind": "goal",
-      "action": "create",
-      "goal": "guard test target0",
-      "target": 0
-    },
-    {
-      "id": "b15f0bbf8315",
-      "at": "2026-09-14T14:40:03.756Z",
-      "kind": "goal",
-      "action": "update",
-      "goal": "Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality.",
-      "current": 0
-    },
-    {
-      "id": "d38f5889ef0b",
-      "at": "2026-09-14T14:39:47.157Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "85be4a4510a6",
-      "at": "2026-09-14T14:39:41.563Z",
-      "kind": "goal",
-      "action": "update",
-      "goal": "Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality.",
-      "current": 0
-    },
-    {
-      "id": "2bc3accde984",
-      "at": "2026-09-14T14:39:34.334Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "97d843ccebc9",
-      "at": "2026-09-14T14:39:27.840Z",
-      "kind": "org",
-      "action": "standup",
-      "deptCount": 9,
-      "tasksOpen": 0
-    },
-    {
-      "id": "107d0de7d7ed",
-      "at": "2026-09-14T13:46:26.249Z",
-      "kind": "workforce",
-      "action": "recover-stuck",
-      "job": "self-improve"
-    },
-    {
-      "id": "bd64e528725d",
-      "at": "2026-09-14T13:44:57.170Z",
-      "kind": "org",
-      "action": "seed",
-      "deptCount": 9,
-      "memberCount": 15
-    },
-    {
-      "id": "3159a264a1f5",
-      "at": "2026-09-14T13:44:57.169Z",
+      "id": "38541ed80ae4",
+      "at": "2026-09-20T17:25:27.884Z",
       "kind": "org",
       "action": "hire",
-      "name": "Client Finance Analyst",
-      "level": "manager"
-    },
-    {
-      "id": "4e8de13c20e2",
-      "at": "2026-09-14T13:44:57.168Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 15,
-      "deptCount": 9
-    },
-    {
-      "id": "073f15d8495a",
-      "at": "2026-09-14T13:44:57.167Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Capital Sourcing Analyst",
-      "level": "manager"
-    },
-    {
-      "id": "0eef8dd31dd1",
-      "at": "2026-09-14T13:44:57.166Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 14,
-      "deptCount": 9
-    },
-    {
-      "id": "74ce4a7cf75a",
-      "at": "2026-09-14T13:44:57.164Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Outreach Executor",
-      "level": "worker"
-    },
-    {
-      "id": "eb4c66768911",
-      "at": "2026-09-14T13:44:57.164Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 13,
-      "deptCount": 9
-    },
-    {
-      "id": "a7cc8cc38682",
-      "at": "2026-09-14T13:44:57.162Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Lead Scout",
-      "level": "worker"
-    },
-    {
-      "id": "de08d965b97f",
-      "at": "2026-09-14T13:44:57.161Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 12,
-      "deptCount": 9
-    },
-    {
-      "id": "a65f159917da",
-      "at": "2026-09-14T13:44:57.159Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Advert Production Manager",
-      "level": "manager"
-    },
-    {
-      "id": "37ab697466db",
-      "at": "2026-09-14T13:44:57.158Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 11,
-      "deptCount": 9
-    },
-    {
-      "id": "bf83f8cef3a0",
-      "at": "2026-09-14T13:44:57.157Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Social Content Manager",
-      "level": "manager"
-    },
-    {
-      "id": "4d5d0a9f418e",
-      "at": "2026-09-14T13:44:57.156Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 10,
-      "deptCount": 9
-    },
-    {
-      "id": "47d4f4ac7c49",
-      "at": "2026-09-14T13:44:57.154Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Support Ops Lead",
+      "name": "Rapid QA Completion Director",
       "level": "senior"
     },
     {
-      "id": "7fed9c3c2ee7",
-      "at": "2026-09-14T13:44:57.154Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 9,
-      "deptCount": 9
-    },
-    {
-      "id": "0094e0e19d64",
-      "at": "2026-09-14T13:44:57.152Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Support & Social Operations (SSO)"
-    },
-    {
-      "id": "bb6b3fce6007",
-      "at": "2026-09-14T13:44:57.151Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 8,
-      "deptCount": 9
-    },
-    {
-      "id": "049d947475ed",
-      "at": "2026-09-14T13:44:57.150Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Knowledge Lead",
-      "level": "senior"
-    },
-    {
-      "id": "905a4f599754",
-      "at": "2026-09-14T13:44:57.149Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 8,
-      "deptCount": 8
-    },
-    {
-      "id": "46b94419bdb1",
-      "at": "2026-09-14T13:44:57.148Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Knowledge & Brand Brain"
-    },
-    {
-      "id": "16c5e93358c9",
-      "at": "2026-09-14T13:44:57.147Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 7,
-      "deptCount": 8
-    },
-    {
-      "id": "916ec0722d8d",
-      "at": "2026-09-14T13:44:57.146Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Training Lead",
-      "level": "senior"
-    },
-    {
-      "id": "90ab15fcdae3",
-      "at": "2026-09-14T13:44:57.145Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 7,
-      "deptCount": 7
-    },
-    {
-      "id": "82676018bf64",
-      "at": "2026-09-14T13:44:57.143Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Training & Onboarding"
-    },
-    {
-      "id": "7c4e8d48ac66",
-      "at": "2026-09-14T13:44:57.142Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 6,
-      "deptCount": 7
-    },
-    {
-      "id": "3553c2d65397",
-      "at": "2026-09-14T13:44:57.141Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Head of Development",
-      "level": "senior"
-    },
-    {
-      "id": "0d457f68c939",
-      "at": "2026-09-14T13:44:57.140Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 6,
-      "deptCount": 6
-    },
-    {
-      "id": "400943dd7be7",
-      "at": "2026-09-14T13:44:57.139Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Development & Products"
-    },
-    {
-      "id": "ab3baa046246",
-      "at": "2026-09-14T13:44:57.138Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 5,
-      "deptCount": 6
-    },
-    {
-      "id": "7685ad1baa46",
-      "at": "2026-09-14T13:44:57.137Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Head of Research",
-      "level": "senior"
-    },
-    {
-      "id": "597b8222993c",
-      "at": "2026-09-14T13:44:57.136Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 5,
-      "deptCount": 5
-    },
-    {
-      "id": "923cea4956cd",
-      "at": "2026-09-14T13:44:57.135Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Research & Intelligence"
-    },
-    {
-      "id": "fa1b5df9d90e",
-      "at": "2026-09-14T13:44:57.134Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 4,
-      "deptCount": 5
-    },
-    {
-      "id": "358f6ff60928",
-      "at": "2026-09-14T13:44:57.133Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "SEO Director",
-      "level": "senior"
-    },
-    {
-      "id": "35f6a6cbb4b9",
-      "at": "2026-09-14T13:44:57.132Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 4,
-      "deptCount": 4
-    },
-    {
-      "id": "11a08137faa4",
-      "at": "2026-09-14T13:44:57.131Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "SEO / AEO"
-    },
-    {
-      "id": "c82bb460f511",
-      "at": "2026-09-14T13:44:57.130Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 3,
-      "deptCount": 4
-    },
-    {
-      "id": "902a9cbd2bb4",
-      "at": "2026-09-14T13:44:57.128Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Finance Director",
-      "level": "senior"
-    },
-    {
-      "id": "915e8361c238",
-      "at": "2026-09-14T13:44:57.127Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 3,
-      "deptCount": 3
-    },
-    {
-      "id": "2fad24018a51",
-      "at": "2026-09-14T13:44:57.126Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Finance"
-    },
-    {
-      "id": "ba79096e4bf0",
-      "at": "2026-09-14T13:44:57.125Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 2,
-      "deptCount": 3
-    },
-    {
-      "id": "11e77f19727e",
-      "at": "2026-09-14T13:44:57.124Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Sales Director",
-      "level": "senior"
-    },
-    {
-      "id": "dd8af4e455de",
-      "at": "2026-09-14T13:44:57.123Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 2,
-      "deptCount": 2
-    },
-    {
-      "id": "baa5e64cd296",
-      "at": "2026-09-14T13:44:57.122Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Sales"
-    },
-    {
-      "id": "a5f7638d325b",
-      "at": "2026-09-14T13:44:57.121Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 1,
-      "deptCount": 2
-    },
-    {
-      "id": "a2fded696e74",
-      "at": "2026-09-14T13:44:57.120Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Brand & Campaigns Director",
-      "level": "senior"
-    },
-    {
-      "id": "2260d9cef84b",
-      "at": "2026-09-14T13:44:57.119Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 1,
-      "deptCount": 1
-    },
-    {
-      "id": "20b12f1953c1",
-      "at": "2026-09-14T13:44:57.117Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Marketing"
-    },
-    {
-      "id": "a193fa5b642a",
-      "at": "2026-09-14T13:44:57.117Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 0,
-      "deptCount": 1
-    },
-    {
-      "id": "d89cd98fcb0b",
-      "at": "2026-09-14T13:44:57.067Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 0,
-      "deptCount": 0
-    },
-    {
-      "id": "f6823e72c6b7",
-      "at": "2026-09-14T13:43:41.738Z",
-      "kind": "org",
-      "action": "add_department",
-      "name": "Retention"
-    },
-    {
-      "id": "e807f8cf6a27",
-      "at": "2026-09-14T13:43:41.738Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 16,
-      "deptCount": 11
-    },
-    {
-      "id": "d35b7369e378",
-      "at": "2026-09-14T13:43:41.677Z",
-      "kind": "org",
-      "action": "delegate",
-      "task": "Ship the research report",
-      "to": "Research Intern",
-      "priority": "medium"
-    },
-    {
-      "id": "4a684a73e9ad",
-      "at": "2026-09-14T13:43:41.676Z",
+      "id": "4f19fa5f017f",
+      "at": "2026-09-20T17:25:27.883Z",
       "kind": "org",
       "action": "persist",
       "memberCount": 16,
       "deptCount": 10
     },
     {
-      "id": "2d20061b871f",
-      "at": "2026-09-14T13:43:27.908Z",
-      "kind": "org",
-      "action": "review",
-      "name": "Research Intern",
-      "rating": 5,
-      "notes": "sharp, brand-aware"
-    },
-    {
-      "id": "689a99f2ff1b",
-      "at": "2026-09-14T13:43:27.907Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 16,
-      "deptCount": 10
-    },
-    {
-      "id": "9e2ed7f50fc5",
-      "at": "2026-09-14T13:43:27.894Z",
-      "kind": "org",
-      "action": "task_done",
-      "task": "Compile common buyer objections",
-      "status": "done"
-    },
-    {
-      "id": "c38211780ba4",
-      "at": "2026-09-14T13:43:27.894Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 16,
-      "deptCount": 10
-    },
-    {
-      "id": "659c31dce502",
-      "at": "2026-09-14T13:43:27.879Z",
-      "kind": "org",
-      "action": "delegate",
-      "task": "Compile common buyer objections",
-      "to": "Research Intern",
-      "priority": "high"
-    },
-    {
-      "id": "c5fe955101bc",
-      "at": "2026-09-14T13:43:27.879Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 16,
-      "deptCount": 10
-    },
-    {
-      "id": "d890006050b3",
-      "at": "2026-09-14T13:43:27.865Z",
-      "kind": "org",
-      "action": "hire",
-      "name": "Research Intern",
-      "level": "worker"
-    },
-    {
-      "id": "6f093e2e1e62",
-      "at": "2026-09-14T13:43:27.864Z",
-      "kind": "org",
-      "action": "persist",
-      "memberCount": 16,
-      "deptCount": 10
-    },
-    {
-      "id": "7a9c27583371",
-      "at": "2026-09-14T13:43:27.811Z",
+      "id": "9ebca3c47fb3",
+      "at": "2026-09-20T17:25:27.880Z",
       "kind": "org",
       "action": "add_department",
-      "name": "Customer Research"
+      "name": "Rapid QA Completion"
     },
     {
-      "id": "f980fd781048",
-      "at": "2026-09-14T13:43:27.810Z",
+      "id": "d046d4e0ef6a",
+      "at": "2026-09-20T17:25:27.879Z",
       "kind": "org",
       "action": "persist",
       "memberCount": 15,
       "deptCount": 10
     },
     {
-      "id": "d00090183af8",
-      "at": "2026-09-14T13:39:05.117Z",
+      "id": "b6adb9b8351b",
+      "at": "2026-09-20T17:16:16.059Z",
       "kind": "org",
-      "action": "seed",
+      "action": "standup",
       "deptCount": 9,
-      "memberCount": 15
+      "tasksOpen": 0
     },
     {
-      "id": "6e42f815a101",
-      "at": "2026-09-14T13:39:05.116Z",
+      "id": "d1d71ca85d12",
+      "at": "2026-09-20T16:46:16.006Z",
       "kind": "org",
-      "action": "hire",
-      "name": "Client Finance Analyst",
-      "level": "manager"
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "7c3f90ef61d3",
-      "at": "2026-09-14T13:39:05.116Z",
+      "id": "4e90be6b4d54",
+      "at": "2026-09-20T16:16:15.814Z",
       "kind": "org",
-      "action": "persist",
-      "memberCount": 15,
-      "deptCount": 9
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "ee6fcdc49aba",
-      "at": "2026-09-14T13:39:05.115Z",
+      "id": "533057993d88",
+      "at": "2026-09-20T15:55:21.225Z",
       "kind": "org",
-      "action": "hire",
-      "name": "Capital Sourcing Analyst",
-      "level": "manager"
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "0ca14623bc35",
-      "at": "2026-09-14T13:39:05.114Z",
+      "id": "4cd1c686aac6",
+      "at": "2026-09-20T15:30:15.765Z",
       "kind": "org",
-      "action": "persist",
-      "memberCount": 14,
-      "deptCount": 9
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "53a50d3e9d8c",
-      "at": "2026-09-14T13:39:05.112Z",
+      "id": "2014c541ae6e",
+      "at": "2026-09-20T15:09:15.845Z",
       "kind": "org",
-      "action": "hire",
-      "name": "Outreach Executor",
-      "level": "worker"
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "0cde9d604e7d",
-      "at": "2026-09-14T13:39:05.112Z",
+      "id": "4a53fb1cfdea",
+      "at": "2026-09-20T14:47:30.764Z",
       "kind": "org",
-      "action": "persist",
-      "memberCount": 13,
-      "deptCount": 9
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     },
     {
-      "id": "8d2b5414f2a8",
-      "at": "2026-09-14T13:39:05.111Z",
+      "id": "abe3b400d022",
+      "at": "2026-09-20T14:25:15.717Z",
       "kind": "org",
-      "action": "hire",
-      "name": "Lead Scout",
-      "level": "worker"
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "439c00ac057e",
+      "at": "2026-09-20T14:05:15.701Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "ffd8abc13103",
+      "at": "2026-09-20T13:44:32.813Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "93bf696408e2",
+      "at": "2026-09-20T13:13:19.746Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "23a8f572af38",
+      "at": "2026-09-20T12:53:15.669Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "8b3ae4a983e6",
+      "at": "2026-09-20T12:32:16.475Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "95e24317e9a8",
+      "at": "2026-09-20T12:05:19.595Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "1260480ec3b6",
+      "at": "2026-09-20T11:40:17.069Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "bc1c4f48efb2",
+      "at": "2026-09-20T11:17:15.788Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "94ef75e801ee",
+      "at": "2026-09-20T10:56:23.176Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e8d53dc93062",
+      "at": "2026-09-20T10:35:25.884Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "fb7837762b3c",
+      "at": "2026-09-20T10:15:15.501Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "b3cc2158c203",
+      "at": "2026-09-20T09:50:21.450Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "56cf5fc11ad8",
+      "at": "2026-09-20T09:24:15.474Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "332d3ad5df73",
+      "at": "2026-09-20T09:04:15.468Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e5859eba43b9",
+      "at": "2026-09-20T08:43:15.474Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "53bdf1f6123d",
+      "at": "2026-09-20T08:22:16.199Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "00aba60c5b9e",
+      "at": "2026-09-20T08:00:15.430Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "f3788fe5a5fc",
+      "at": "2026-09-20T07:36:21.651Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "fe3972d75e18",
+      "at": "2026-09-20T07:11:15.421Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "21aa37d44b13",
+      "at": "2026-09-20T06:50:15.346Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "d91d96f38be1",
+      "at": "2026-09-20T06:29:20.802Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "a0be84ad97c6",
+      "at": "2026-09-20T06:06:15.321Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "fc0d386b8aaf",
+      "at": "2026-09-20T05:46:15.303Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "1d42d2a04819",
+      "at": "2026-09-20T05:24:18.901Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "115883d38bd9",
+      "at": "2026-09-20T05:03:15.300Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "411bbd3ad286",
+      "at": "2026-09-20T04:37:15.296Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "465245b62de0",
+      "at": "2026-09-20T04:16:30.049Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "52cb5423e767",
+      "at": "2026-09-20T03:46:18.620Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "a2db5df899c0",
+      "at": "2026-09-20T03:26:15.499Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "d22a547159c4",
+      "at": "2026-09-20T03:03:15.025Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e39c1a32d00d",
+      "at": "2026-09-20T02:42:20.614Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "f252f6a58bfd",
+      "at": "2026-09-20T02:16:14.856Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "25b034a3cfeb",
+      "at": "2026-09-20T01:55:25.114Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "2ddd642cd5e9",
+      "at": "2026-09-20T01:34:15.067Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "83bf288aa6c7",
+      "at": "2026-09-20T01:29:14.866Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "8a29509b6b3b",
+      "at": "2026-09-20T00:58:26.832Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "ae2a95debc71",
+      "at": "2026-09-20T00:32:14.816Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "dd73b8620494",
+      "at": "2026-09-20T00:12:14.765Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "cffaf6691980",
+      "at": "2026-09-19T23:48:23.358Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "f124d13f5f3c",
+      "at": "2026-09-19T23:27:19.482Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e8b46f361284",
+      "at": "2026-09-19T23:03:14.753Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "b500c210bce9",
+      "at": "2026-09-19T22:32:51.786Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "6dd2d74046f0",
+      "at": "2026-09-19T22:10:50.917Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "912739b3fe62",
+      "at": "2026-09-19T21:43:36.552Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "1d6d3f621b7a",
+      "at": "2026-09-19T21:18:51.018Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "8b37f648dccd",
+      "at": "2026-09-19T20:47:50.864Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "60cae68bf78f",
+      "at": "2026-09-19T20:24:02.423Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "c7cd143d1689",
+      "at": "2026-09-19T20:17:50.817Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "c7db55568ef2",
+      "at": "2026-09-19T19:55:56.797Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "5d2889a0873d",
+      "at": "2026-09-19T19:31:51.254Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "ac9d3f9bd89a",
+      "at": "2026-09-19T19:07:58.692Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "25f93d8b4ef1",
+      "at": "2026-09-19T18:44:08.756Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "1250cd13f451",
+      "at": "2026-09-19T18:14:51.094Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "ef47a054e4d2",
+      "at": "2026-09-19T17:43:51.322Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "46169c2b5036",
+      "at": "2026-09-19T17:19:54.850Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "845809cdb742",
+      "at": "2026-09-18T20:39:24.326Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "7b0a7c969157",
+      "at": "2026-09-18T20:14:24.729Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "1bc877bc9ac1",
+      "at": "2026-09-18T19:44:24.680Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "dfe81451610a",
+      "at": "2026-09-18T19:14:24.587Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "6b7a8ce81385",
+      "at": "2026-09-18T18:43:59.562Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "bb7681378dcc",
+      "at": "2026-09-18T18:14:10.840Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "d700ed43a127",
+      "at": "2026-09-18T18:09:18.672Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e7ab57a7ed73",
+      "at": "2026-09-18T18:09:06.447Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "cddebdcfd3d4",
+      "at": "2026-09-18T18:07:12.922Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "c5d3f86aeafe",
+      "at": "2026-09-18T17:44:10.734Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "817a3e00fe04",
+      "at": "2026-09-18T17:14:09.447Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "8716ce198115",
+      "at": "2026-09-17T14:33:33.166Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "12eb4d6969d2",
+      "at": "2026-09-17T14:03:32.244Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "735bc28608ec",
+      "at": "2026-09-17T13:32:33.114Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "076f0cca3736",
+      "at": "2026-09-17T13:02:32.099Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "db0a97409090",
+      "at": "2026-09-17T12:31:43.811Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "0d845e85b38f",
+      "at": "2026-09-17T12:01:31.816Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "5c5feda654ed",
+      "at": "2026-09-17T11:38:31.791Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "b70d7bdf2c92",
+      "at": "2026-09-17T11:17:31.811Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "6bf8eb54b269",
+      "at": "2026-09-17T10:55:31.756Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "434decd049b9",
+      "at": "2026-09-17T10:35:31.708Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "0c118bfb9349",
+      "at": "2026-09-17T10:15:31.686Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "6191168efa6b",
+      "at": "2026-09-17T09:55:31.629Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "331c55fd7487",
+      "at": "2026-09-17T09:34:31.616Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "e53e7aca6e7c",
+      "at": "2026-09-17T09:11:32.360Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "0e7f050d42a2",
+      "at": "2026-09-17T08:51:31.593Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "2bad0da351f7",
+      "at": "2026-09-17T08:30:31.596Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "598de7d54558",
+      "at": "2026-09-17T08:10:31.546Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
+    },
+    {
+      "id": "61f281f86d4d",
+      "at": "2026-09-17T07:46:31.533Z",
+      "kind": "org",
+      "action": "standup",
+      "deptCount": 9,
+      "tasksOpen": 0
     }
   ]
 }

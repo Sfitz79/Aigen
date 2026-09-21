@@ -937,10 +937,157 @@
       "x"
     ],
     "scheduledFor": "2026-09-15T07:37:48.110Z",
-    "status": "pending",
+    "status": "error",
     "createdAt": "2026-09-11T19:44:25.127Z",
-    "error": "",
-    "platformResults": null
+    "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "No specific build or SKU details provided",
+            "Lacks a visual element",
+            "No media attached"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific build or SKU details provided, making it hard to verify claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The tone aligns with the brand's voice, but it lacks the technical detail and enthusiasm that is usually present."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a visual element, which is crucial for engaging the audience on social media platforms."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media attached to the post, which is required for engagement and to support the claims made in the caption."
+            },
+            "issues": [
+              "No specific build or SKU details provided",
+              "Lacks a visual element",
+              "No media attached"
+            ],
+            "fixes": [
+              "Include a specific build or SKU details",
+              "Attach a high-quality image or video showcasing a custom build",
+              "Ensure the post includes a clear call to action and links to the website"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "No specific build or SKU details provided",
+            "Lacks a visual element",
+            "No media attached"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific build or SKU details provided, making it hard to verify claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The tone aligns with the brand's voice, but it lacks the technical detail and enthusiasm that is usually present."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a visual element, which is crucial for engaging the audience on social media platforms."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media attached to the post, which is required for engagement and to support the claims made in the caption."
+            },
+            "issues": [
+              "No specific build or SKU details provided",
+              "Lacks a visual element",
+              "No media attached"
+            ],
+            "fixes": [
+              "Include a specific build or SKU details",
+              "Attach a high-quality image or video showcasing a custom build",
+              "Ensure the post includes a clear call to action and links to the website"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "No specific build or SKU details provided",
+            "Lacks a visual element",
+            "No media attached"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific build or SKU details provided, making it hard to verify claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The tone aligns with the brand's voice, but it lacks the technical detail and enthusiasm that is usually present."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a visual element, which is crucial for engaging the audience on social media platforms."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media attached to the post, which is required for engagement and to support the claims made in the caption."
+            },
+            "issues": [
+              "No specific build or SKU details provided",
+              "Lacks a visual element",
+              "No media attached"
+            ],
+            "fixes": [
+              "Include a specific build or SKU details",
+              "Attach a high-quality image or video showcasing a custom build",
+              "Ensure the post includes a clear call to action and links to the website"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-15T14:03:59.818Z",
+    "publishedAt": "2026-09-15T14:04:41.754Z"
   },
   {
     "id": "sched-1789156361459-0",
@@ -954,10 +1101,157 @@
       "x"
     ],
     "scheduledFor": "2026-09-15T07:37:48.110Z",
-    "status": "pending",
+    "status": "error",
     "createdAt": "2026-09-11T19:52:41.459Z",
-    "error": "",
-    "platformResults": null
+    "error": "Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 70,
+          "issues": [
+            "Lacks specific component details",
+            "No attached media",
+            "Could be more engaging and specific"
+          ],
+          "integrity": {
+            "score": 70,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks specific details about the components or pricing, which is typical in the brand's marketing to emphasize the custom nature of the builds. However, it could be more engaging and specific to match the brand's enthusiastic and confident tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The production lacks media attachments, which is a requirement for professional-grade content. Additionally, the caption could be more detailed and engaging to match the brand's professional image."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "There is no image or video attached to the caption, which is required for professional-grade content. The caption mentions a custom gaming PC build but does not provide any visual evidence to support the claim."
+            },
+            "issues": [
+              "Lacks specific component details",
+              "No attached media",
+              "Could be more engaging and specific"
+            ],
+            "fixes": [
+              "Add specific component details and pricing",
+              "Attach a high-quality image or video of a custom gaming PC build",
+              "Revise the caption to be more engaging and specific"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (70/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 70,
+          "issues": [
+            "Lacks specific component details",
+            "No attached media",
+            "Could be more engaging and specific"
+          ],
+          "integrity": {
+            "score": 70,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks specific details about the components or pricing, which is typical in the brand's marketing to emphasize the custom nature of the builds. However, it could be more engaging and specific to match the brand's enthusiastic and confident tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The production lacks media attachments, which is a requirement for professional-grade content. Additionally, the caption could be more detailed and engaging to match the brand's professional image."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "There is no image or video attached to the caption, which is required for professional-grade content. The caption mentions a custom gaming PC build but does not provide any visual evidence to support the claim."
+            },
+            "issues": [
+              "Lacks specific component details",
+              "No attached media",
+              "Could be more engaging and specific"
+            ],
+            "fixes": [
+              "Add specific component details and pricing",
+              "Attach a high-quality image or video of a custom gaming PC build",
+              "Revise the caption to be more engaging and specific"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (70/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (70/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 70,
+          "issues": [
+            "Lacks specific component details",
+            "No attached media",
+            "Could be more engaging and specific"
+          ],
+          "integrity": {
+            "score": 70,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks specific details about the components or pricing, which is typical in the brand's marketing to emphasize the custom nature of the builds. However, it could be more engaging and specific to match the brand's enthusiastic and confident tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The production lacks media attachments, which is a requirement for professional-grade content. Additionally, the caption could be more detailed and engaging to match the brand's professional image."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "There is no image or video attached to the caption, which is required for professional-grade content. The caption mentions a custom gaming PC build but does not provide any visual evidence to support the claim."
+            },
+            "issues": [
+              "Lacks specific component details",
+              "No attached media",
+              "Could be more engaging and specific"
+            ],
+            "fixes": [
+              "Add specific component details and pricing",
+              "Attach a high-quality image or video of a custom gaming PC build",
+              "Revise the caption to be more engaging and specific"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (70/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-15T14:04:41.756Z",
+    "publishedAt": "2026-09-15T14:04:52.269Z"
   },
   {
     "id": "sched-1789321627238-1",
@@ -971,10 +1265,157 @@
       "x"
     ],
     "scheduledFor": "2026-09-17T05:43:52.306Z",
-    "status": "pending",
+    "status": "error",
     "createdAt": "2026-09-13T17:47:07.238Z",
-    "error": "",
-    "platformResults": null
+    "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Generic and vague language",
+            "Lack of specific build process details",
+            "Unrelated and generic image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption uses vague and somewhat generic language that doesn't align with the brand's knowledgeable and direct tone. It also lacks specific details about the build process and warranty terms."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a generic marketing message rather than a professional PC builder's statement. It lacks the specific, detailed information that would be expected from PCTechGuyOnline."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image provided is not relevant to the caption. The caption mentions hand-built PCs and a 2-year warranty, but the image shows a generic PC build with RGB fans, which doesn't match the brand's professional and no-nonsense image."
+            },
+            "issues": [
+              "Generic and vague language",
+              "Lack of specific build process details",
+              "Unrelated and generic image"
+            ],
+            "fixes": [
+              "Use specific and detailed language about the build process and warranty",
+              "Include a relevant image of a hand-built PC or the build process",
+              "Ensure the image aligns with the professional and no-nonsense brand image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Generic and vague language",
+            "Lack of specific build process details",
+            "Unrelated and generic image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption uses vague and somewhat generic language that doesn't align with the brand's knowledgeable and direct tone. It also lacks specific details about the build process and warranty terms."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a generic marketing message rather than a professional PC builder's statement. It lacks the specific, detailed information that would be expected from PCTechGuyOnline."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image provided is not relevant to the caption. The caption mentions hand-built PCs and a 2-year warranty, but the image shows a generic PC build with RGB fans, which doesn't match the brand's professional and no-nonsense image."
+            },
+            "issues": [
+              "Generic and vague language",
+              "Lack of specific build process details",
+              "Unrelated and generic image"
+            ],
+            "fixes": [
+              "Use specific and detailed language about the build process and warranty",
+              "Include a relevant image of a hand-built PC or the build process",
+              "Ensure the image aligns with the professional and no-nonsense brand image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Generic and vague language",
+            "Lack of specific build process details",
+            "Unrelated and generic image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption uses vague and somewhat generic language that doesn't align with the brand's knowledgeable and direct tone. It also lacks specific details about the build process and warranty terms."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a generic marketing message rather than a professional PC builder's statement. It lacks the specific, detailed information that would be expected from PCTechGuyOnline."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image provided is not relevant to the caption. The caption mentions hand-built PCs and a 2-year warranty, but the image shows a generic PC build with RGB fans, which doesn't match the brand's professional and no-nonsense image."
+            },
+            "issues": [
+              "Generic and vague language",
+              "Lack of specific build process details",
+              "Unrelated and generic image"
+            ],
+            "fixes": [
+              "Use specific and detailed language about the build process and warranty",
+              "Include a relevant image of a hand-built PC or the build process",
+              "Ensure the image aligns with the professional and no-nonsense brand image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-17T05:44:09.548Z",
+    "publishedAt": "2026-09-17T05:44:24.203Z"
   },
   {
     "id": "sched-1789321764326-0",
@@ -988,10 +1429,157 @@
       "x"
     ],
     "scheduledFor": "2026-09-17T05:43:52.306Z",
-    "status": "pending",
+    "status": "error",
     "createdAt": "2026-09-13T17:49:24.326Z",
-    "error": "",
-    "platformResults": null
+    "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Lacks brand voice",
+            "Too generic and formal",
+            "Missing image attachment"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks the brand's distinctive voice. It should be more conversational and less formal."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption is too generic and lacks the professional tone expected from a high-end PC builder. It needs to be more engaging and detailed."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is provided, but an image is not attached where an image is expected."
+            },
+            "issues": [
+              "Lacks brand voice",
+              "Too generic and formal",
+              "Missing image attachment"
+            ],
+            "fixes": [
+              "Revise caption to match the brand's conversational tone",
+              "Add a detailed and engaging description",
+              "Attach a relevant image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Lacks brand voice",
+            "Too generic and formal",
+            "Missing image attachment"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks the brand's distinctive voice. It should be more conversational and less formal."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption is too generic and lacks the professional tone expected from a high-end PC builder. It needs to be more engaging and detailed."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is provided, but an image is not attached where an image is expected."
+            },
+            "issues": [
+              "Lacks brand voice",
+              "Too generic and formal",
+              "Missing image attachment"
+            ],
+            "fixes": [
+              "Revise caption to match the brand's conversational tone",
+              "Add a detailed and engaging description",
+              "Attach a relevant image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Lacks brand voice",
+            "Too generic and formal",
+            "Missing image attachment"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The caption lacks the brand's distinctive voice. It should be more conversational and less formal."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption is too generic and lacks the professional tone expected from a high-end PC builder. It needs to be more engaging and detailed."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is provided, but an image is not attached where an image is expected."
+            },
+            "issues": [
+              "Lacks brand voice",
+              "Too generic and formal",
+              "Missing image attachment"
+            ],
+            "fixes": [
+              "Revise caption to match the brand's conversational tone",
+              "Add a detailed and engaging description",
+              "Attach a relevant image"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-17T05:44:24.204Z",
+    "publishedAt": "2026-09-17T05:44:30.263Z"
   },
   {
     "id": "sched-1789408558340-0",
@@ -1005,9 +1593,621 @@
       "x"
     ],
     "scheduledFor": "2026-09-18T05:53:42.797Z",
-    "status": "pending",
+    "status": "error",
     "createdAt": "2026-09-14T17:55:58.340Z",
-    "error": "",
-    "platformResults": null
+    "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "Invented GPU model 'RTX 4080 SUPER'",
+            "Aggressive and off-brand voice",
+            "Lacks professional and detailed tone"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The GPU model 'RTX 4080 SUPER' is not a real SKU. The Ryzen 7 7800X3D is real, but the RTX 4080 SUPER is not a known product."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The phrase 'Ready to dominate the latest games?' sounds too aggressive and not in line with the Brand Brain's knowledgeable and friendly tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a sales pitch than a professional PC builder's statement. It lacks the detailed and informative tone expected from a professional brand."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is present and appears to be a valid media file."
+            },
+            "issues": [
+              "Invented GPU model 'RTX 4080 SUPER'",
+              "Aggressive and off-brand voice",
+              "Lacks professional and detailed tone"
+            ],
+            "fixes": [
+              "Replace 'RTX 4080 SUPER' with a real GPU model",
+              "Adjust the tone to be more knowledgeable and friendly",
+              "Provide more detailed information about the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "Invented GPU model 'RTX 4080 SUPER'",
+            "Aggressive and off-brand voice",
+            "Lacks professional and detailed tone"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The GPU model 'RTX 4080 SUPER' is not a real SKU. The Ryzen 7 7800X3D is real, but the RTX 4080 SUPER is not a known product."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The phrase 'Ready to dominate the latest games?' sounds too aggressive and not in line with the Brand Brain's knowledgeable and friendly tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a sales pitch than a professional PC builder's statement. It lacks the detailed and informative tone expected from a professional brand."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is present and appears to be a valid media file."
+            },
+            "issues": [
+              "Invented GPU model 'RTX 4080 SUPER'",
+              "Aggressive and off-brand voice",
+              "Lacks professional and detailed tone"
+            ],
+            "fixes": [
+              "Replace 'RTX 4080 SUPER' with a real GPU model",
+              "Adjust the tone to be more knowledgeable and friendly",
+              "Provide more detailed information about the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (65/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 65,
+          "issues": [
+            "Invented GPU model 'RTX 4080 SUPER'",
+            "Aggressive and off-brand voice",
+            "Lacks professional and detailed tone"
+          ],
+          "integrity": {
+            "score": 65,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The GPU model 'RTX 4080 SUPER' is not a real SKU. The Ryzen 7 7800X3D is real, but the RTX 4080 SUPER is not a known product."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The phrase 'Ready to dominate the latest games?' sounds too aggressive and not in line with the Brand Brain's knowledgeable and friendly tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads more like a sales pitch than a professional PC builder's statement. It lacks the detailed and informative tone expected from a professional brand."
+            },
+            "media": {
+              "status": "ok",
+              "detail": "The video link is present and appears to be a valid media file."
+            },
+            "issues": [
+              "Invented GPU model 'RTX 4080 SUPER'",
+              "Aggressive and off-brand voice",
+              "Lacks professional and detailed tone"
+            ],
+            "fixes": [
+              "Replace 'RTX 4080 SUPER' with a real GPU model",
+              "Adjust the tone to be more knowledgeable and friendly",
+              "Provide more detailed information about the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (65/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-18T14:02:10.399Z",
+    "publishedAt": "2026-09-18T14:02:34.601Z"
+  },
+  {
+    "id": "sched-1789495303860-0",
+    "message": "Ready to take your gaming to the next level without breaking the bank? Our Ryzen 5 8500G-powered custom PC is built with the SOYO B650i SY-Eternal Mini-ITX motherboard for unmatched performance in a compact form factor. Get it hand-built and tested at PCTechGuyOnline, with our signature 2-year warranty for peace of mind. Start building your dream rig today! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #MiniITX",
+    "imageUrl": "/generated/genie-1789495484181.png",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-17T06:00:48.384Z",
+    "status": "error",
+    "createdAt": "2026-09-15T18:01:43.860Z",
+    "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+            "Exaggerated claims ('unmatched performance')",
+            "Placeholder image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The Ryzen 5 8500G is not a real SKU. The SOYO B650i SY-Eternal Mini-ITX motherboard is also not a real product. These are invented parts."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The caption uses 'unmatched performance' which is an exaggerated claim. Additionally, the use of 'without breaking the bank' is not consistent with the brand's usual tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption mentions parts that do not exist, which is unprofessional and misleading."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image URL provided is a placeholder and does not show the actual build or parts mentioned in the caption."
+            },
+            "issues": [
+              "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+              "Exaggerated claims ('unmatched performance')",
+              "Placeholder image"
+            ],
+            "fixes": [
+              "Use real parts and verify their existence",
+              "Adjust the tone to be more honest and less exaggerated",
+              "Replace the placeholder image with a real, high-quality image of the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+            "Exaggerated claims ('unmatched performance')",
+            "Placeholder image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The Ryzen 5 8500G is not a real SKU. The SOYO B650i SY-Eternal Mini-ITX motherboard is also not a real product. These are invented parts."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The caption uses 'unmatched performance' which is an exaggerated claim. Additionally, the use of 'without breaking the bank' is not consistent with the brand's usual tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption mentions parts that do not exist, which is unprofessional and misleading."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image URL provided is a placeholder and does not show the actual build or parts mentioned in the caption."
+            },
+            "issues": [
+              "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+              "Exaggerated claims ('unmatched performance')",
+              "Placeholder image"
+            ],
+            "fixes": [
+              "Use real parts and verify their existence",
+              "Adjust the tone to be more honest and less exaggerated",
+              "Replace the placeholder image with a real, high-quality image of the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+            "Exaggerated claims ('unmatched performance')",
+            "Placeholder image"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "The Ryzen 5 8500G is not a real SKU. The SOYO B650i SY-Eternal Mini-ITX motherboard is also not a real product. These are invented parts."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The brand voice is off. The caption uses 'unmatched performance' which is an exaggerated claim. Additionally, the use of 'without breaking the bank' is not consistent with the brand's usual tone."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption mentions parts that do not exist, which is unprofessional and misleading."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The image URL provided is a placeholder and does not show the actual build or parts mentioned in the caption."
+            },
+            "issues": [
+              "Invented parts (Ryzen 5 8500G, SOYO B650i SY-Eternal Mini-ITX motherboard)",
+              "Exaggerated claims ('unmatched performance')",
+              "Placeholder image"
+            ],
+            "fixes": [
+              "Use real parts and verify their existence",
+              "Adjust the tone to be more honest and less exaggerated",
+              "Replace the placeholder image with a real, high-quality image of the build"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-17T06:02:09.574Z",
+    "publishedAt": "2026-09-17T06:02:24.745Z"
+  },
+  {
+    "id": "sched-1789495484190-1",
+    "message": "Looking for a gaming PC that's as powerful as it is compact? Our Ryzen 5 8500G paired with the SOYO B650i SY-Eternal Mini-ITX motherboard delivers stunning performance in a sleek, space-saving design. Built and tested by us to ensure reliability and performance. Check out our custom PC builder and start designing your ultimate gaming setup! 🚀 #PCTechGuyOnline #GamingPC #CustomBuild #MiniITX",
+    "imageUrl": "/generated/genie-1789495554316.png",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-19T06:00:48.384Z",
+    "status": "error",
+    "createdAt": "2026-09-15T18:04:44.190Z",
+    "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The provided image does not accurately represent the described PC setup."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or false information."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the provided Brand Brain knowledge, using knowledgeable and enthusiastic UK English."
+            },
+            "professional": {
+              "status": "ok",
+              "detail": "The caption reads like it was written by a professional PC builder, using technical terms correctly and avoiding corporate jargon."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "An image is provided, but it does not directly match the described PC setup. The image shows a generic PC case, not the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX setup mentioned."
+            },
+            "issues": [
+              "The provided image does not accurately represent the described PC setup."
+            ],
+            "fixes": [
+              "Replace the provided image with one that shows the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX motherboard, or remove the image and keep the caption as is."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The provided image does not accurately represent the described PC setup."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or false information."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the provided Brand Brain knowledge, using knowledgeable and enthusiastic UK English."
+            },
+            "professional": {
+              "status": "ok",
+              "detail": "The caption reads like it was written by a professional PC builder, using technical terms correctly and avoiding corporate jargon."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "An image is provided, but it does not directly match the described PC setup. The image shows a generic PC case, not the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX setup mentioned."
+            },
+            "issues": [
+              "The provided image does not accurately represent the described PC setup."
+            ],
+            "fixes": [
+              "Replace the provided image with one that shows the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX motherboard, or remove the image and keep the caption as is."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The provided image does not accurately represent the described PC setup."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or false information."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the provided Brand Brain knowledge, using knowledgeable and enthusiastic UK English."
+            },
+            "professional": {
+              "status": "ok",
+              "detail": "The caption reads like it was written by a professional PC builder, using technical terms correctly and avoiding corporate jargon."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "An image is provided, but it does not directly match the described PC setup. The image shows a generic PC case, not the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX setup mentioned."
+            },
+            "issues": [
+              "The provided image does not accurately represent the described PC setup."
+            ],
+            "fixes": [
+              "Replace the provided image with one that shows the Ryzen 5 8500G and SOYO B650i SY-Eternal Mini-ITX motherboard, or remove the image and keep the caption as is."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-19T17:42:01.503Z",
+    "publishedAt": "2026-09-19T17:42:21.741Z"
+  },
+  {
+    "id": "sched-1789495608559-0",
+    "message": "Ready for a mini gaming marvel? The SOYO B650i SY-Eternal Mini-ITX motherboard paired with the Ryzen 5 8500G CPU is a match made in gaming heaven. Compact, powerful, and packed with PCIe 4.0, this setup will fit your space and style while delivering top-notch performance. Plus, it's hand-built and tested to perfection at PCTechGuyOnline. Get yours today and enjoy a 2-year warranty for peace of mind. Build your dream rig now at pctechguyonline.com! #PCTechGuyOnline #GamingPC #CustomBuild #MiniITX",
+    "imageUrl": "",
+    "videoUrl": "/generated/genie-1789495756325.webm",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-19T06:00:48.384Z",
+    "status": "error",
+    "createdAt": "2026-09-15T18:06:48.559Z",
+    "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-19T17:42:21.743Z",
+    "publishedAt": "2026-09-19T17:42:27.766Z"
   }
 ]

@@ -26,8 +26,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLeads, parseLeadRow } from './leads';
 import { readOutreachState } from './outreach';
-import { readPartnerships } from './partnerships';
+import { readPartnerships, updatePartnership } from './partnerships';
 import { LEAD_CATEGORIES, categorizeLead } from './leadCategories';
+import { buildAgentInsights } from './agentInsights';
 
 const stateFile = path.join(process.cwd(), '.local', 'owner-portal.json');
 
@@ -70,6 +71,7 @@ function initialState() {
     appHealth: null,
     builderSystems: [],
     b2bInitiatives: [],
+    manualActionLog: [],
     lastCsvExport: null,
     updatedAt: null,
   };
@@ -468,14 +470,15 @@ export function computeManualActions() {
     (it) => it.status === 'ready' && it.channel === 'manual'
   );
   for (const it of manualOutreach.slice(0, 12)) {
+    const isComment = it.mode === 'comment';
     out.push({
       id: `outreach:${it.id}`,
       kind: 'outreach',
       priority: (it.score || 0) >= 70 ? 'HIGH' : (it.score || 0) >= 55 ? 'MEDIUM' : 'LOW',
-      title: `Reply to ${String(it.to || 'lead').slice(0, 50)} (${it.platform || 'forum'}, score ${it.score || 0})`,
-      detail: `Channel: ${it.channel} · ${it.emailSubject ? `Subject: ${it.emailSubject} · ` : ''}Snippet: ${String(it.leadSnippet || '').slice(0, 160)}\n\nMessage:\n${String(it.message || '').slice(0, 240)}`,
+      title: `${isComment ? 'Intro comment on' : 'Reply to'} ${String(it.to || 'lead').slice(0, 50)} (${it.platform || 'forum'}, score ${it.score || 0})`,
+      detail: `${isComment ? 'Public intro comment — auto-posts on the thread when Reddit is connected' : `Channel: ${it.channel}`}${it.postUrl ? `\nPost: ${it.postUrl}` : ''}${it.emailSubject ? `\nSubject: ${it.emailSubject}` : ''}\nSnippet: ${String(it.leadSnippet || '').slice(0, 160)}\n\nMessage:\n${String(it.message || '').slice(0, 240)}`,
       at: it.createdAt || null,
-      action: 'Send the staged DM/reply manually',
+      action: isComment ? 'Auto-posts via the pipeline (no action needed)' : 'Send the staged DM/reply manually',
     });
   }
   if (manualOutreach.length > 12) {
@@ -524,7 +527,70 @@ export function computeManualActions() {
   }
 
   out.sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority) || new Date(b.at || 0) - new Date(a.at || 0));
-  return out;
+
+  // Hide items the owner has already actioned or skipped (see resolveManualAction).
+  const resolved = new Set((readOwnerState().manualActionLog || []).map((e) => e.id));
+  return out.filter((a) => !resolved.has(a.id));
+}
+
+/* ------------------------------------------------------------------ */
+/* Manual action resolution (done / skip + archive)                    */
+/* ------------------------------------------------------------------ */
+
+const MANUAL_ID_PREFIX = /^(outreach|partner|blocker):/;
+
+/**
+ * Owner marks a manual action as done (actioned) or skipped (not needed).
+ * Records an archive entry in .local/owner-portal.json so it stops reappearing
+ * in the Manual actions list, and propagates the decision to the source
+ * record (outreach item / partnership) so queues and stats stay honest.
+ */
+export function resolveManualAction(id, { resolution = 'done', title = '', note = '' } = {}) {
+  if (typeof id !== 'string' || !MANUAL_ID_PREFIX.test(id)) {
+    return { ok: false, error: 'Unknown manual action.' };
+  }
+  const res = resolution === 'skip' ? 'skip' : 'done';
+  const st = readOwnerState();
+  const entry = {
+    id,
+    resolution: res,
+    title: String(title || '').slice(0, 160),
+    at: isoNow(),
+    note: String(note || '').slice(0, 400),
+  };
+  st.manualActionLog = [entry, ...(st.manualActionLog || []).filter((e) => e.id !== id)].slice(0, 200);
+  writeOwnerState(st);
+
+  try {
+    if (id.startsWith('outreach:')) {
+      const rawId = id.slice('outreach:'.length);
+      const file = path.join(process.cwd(), '.local', 'outreach.json');
+      const outbox = readJson(file, {});
+      const item = (outbox.items || []).find((i) => i.id === rawId);
+      if (item) {
+        if (res === 'done' && item.status !== 'sent') {
+          item.status = 'sent';
+          item.sentAt = entry.at;
+          fs.writeFileSync(file, JSON.stringify(outbox, null, 2), 'utf8');
+        } else if (res === 'skip' && item.status === 'ready') {
+          item.status = 'skipped';
+          item.skippedAt = entry.at;
+          item.skipNote = entry.note || 'Skipped — not needed.';
+          fs.writeFileSync(file, JSON.stringify(outbox, null, 2), 'utf8');
+        }
+      }
+    } else if (id.startsWith('partner:')) {
+      const pId = id.slice('partner:'.length);
+      if (res === 'done') {
+        updatePartnership(pId, { status: 'done', notes: entry.note || 'Marked done in Owner Portal.' });
+      } else {
+        updatePartnership(pId, { status: 'skipped', notes: entry.note || 'Skipped in Owner Portal.' });
+      }
+    }
+    // blockers: genie-state regenerates itself — the archive keeps it hidden.
+  } catch {}
+
+  return { ok: true, entry, remaining: computeManualActions().length };
 }
 
 /* ------------------------------------------------------------------ */
@@ -537,6 +603,7 @@ export function readPortal() {
   const workforce = readJson(path.join(process.cwd(), '.local', 'workforce.json'), {});
   const autopilot = readJson(path.join(process.cwd(), '.local', 'auto-pilot.json'), {});
   const selfImprove = readJson(path.join(process.cwd(), '.local', 'self-improve.json'), {});
+  const rdScout = readJson(path.join(process.cwd(), '.local', 'rd-scout.json'), {});
   const leads = readLeads();
   const outreach = readOutreachState();
   const partnerships = readPartnerships();
@@ -595,6 +662,9 @@ export function readPortal() {
     };
   });
 
+  const manualActions = computeManualActions();
+  const insights = buildAgentInsights({ manualActions });
+
   return {
     ok: true,
     updatedAt: st.updatedAt || null,
@@ -624,7 +694,9 @@ export function readPortal() {
       recent: (leads.leads || []).slice(0, 10).map((line) => line),
       categories: leadCategories,
     },
-    manualActions: computeManualActions(),
+    insights: { updatedAt: insights.updatedAt, count: insights.count, items: insights.items },
+    manualActions,
+    manualArchive: (st.manualActionLog || []).slice(0, 30),
     outreach: {
       ready: (outreach.items || []).filter((it) => it.status === 'ready').length,
       sent: (outreach.items || []).filter((it) => it.status === 'sent').length,
@@ -647,6 +719,32 @@ export function readPortal() {
       lastPublishAt: autopilot.lastPublishAt || null,
     },
     selfImprove,
+    rdScout: {
+      updatedAt: rdScout.updatedAt || null,
+      runCount: rdScout.runCount || 0,
+      lastAgenda: rdScout.lastAgenda || null,
+      lastQuery: rdScout.lastQuery || null,
+      total: Array.isArray(rdScout.findings) ? rdScout.findings.length : 0,
+      implementedCount: Array.isArray(rdScout.findings) ? rdScout.findings.filter((f) => f.status === 'implemented').length : 0,
+      recent: Array.isArray(rdScout.findings)
+        ? rdScout.findings.slice(0, 15).map((f) => ({
+            id: f.id,
+            title: f.title,
+            category: f.category,
+            priority: f.priority,
+            effort: f.effort,
+            why: f.why,
+            action: f.action,
+            source: f.source,
+            at: f.at,
+            status: f.status || 'suggested',
+            implementedAt: f.implementedAt || null,
+            assignedAgent: f.assignedAgent || null,
+            managerGuidance: f.managerGuidance || null,
+            implementation: f.implementation || null,
+          }))
+        : [],
+    },
     builderSystems: (st.builderSystems || []).slice(0, 20),
     b2bInitiatives: (st.b2bInitiatives || []).slice(0, 12),
     lastCsvExport: st.lastCsvExport || null,
@@ -672,4 +770,4 @@ function partnershipsSummarySafe(st) {
 
 export const PORTAL_HEALTH = () => APP_HEALTH_TARGETS;
 
-export default { readPortal, generateBrief, generateDueBriefs, refreshAppHealth, computeEfficiency, recordEvent, setCounterValue, logBuilderSystem, builderSystemsCsv, addB2bInitiative, updateB2bInitiative };
+export default { readPortal, generateBrief, generateDueBriefs, refreshAppHealth, computeEfficiency, recordEvent, setCounterValue, logBuilderSystem, builderSystemsCsv, addB2bInitiative, updateB2bInitiative, resolveManualAction };

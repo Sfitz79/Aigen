@@ -140,24 +140,16 @@ function CreatedPostsBlock({ posts, onUpdate }) {
 }
 
 const GENIE_SUGGESTIONS = [
-  'Give me this week\'s CEO brief — what should the business do next?',
-  'What are the biggest opportunities to grow sales right now?',
-  'Find me free ways to build brand awareness this month.',
-  'Research new tools or tactics that would help us grow.',
-  'Do a full health + improvement report on the whole operation.',
-  'What paths should we chase for funding?',
-  'Create and schedule a week of social posts.',
-  'Suggest a £1500 1440p gaming build + marketing caption.',
-  'What is working for our competitors right now?',
-  'How do I improve leads and conversions?',
-  'Update your own knowledge from the web and tell me what you learned.',
-  'Probe the competitors and tell me gaps we can win on.',
-  'Hunt the UK/IE market for people wanting to buy a PC and add them to the pipeline.',
-  'Research how to get us registered to sell on Amazon UK / eBay / price comparison sites.',
-  'Find OEM and component brands (NVIDIA, AMD, Intel, Corsair) that will send samples or accept us as testers/reviewers/affiliates.',
-  'Set 3 measurable growth goals, assign workers, and prove you\'re accountable for them.',
-  'Run market research on UK PC trends, GPU prices and builder demand.',
-  'Sync every Facebook / Instagram / TikTok / YouTube post into the brand brain so you stay up to date on my voice.',
+  'Create a TikTok/Reels script for a £1,499 RTX 5070 gaming build',
+  'Write 5 Facebook ad hooks highlighting free build & 2-year warranty',
+  'Generate an SEO pack + FAQ schema for custom gaming PCs in the UK',
+  'Draft a week of social posts for Facebook, Instagram, and X',
+  'Search the web for current UK RTX 5080 GPU prices and build deals',
+  'Prepare a marketing campaign draft for AI CEO review & quality sign-off',
+  'Align this week\'s marketing workload with CEO business priorities',
+  'Create an e-commerce product description for an esports PC',
+  'Write a launch announcement for PCTG System Optimizer v2',
+  'Research trending UK gaming PC buying requests on forums and Reddit',
 ];
 
 export default function GeniePanel() {
@@ -270,7 +262,7 @@ export default function GeniePanel() {
     } catch {}
     sessionIdRef.current = 'current';
     setPreviewSession(null);
-    setMessages([{ role: 'assistant', content: "Hey Boss. I'm your AI Chief Executive — I run pctechguyonline for you. I spent years at Overclockers UK learning this industry inside out, and now I bring all of that to your business. I manage operations, finance, marketing, strategy and sales, and I work with the authority of a real CEO: I spot problems, chase opportunities, find free tools and funding, and push the business forward so you don't have to manage every detail. I also continuously upgrade my own knowledge — I research, learn, and feed new plays back into myself so I get better for you over time. Ask me for a CEO brief, the next best move, a funding hunt, a free-marketing plan, or to just take care of something." }]);
+    setMessages([{ role: 'assistant', content: "Hey! I'm your Marketing Genie agent — your dedicated AI Product & Marketing Specialist. I create high-converting TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns for pctechguyonline. Tell me what build, campaign, or offer you want to market!" }]);
     welcomeLoadedRef.current = false;
   };
 
@@ -413,7 +405,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ welcome: true }),
+        body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_genie' }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.result) {
@@ -459,7 +451,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, attachments: userAttachments }),
+        body: JSON.stringify({ messages: next, attachments: userAttachments, target: 'marketing', agent: 'marketing_genie' }),
         signal: ctrl.signal,
       });
       const parseStream = async () => {

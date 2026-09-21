@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Brain, ChevronDown, ChevronRight, Clock, Cpu, Crown, Gamepad2, Gauge, Handshake, Megaphone, MemoryStick, RefreshCw, Send, Server, Sparkles, Users, Zap } from 'lucide-react';
+import { Activity, Brain, ChevronDown, ChevronRight, Clock, Cpu, Crown, FlaskConical, Gamepad2, Gauge, Handshake, Megaphone, MemoryStick, Play, RefreshCw, Send, Server, Sparkles, Users, Zap } from 'lucide-react';
 import { PanelLabel } from '../StudioUi';
 
-const JOB_ICONS = { 'leads-sweep': Users, 'market-pulse': Activity, 'self-plan': Brain, 'auto-campaign': Megaphone, 'outreach-send': Send, 'partnership-prep': Handshake, 'owner-brief': Crown };
+const JOB_ICONS = { 'leads-sweep': Users, 'market-pulse': Activity, 'rd-scout': FlaskConical, 'self-plan': Brain, 'auto-campaign': Megaphone, 'outreach-send': Send, 'partnership-prep': Handshake, 'owner-brief': Crown };
 
 const MODE_STYLES = {
   gaming: { label: 'Gaming mode', color: 'border-rose-500/30 bg-rose-500/10 text-rose-300', bar: 'from-rose-500 to-orange-500', note: 'Light work only: lead + market monitoring and planning. Heavy jobs paused to keep your games running smoothly.' },
@@ -45,38 +45,53 @@ function UsageBar({ value, max = 100, color = 'from-violet-500 to-indigo-500' })
   );
 }
 
-function JobCard({ job, expanded, onToggle }) {
+function JobCard({ job, expanded, onToggle, onRunJob, runningJobId }) {
   const Icon = JOB_ICONS[job.id] || Zap;
   const status = job.status || 'idle';
+  const isJobRunning = runningJobId === job.id || status === 'running';
   const last = job.lastResult;
   const detail = last ? (last.note || last.error || '') : job.lastNote || '';
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/60">
-      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 p-3 text-left">
-        <Icon className="h-4 w-4 shrink-0 text-[var(--pctg-primary)]" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-white">{job.name}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${JOB_STATUS_STYLES[status] || JOB_STATUS_STYLES.idle}`}>
-              {status === 'running' && <RefreshCw className="h-3 w-3 animate-spin" />}
-              {status}
-            </span>
-            <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-400">last {relativeTime(job.lastRunAt)}</span>
+    <div className="rounded-xl border border-slate-800 bg-slate-950/60 transition-colors hover:border-slate-700">
+      <div className="flex w-full items-center gap-3 p-3">
+        <button type="button" onClick={onToggle} className="flex flex-1 items-center gap-3 text-left min-w-0">
+          <Icon className="h-4 w-4 shrink-0 text-[var(--pctg-primary)]" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-white">{job.name}</span>
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${JOB_STATUS_STYLES[status] || JOB_STATUS_STYLES.idle}`}>
+                {status === 'running' && <RefreshCw className="h-3 w-3 animate-spin" />}
+                {status}
+              </span>
+              <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-400">last {relativeTime(job.lastRunAt)}</span>
+            </div>
+            <div className="mt-1 truncate text-xs text-slate-400">{job.desc}</div>
           </div>
-          <div className="mt-1 truncate text-xs text-slate-400">{job.desc}</div>
+        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onRunJob?.(job.id)}
+            disabled={isJobRunning}
+            title="Execute this specific workforce job immediately"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-white hover:border-[var(--pctg-primary)] hover:text-cyan-300 disabled:opacity-50 transition-colors"
+          >
+            {runningJobId === job.id ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 fill-current text-[var(--pctg-primary)]" />}
+            <span className="hidden sm:inline">Run now</span>
+          </button>
+          <button type="button" onClick={onToggle} className="flex items-center text-slate-500 hover:text-slate-300 p-1">
+            <span className="hidden text-[10px] uppercase tracking-wider md:inline mr-1">{job.allowedModes?.join(' / ')}</span>
+            {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          </button>
         </div>
-        <div className="flex items-center gap-2 text-slate-500">
-          <span className="hidden text-[10px] uppercase tracking-wider md:inline">{job.allowedModes?.join(' / ')}</span>
-          {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-        </div>
-      </button>
+      </div>
 
       {expanded && (
         <div className="border-t border-slate-800 px-4 py-3">
-          {detail && <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-300">{detail}</div>}
+          {detail && <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-300 leading-relaxed">{detail}</div>}
           <div className="mt-3 space-y-2">
-            {(job.history || []).length === 0 && <div className="text-xs text-slate-500">No runs recorded yet — the next tick will kick this off.</div>}
+            {(job.history || []).length === 0 && <div className="text-xs text-slate-500">No runs recorded yet — click "Run now" or wait for the next tick.</div>}
             {(job.history || []).map((h, i) => (
               <div key={i} className="flex items-start gap-3 rounded-lg border border-slate-800/70 bg-slate-900/40 px-3 py-2 text-xs">
                 <span className="shrink-0 font-mono text-[11px] text-slate-500">{relativeTime(h.at)}</span>
@@ -101,6 +116,7 @@ export default function WorkforcePanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
+  const [runningJobId, setRunningJobId] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
   const load = useCallback(async () => {
@@ -134,6 +150,20 @@ export default function WorkforcePanel() {
       setError(String(err?.message || err));
     } finally {
       setRunning(false);
+    }
+  };
+
+  const triggerSingleJob = async (jobId) => {
+    setRunningJobId(jobId);
+    try {
+      const res = await fetch(`/api/workforce?job=${encodeURIComponent(jobId)}`, { method: 'POST' });
+      const json = await res.json();
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || `Job ${jobId} failed`);
+      await load();
+    } catch (err) {
+      setError(String(err?.message || err));
+    } finally {
+      setRunningJobId(null);
     }
   };
 
@@ -235,7 +265,14 @@ export default function WorkforcePanel() {
         <div className="mt-4 space-y-3">
           {jobList.length === 0 && <div className="text-sm text-slate-400">No job records yet — the next tick creates them.</div>}
           {jobList.map((job) => (
-            <JobCard key={job.id} job={job} expanded={expandedId === job.id} onToggle={() => setExpandedId(expandedId === job.id ? null : job.id)} />
+            <JobCard
+              key={job.id}
+              job={job}
+              expanded={expandedId === job.id}
+              onToggle={() => setExpandedId(expandedId === job.id ? null : job.id)}
+              onRunJob={triggerSingleJob}
+              runningJobId={runningJobId}
+            />
           ))}
         </div>
       </section>

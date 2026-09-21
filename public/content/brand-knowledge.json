@@ -1,43 +1,50 @@
 {
-  "voice": "PCTechGuyOnline speaks with a confident and enthusiastic tone, blending technical expertise with relatable humor to engage their audience. They focus on delivering value through clear, concise messages that highlight the benefits of their products and services.",
-  "audience": "They primarily talk to tech-savvy gamers who are looking for high-performance gaming PCs at competitive prices. The brand frames its communication around providing solutions that enhance gaming experiences and offer peace of mind regarding PC performance and security.",
+  "voice": "PCTechGuyOnline speaks to tech enthusiasts and gamers, using an enthusiastic, helpful and no-nonsense tone with a focus on delivering powerful, custom gaming PCs.",
+  "audience": "Their target audience is tech-savvy gamers and PC enthusiasts, aged 18-45, who are looking for high-performance, custom-built gaming PCs and related services.",
   "tones": [
-    "enthusiastic",
+    "enthusiast",
     "helpful",
     "no-nonsense",
-    "confident",
-    "tech-savvy"
+    "informative",
+    "engaging",
+    "trustworthy"
   ],
   "pillars": [
-    "custom gaming builds",
-    "used pc consultations",
-    "hybrid rigs",
-    "performance optimization tools",
-    "community engagement"
+    "Custom gaming PCs",
+    "PC building guides and tips",
+    "PC repair and optimization services",
+    "Testimonials and customer stories",
+    "Latest tech updates and benchmarks",
+    "Competitive pricing and promotions"
   ],
   "formats": [
-    "product showcases",
-    "call-to-action posts",
-    "educational content",
-    "customer testimonials",
-    "service announcements"
+    "Build showcases and case studies",
+    "Step-by-step PC building guides",
+    "Testimonials and customer reviews",
+    "Technical specifications and benchmarks",
+    "Promotional offers and discounts",
+    "Q&A sessions and community engagement"
   ],
-  "cta": "Posts typically end with a clear call to action, such as booking a consultation or purchasing a product, often including direct contact information and links for easy access.",
+  "cta": "Encourage readers to visit their website, contact them for a custom build, or take advantage of current promotions and offers.",
   "doList": [
-    "Use vivid imagery and high-quality visuals",
-    "Highlight unique selling points clearly",
-    "Engage the audience through interactive posts (questions, polls)",
-    "Provide value with educational content",
-    "Maintain consistent branding across all platforms"
+    "Use a conversational, yet professional tone",
+    "Highlight the uniqueness and quality of their custom builds",
+    "Showcase positive customer experiences and testimonials",
+    "Provide valuable technical content and how-to guides",
+    "Engage with the community through Q&A sessions and giveaways",
+    "Utilize high-quality images and videos of their builds",
+    "Offer competitive pricing and promotions"
   ],
   "dontList": [
-    "Avoid generic or overused marketing language",
-    "Do not make promises that cannot be kept",
-    "Stay away from overly technical jargon unless it's necessary and explained well",
-    "Avoid pushing products without offering genuine benefits",
-    "Do not overlook the importance of customer service in posts"
+    "Over-promise or make unrealistic claims about performance",
+    "Use overly technical jargon that may alienate potential customers",
+    "Focus solely on sales and promotions without providing value",
+    "Copy the tone or style of competitors",
+    "Neglect customer support and after-sales service",
+    "Fail to update content with the latest tech trends and benchmarks",
+    "Neglect engaging with the community and building brand loyalty"
   ],
   "focus": "Priority 1: selling PCs at pctechguyonline.com (custom gaming & productivity builds, build-to-order, PC parts). Priority 2: the PCTG System Optimizer Pro app as a paid consumer product (Standard £30 / PRO £50 / add-ons £10-£25) and bundled value-add (optimise + upgrade). Priority 3: the software app store for future software distribution. CrimsonCore OS is the Boss's paid business software suite (CRM/marketing/helpdesk/retail/system repair & test/system design). Lead all marketing with the PC business, then the paid software products.",
-  "createdAt": "2026-08-14T20:27:19.741Z",
-  "sampleCount": 167
+  "createdAt": "2026-09-19T20:46:48.384Z",
+  "sampleCount": 804
 }

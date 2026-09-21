@@ -10,66 +10,66 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:18:43.968Z",
-      "lastRunAtMs": 1789409923968,
+      "lastRunAt": "2026-09-20T18:37:19.259Z",
+      "lastRunAtMs": 1789929439259,
       "lastResult": {
         "status": "done",
-        "scanned": 55,
+        "scanned": 105,
         "saved": 0,
-        "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 1 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
+        "note": "Keyword sweep: scanned 105 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 105 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
       },
       "history": [
         {
-          "at": "2026-09-14T18:18:43.968Z",
+          "at": "2026-09-20T18:37:19.259Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Keyword sweep: scanned 105 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 105 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
+        },
+        {
+          "at": "2026-09-20T17:36:16.837Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
+        },
+        {
+          "at": "2026-09-20T16:35:16.717Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
+        },
+        {
+          "at": "2026-09-20T15:49:18.529Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
+        },
+        {
+          "at": "2026-09-20T15:01:16.603Z",
           "mode": "idle",
           "status": "done",
           "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 1 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
         },
         {
-          "at": "2026-09-14T17:21:45.529Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Scanned 80 post(s) across 3 feed(s); 3 new lead(s) filed."
-        },
-        {
-          "at": "2026-09-14T16:20:44.497Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Scanned 80 post(s) across 3 feed(s); 2 new lead(s) filed."
-        },
-        {
-          "at": "2026-09-14T15:19:48.511Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Scanned 55 post(s) across 3 feed(s); 3 new lead(s) filed."
-        },
-        {
-          "at": "2026-09-14T14:59:32.245Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Scanned 80 post(s) across 3 feed(s); 4 new lead(s) filed."
-        },
-        {
-          "at": "2026-09-14T14:24:28.502Z",
+          "at": "2026-09-20T14:14:16.809Z",
           "mode": "idle",
           "status": "done",
-          "note": "Scanned 55 post(s) across 3 feed(s); 9 new lead(s) filed."
+          "note": "Keyword sweep: scanned 55 post(s) — 1 new lead(s) filed. [rss: 14 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
         },
         {
-          "at": "2026-09-14T13:38:28.543Z",
+          "at": "2026-09-20T13:21:16.263Z",
           "mode": "idle",
           "status": "done",
-          "note": "Scanned 55 post(s) across 3 feed(s); 8 new lead(s) filed."
+          "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
         },
         {
-          "at": "2026-09-14T12:41:28.776Z",
+          "at": "2026-09-20T12:32:16.468Z",
           "mode": "idle",
           "status": "done",
-          "note": "Scanned 55 post(s) across 3 feed(s); 4 new lead(s) filed."
+          "note": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 1 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]"
         }
       ],
-      "lastNote": "Keyword sweep: scanned 55 post(s) — 0 new lead(s) filed. [rss: 1 match(es) / 55 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]",
-      "forcedAt": "2026-09-14T11:53:20.176Z",
+      "lastNote": "Keyword sweep: scanned 105 post(s) — 0 new lead(s) filed. [rss: 0 match(es) / 105 scanned · reddit: 0 match(es) / 0 scanned · x: 0 match(es) / 0 scanned · facebook: 0 match(es) / 0 scanned · facebook error: (#100) Tried accessing nonexisting field (groups)]",
+      "forcedAt": "2026-09-16T21:13:25.099Z",
       "runStartedAtMs": 0
     },
     "market-pulse": {
@@ -82,66 +82,66 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T15:01:29.738Z",
-      "lastRunAtMs": 1789398089738,
+      "lastRunAt": "2026-09-21T12:31:18.634Z",
+      "lastRunAtMs": 1789993878634,
       "lastResult": {
         "status": "ok",
-        "items": 24,
-        "deals": 11,
-        "note": "Refreshed market pulse: 24 PC-relevant item(s), 11 with price/stock signals."
+        "items": 23,
+        "deals": 12,
+        "note": "Refreshed market pulse: 23 PC-relevant item(s), 12 with price/stock signals."
       },
       "history": [
         {
-          "at": "2026-09-14T15:01:29.738Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Refreshed market pulse: 24 PC-relevant item(s), 11 with price/stock signals."
-        },
-        {
-          "at": "2026-09-14T11:53:40.457Z",
+          "at": "2026-09-21T12:31:18.634Z",
           "mode": "active",
           "status": "done",
-          "note": "Refreshed market pulse: 2 PC-relevant item(s), 2 with price/stock signals."
+          "note": "Refreshed market pulse: 23 PC-relevant item(s), 12 with price/stock signals."
         },
         {
-          "at": "2026-09-14T11:52:32.821Z",
+          "at": "2026-09-20T13:52:16.744Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed market pulse: 24 PC-relevant item(s), 13 with price/stock signals."
+        },
+        {
+          "at": "2026-09-20T09:50:21.444Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed market pulse: 22 PC-relevant item(s), 11 with price/stock signals."
+        },
+        {
+          "at": "2026-09-20T05:40:16.071Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed market pulse: 23 PC-relevant item(s), 1 with price/stock signals."
+        },
+        {
+          "at": "2026-09-20T01:33:19.123Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed market pulse: 21 PC-relevant item(s), 0 with price/stock signals."
+        },
+        {
+          "at": "2026-09-19T21:21:33.524Z",
           "mode": "active",
           "status": "done",
-          "note": "Refreshed market pulse: 2 PC-relevant item(s), 2 with price/stock signals."
+          "note": "Refreshed market pulse: 25 PC-relevant item(s), 14 with price/stock signals."
         },
         {
-          "at": "2026-09-14T10:05:28.310Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed market pulse: 27 PC-relevant item(s), 3 with price/stock signals."
-        },
-        {
-          "at": "2026-09-14T06:00:28.522Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed market pulse: 21 PC-relevant item(s), 9 with price/stock signals."
-        },
-        {
-          "at": "2026-09-14T01:54:28.032Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed market pulse: 27 PC-relevant item(s), 2 with price/stock signals."
-        },
-        {
-          "at": "2026-09-13T21:48:27.946Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed market pulse: 29 PC-relevant item(s), 4 with price/stock signals."
-        },
-        {
-          "at": "2026-09-13T17:43:52.303Z",
+          "at": "2026-09-19T17:18:10.763Z",
           "mode": "active",
           "status": "done",
-          "note": "Refreshed market pulse: 8 PC-relevant item(s), 8 with price/stock signals."
+          "note": "Refreshed market pulse: 30 PC-relevant item(s), 10 with price/stock signals."
+        },
+        {
+          "at": "2026-09-18T18:39:47.669Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed market pulse: 23 PC-relevant item(s), 11 with price/stock signals."
         }
       ],
-      "lastNote": "Refreshed market pulse: 24 PC-relevant item(s), 11 with price/stock signals.",
-      "forcedAt": "2026-09-14T11:53:40.241Z",
+      "lastNote": "Refreshed market pulse: 23 PC-relevant item(s), 12 with price/stock signals.",
+      "forcedAt": "2026-09-21T12:31:17.592Z",
       "runStartedAtMs": 0
     },
     "self-plan": {
@@ -154,64 +154,64 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:53:42.969Z",
-      "lastRunAtMs": 1789412022969,
+      "lastRunAt": "2026-09-20T18:37:19.263Z",
+      "lastRunAtMs": 1789929439263,
       "lastResult": {
         "status": "ok",
         "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
       },
       "history": [
         {
-          "at": "2026-09-14T18:53:42.969Z",
+          "at": "2026-09-20T18:37:19.263Z",
           "mode": "active",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         },
         {
-          "at": "2026-09-14T17:53:42.796Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
-        },
-        {
-          "at": "2026-09-14T16:57:42.916Z",
+          "at": "2026-09-20T17:36:16.841Z",
           "mode": "active",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         },
         {
-          "at": "2026-09-14T15:57:42.730Z",
+          "at": "2026-09-20T16:35:21.994Z",
           "mode": "idle",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         },
         {
-          "at": "2026-09-14T15:01:29.744Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
-        },
-        {
-          "at": "2026-09-14T14:24:52.833Z",
+          "at": "2026-09-20T15:49:32.307Z",
           "mode": "idle",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         },
         {
-          "at": "2026-09-14T13:38:55.640Z",
+          "at": "2026-09-20T15:01:16.607Z",
           "mode": "idle",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         },
         {
-          "at": "2026-09-14T12:42:07.295Z",
+          "at": "2026-09-20T14:14:24.114Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
+        },
+        {
+          "at": "2026-09-20T13:21:16.266Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
+        },
+        {
+          "at": "2026-09-20T12:32:16.471Z",
           "mode": "idle",
           "status": "done",
           "note": "Refreshed the workforce planning note (.local/workforce-plan.md)."
         }
       ],
       "lastNote": "Refreshed the workforce planning note (.local/workforce-plan.md).",
-      "forcedAt": "2026-09-14T11:53:40.457Z",
+      "forcedAt": "2026-09-16T21:13:51.643Z",
       "runStartedAtMs": 0
     },
     "auto-campaign": {
@@ -223,66 +223,64 @@
         "active"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T17:59:20.431Z",
-      "lastRunAtMs": 1789408760431,
+      "lastRunAt": "2026-09-20T11:33:24.940Z",
+      "lastRunAtMs": 1789904004940,
       "lastResult": {
-        "status": "ok",
-        "published": 0,
-        "scheduled": 1,
-        "note": "Publish attempt did not complete on any channel; 1 post(s) going out on schedule. Campaign 10: \"Buyers are currently looking for: 116° - Realme 14 Pro Dimensity 7300 Energy Chipset 50MP OIS Camera 6000mAh 256GB £153.\"."
+        "status": "skipped",
+        "note": "not due — next auto-campaign ~Sun 20 Sept, 18:19"
       },
       "history": [
         {
-          "at": "2026-09-14T17:59:20.431Z",
+          "at": "2026-09-20T11:33:24.940Z",
           "mode": "idle",
           "status": "done",
-          "note": "Publish attempt did not complete on any channel; 1 post(s) going out on schedule. Campaign 10: \"Buyers are currently looking for: 116° - Realme 14 Pro Dimensity 7300 Energy Chipset 50MP OIS Camera 6000mAh 256GB £153.\"."
+          "note": "not due — next auto-campaign ~Sun 20 Sept, 18:19"
         },
         {
-          "at": "2026-09-14T11:53:40.460Z",
+          "at": "2026-09-20T05:31:15.292Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "not due — next auto-campaign ~Sun 20 Sept, 18:19"
+        },
+        {
+          "at": "2026-09-19T23:27:19.477Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "not due — next auto-campaign ~Sun 20 Sept, 18:19"
+        },
+        {
+          "at": "2026-09-19T17:19:33.689Z",
           "mode": "active",
           "status": "done",
-          "note": "not due — next auto-campaign ~Mon 14 Sept, 18:53"
+          "note": "Scheduled (nothing published); 0 post(s) going out on schedule. Campaign 14: \"Buyers are currently looking for: Upgrade Path from GTX1080 (non-ti)?; first time building a homelab pc, thoughts before\"."
         },
         {
-          "at": "2026-09-14T11:52:32.824Z",
+          "at": "2026-09-18T17:14:09.263Z",
           "mode": "active",
           "status": "done",
-          "note": "not due — next auto-campaign ~Mon 14 Sept, 18:53"
+          "note": "Scheduled (nothing published); 0 post(s) going out on schedule. Campaign 13: \"Coming up: hardware: AMD CPU/GPU launch window — Ryzen / Radeon launches. Compare builds against big retailers quickly..\"."
         },
         {
-          "at": "2026-09-14T06:00:28.523Z",
+          "at": "2026-09-17T09:18:31.604Z",
           "mode": "idle",
           "status": "done",
-          "note": "not due — next auto-campaign ~Mon 14 Sept, 18:53"
+          "note": "not due — next auto-campaign ~Thu 17 Sept, 21:07"
         },
         {
-          "at": "2026-09-13T23:59:27.257Z",
+          "at": "2026-09-17T03:17:31.252Z",
           "mode": "idle",
           "status": "done",
-          "note": "not due — next auto-campaign ~Mon 14 Sept, 18:53"
+          "note": "not due — next auto-campaign ~Thu 17 Sept, 21:07"
         },
         {
-          "at": "2026-09-13T17:53:27.654Z",
+          "at": "2026-09-16T21:13:51.645Z",
           "mode": "active",
           "status": "done",
-          "note": "Published the first post now; 2 post(s) going out on schedule. Campaign 9: \"Buyers are currently looking for: 106° - KOORUI G2511E 25 Inch Gaming Monitor 320Hz 1ms Full HD - Sold by STOCSUK; 126° \"."
-        },
-        {
-          "at": "2026-09-13T16:34:38.080Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "not due — next auto-campaign ~Sun 13 Sept, 20:53"
-        },
-        {
-          "at": "2026-09-11T17:52:53.572Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "not due — next auto-campaign ~Fri 11 Sept, 20:37"
+          "note": "not due — next auto-campaign ~Thu 17 Sept, 21:07"
         }
       ],
-      "lastNote": "Publish attempt did not complete on any channel; 1 post(s) going out on schedule. Campaign 10: \"Buyers are currently looking for: 116° - Realme 14 Pro Dimensity 7300 Energy Chipset 50MP OIS Camera 6000mAh 256GB £153.\".",
-      "forcedAt": "2026-09-14T11:53:40.459Z",
+      "lastNote": "not due — next auto-campaign ~Sun 20 Sept, 18:19",
+      "forcedAt": "2026-09-16T21:13:51.644Z",
       "runStartedAtMs": 0
     },
     "outreach-send": {
@@ -295,66 +293,67 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T19:18:42.792Z",
-      "lastRunAtMs": 1789413522792,
+      "lastRunAt": "2026-09-20T19:14:16.031Z",
+      "lastRunAtMs": 1789931656031,
       "lastResult": {
         "status": "ok",
         "attempted": 0,
         "sent": 0,
-        "note": "No staged outreach to send right now."
+        "commentsPosted": 0,
+        "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
       },
       "history": [
         {
-          "at": "2026-09-14T19:18:42.792Z",
+          "at": "2026-09-20T19:14:16.031Z",
           "mode": "active",
           "status": "done",
-          "note": "No staged outreach to send right now."
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
         },
         {
-          "at": "2026-09-14T18:57:46.256Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No staged outreach to send right now."
-        },
-        {
-          "at": "2026-09-14T18:39:42.944Z",
+          "at": "2026-09-20T18:53:22.429Z",
           "mode": "active",
           "status": "done",
-          "note": "No staged outreach to send right now."
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
         },
         {
-          "at": "2026-09-14T18:18:54.970Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No staged outreach to send right now."
-        },
-        {
-          "at": "2026-09-14T17:59:20.432Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No staged outreach to send right now."
-        },
-        {
-          "at": "2026-09-14T17:40:42.870Z",
+          "at": "2026-09-20T18:33:16.075Z",
           "mode": "active",
           "status": "done",
-          "note": "No staged outreach to send right now."
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
         },
         {
-          "at": "2026-09-14T17:19:42.928Z",
+          "at": "2026-09-20T18:13:15.963Z",
           "mode": "active",
           "status": "done",
-          "note": "No staged outreach to send right now."
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
         },
         {
-          "at": "2026-09-14T16:58:42.957Z",
+          "at": "2026-09-20T17:52:16.017Z",
           "mode": "active",
           "status": "done",
-          "note": "No staged outreach to send right now."
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
+        },
+        {
+          "at": "2026-09-20T17:32:16.011Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
+        },
+        {
+          "at": "2026-09-20T17:12:15.980Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
+        },
+        {
+          "at": "2026-09-20T16:51:15.994Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Outreach: 2 intro comment(s) staged, Reddit not connected."
         }
       ],
-      "forcedAt": "2026-09-14T11:53:40.460Z",
-      "lastNote": "No staged outreach to send right now.",
+      "forcedAt": "2026-09-16T21:13:51.645Z",
+      "lastNote": "Outreach: 2 intro comment(s) staged, Reddit not connected.",
       "runStartedAtMs": 0
     },
     "partnership-prep": {
@@ -367,8 +366,8 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:57:46.257Z",
-      "lastRunAtMs": 1789412266257,
+      "lastRunAt": "2026-09-20T18:37:19.265Z",
+      "lastRunAtMs": 1789929439265,
       "lastResult": {
         "status": "ok",
         "prepared": 0,
@@ -376,55 +375,55 @@
       },
       "history": [
         {
-          "at": "2026-09-14T18:57:46.257Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No untouched partnership targets left — all are in the funnel."
-        },
-        {
-          "at": "2026-09-14T17:59:20.433Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No untouched partnership targets left — all are in the funnel."
-        },
-        {
-          "at": "2026-09-14T16:57:42.917Z",
+          "at": "2026-09-20T18:37:19.265Z",
           "mode": "active",
           "status": "done",
           "note": "No untouched partnership targets left — all are in the funnel."
         },
         {
-          "at": "2026-09-14T15:57:42.732Z",
+          "at": "2026-09-20T17:36:16.841Z",
+          "mode": "active",
+          "status": "done",
+          "note": "No untouched partnership targets left — all are in the funnel."
+        },
+        {
+          "at": "2026-09-20T16:35:21.995Z",
           "mode": "idle",
           "status": "done",
           "note": "No untouched partnership targets left — all are in the funnel."
         },
         {
-          "at": "2026-09-14T15:01:29.748Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "No untouched partnership targets left — all are in the funnel."
-        },
-        {
-          "at": "2026-09-14T14:24:52.834Z",
+          "at": "2026-09-20T15:49:32.309Z",
           "mode": "idle",
           "status": "done",
           "note": "No untouched partnership targets left — all are in the funnel."
         },
         {
-          "at": "2026-09-14T13:38:55.642Z",
+          "at": "2026-09-20T15:01:16.609Z",
           "mode": "idle",
           "status": "done",
           "note": "No untouched partnership targets left — all are in the funnel."
         },
         {
-          "at": "2026-09-14T12:42:07.297Z",
+          "at": "2026-09-20T14:14:24.116Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "No untouched partnership targets left — all are in the funnel."
+        },
+        {
+          "at": "2026-09-20T13:21:16.267Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "No untouched partnership targets left — all are in the funnel."
+        },
+        {
+          "at": "2026-09-20T12:32:16.472Z",
           "mode": "idle",
           "status": "done",
           "note": "No untouched partnership targets left — all are in the funnel."
         }
       ],
-      "forcedAt": "2026-09-14T11:53:40.460Z",
+      "forcedAt": "2026-09-16T21:13:51.646Z",
       "lastNote": "No untouched partnership targets left — all are in the funnel.",
       "runStartedAtMs": 0
     },
@@ -438,76 +437,76 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T19:13:42.810Z",
-      "lastRunAtMs": 1789413222810,
+      "lastRunAt": "2026-09-20T19:22:16.061Z",
+      "lastRunAtMs": 1789932136061,
       "lastResult": {
         "status": "ok",
         "generated": [
           {
             "kind": "morning",
             "generated": false,
-            "at": "2026-09-14T08:04:27.489Z"
+            "at": "2026-09-20T17:14:26.440Z"
           },
           {
             "kind": "evening",
             "generated": false,
-            "at": "2026-09-14T18:08:58.502Z"
+            "at": "2026-09-20T17:14:30.578Z"
           }
         ],
         "note": "Owner brief check: morning cached, evening cached."
       },
       "history": [
         {
-          "at": "2026-09-14T19:13:42.810Z",
+          "at": "2026-09-20T19:22:16.061Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached, evening cached."
         },
         {
-          "at": "2026-09-14T18:57:46.258Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Owner brief check: morning cached, evening cached."
-        },
-        {
-          "at": "2026-09-14T18:45:42.932Z",
+          "at": "2026-09-20T19:07:16.004Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached, evening cached."
         },
         {
-          "at": "2026-09-14T18:29:42.888Z",
+          "at": "2026-09-20T18:51:26.799Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached, evening cached."
         },
         {
-          "at": "2026-09-14T18:14:42.862Z",
+          "at": "2026-09-20T18:35:16.268Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached, evening cached."
         },
         {
-          "at": "2026-09-14T17:59:20.434Z",
-          "mode": "idle",
+          "at": "2026-09-20T18:20:16.031Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Owner brief check: morning cached, evening cached."
+        },
+        {
+          "at": "2026-09-20T18:05:15.995Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Owner brief check: morning cached, evening cached."
+        },
+        {
+          "at": "2026-09-20T17:49:16.005Z",
+          "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached."
         },
         {
-          "at": "2026-09-14T17:43:42.993Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Owner brief check: morning cached."
-        },
-        {
-          "at": "2026-09-14T17:28:42.814Z",
+          "at": "2026-09-20T17:34:15.958Z",
           "mode": "active",
           "status": "done",
           "note": "Owner brief check: morning cached."
         }
       ],
       "lastNote": "Owner brief check: morning cached, evening cached.",
-      "forcedAt": "2026-09-14T11:53:40.461Z",
+      "forcedAt": "2026-09-16T21:13:51.647Z",
       "runStartedAtMs": 0
     },
     "ideation": {
@@ -520,66 +519,66 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T17:59:20.458Z",
-      "lastRunAtMs": 1789408760458,
+      "lastRunAt": "2026-09-20T19:23:16.047Z",
+      "lastRunAtMs": 1789932196047,
       "lastResult": {
         "status": "ok",
         "created": 0,
-        "total": 22,
-        "note": "No NEW ideas this pass — 22 idea(s) already on file (run a force tick if the market changed)."
+        "total": 65,
+        "note": "No NEW ideas this pass — 65 idea(s) already on file (run a force tick if the market changed)."
       },
       "history": [
         {
-          "at": "2026-09-14T17:59:20.458Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No NEW ideas this pass — 22 idea(s) already on file (run a force tick if the market changed)."
-        },
-        {
-          "at": "2026-09-14T15:01:29.783Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Filed 2 new idea(s) (22 on file): campaign, content — see .local/ideas.md"
-        },
-        {
-          "at": "2026-09-14T13:54:28.270Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No NEW ideas this pass — 20 idea(s) already on file (run a force tick if the market changed)."
-        },
-        {
-          "at": "2026-09-14T11:53:40.480Z",
+          "at": "2026-09-20T19:23:16.047Z",
           "mode": "active",
           "status": "done",
-          "note": "No NEW ideas this pass — 20 idea(s) already on file (run a force tick if the market changed)."
+          "note": "No NEW ideas this pass — 65 idea(s) already on file (run a force tick if the market changed)."
         },
         {
-          "at": "2026-09-14T11:52:32.845Z",
-          "mode": "active",
-          "status": "done",
-          "note": "No NEW ideas this pass — 20 idea(s) already on file (run a force tick if the market changed)."
-        },
-        {
-          "at": "2026-09-14T10:05:28.328Z",
+          "at": "2026-09-20T15:22:21.590Z",
           "mode": "idle",
           "status": "done",
-          "note": "Filed 2 new idea(s) (20 on file): campaign, content — see .local/ideas.md"
+          "note": "Filed 2 new idea(s) (65 on file): campaign, content — see .local/ideas.md"
         },
         {
-          "at": "2026-09-14T08:05:27.523Z",
+          "at": "2026-09-20T13:21:16.287Z",
           "mode": "idle",
           "status": "done",
-          "note": "No NEW ideas this pass — 18 idea(s) already on file (run a force tick if the market changed)."
+          "note": "No NEW ideas this pass — 63 idea(s) already on file (run a force tick if the market changed)."
         },
         {
-          "at": "2026-09-14T06:00:28.540Z",
+          "at": "2026-09-20T11:17:15.786Z",
           "mode": "idle",
           "status": "done",
-          "note": "Filed 2 new idea(s) (18 on file): campaign, content — see .local/ideas.md"
+          "note": "Filed 2 new idea(s) (63 on file): campaign, content — see .local/ideas.md"
+        },
+        {
+          "at": "2026-09-20T09:15:21.546Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "No NEW ideas this pass — 61 idea(s) already on file (run a force tick if the market changed)."
+        },
+        {
+          "at": "2026-09-20T07:07:15.394Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Filed 2 new idea(s) (61 on file): campaign, content — see .local/ideas.md"
+        },
+        {
+          "at": "2026-09-20T05:03:15.297Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "No NEW ideas this pass — 59 idea(s) already on file (run a force tick if the market changed)."
+        },
+        {
+          "at": "2026-09-20T03:00:15.039Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Filed 2 new idea(s) (59 on file): campaign, content — see .local/ideas.md"
         }
       ],
-      "lastNote": "No NEW ideas this pass — 22 idea(s) already on file (run a force tick if the market changed).",
-      "forcedAt": "2026-09-14T11:53:40.462Z",
+      "lastNote": "No NEW ideas this pass — 65 idea(s) already on file (run a force tick if the market changed).",
+      "forcedAt": "2026-09-16T21:13:51.648Z",
       "runStartedAtMs": 0
     },
     "self-improve": {
@@ -592,47 +591,80 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T13:48:21.201Z",
-      "lastRunAtMs": 1789393701201,
+      "lastRunAt": "2026-09-20T15:55:21.222Z",
+      "lastRunAtMs": 1789919721222,
       "lastResult": {
         "status": "ok",
         "ok": true,
         "modelIntel": {
-          "ran": true,
-          "fetched": 6,
-          "failed": 0,
-          "modelCount": 60,
-          "distill": {
-            "added": 1,
-            "updated": 6,
-            "error": ""
-          }
+          "ran": false,
+          "skipped": "not due"
         },
         "review": {
-          "ran": true,
-          "suggested": 4,
-          "applied": 0,
-          "error": ""
+          "ran": false,
+          "skipped": "not due",
+          "applied": 0
         },
         "research": {
-          "ran": true,
-          "topic": "What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals",
-          "learned": 5,
-          "pagesRead": 3
+          "ran": false,
+          "skipped": "not due"
         },
-        "note": "Self-improve: models: 60 · research: \"What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals\" · app-review: applied 0/4 of 4 suggestion(s)."
+        "note": "Self-improve: models: not due · research: not due · app-review: not due."
       },
       "history": [
         {
-          "at": "2026-09-14T13:48:21.201Z",
+          "at": "2026-09-20T15:55:21.222Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
+        },
+        {
+          "at": "2026-09-20T09:50:21.447Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
+        },
+        {
+          "at": "2026-09-20T03:46:18.617Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
+        },
+        {
+          "at": "2026-09-19T21:43:36.528Z",
+          "mode": "gaming",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
+        },
+        {
+          "at": "2026-09-19T17:19:54.846Z",
           "mode": "active",
           "status": "done",
-          "note": "Self-improve: models: 60 · research: \"What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals\" · app-review: applied 0/4 of 4 suggestion(s)."
+          "note": "Self-improve: models: 60 · research: not due · app-review: applied 0/0 of 0 suggestion(s)."
+        },
+        {
+          "at": "2026-09-18T17:14:09.440Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: \"Zero-budget social media content ideas and formats for a custom gaming PC builder\" · app-review: not due."
+        },
+        {
+          "at": "2026-09-17T09:18:31.605Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
+        },
+        {
+          "at": "2026-09-17T03:17:31.272Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Self-improve: models: not due · research: not due · app-review: not due."
         }
       ],
       "stuckRecoveredAt": "2026-09-14T13:46:26.249Z",
-      "lastNote": "Self-improve: models: 60 · research: \"What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals\" · app-review: applied 0/4 of 4 suggestion(s).",
-      "runStartedAtMs": 0
+      "lastNote": "Self-improve: models: not due · research: not due · app-review: not due.",
+      "runStartedAtMs": 0,
+      "forcedAt": "2026-09-16T21:13:51.666Z"
     },
     "stage-leads": {
       "id": "stage-leads",
@@ -644,66 +676,66 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:18:43.969Z",
-      "lastRunAtMs": 1789409923969,
+      "lastRunAt": "2026-09-20T18:37:19.261Z",
+      "lastRunAtMs": 1789929439261,
       "lastResult": {
         "status": "ok",
         "staged": 0,
-        "skippedNoise": 0,
-        "note": "No new high-score leads to stage (all already staged or below threshold)."
+        "skippedNoise": 1,
+        "note": "Stage leads: skipped 1 non-PC noise."
       },
       "history": [
         {
-          "at": "2026-09-14T18:18:43.969Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "No new high-score leads to stage (all already staged or below threshold)."
-        },
-        {
-          "at": "2026-09-14T17:26:27.998Z",
+          "at": "2026-09-20T18:37:19.261Z",
           "mode": "active",
           "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 9 non-PC noise; skipped 49 non-UK lead(s)."
+          "note": "Stage leads: skipped 1 non-PC noise."
         },
         {
-          "at": "2026-09-14T16:25:39.618Z",
+          "at": "2026-09-20T17:36:16.839Z",
           "mode": "active",
           "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 7 non-PC noise; skipped 26 non-UK lead(s)."
+          "note": "Stage leads: skipped 1 non-PC noise."
         },
         {
-          "at": "2026-09-14T15:23:08.540Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 6 non-PC noise; skipped 10 non-UK lead(s)."
-        },
-        {
-          "at": "2026-09-14T15:01:28.314Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 5 non-PC noise; skipped 4 non-UK lead(s)."
-        },
-        {
-          "at": "2026-09-14T14:24:52.830Z",
+          "at": "2026-09-20T16:35:16.719Z",
           "mode": "idle",
           "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 4 non-PC noise; skipped 1 non-UK lead(s)."
+          "note": "Stage leads: skipped 1 non-PC noise."
         },
         {
-          "at": "2026-09-14T13:38:55.637Z",
+          "at": "2026-09-20T15:49:18.531Z",
           "mode": "idle",
           "status": "done",
-          "note": "Stage leads: staged 5 high-score UK PC lead(s); skipped 3 non-PC noise; skipped 1 non-UK lead(s)."
+          "note": "Stage leads: skipped 1 non-PC noise."
         },
         {
-          "at": "2026-09-14T12:42:07.292Z",
+          "at": "2026-09-20T15:01:16.605Z",
           "mode": "idle",
           "status": "done",
-          "note": "Stage leads: staged 5 high-score PC lead(s); skipped 2 non-PC noise."
+          "note": "Stage leads: skipped 1 non-PC noise."
+        },
+        {
+          "at": "2026-09-20T14:14:16.810Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Stage leads: skipped 1 non-PC noise."
+        },
+        {
+          "at": "2026-09-20T13:21:16.265Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Stage leads: skipped 1 non-PC noise."
+        },
+        {
+          "at": "2026-09-20T12:32:16.469Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Stage leads: skipped 1 non-PC noise."
         }
       ],
-      "lastNote": "No new high-score leads to stage (all already staged or below threshold).",
-      "forcedAt": "2026-09-14T11:53:21.315Z",
+      "lastNote": "Stage leads: skipped 1 non-PC noise.",
+      "forcedAt": "2026-09-16T21:13:26.223Z",
       "runStartedAtMs": 0
     },
     "email-scan": {
@@ -716,8 +748,8 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:57:46.255Z",
-      "lastRunAtMs": 1789412266255,
+      "lastRunAt": "2026-09-20T18:53:22.427Z",
+      "lastRunAtMs": 1789930402427,
       "lastResult": {
         "status": "ok",
         "configured": true,
@@ -725,62 +757,64 @@
         "filed": 0,
         "replied": 0,
         "staged": 0,
-        "skippedDupes": 80,
+        "skippedDupes": 79,
         "clean": 0,
-        "note": "Email scan: 80 already seen."
+        "marketing": 1,
+        "note": "Email scan: 1 marketing/newsletter skipped; 79 already seen."
       },
       "history": [
         {
-          "at": "2026-09-14T18:57:46.255Z",
-          "mode": "idle",
-          "status": "done",
-          "note": "Email scan: 80 already seen."
-        },
-        {
-          "at": "2026-09-14T18:12:57.434Z",
+          "at": "2026-09-20T18:53:22.427Z",
           "mode": "active",
           "status": "done",
-          "note": "Email scan: filed 3 email lead(s); staged 3 for review; 77 already seen."
+          "note": "Email scan: 1 marketing/newsletter skipped; 79 already seen."
         },
         {
-          "at": "2026-09-14T17:26:54.563Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Email scan: filed 3 email lead(s); staged 3 for review; 2 non-PC/no-intent skipped; 75 already seen."
-        },
-        {
-          "at": "2026-09-14T16:40:49.284Z",
+          "at": "2026-09-20T18:07:21.138Z",
           "mode": "active",
           "status": "done",
           "note": "Email scan: 80 already seen."
         },
         {
-          "at": "2026-09-14T15:54:49.078Z",
+          "at": "2026-09-20T17:21:20.200Z",
           "mode": "active",
           "status": "done",
-          "note": "Email scan: filed 1 email lead(s); staged 1 for review; 79 already seen."
+          "note": "Email scan: 2 marketing/newsletter skipped; 78 already seen."
         },
         {
-          "at": "2026-09-14T15:09:33.197Z",
-          "mode": "gaming",
-          "status": "done",
-          "note": "Email scan failed to connect: self-signed certificate in certificate chain"
-        },
-        {
-          "at": "2026-09-14T14:49:27.665Z",
+          "at": "2026-09-20T16:35:21.992Z",
           "mode": "idle",
           "status": "done",
-          "note": "Mailbox not configured yet — add a mail account on the Mail tab."
+          "note": "Email scan: 1 marketing/newsletter skipped; 79 already seen."
         },
         {
-          "at": "2026-09-14T14:14:27.655Z",
+          "at": "2026-09-20T15:55:21.221Z",
           "mode": "idle",
           "status": "done",
-          "note": "Mailbox not configured yet — add a mail account on the Mail tab."
+          "note": "Email scan: 80 already seen."
+        },
+        {
+          "at": "2026-09-20T15:22:21.570Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Email scan: 1 marketing/newsletter skipped; 79 already seen."
+        },
+        {
+          "at": "2026-09-20T14:47:19.244Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Email scan: 80 already seen."
+        },
+        {
+          "at": "2026-09-20T14:15:19.566Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "Email scan: 80 already seen."
         }
       ],
-      "lastNote": "Email scan: 80 already seen.",
-      "runStartedAtMs": 0
+      "lastNote": "Email scan: 1 marketing/newsletter skipped; 79 already seen.",
+      "runStartedAtMs": 0,
+      "forcedAt": "2026-09-16T21:13:26.225Z"
     },
     "dept-standup": {
       "id": "dept-standup",
@@ -793,69 +827,70 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:57:46.262Z",
-      "lastRunAtMs": 1789412266262,
+      "lastRunAt": "2026-09-20T19:18:16.027Z",
+      "lastRunAtMs": 1789931896027,
       "lastResult": {
         "status": "ok",
-        "deptCount": 9,
-        "members": 15,
+        "deptCount": 10,
+        "members": 16,
         "openTasks": 0,
         "activeGoals": 1,
-        "text": "# Company standup — 2026-09-14 18:57\n\nMode: idle · Org: 9 departments, 15 members · 0 open task(s) · 1 goal(s) (1 active).\n\n## Marketing\nHead: Brand & Campaigns Director — team 3 (2 manager(s), 1 worker(s))\nJobs: Auto-campaign [done] last 17:59 · Idea engine [done] last 17:59\n\n## Sales\nHead: Sales Director — team 3 (0 manager(s), 3 worker(s))\nJobs: Keyword lead sweep [done] last 18:18 · Stage scored leads [done] last 18:18 · Email inbox scan [done] last 18:57 · Instagram comment sweep [done] last 18:18 · Outreach auto-send [done] last 18:57\n\n## Finance\nHead: Finance Director — team 3 (2 manager(s), 1 worker(s))\nJobs: Partnership scout [done] last 18:57\n\n## SEO / AEO\nHead: SEO Director — team 1 (0 manager(s), 1 worker(s))\n\n## Research & Intelligence\nHead: Head of Research — team 1 (0 manager(s), 1 worker(s))\nJobs: Market pulse refresh [done] last 15:01\n\n## Development & Products\nHead: Head of Development — team 1 (0 manager(s), 1 worker(s))\nGoal: [high] Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality. — 1/0 Number of critical bugs/gaps found and fixed. — active (by End of next month)\n\n## Training & Onboarding\nHead: Training Lead — team 1 (0 manager(s), 1 worker(s))\nJobs: Self-improvement plan [done] last 18:53 · Self-improvement / learning [done] last 13:48\n\n## Knowledge & Brand Brain\nHead: Knowledge Lead — team 1 (0 manager(s), 1 worker(s))\n\n## Support & Social Operations (SSO)\nHead: Support Ops Lead — team 1 (0 manager(s), 1 worker(s))\n\n## Genie office (owner reporting)\nJobs: Owner Portal briefs [done] last 18:57 · Department standup [running] last 18:29\n",
-        "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
+        "text": "# Company standup — 2026-09-20 19:18\n\nMode: active · Org: 10 departments, 16 members · 0 open task(s) · 1 goal(s) (1 active).\n\n## Marketing\nHead: Brand & Campaigns Director — team 3 (2 manager(s), 1 worker(s))\nJobs: Auto-campaign [done] last 11:33 · Idea engine [done] last 15:22\n\n## Sales\nHead: Sales Director — team 3 (0 manager(s), 3 worker(s))\nJobs: Keyword lead sweep [done] last 18:37 · Stage scored leads [done] last 18:37 · Email inbox scan [done] last 18:53 · Instagram comment sweep [done] last 18:51 · Outreach auto-send [done] last 19:14\n\n## Finance\nHead: Finance Director — team 3 (2 manager(s), 1 worker(s))\nJobs: Partnership scout [done] last 18:37\n\n## SEO / AEO\nHead: SEO Director — team 1 (0 manager(s), 1 worker(s))\n\n## Research & Intelligence\nHead: Head of Research — team 1 (0 manager(s), 1 worker(s))\nJobs: Market pulse refresh [done] last 13:52 · R&D scout [done] last 14:14\n\n## Development & Products\nHead: Head of Development — team 1 (0 manager(s), 1 worker(s))\nGoal: [high] Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality. — 1/0 Number of critical bugs/gaps found and fixed. — active (by End of next month)\n\n## Training & Onboarding\nHead: Training Lead — team 1 (0 manager(s), 1 worker(s))\nJobs: Self-improvement plan [done] last 18:37 · Self-improvement / learning [done] last 15:55\n\n## Knowledge & Brand Brain\nHead: Knowledge Lead — team 1 (0 manager(s), 1 worker(s))\n\n## Support & Social Operations (SSO)\nHead: Support Ops Lead — team 1 (0 manager(s), 1 worker(s))\n\n## Rapid QA Completion\nHead: Rapid QA Completion Director — team 1 (0 manager(s), 1 worker(s))\n\n## Genie office (owner reporting)\nJobs: Owner Portal briefs [done] last 19:07 · Department standup [running] last 18:47\n",
+        "note": "Standup refreshed: 10 departments · 16 members · 0 open tasks."
       },
       "history": [
         {
-          "at": "2026-09-14T18:57:46.262Z",
+          "at": "2026-09-20T19:18:16.027Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 10 departments · 16 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T18:47:16.055Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 10 departments · 16 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T18:17:16.000Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 10 departments · 16 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T17:47:15.994Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 10 departments · 16 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T17:16:16.060Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T16:46:16.007Z",
+          "mode": "active",
+          "status": "done",
+          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
+        },
+        {
+          "at": "2026-09-20T16:16:15.815Z",
           "mode": "idle",
           "status": "done",
           "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
         },
         {
-          "at": "2026-09-14T18:29:42.893Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T17:59:20.463Z",
+          "at": "2026-09-20T15:55:21.225Z",
           "mode": "idle",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T17:26:54.567Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T16:55:42.857Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T16:25:39.623Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T15:53:42.783Z",
-          "mode": "active",
-          "status": "done",
-          "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
-        },
-        {
-          "at": "2026-09-14T15:23:08.584Z",
-          "mode": "gaming",
           "status": "done",
           "note": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
         }
       ],
       "runStartedAtMs": 0,
-      "lastNote": "Standup refreshed: 9 departments · 15 members · 0 open tasks."
+      "lastNote": "Standup refreshed: 10 departments · 16 members · 0 open tasks.",
+      "forcedAt": "2026-09-16T21:13:51.668Z"
     },
     "ig-comment-sweep": {
       "id": "ig-comment-sweep",
@@ -868,8 +903,8 @@
         "gaming"
       ],
       "status": "done",
-      "lastRunAt": "2026-09-14T18:18:54.968Z",
-      "lastRunAtMs": 1789409934968,
+      "lastRunAt": "2026-09-20T18:51:26.798Z",
+      "lastRunAtMs": 1789930286798,
       "lastResult": {
         "status": "ok",
         "configured": true,
@@ -882,73 +917,179 @@
       },
       "history": [
         {
-          "at": "2026-09-14T18:18:54.968Z",
+          "at": "2026-09-20T18:51:26.798Z",
+          "mode": "active",
+          "status": "done",
+          "note": "IG comment sweep: no comments on recent posts."
+        },
+        {
+          "at": "2026-09-20T17:20:26.832Z",
+          "mode": "active",
+          "status": "done",
+          "note": "IG comment sweep: no comments on recent posts."
+        },
+        {
+          "at": "2026-09-20T15:49:32.305Z",
           "mode": "idle",
           "status": "done",
           "note": "IG comment sweep: no comments on recent posts."
         },
         {
-          "at": "2026-09-14T17:16:55.916Z",
-          "mode": "active",
+          "at": "2026-09-20T14:47:30.758Z",
+          "mode": "idle",
           "status": "done",
           "note": "IG comment sweep: no comments on recent posts."
         },
         {
-          "at": "2026-09-14T15:45:52.695Z",
-          "mode": "active",
+          "at": "2026-09-20T13:44:32.806Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "IG comment sweep: no comments on recent posts."
+        },
+        {
+          "at": "2026-09-20T12:42:31.516Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "IG comment sweep: no comments on recent posts."
+        },
+        {
+          "at": "2026-09-20T11:36:29.634Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "IG comment sweep: no comments on recent posts."
+        },
+        {
+          "at": "2026-09-20T10:35:25.879Z",
+          "mode": "idle",
           "status": "done",
           "note": "IG comment sweep: no comments on recent posts."
         }
       ],
       "runStartedAtMs": 0,
-      "lastNote": "IG comment sweep: no comments on recent posts."
+      "lastNote": "IG comment sweep: no comments on recent posts.",
+      "forcedAt": "2026-09-16T21:13:28.986Z"
+    },
+    "rd-scout": {
+      "id": "rd-scout",
+      "name": "R&D scout",
+      "desc": "24/7 research & development: rotate deep-dives (Aigen, PCTG Optimizer, Crimson OS, AI Builder) for design/layout/function/feature improvements, plus market-gap scouting for apps people are looking for.",
+      "dept": "Research & Intelligence",
+      "allowedModes": [
+        "idle",
+        "active",
+        "gaming"
+      ],
+      "status": "done",
+      "lastRunAt": "2026-09-20T14:14:24.112Z",
+      "lastRunAtMs": 1789913664112,
+      "lastResult": {
+        "status": "ok",
+        "agenda": "app:builder",
+        "query": "best online custom PC builder websites features 2026",
+        "generated": 1,
+        "total": 60,
+        "note": "R&D scout: builder deep-dive → 1 new finding(s) (60 on file)."
+      },
+      "history": [
+        {
+          "at": "2026-09-20T14:14:24.112Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "R&D scout: builder deep-dive → 1 new finding(s) (60 on file)."
+        },
+        {
+          "at": "2026-09-20T10:06:29.252Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "R&D scout: crimson deep-dive → 5 new finding(s) (59 on file)."
+        },
+        {
+          "at": "2026-09-20T05:57:29.999Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "R&D scout: optimizer deep-dive → 5 new finding(s) (54 on file)."
+        },
+        {
+          "at": "2026-09-20T01:55:25.108Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "R&D scout: aigen deep-dive → 1 new finding(s) (49 on file)."
+        },
+        {
+          "at": "2026-09-19T21:43:36.177Z",
+          "mode": "gaming",
+          "status": "done",
+          "note": "R&D scout: market-gap scouting → 5 new finding(s) (48 on file)."
+        },
+        {
+          "at": "2026-09-19T17:18:28.152Z",
+          "mode": "active",
+          "status": "done",
+          "note": "R&D scout: crimson deep-dive → 5 new finding(s) (38 on file)."
+        },
+        {
+          "at": "2026-09-18T18:43:59.556Z",
+          "mode": "idle",
+          "status": "done",
+          "note": "R&D scout: optimizer deep-dive → 5 new finding(s) (33 on file)."
+        },
+        {
+          "at": "2026-09-18T14:02:27.493Z",
+          "mode": "active",
+          "status": "error",
+          "note": "Web search unavailable right now: fetch failed | fetch failed"
+        }
+      ],
+      "runStartedAtMs": 0,
+      "lastNote": "R&D scout: builder deep-dive → 1 new finding(s) (60 on file).",
+      "forcedAt": "2026-09-16T21:13:39.323Z"
     }
   },
   "mode": "active",
-  "modeReason": "CPU at 63% - owner busy",
-  "modeStreak": 20,
-  "modeChangedAt": "2026-09-14T18:58:43.019Z",
+  "modeReason": "CPU at 80% - owner busy",
+  "modeStreak": 177,
+  "modeChangedAt": "2026-09-20T16:36:15.862Z",
   "probe": {
-    "cpuPct": 63,
-    "ramUsedGB": 35.68,
+    "cpuPct": 80,
+    "ramUsedGB": 31.16,
     "ramTotalGB": 63.93,
-    "uptimeMin": 1969,
+    "uptimeMin": 1256,
     "top": [
       {
-        "cpu": 20553.2,
-        "name": "webstorm64",
-        "memMB": 4679.4
+        "cpu": 18891.9,
+        "name": "audiodg",
+        "memMB": 37.5
       },
       {
-        "cpu": 18021.1,
+        "cpu": 14249.5,
+        "name": "crosvm",
+        "memMB": 3817.6
+      },
+      {
+        "cpu": 13824.4,
         "name": "SignalRgb",
-        "memMB": 236.4
+        "memMB": 361.5
       },
       {
-        "cpu": 7505.2,
+        "cpu": 5279.2,
         "name": "TRCC",
-        "memMB": 48.6
+        "memMB": 46.9
       },
       {
-        "cpu": 5295.7,
-        "name": "HWINFO",
-        "memMB": 9.7
-      },
-      {
-        "cpu": 977.8,
-        "name": "mscopilot",
-        "memMB": 973.9
+        "cpu": 4751.5,
+        "name": "Service",
+        "memMB": 329.5
       }
     ],
-    "foreground": "webstorm64",
+    "foreground": "msiexec",
     "gpu": {
-      "utilPct": 20,
+      "utilPct": 18,
       "memTotalMB": 16311,
-      "memUsedMB": 2060,
-      "tempC": 40
+      "memUsedMB": 3094,
+      "tempC": 46
     },
-    "at": 1789413521053
+    "at": 1789932794203
   },
-  "lastTickAt": "2026-09-14T19:18:42.792Z",
-  "tickCount": 5181
+  "lastTickAt": "2026-09-20T19:33:16.117Z",
+  "tickCount": 9270
 }

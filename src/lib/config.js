@@ -37,7 +37,7 @@ const DEFAULTS = {
   primaryDomain: ['PRIMARY_DOMAIN', 'pctechguyonline.com'],
   domains: ['DOMAINS', 'pctechguyonline.com,pctechguyonline.co.uk,pcpitstop-cic.co.uk,pcpitstop-cic.com,pctechguy.co.uk,thepctechguy.co.uk,thepctechguy.com'],
   ollamaUrl: ['OLLAMA_URL', 'http://127.0.0.1:11434'],
-  ollamaModel: ['OLLAMA_MODEL', 'qwen3.6:latest'],
+  ollamaModel: ['OLLAMA_MODEL', 'hermes3:8b'],
   llmProvider: ['LLM_PROVIDER', 'ollama'],
   geminiApiKey: ['GEMINI_API_KEY', ''],
   geminiModel: ['GEMINI_MODEL', 'gemini-3.6-flash'],

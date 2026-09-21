@@ -9,6 +9,14 @@ const TOKEN_FILE = path.join(process.cwd(), '.local', 'social-tokens.json');
 const FB_REFRESH_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
+// When the stored FB token was minted under a different app type (e.g. the old
+// desktop/native app), every exchange attempt fails with 'app is configured as
+// a desktop app'. Back off rather than hammering Facebook's endpoint and
+// flooding the log on every publish cycle. Clears naturally once the owner
+// re-consents (new token) — see State Brief 'FB GROUP LEADS' blocker.
+const FB_EXCHANGE_BACKOFF_MS = 10 * 60 * 1000;
+let fbExchangeBackoffUntil = 0;
+
 const FB_SCOPES = 'pages_show_list,pages_read_engagement,pages_manage_posts,read_insights,pages_messaging,instagram_basic,instagram_content_publish,public_profile,email';
 const X_SCOPES = 'tweet.read tweet.write users.read offline.access';
 const LI_SCOPES = 'openid profile email w_member_social';
@@ -563,17 +571,21 @@ export async function redditExchange(code, opts = {}) {
       Authorization: `Basic ${auth}`,
       'Content-Type': 'application/x-www-form-urlencoded',
       'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0',
+      accept: 'application/json', // Reddit's edge 403s undici's default header set without an explicit accept
     },
     body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }).toString(),
   });
-  const data = await res.json().catch(() => ({}));
+  const raw = await res.text().catch(() => '');
+  let data = {};
+  if (raw) { try { data = JSON.parse(raw); } catch { data = {}; } }
   if (!res.ok || !data.access_token) {
-    throw new Error(data?.error || data?.message || `Reddit auth failed (HTTP ${res.status}).`);
+    const detail = data?.error || data?.message || `HTTP ${res.status}${raw ? `: ${raw.slice(0, 200)}` : ''}`;
+    throw new Error(detail);
   }
   let username = '';
   try {
     const me = await fetchTimeout(`${REDDIT_API}/api/v1/me`, {
-      headers: { Authorization: `Bearer ${data.access_token}`, 'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0' },
+      headers: { Authorization: `Bearer ${data.access_token}`, 'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0', accept: 'application/json' },
     });
     const md = await me.json().catch(() => ({}));
     username = md.name || '';
@@ -609,6 +621,7 @@ async function redditAccessToken() {
         Authorization: `Basic ${auth}`,
         'Content-Type': 'application/x-www-form-urlencoded',
         'User-Agent': CONFIG.redditUserAgent || 'aigen-studio/1.0',
+        accept: 'application/json',
       },
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: rd.refreshToken }).toString(),
     });
@@ -656,12 +669,16 @@ async function doRefreshFacebook() {
   if (lastRefreshSec && now - lastRefreshSec * 1000 < FB_REFRESH_MIN_INTERVAL_MS) {
     return { refreshed: false, reason: 'rate-limited' };
   }
+  if (Date.now() < fbExchangeBackoffUntil) {
+    return { refreshed: false, reason: 'exchange-backoff' };
+  }
 
   let long;
   try {
     long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: userToken });
   } catch (err) {
-    console.warn('[socialAuth] Facebook token refresh unavailable; publishing continues with stored page token:', err?.message);
+    fbExchangeBackoffUntil = Date.now() + FB_EXCHANGE_BACKOFF_MS;
+    console.warn('[socialAuth] Facebook token refresh unavailable (backing off 10m); publishing continues with stored page token:', err?.message);
     return { refreshed: false, reason: 'exchange-failed' };
   }
   const newToken = long.access_token;

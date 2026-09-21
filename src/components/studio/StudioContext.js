@@ -32,6 +32,30 @@ export function StudioProvider({ children }) {
   const activeTab = TABS.some((t) => t.id === rawTab) ? rawTab : 'home';
   const setActiveTab = useCallback((id) => { if (id && id !== activeTab) router.push(`/${id}`); }, [activeTab, router]);
 
+  // ---- Owner Portal deep-link + manual-actions badge (shared by TopBar + Sidebar) ----
+  const [manualCount, setManualCount] = useState(0);
+  const [ownerFocus, setOwnerFocus] = useState(null);
+
+  const openOwnerPortal = useCallback((focus = 'manual-actions') => {
+    setOwnerFocus(focus);
+    if (activeTab !== 'owner') router.push('/owner');
+  }, [activeTab, router]);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/owner-portal');
+        const json = await res.json();
+        if (!mounted) return;
+        setManualCount(Array.isArray(json?.manualActions) ? json.manualActions.length : 0);
+      } catch {}
+    };
+    load();
+    const t = setInterval(load, 30000);
+    return () => { mounted = false; clearInterval(t); };
+  }, []);
+
   useEffect(() => {
     if (typeof params?.tab === 'string' && !TABS.some((t) => t.id === params.tab)) router.replace('/home');
   }, [params?.tab, router]);
@@ -52,7 +76,7 @@ export function StudioProvider({ children }) {
 
   // marketing genie chat
   const [genieMessages, setGenieMessages] = useState([
-    { role: 'assistant', content: "Hey, I'm your AI CEO and Marketing Genie for the business. I operate as your chief executive across operations, sales, finance, marketing, and growth. I can plan campaigns, monitor leads, model finance, prioritise missed work, and run the execution layer for the business. Ask me for a weekly business brief, your next moves, a sales forecast, a marketing launch, or a task triage: 'what are the three most important actions this week?'" },
+    { role: 'assistant', content: "Hey! I'm your Marketing Genie agent — your dedicated AI Product & Marketing Specialist for pctechguyonline. I create viral TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns. Tell me what build, campaign, or offer you want to market!" },
   ]);
   const [genieBusy, setGenieBusy] = useState(false);
   const genieAbortRef = useRef(null);
@@ -708,6 +732,8 @@ export function StudioProvider({ children }) {
   const ctx = {
     // Routing
     activeTab, setActiveTab, activeTabMeta, NAV_SECTIONS, activeSection,
+    // Owner Portal deep-link
+    manualCount, ownerFocus, setOwnerFocus, openOwnerPortal,
     // Health
     health, setHealth,
     // Social status

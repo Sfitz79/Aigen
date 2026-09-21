@@ -628,3 +628,67 @@ export function manualBrainContext() {
   });
   return `\n\n=== MANUAL BRAND KNOWLEDGE (added by you) ===\n${parts.join('\n')}`;
 }
+
+// ── Schedule & R&D Scout Knowledge ──────────────────────────────────────────
+
+export function schedulePipelineContext() {
+  try {
+    const list = readSchedule();
+    if (!Array.isArray(list) || !list.length) return '';
+    const pending = list.filter((s) => s.status === 'pending');
+    const published = list.filter((s) => s.status === 'published');
+    const summary = [`Pending posts: ${pending.length}, Published posts: ${published.length}`];
+    if (pending.length > 0) {
+      summary.push('Upcoming scheduled content:');
+      for (const p of pending.slice(0, 5)) {
+        summary.push(`- [${(p.platforms || ['social']).join(', ')}] ${p.scheduledFor || 'Upcoming'}: "${(p.message || '').slice(0, 80)}"`);
+      }
+    }
+    return `\n\n=== SOCIAL & CAMPAIGN PIPELINE (Live Queue) ===\n${summary.join('\n')}`;
+  } catch {
+    return '';
+  }
+}
+
+export function competitorMatrixContext() {
+  return `\n\n=== UK COMPETITOR BENCHMARK & DIFFERENTIATION MATRIX ===
+1. Scan.co.uk (3XS Systems):
+   - Position: Premium brand, strong components distributor, higher build fees (£75–£150 built-in), 3-year warranty.
+   - Our Edge: Lower price-to-performance overhead, zero bloatware, personal direct builder support, transparent component costs.
+2. Overclockers UK (OcUK):
+   - Position: High-end enthusiast, custom water-cooling, heavy brand prestige, premium pricing tiers.
+   - Our Edge: We match enthusiast build quality (hand-tested, tuned XMP/EXPO, cable-managed) without the massive brand markup.
+3. CyberPowerPC UK & PC Specialist:
+   - Position: High-volume assembly, long configurator menus, often slower standard dispatch (7–14 days) or entry-tier PSUs/motherboards.
+   - Our Edge: Hand-picked tier-1 power supplies and motherboards, rigorous thermal stress testing, included 2-year warranty, free build & setup.
+Core Differentiators for pctechguyonline.com:
+- Maximum FPS per Pound Sterling (£).
+- 2-Year Comprehensive Warranty & Free Assembly + Thermal Stress Testing.
+- 100% 5-Star Customer Satisfaction Record & Direct UK Support.`;
+}
+
+export function marketingPlaybookContext() {
+  return `\n\n=== MARKETING OPERATIONAL PLAYBOOK & FORMULAS ===
+TARGET AUDIENCE PERSONAS:
+1. Budget Esports Gamers (£650–£950):
+   - Games: CS2, Valorant, Fortnite, Rocket League, Apex Legends, Warzone.
+   - Key Hook: 200+ FPS guaranteed for under £1k, zero bloat, tuned RAM, instant plug-and-play.
+2. 1440p Sweet-Spot Enthusiasts (£1,100–£1,650):
+   - Games: Cyberpunk 2077, Space Marine 2, Black Myth: Wukong, GTA 6 ready.
+   - Key Hook: Ultra settings, high VRAM, DLSS/FSR ray-tracing smoothness, whisper-quiet thermals.
+3. 4K Enthusiasts & Content Creators (£1,850–£3,500+):
+   - Games/Workloads: 4K Ultra, Flight Simulator, iRacing, Premiere Pro, Blender, Unreal Engine 5.
+   - Key Hook: Elite tier-1 silicon, custom aesthetics, maximum airflow, 2-year peace of mind.
+4. PCTG System Optimizer Software Add-on (£19.99 standalone or FREE with all custom PC builds):
+   - Key Hook: Instant latency reduction, background bloatware purging, one-click Windows optimization.
+
+HIGH-CONVERTING COPYWRITING FRAMEWORKS:
+- Short-Form Video (TikTok / Reels / Shorts):
+  1. 0–2s Disruption Hook (Visual or audio pattern interrupt, e.g. "Stop buying pre-builts with cheap power supplies...").
+  2. 3–15s Benchmark & Visual Proof (Show real FPS numbers, thermal stress test, clean cable run).
+  3. 16–25s Offer & Low-Friction CTA ("Custom built, tested, and shipped in the UK with a 2-year warranty — link in bio").
+- Social & Paid Ads (AIDA / Problem-Agitate-Solve):
+  - Problem (Overpriced slow pre-builts) -> Agitate (Overheating, bloatware, dropped frames) -> Solve (Hand-built pctechguyonline rig) -> Call to Action.
+- SEO & AEO (AI Answer Engine Optimization):
+  - Direct 2-sentence conversational answer -> Structured specifications table -> Real UK £ pricing -> FAQ schema.`;
+}

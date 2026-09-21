@@ -24,7 +24,9 @@ import { productionContext, quickIntegrityCheck, gateProduction } from './qualit
 import { runProofing, readState } from './pcpitstop';
 import { modelIntelContext, refreshModelIntel, searchModels, modelIntelStatus } from './modelIntel';
 import { reviewApp } from './appReview';
-import { researchTopic } from './webIntel';
+import { researchTopic, webSearch, webIntelStatus } from './webIntel';
+import { runRdScout, readRdScout } from './rdScout';
+import { autoMaintain } from './genieSelf';
 import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers';
 import {
   orgChart, addDepartment, addMember, promoteMember,
@@ -314,6 +316,49 @@ async function openUrl({ url, title = '', maxChars = 4000 }) {
   } catch (err) {
     return { text: `Failed to read ${normalized}: ${String(err?.message || err)}`, error: String(err?.message || err) };
   }
+}
+
+async function webSearchTool({ query, maxResults = 10 } = {}) {
+  const q = String(query || '').trim();
+  if (!q) throw new Error('A search query is required.');
+  const results = await webSearch(q, { maxResults: Number(maxResults) || 10 });
+  return {
+    ok: true,
+    query: q,
+    count: results.length,
+    results: results.slice(0, 10),
+    text: `Web search for "${q}" returned ${results.length} result(s):\n${results.slice(0, 8).map((r, i) => `${i + 1}. ${r.title}\n   ${r.url}\n   ${r.snippet}`).join('\n\n')}`,
+  };
+}
+
+async function rdScoutTool({ agenda = null } = {}) {
+  const result = await runRdScout({ agenda });
+  const st = readRdScout();
+  return {
+    ok: true,
+    ...result,
+    totalFindings: (st.findings || []).length,
+    text: `R&D market gap and product scout completed for ${result.agenda}. Found ${result.findingsCount} new actionable finding(s) (total ${st.findings?.length || 0} in R&D catalogue).`,
+  };
+}
+
+async function implementRdScoutTool({ id, guidance } = {}) {
+  const { implementFinding } = await import('./rdScout');
+  const res = await implementFinding(id, { guidance });
+  return {
+    ok: res.ok,
+    ...res,
+    text: res.message || `R&D finding implementation completed.`,
+  };
+}
+
+async function selfImproveTool({ force = true } = {}) {
+  const result = await autoMaintain({ force });
+  return {
+    ok: true,
+    ...result,
+    text: `Self-improvement cycle completed: Model Intel: ${result.modelIntel?.ran ? 'updated' : result.modelIntel?.skipped}, Web Research: ${result.research?.ran ? `researched ${result.research.topic}` : result.research?.skipped}, App Review: ${result.review?.ran ? `found ${result.review.suggested} suggestions` : result.review?.skipped}.`,
+  };
 }
 
 async function listFiles({ path: dirPath = 'marketing', depth = 2, maxEntries = 50 }) {
@@ -1978,9 +2023,29 @@ export const GENIE_TOOLS = [
     description: 'Immediately re-fetch this app\'s model/LLM knowledgebase from public online sources and distil the latest model catalogue into the knowledge base. Tell the Boss what changed.',
   },
   {
+    name: 'web_search',
+    params: '{ query, maxResults? (default 10) }',
+    description: 'Search the live web for real-time information, UK pricing, component specs, forums, Reddit discussions, reviews, and news. Returns clean titles, links, and snippets.',
+  },
+  {
     name: 'web_research',
     params: '{ topic, query? (default "<topic> UK"), save? (default true), maxResults?, maxPages? }',
     description: 'Search the live web for a topic, read the top pages, distil the current findings into fact-checked marketing intelligence, and (when save:true) save them into your own knowledgebase (web-intelligence.json) so your advice and marketing skills keep improving. Returns the distilled insights + source URLs. Use whenever you need current real-world facts — GPU market availability and street prices, competitor moves (scan.co.uk, OCUK, CyberPowerPC, PC Specialist), platform best practice, zero-budget tactics, local SEO — or to research and learn something new for the Boss.',
+  },
+  {
+    name: 'rd_scout',
+    params: '{ agenda? ("market-gap" | "app:aigen" | "app:optimizer" | "app:crimson" | "app:builder") }',
+    description: 'Run the automated R&D scout to discover software gaps, user complaints, and trending feature requests across our product portfolio and the broader UK tech market.',
+  },
+  {
+    name: 'implement_rd_scout',
+    params: '{ id (finding ID), guidance? (optional executive manager directive) }',
+    description: 'Authorize and execute an approved R&D scout suggestion/market-gap finding with full authority under your CEO/COO manager guidance, delegating technical or marketing execution to a specialist agent and updating the live operational record.',
+  },
+  {
+    name: 'self_improve',
+    params: '{ force? (default true) }',
+    description: 'Execute an immediate self-improvement cycle: refreshes model intelligence from live sources, runs automated web research on pending market topics, and performs an app health/feature review.',
   },
   {
     name: 'app_review',
@@ -2288,8 +2353,16 @@ export async function runGenieTool(name, args) {
         return { ok: true, ...(await modelKnowledge(params)), toolName: name };
       case 'refresh_model_knowledge':
         return { ok: true, ...(await refreshModelKnowledge(params)), toolName: name };
+      case 'web_search':
+        return { ok: true, ...(await webSearchTool(params)), toolName: name };
       case 'web_research':
         return { ok: true, ...(await researchTopic(params)), toolName: name };
+      case 'rd_scout':
+        return { ok: true, ...(await rdScoutTool(params)), toolName: name };
+      case 'implement_rd_scout':
+        return { ok: true, ...(await implementRdScoutTool(params)), toolName: name };
+      case 'self_improve':
+        return { ok: true, ...(await selfImproveTool(params)), toolName: name };
       case 'open_url':
         return { ok: true, ...(await openUrl(params)), toolName: name };
       case 'list_files':

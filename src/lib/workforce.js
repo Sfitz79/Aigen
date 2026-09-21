@@ -6,10 +6,11 @@ import { readLeads, parseLeadRow, updateLead } from './leads';
 import { runKeywordSearch } from './leadSearch';
 import { fetchMarketItems, writeMarket } from './market';
 import { runAutoCampaign } from './autoPilot';
-import { sendStaged, stageLeadFromCsv, readOutreachState } from './outreach';
+import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts } from './outreach';
 import { generateDueBriefs } from './ownerPortal';
 import { runIdeation } from './ideation';
 import { autoMaintain } from './genieSelf';
+import { runRdScout } from './rdScout';
 import { isPcLead, isUkLead } from './pcIntent';
 import { runEmailScan } from './emailScan';
 import { runIgSweep } from './igSweep';
@@ -285,12 +286,19 @@ async function runStageLeads() {
 
 async function runOutreachSend() {
   const result = await sendStaged();
+  const comments = await autoReplyPublicPosts();
+  const parts = [];
+  if (result.attempted) parts.push(`auto-sent ${result.sent}/${result.attempted} staged DM/email(s)`);
+  if (comments.posted) parts.push(`auto-posted ${comments.posted} intro comment(s)`);
+  if (comments.notConnected) parts.push(`${comments.notConnected} intro comment(s) staged, Reddit not connected`);
+  if (comments.errored) parts.push(`${comments.errored} comment(s) failed`);
   return {
     status: 'ok',
     attempted: result.attempted || 0,
     sent: result.sent || 0,
-    note: result.attempted
-      ? `Auto-sent ${result.sent}/${result.attempted} staged outreach message(s).`
+    commentsPosted: comments.posted || 0,
+    note: parts.length
+      ? `Outreach: ${parts.join('; ')}.`
       : 'No staged outreach to send right now.',
   };
 }
@@ -451,6 +459,16 @@ const JOB_DEFS = [
     allowedModes: ['idle', 'active', 'gaming'],
     intervals: { idle: 240, active: 360, gaming: 120 },
     run: runMarketPulse,
+  },
+  {
+    id: 'rd-scout',
+    name: 'R&D scout',
+    desc: '24/7 research & development: rotate deep-dives (Aigen, PCTG Optimizer, Crimson OS, AI Builder) for design/layout/function/feature improvements, plus market-gap scouting for apps people are looking for.',
+    icon: 'FlaskConical',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 240, active: 360, gaming: 180 },
+    run: runRdScout,
   },
   {
     id: 'self-plan',
@@ -747,4 +765,51 @@ export async function runWorkforceTick({ force = false } = {}) {
 
 export function readWorkforceState() {
   return readState();
+}
+
+export async function runSingleJob(jobId) {
+  const job = JOB_DEFS.find((j) => j.id === jobId);
+  if (!job) return { ok: false, error: `Unknown job "${jobId}".` };
+
+  const st = readState();
+  const jobs = st.jobs || {};
+  const rec = jobs[job.id] || jobRecord(job);
+  jobs[job.id] = rec;
+
+  rec.status = 'running';
+  rec.runStartedAtMs = Date.now();
+  rec.forcedAt = new Date().toISOString();
+  writeState({ ...st, jobs });
+
+  let result;
+  try {
+    result = await job.run();
+    rec.status = 'done';
+    rec.lastResult = result;
+    rec.lastNote = result?.note || '';
+  } catch (error) {
+    result = { status: 'error', error: String(error?.message || error).slice(0, 300) };
+    rec.status = 'error';
+    rec.lastResult = result;
+    rec.lastNote = result?.note || result?.error || '';
+  }
+  rec.lastRunAt = new Date().toISOString();
+  rec.lastRunAtMs = Date.now();
+  rec.runStartedAtMs = 0;
+  pushHistory(rec, {
+    at: rec.lastRunAt,
+    mode: st.mode || 'idle',
+    status: rec.status,
+    note: rec.lastNote,
+  });
+  st.jobs = jobs;
+  writeState(st);
+
+  return {
+    ok: true,
+    jobId,
+    status: rec.status,
+    result,
+    lastNote: rec.lastNote,
+  };
 }

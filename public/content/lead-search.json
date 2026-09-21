@@ -323,15 +323,38 @@
     "minAiScore": 50
   },
   "lastRun": {
-    "at": "2026-09-14T22:46:18.708Z",
-    "scanned": 55,
-    "filed": 1,
+    "at": "2026-09-20T18:37:19.258Z",
+    "scanned": 105,
+    "filed": 0,
     "bySource": {
       "rss": {
         "enabled": true,
-        "scanned": 55,
-        "candidates": 2,
-        "titleRejected": 45
+        "scanned": 105,
+        "candidates": 0,
+        "titleRejected": 63
+      },
+      "reddit": {
+        "enabled": true,
+        "scanned": 0,
+        "candidates": 0,
+        "configured": false,
+        "note": "Reddit not connected (Settings → Social).",
+        "titleRejected": 0
+      },
+      "x": {
+        "enabled": true,
+        "scanned": 0,
+        "candidates": 0,
+        "titleRejected": 0
+      },
+      "facebook": {
+        "enabled": true,
+        "scanned": 0,
+        "candidates": 0,
+        "configured": true,
+        "note": "Facebook group feed unavailable (token scope or rate limit).",
+        "error": "(#100) Tried accessing nonexisting field (groups)",
+        "titleRejected": 0
       }
     }
   }

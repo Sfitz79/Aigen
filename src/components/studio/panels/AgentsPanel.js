@@ -149,13 +149,35 @@ export default function AgentsPanel() {
           <div className="space-y-2">
             {sortedAgents.length === 0 && <p className="text-sm text-slate-500">No prompt agents yet.</p>}
             {sortedAgents.map((agent) => (
-              <button key={agent.id} onClick={() => { setSelectedId(agent.id); setForm({ name: agent.name, content: agent.content || EMPTY_CONTENT }); setRunOutput(''); setError(''); }} className={`w-full text-left rounded-xl border p-3 transition-colors ${selectedId === agent.id ? 'border-[var(--pctg-primary)] bg-slate-800/90' : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'}`}>
+              <div
+                key={agent.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => { setSelectedId(agent.id); setForm({ name: agent.name, content: agent.content || EMPTY_CONTENT }); setRunOutput(''); setError(''); }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedId(agent.id);
+                    setForm({ name: agent.name, content: agent.content || EMPTY_CONTENT });
+                    setRunOutput('');
+                    setError('');
+                  }
+                }}
+                className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer select-none ${selectedId === agent.id ? 'border-[var(--pctg-primary)] bg-slate-800/90' : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'}`}
+              >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-medium text-slate-100 truncate">{agent.name}</span>
-                  <button onClick={(e) => { e.stopPropagation(); deleteAgent(agent.id); }} className="text-slate-400 hover:text-rose-300"><Trash2 className="w-4 h-4" /></button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); deleteAgent(agent.id); }}
+                    className="text-slate-400 hover:text-rose-300 p-1 rounded hover:bg-slate-800"
+                    title="Delete agent"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">{agent.file}</div>
-              </button>
+              </div>
             ))}
           </div>
         </aside>

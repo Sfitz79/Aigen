@@ -21,6 +21,7 @@ PCTechGuy Online builds custom gaming and productivity PCs from component-level 
 - [Custom PC Builds](https://pctechguyonline.com/builds): Tailored gaming and productivity systems
 - [Component Catalogue](https://pctechguyonline.com/components): Browse individual components
 - [System Optimiser](https://pctechguyonline.com/optimiser): PC health and performance optimisation
+- [AI Builder](https://pctechguy.app): Build your own custom PC online and get a live UK quote
 - [About Us](https://pctechguyonline.com/about): Our story and expertise
 - [Contact](https://pctechguyonline.com/contact): Get in touch with our team
 

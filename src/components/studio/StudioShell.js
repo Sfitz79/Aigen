@@ -339,6 +339,24 @@ function ShellContent({ children }) {
                     <input type="password" value={settings.linkedinClientSecret || ''} onChange={(e) => saveSettings({ linkedinClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.linkedin ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
                     <p className="text-xs text-slate-500 mt-1">Add this redirect URL to the app's Authorized redirect URLs: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.linkedin}</span></p>
                   </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit Client ID</label>
+                    <input value={settings.redditClientId || ''} onChange={(e) => saveSettings({ redditClientId: e.target.value })} placeholder="reddit.com/prefs/apps → your app → client id" className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit Client Secret</label>
+                    <input type="password" value={settings.redditClientSecret || ''} onChange={(e) => saveSettings({ redditClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.reddit ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
+                    <p className="text-xs text-slate-500 mt-1">Use a web or script app. For script apps (password grant, no approval wait) add the redirect URI anyway: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.reddit}</span></p>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit username (password grant — script apps)</label>
+                    <input value={settings.redditUsername || ''} onChange={(e) => saveSettings({ redditUsername: e.target.value })} placeholder="pctechguyonline" className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit password (password grant — script apps)</label>
+                    <input type="password" value={settings.redditPassword || ''} onChange={(e) => saveSettings({ redditPassword: e.target.value })} placeholder={backend.socialAuth?.connected?.reddit ? 'Connected ✓' : 'Account password (2FA off only)'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
+                    <p className="text-xs text-slate-500 mt-1">Reddit blocks password grants for 2FA accounts. 2FA must be off for this account.</p>
+                  </div>
                 </div>
               </div>
               <div className="border-t border-slate-800 pt-4 space-y-4">

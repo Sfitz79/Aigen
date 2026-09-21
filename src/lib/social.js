@@ -239,6 +239,36 @@ export async function redditSubmit({ subreddit, title, text, url, flair, nsfw = 
   return { id: data?.data?.name || '', url: data?.data?.url || '' };
 }
 
+export function redditThingId(postUrl) {
+  const m = /reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/i.exec(String(postUrl || ''));
+  return m ? `t3_${m[1]}` : null;
+}
+
+/** Post a comment on a Reddit thread (parent resolved from its /comments/<id>/ URL). */
+export async function redditComment({ postUrl, text }, token) {
+  if (!token) throw new Error('Reddit access token is not configured.');
+  const parent = redditThingId(postUrl);
+  if (!parent) throw new Error('Not a Reddit post URL — need https://www.reddit.com/r/<sub>/comments/<id>/.');
+  const res = await fetch(`${REDDIT_API}/api/comment`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'aigen-studio/1.0',
+    },
+    body: new URLSearchParams({ api_type: 'json', thing_id: parent, text: String(text || '') }).toString(),
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = await res.json().catch(() => ({}));
+  const errors = data?.json?.errors || [];
+  if (!res.ok || data?.error || (Array.isArray(errors) && errors.length > 0)) {
+    const msg = (Array.isArray(errors) && errors[0]?.[1]) || data?.error?.message || data?.message || `Reddit HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  const created = data?.json?.data?.things?.[0]?.data || {};
+  return { id: created?.name || '', parent, url: postUrl };
+}
+
 export async function redditSubredditInfo(subreddit, token) {
   const sub = subreddit.replace(/^r\//, '');
   const res = await fetch(`${REDDIT_API}/r/${sub}/about.json`, {

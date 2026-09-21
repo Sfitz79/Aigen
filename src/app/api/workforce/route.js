@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy } from '@/lib/workforce';
+import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob } from '@/lib/workforce';
 import { readOutreachState } from '@/lib/outreach';
 
 export const dynamic = 'force-dynamic';
@@ -31,8 +31,23 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const url = new URL(request.url);
-  const force = url.searchParams.get('force') === '1';
-  const result = await runWorkforceTick({ force });
-  return NextResponse.json(result);
+  try {
+    const url = new URL(request.url);
+    const body = await request.json().catch(() => ({}));
+    const targetJob = url.searchParams.get('job') || body.job || body.jobId;
+
+    if (targetJob) {
+      const result = await runSingleJob(targetJob);
+      if (!result.ok) {
+        return NextResponse.json({ ok: false, error: result.error || 'Job failed' }, { status: 400 });
+      }
+      return NextResponse.json(result);
+    }
+
+    const force = url.searchParams.get('force') === '1' || body.force === true;
+    const result = await runWorkforceTick({ force });
+    return NextResponse.json(result);
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: String(err?.message || err).slice(0, 300) }, { status: 500 });
+  }
 }

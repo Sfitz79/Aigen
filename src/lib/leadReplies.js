@@ -232,6 +232,21 @@ export function createOptimizerReply() {
 }
 
 /**
+ * Compose a public, low-key intro comment for a forum post (Reddit thread etc).
+ * No links, no prices, no spam — just an offer of real help + a pointer to the
+ * profile so the thread stays useful and the 5-star reputation stays safe.
+ */
+export function createIntroComment() {
+  const reply = [
+    'Hi! We would be more than happy to help you get the best system you can for your budget and needs.',
+    '',
+    'We build custom PCs to order in the UK at one all-in price (parts, build, burn test, warranty - no hidden extras).',
+    'Feel free to reach out to us - more details on our profile.',
+  ].join('\n');
+  return { ok: true, reply: asciiSafe(reply) };
+}
+
+/**
  * Route a lead message to the right instant reply.
  * Build intent -> real build from the AI Builder; perf intent -> Optimizer;
  * generic buyer -> null (caller falls back to the LLM pitch).
@@ -253,4 +268,4 @@ export async function createSmartReply(message) {
   return { ok: true, intent: 'buyer', reply: null };
 }
 
-export default { classifyLeadIntent, createSmartReply, createBuildReply, createOptimizerReply, fetchBuilderBuild };
+export default { classifyLeadIntent, createSmartReply, createBuildReply, createOptimizerReply, fetchBuilderBuild, createIntroComment };
