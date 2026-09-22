@@ -218,8 +218,8 @@ async function runSelfPlan() {
   return { status: 'ok', note: 'Refreshed the workforce planning note (.local/workforce-plan.md).' };
 }
 
-async function runAutoCampaignJob() {
-  const result = await runAutoCampaign({ publishNow: true });
+async function runAutoCampaignJob({ force = false } = {}) {
+  const result = await runAutoCampaign({ force: !!force, publishNow: true });
   if (result.ran === false) {
     return { status: 'skipped', note: result.reason || 'Not due yet.' };
   }
@@ -792,7 +792,7 @@ export async function runSingleJob(jobId) {
 
   let result;
   try {
-    result = await job.run();
+    result = await job.run({ force: true });
     rec.status = 'done';
     rec.lastResult = result;
     rec.lastNote = result?.note || '';

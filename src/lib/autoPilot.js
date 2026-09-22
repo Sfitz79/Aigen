@@ -50,7 +50,7 @@ export function connectedPlatforms() {
 
 function pickCampaignTopic() {
   const m = readMarket();
-  // Trends items may be objects — flatten to real text and drop garbage like
+  // Trends/items may be objects - flatten to real text and drop garbage like
   // "[object Object]" so it never leaks into image/video prompts.
   const asText = (v) => {
     if (v == null) return '';
@@ -58,20 +58,34 @@ function pickCampaignTopic() {
     if (typeof v === 'object') return String(v.title || v.keyword || v.query || v.name || '');
     return String(v);
   };
-  const cleanList = (arr) =>
-    (arr || [])
-      .map(asText)
-      .map((s) => String(s).replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim())
-      .filter(Boolean);
-  const trends = cleanList(m?.brief?.trends);
-  const titles = (m?.items || [])
-    .map((i) => (typeof i === 'object' ? String(i.title || '') : String(i)))
-    .filter(Boolean)
-    .slice(0, 2);
-  if (trends.length) return `Hot trends right now: ${trends.slice(0, 2).join('; ')}.`;
-  if (titles.length) return `Buyers are currently looking for: ${titles.join('; ')}.`;
+  // Deal titles arrive as "�102 - Vampire: ..." / "102� - Corsair..." - strip
+  // the leading price token so clean topics reach the image/prompt stage.
+  const stripPrice = (s) =>
+    String(s)
+      .replace(/^(?:\u00a3?\s?\d{2,4}|\d{2,4}\s?\u00a3)\s*[:\-]\s*/, '')
+      .replace(/\[object\s+Object\]/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  const trends = (m?.brief?.trends || []).map(asText).map(stripPrice).filter(Boolean);
+  const titles = (m?.items || []).map(asText).map(stripPrice).filter(Boolean);
+
+  // Brand-guard: campaign topics must be about PCs/parts/gaming intent, not
+  // random deal titles (console game discounts etc.) that fail brand proofing.
+  // Real buyer demand questions win over trends, which win over deal titles.
+  const PC_HINT = /\bpc\b|\bbuild\b|\bgpu\b|\bcpu\b|\bssd\b|\bram\b|monitor|rtx|amd|intel|nvidia|gaming|case\b|psu\b|graphics|motherboard|ddr4|ddr5|ryzen|\bprice\b|\bbudget\b|upgrade/i;
+  const pick2 = (list) => list.filter((t) => PC_HINT.test(t)).slice(0, 2);
+
+  const demand = pick2(titles);
+  const trendPick = pick2(trends);
+  if (demand.length) return `UK custom PC buyers are asking: ${demand.join('; ')}.`;
+  if (trendPick.length) return `Hot trends right now: ${trendPick.join('; ')}.`;
+  if (titles.length) {
+    const deal = titles.filter((t) => PC_HINT.test(t)).slice(0, 2);
+    if (deal.length) return `UK component offers being snapped up: ${deal.join('; ')}.`;
+  }
+
   const events = upcomingEvents(120).filter((e) => e.daysUntil >= 0);
-  if (events.length) return `Coming up: ${events[0].type}: ${events[0].name}${events[0].note ? ` — ${events[0].note}` : ''}.`;
+  if (events.length) return `Coming up: ${events[0].type}: ${events[0].name}${events[0].note ? ` - ${events[0].note}` : ''}.`;
   const comp = readCompetitorItems()
     .slice()
     .sort((a, b) => ((b.reactions || 0) + (b.comments || 0) + (b.shares || 0)) - ((a.reactions || 0) + (a.comments || 0) + (a.shares || 0)));
