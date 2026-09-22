@@ -34,7 +34,7 @@ function builderBase() {
 }
 
 const NUMBER_WORDS = {
-  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
   ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
   sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
   thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
@@ -52,16 +52,31 @@ function wordNumberToDigits(phrase) {
 }
 
 function extractBudget(message) {
-  const m = String(message || '');
-  const plain = /(?:^|\s)(\d{3,6})\s*(?:pounds|quid|gbp|bucks)?\b/i.exec(m);
-  const withSym = /(?:£|\$|gbp)\s?(\d{2,6})/i.exec(m);
+  const m = String(message || '').replace(/,(\d{3})/g, '$1');
   const budgetWord = /budget\s*(?:is|of|around|about)?\s*[£$]?\s?(\d{3,6})/i.exec(m);
+  const withSym = /(?:£|\$|gbp)\s?(\d{2,6})/i.exec(m);
 
-  // "budget around two thousand" / "about three hundred"
-  const wordPhrase = /(?:budget|around|about|under|of)\s+([a-z]+\s+(?:hundred|thousand))/i.exec(m);
+  // "budget around two thousand" / "about three hundred" / "three hundred quid"
+  const wordPhrase = /(?:budget|around|about|under|of)\s+([a-z]+\s+(?:hundred|thousand))/i.exec(m)
+    || /(?:^|\s)([a-z]+\s+(?:hundred|thousand))\b/i.exec(m);
   const wordNum = wordPhrase ? wordNumberToDigits(wordPhrase[1]) : null;
 
-  const raw = Number(budgetWord?.[1] || withSym?.[1] || plain?.[1]) || wordNum || 0;
+  // Prefer explicit budget/currency hints and word-numbers. Only fall back
+  // to a bare number when it is NOT a year (raw MIME envelopes carry the
+  // current year, which gets quoted as e.g. £2,026) and NOT phone/tel digits
+  // (lead messages often begin with a number like "07123...").
+  let raw = 0;
+  for (const candidate of [budgetWord?.[1], withSym?.[1], wordNum]) {
+    if (!candidate) continue;
+    const num = Number(candidate);
+    if (!num || Number.isNaN(num)) continue;
+    raw = num;
+    break;
+  }
+  if (!raw) {
+    const plain = /(?:^|\s)(\d{3,6})\b/i.exec(m)?.[1];
+    if (plain && !/^(?:19|20)\d{2}$/.test(plain) && !/^0/.test(plain)) raw = Number(plain);
+  }
   if (!raw || Number.isNaN(raw)) return 0;
   return Math.min(10000, Math.max(300, raw));
 }
