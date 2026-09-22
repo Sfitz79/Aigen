@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG } from './config';
+import { generateText, extractJson } from './llm';
 
 const CATALOG_DIR = path.join(process.cwd(), 'public', 'catalog');
 const CATALOG_FILE = path.join(CATALOG_DIR, 'pctg-catalog.csv');
@@ -142,22 +142,9 @@ Reply with ONLY JSON (no markdown, no commentary):
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: CONFIG.ollamaModel,
-        prompt,
-        stream: false,
-        format: 'json',
-        options: { temperature: 0.7, num_ctx: 4096 },
-      }),
-    });
-    if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
-    const d = await res.json();
-    const parsed = JSON.parse((d.response || '').trim());
-    const name = String(parsed.name || '').trim();
+    const raw = await generateText({ system: '', prompt, json: true, temperature: 0.7, maxTokens: 600 });
+    const parsed = extractJson(raw);
+    const name = String(parsed?.name || '').trim();
     if (!name) throw new Error('No name in LLM response');
     return {
       name: name.replace(/\s+/g, ' '),

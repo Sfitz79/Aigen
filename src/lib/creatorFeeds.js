@@ -40,6 +40,24 @@ export const CREATORS = [
     site: 'https://www.gamermeld.com/',
     tags: ['hardware', 'gpu', 'cpu', 'tech news', 'deals', 'nvidia', 'amd', 'intel'],
   },
+  {
+    id: 'hardwareunboxed',
+    name: 'Hardware Unboxed',
+    feedUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCI8iQa1hv7oV_Z8D35vVuSg',
+    youtubeHandle: '@HardwareUnboxed',
+    xHandle: '@HardwareUnboxed',
+    site: 'https://www.hardwareunboxed.com/',
+    tags: ['hardware', 'gpu', 'cpu', 'benchmark', 'reviews', 'rtx', 'radeon', '1080p', '1440p', '4k', 'fps'],
+  },
+  {
+    id: 'gamersnexus',
+    name: 'Gamers Nexus',
+    feedUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UChIs72whgZI9w6d6FhwGGHA',
+    youtubeHandle: '@GamersNexus',
+    xHandle: '@GamersNexus',
+    site: 'https://gamersnexus.net/',
+    tags: ['hardware', 'gpu', 'cpu', 'reviews', 'thermals', 'benchmark', 'deep dive', 'psu', 'case', 'cooling'],
+  },
 ];
 
 /* ---------- storage ---------- */
@@ -137,12 +155,21 @@ export function buildCreditPost(item, { angle = 'share' } = {}) {
   const contextSentence = snippetClean.split(/[.!?:]/)[0];
   const context = contextSentence.length > 40 ? contextSentence + '...' : '';
 
-const lines = [
+  // Brand-value line: ties the creator's topic back to what PCTechGuy actually
+  // sells, so the post carries a genuine value proposition rather than being a
+  // bare external link. Kept factual — never quotes prices/specs (the quality
+  // gate rejects invented claims, and we don't hardcode ones that drift).
+  const brandValue =
+    'Watching while you plan your next build? We hand-build custom gaming PCs in the UK — specced around your budget, tested before it ships, 2-year warranty. Message us to spec yours.';
+
+  const lines = [
     `${hook} — ${handle}'s latest take${context ? ':' : '.'}`,
     '',
     `"${item.title}"`,
     '',
     context,
+    '',
+    brandValue,
     '',
     `Watch the full video: ${item.link}`,
     '',

@@ -261,16 +261,47 @@ async function runRssSource(config, opts) {
     return { source: 'rss', enabled: true, scanned: 0, candidates: [], note: 'No RSS lead feeds (Social > Leads).' };
   }
 
-  const results = await Promise.allSettled(feeds.map((f) => fetchFeed(f.url).then((xml) => parseRss(xml, f.name))));
+  // Reddit rate-limits aggressively (~1 request/~60s per IP for bursty clients),
+  // so reddit.com feeds are fetched SEQUENTIALLY with pacing + one 429 retry.
+  // Non-Reddit feeds keep the parallel path (they don't share this limiter).
+  const redditFeeds = feeds.filter((f) => /reddit\.com/i.test(String(f.url || '')));
+  const otherFeeds = feeds.filter((f) => !/reddit\.com/i.test(String(f.url || '')));
+
+  const fetchOne = async (f) => {
+    const tryFetch = async () => fetchFeed(f.url).then((xml) => parseRss(xml, f.name));
+    try {
+      return await tryFetch();
+    } catch (e) {
+      if (String(e?.message || '').includes('429')) {
+        await new Promise((r) => setTimeout(r, 8000)); // brief backoff, then retry once
+        try {
+          return await tryFetch();
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+  };
+
+  const parsedByUrl = new Map();
+  for (const f of redditFeeds) {
+    parsedByUrl.set(f.url, await fetchOne(f));
+    await new Promise((r) => setTimeout(r, 2500)); // pace reddit probes apart
+  }
+  const otherResults = await Promise.allSettled(otherFeeds.map(async (f) => ({ url: f.url, items: await fetchOne(f) })));
+  for (const r of otherResults) {
+    if (r.status === 'fulfilled') parsedByUrl.set(r.value.url, r.value.items);
+  }
+
   const candidates = [];
   let scanned = 0;
   let titleRejected = 0;
   const requireTitlePc = config.sources.rss.requireTitlePc !== false;
-  for (let i = 0; i < results.length; i++) {
-    const r = results[i];
-    if (r.status !== 'fulfilled') continue;
+  for (let i = 0; i < feeds.length; i++) {
     const feed = feeds[i];
-    for (const item of r.value) {
+    const items = parsedByUrl.get(feed.url) || [];
+    for (const item of items) {
       scanned++;
       // Deal boards pad descriptions with non-PC product copy (ingredients lists,
       // TV specs, etc.), so for RSS feeds the *title* itself must be PC-relevant.

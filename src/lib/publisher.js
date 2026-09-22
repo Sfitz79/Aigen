@@ -50,7 +50,7 @@ function isDuplicate(message, platforms) {
   });
 }
 
-export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '' }) {
+export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '' }) {
   const normalised = platforms.map((p) => (typeof p === 'string' && p === 'facebook') ? 'facebook-page' : (typeof p === 'string' ? p : p?.id));
   if (isDuplicate(message, normalised)) {
     return platforms.map((p) => {
@@ -64,7 +64,7 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
   // the worker integrity test or the Genie quality check fails (or cannot
   // run), nothing is published. Optional via QUALITY_GATE=0.
   if (gate && qualityGateEnabled()) {
-    const verdict = await gateProduction({ content: message, media: { imageUrl, videoUrl }, platforms: normalised, topic });
+    const verdict = await gateProduction({ content: message, media: { imageUrl, videoUrl }, platforms: normalised, topic, kind });
     if (!verdict.passed) {
       return platforms.map((p) => {
         const label = typeof p === 'string' ? (p === 'facebook' ? 'facebook-page' : p) : p?.id;

@@ -2067,10 +2067,656 @@
       "x"
     ],
     "scheduledFor": "2026-09-19T06:00:48.384Z",
-    "status": "publishing",
+    "status": "error",
     "createdAt": "2026-09-15T18:06:48.559Z",
+    "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (85/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 85,
+          "issues": [
+            "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+            "No image is provided to accompany the caption."
+          ],
+          "integrity": {
+            "score": 85,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": "The caption contains no invented or unrealistic claims."
+            },
+            "brand": {
+              "status": "ok",
+              "detail": "The brand voice is consistent with the PCTechGuyOnline brand guidelines."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The caption reads like a professional PC builder, but the use of 'mini gaming marvel' and 'match made in gaming heaven' feels a bit too enthusiastic and might not fit the brand's no-nonsense tone."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption claims an image, but none is provided. The video link is valid."
+            },
+            "issues": [
+              "The use of 'mini gaming marvel' and 'match made in gaming heaven' might not fit the brand's tone.",
+              "No image is provided to accompany the caption."
+            ],
+            "fixes": [
+              "Rephrase the enthusiastic language to fit the brand's tone.",
+              "Ensure an image is provided to accompany the caption."
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (85/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-19T17:42:21.743Z",
+    "publishedAt": "2026-09-19T17:42:27.766Z"
+  },
+  {
+    "id": "sched-1790063911846-0",
+    "message": "Tired of pre-builts that break the bank? 🤑 Watch the video — then check our custom rigs from £1,416.88 all-in: hand-built with the Intel Core Ultra 5 225F and RTX 3060 12GB for smooth 1080p ultra gaming, with 12GB of VRAM headroom for modded titles and lighter 1440p. Every PC is built and tested by us before dispatch, backed by a 2-year warranty. 💪 #PCTechGuyOnline #CustomPC #GamingPC #HandBuilt",
+    "imageUrl": "",
+    "videoUrl": "/generated/genie-1790064117102.webm",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-25T19:56:18.670Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T07:58:31.846Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "sched-1790065444544-0",
+    "message": "Building your first PC from scratch? Great job! 🎉 But have you considered the quality and performance you'd get from a hand-built gaming rig? Our custom PCs start at just £1,416.88 for a killer 1440p setup. Hand-built, tested, and backed by a 2-year warranty. Ready to take your build to the next level? Visit pctechguyonline.com and let's talk specs! #PCTechGuyOnline #GamingPC #CustomBuild #BuildYourDreamPC",
+    "imageUrl": "",
+    "videoUrl": "/generated/genie-1790065880037.webm",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-25T20:20:39.148Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T08:24:04.544Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "repost-1790066824034-0",
+    "message": "Great breakdown worth sharing — @LinusTechTips's latest take.\n\n\"Building the Rarest PC\"\n\n\n\nWatch the full video: https://www.youtube.com/watch?v=Z1sqWFs86uU\n\nLinus Tech Tips (@LinusTech) — https://www.lttlabs.com/\n\n#PCTechGuyOnline #LinusTechTips #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-22T14:00:00.000Z",
+    "status": "error",
+    "createdAt": "2026-09-22T08:47:04.034Z",
+    "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Off-brand voice",
+            "Lacks professional quality",
+            "Missing media"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post lacks the enthusiastic and engaging tone characteristic of PCTechGuyOnline. It reads more like a generic share rather than an endorsement or value-added content from the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post does not provide any value-added content or unique insights from PCTechGuyOnline. It reads like a simple share without any context or analysis that would be expected from a professional PC builder."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption mentions a video but no video is attached. Additionally, no image is provided despite the caption suggesting a breakdown or analysis."
+            },
+            "issues": [
+              "Off-brand voice",
+              "Lacks professional quality",
+              "Missing media"
+            ],
+            "fixes": [
+              "Add a brief summary or analysis of the video from a PCTechGuyOnline perspective",
+              "Attach the video or an image related to the video content",
+              "Ensure the tone is enthusiastic and engaging"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Off-brand voice",
+            "Lacks professional quality",
+            "Missing media"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post lacks the enthusiastic and engaging tone characteristic of PCTechGuyOnline. It reads more like a generic share rather than an endorsement or value-added content from the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post does not provide any value-added content or unique insights from PCTechGuyOnline. It reads like a simple share without any context or analysis that would be expected from a professional PC builder."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption mentions a video but no video is attached. Additionally, no image is provided despite the caption suggesting a breakdown or analysis."
+            },
+            "issues": [
+              "Off-brand voice",
+              "Lacks professional quality",
+              "Missing media"
+            ],
+            "fixes": [
+              "Add a brief summary or analysis of the video from a PCTechGuyOnline perspective",
+              "Attach the video or an image related to the video content",
+              "Ensure the tone is enthusiastic and engaging"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (75/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 75,
+          "issues": [
+            "Off-brand voice",
+            "Lacks professional quality",
+            "Missing media"
+          ],
+          "integrity": {
+            "score": 75,
+            "passed": false,
+            "accuracy": {
+              "status": "ok",
+              "detail": ""
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post lacks the enthusiastic and engaging tone characteristic of PCTechGuyOnline. It reads more like a generic share rather than an endorsement or value-added content from the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post does not provide any value-added content or unique insights from PCTechGuyOnline. It reads like a simple share without any context or analysis that would be expected from a professional PC builder."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "The caption mentions a video but no video is attached. Additionally, no image is provided despite the caption suggesting a breakdown or analysis."
+            },
+            "issues": [
+              "Off-brand voice",
+              "Lacks professional quality",
+              "Missing media"
+            ],
+            "fixes": [
+              "Add a brief summary or analysis of the video from a PCTechGuyOnline perspective",
+              "Attach the video or an image related to the video content",
+              "Ensure the tone is enthusiastic and engaging"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (75/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-22T14:01:42.064Z",
+    "publishedAt": "2026-09-22T14:02:07.234Z"
+  },
+  {
+    "id": "repost-1790066824036-1",
+    "message": "Great breakdown worth sharing — @LinusTechTips's latest take.\n\n\"Custom PC for DisguisedToast\"\n\n\n\nWatch the full video: https://www.youtube.com/shorts/pJWqvVnDT0A\n\nLinus Tech Tips (@LinusTech) — https://www.lttlabs.com/\n\n#PCTechGuyOnline #LinusTechTips #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T06:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T08:47:04.036Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "sched-1790067359949-0",
+    "message": "Hand-built in the UK, tested before it ships, backed by a 2-year warranty — that is every PCTechGuy custom build. Our 1080p-ultra rigs with Intel Core Ultra 5 225F and RTX 3060 12GB (12GB VRAM — headroom for modded titles and lighter 1440p) start from £1,416.88 all-in. No hidden fees, no shortcuts. What is your budget? Message us and we will spec it around that. 🚀 #PCTechGuyOnline #CustomPC #GamingPC #PCBuild",
+    "imageUrl": "/generated/genie-1790067522746.png",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T10:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T08:55:59.949Z",
     "error": "",
     "platformResults": null,
-    "publishingStartedAt": "2026-09-19T17:42:21.743Z"
+    "publishingStartedAt": "2026-09-22T14:02:07.235Z",
+    "publishedAt": ""
+  },
+  {
+    "id": "sched-1790067522754-1",
+    "message": "Congrats on building your first PC! Looking to upgrade or need help with a new build? We have got you covered. Our custom gaming PCs are hand-built and tested to ensure peak performance. From choosing the right components to making sure everything runs smoothly, we take care of it all. Check out our builds and let us chat about your next gaming rig! 🖥️ #PCTechGuyOnline #GamingPC #CustomBuild #PCBuilds",
+    "imageUrl": "/generated/genie-1790067622872.png",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T06:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T08:58:42.754Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "sched-1790067700434-0",
+    "message": "Building your first PC from scratch? Kudos, mate! 👀 Watch the video to see what a hand-built PCTechGuy rig looks like. Our custom PCs start from £1,416.88 all-in — Intel Core Ultra 5 225F and RTX 3060 12GB: smooth 1080p ultra with 12GB VRAM headroom for modded titles and lighter 1440p. Hand-built, tested, 2-year warranty. Drop us a message and let us get your dream rig built! 🛍️ #PCTechGuyOnline #CustomPC #GamingPC #HandBuilt",
+    "imageUrl": "",
+    "videoUrl": "/generated/genie-1790067893138.webm",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T14:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T09:01:40.434Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "repost-1790081455274-0",
+    "message": "Great breakdown worth sharing — @LinusTechTips's latest take.\n\n\"Steam Frame Wireless Range Test\"\n\n\n\nWatch the full video: https://www.youtube.com/shorts/Zzzkg_ZrOII\n\nLinus Tech Tips (@LinusTech) — https://www.lttlabs.com/\n\n#PCTechGuyOnline #LinusTechTips #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-22T14:00:00.000Z",
+    "status": "error",
+    "createdAt": "2026-09-22T12:50:55.274Z",
+    "error": "Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.; Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.",
+    "platformResults": [
+      {
+        "platform": "facebook-page",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 60,
+          "issues": [
+            "No specific product or service details",
+            "Misaligned brand voice",
+            "Lack of unique content",
+            "No attached media"
+          ],
+          "integrity": {
+            "score": 60,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific product or service details provided, just a link to an external video. This could lead to confusion or misinterpretation of the brand's offerings."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post feels more like a promotion for an external content creator rather than a showcase of PCTechGuyOnline's products or services. The voice is not aligned with the enthusiastic, helpful tone of the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a clear value proposition for PCTechGuyOnline's audience and does not engage with the community or provide any unique insights or content from the brand's perspective."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media (image or video) is attached to the post, which is required as per the brand's guidelines for social media posts."
+            },
+            "issues": [
+              "No specific product or service details",
+              "Misaligned brand voice",
+              "Lack of unique content",
+              "No attached media"
+            ],
+            "fixes": [
+              "Provide a clear value proposition related to PCTechGuyOnline's products or services",
+              "Ensure the post aligns with the brand's voice and tone",
+              "Attach relevant media to the post",
+              "Include specific product details or service offerings"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (60/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "instagram",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 60,
+          "issues": [
+            "No specific product or service details",
+            "Misaligned brand voice",
+            "Lack of unique content",
+            "No attached media"
+          ],
+          "integrity": {
+            "score": 60,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific product or service details provided, just a link to an external video. This could lead to confusion or misinterpretation of the brand's offerings."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post feels more like a promotion for an external content creator rather than a showcase of PCTechGuyOnline's products or services. The voice is not aligned with the enthusiastic, helpful tone of the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a clear value proposition for PCTechGuyOnline's audience and does not engage with the community or provide any unique insights or content from the brand's perspective."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media (image or video) is attached to the post, which is required as per the brand's guidelines for social media posts."
+            },
+            "issues": [
+              "No specific product or service details",
+              "Misaligned brand voice",
+              "Lack of unique content",
+              "No attached media"
+            ],
+            "fixes": [
+              "Provide a clear value proposition related to PCTechGuyOnline's products or services",
+              "Ensure the post aligns with the brand's voice and tone",
+              "Attach relevant media to the post",
+              "Include specific product details or service offerings"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (60/100). The Genie will not publish this."
+        }
+      },
+      {
+        "platform": "x",
+        "ok": false,
+        "error": "Quality gate block: Worker integrity test failed (60/100). The Genie will not publish this.",
+        "qualityGate": {
+          "passed": false,
+          "stage": "worker-integrity",
+          "score": 60,
+          "issues": [
+            "No specific product or service details",
+            "Misaligned brand voice",
+            "Lack of unique content",
+            "No attached media"
+          ],
+          "integrity": {
+            "score": 60,
+            "passed": false,
+            "accuracy": {
+              "status": "fail",
+              "detail": "No specific product or service details provided, just a link to an external video. This could lead to confusion or misinterpretation of the brand's offerings."
+            },
+            "brand": {
+              "status": "fail",
+              "detail": "The post feels more like a promotion for an external content creator rather than a showcase of PCTechGuyOnline's products or services. The voice is not aligned with the enthusiastic, helpful tone of the brand."
+            },
+            "professional": {
+              "status": "fail",
+              "detail": "The post lacks a clear value proposition for PCTechGuyOnline's audience and does not engage with the community or provide any unique insights or content from the brand's perspective."
+            },
+            "media": {
+              "status": "fail",
+              "detail": "No media (image or video) is attached to the post, which is required as per the brand's guidelines for social media posts."
+            },
+            "issues": [
+              "No specific product or service details",
+              "Misaligned brand voice",
+              "Lack of unique content",
+              "No attached media"
+            ],
+            "fixes": [
+              "Provide a clear value proposition related to PCTechGuyOnline's products or services",
+              "Ensure the post aligns with the brand's voice and tone",
+              "Attach relevant media to the post",
+              "Include specific product details or service offerings"
+            ],
+            "method": "worker-llm"
+          },
+          "review": null,
+          "summary": "Worker integrity test failed (60/100). The Genie will not publish this."
+        }
+      }
+    ],
+    "publishingStartedAt": "2026-09-22T14:02:19.006Z",
+    "publishedAt": "2026-09-22T14:02:31.578Z"
+  },
+  {
+    "id": "repost-1790081455276-1",
+    "message": "Great breakdown worth sharing — @LinusTechTips's latest take.\n\n\"My Son Needs a New Laptop\"\n\n\n\nWatch the full video: https://www.youtube.com/watch?v=zg-rMHEqg-4\n\nLinus Tech Tips (@LinusTech) — https://www.lttlabs.com/\n\n#PCTechGuyOnline #LinusTechTips #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T06:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T12:50:55.277Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "repost-1790101612810-0",
+    "message": "Great breakdown worth sharing — @JayzTwoCents's latest take.\n\n\"This $49 Case PROVES you can have Quality AND Value...\"\n\n\n\nWatch the full video: https://www.youtube.com/watch?v=KYBTYu3sJo4\n\nJayzTwoCents (@JayzTwoCents) — https://x.com/JayzTwoCents\n\n#PCTechGuyOnline #JayzTwoCents #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-24T06:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T18:26:52.810Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "repost-1790101612812-1",
+    "message": "Great breakdown worth sharing — @gamermeld's latest take.\n\n\"AMD’s Launching Their Own DLSS 5 That’s BETTER!\"\n\n\n\nWatch the full video: https://www.youtube.com/watch?v=1TN_VhLp99Y\n\nGamer Meld — https://www.gamermeld.com/\n\n#PCTechGuyOnline #GamerMeld #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T14:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T18:26:52.812Z",
+    "error": "",
+    "platformResults": null
+  },
+  {
+    "id": "repost-1790102346165-0",
+    "message": "Great breakdown worth sharing — @GamersNexus's latest take.\n\n\"Corsair WARTHOG Gaming PC Case Review | Thermals, Noise, & Throwback\"\n\n\n\nWatch the full video: https://www.youtube.com/watch?v=zgPOenXO7Vg\n\nGamers Nexus (@GamersNexus) — https://gamersnexus.net/\n\n#PCTechGuyOnline #GamersNexus #PCGaming #TechCommunity #UKPCTech",
+    "imageUrl": "",
+    "videoUrl": "",
+    "mediaError": "",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "x"
+    ],
+    "scheduledFor": "2026-09-23T06:00:00.000Z",
+    "status": "pending",
+    "createdAt": "2026-09-22T18:39:06.165Z",
+    "error": "",
+    "platformResults": null
   }
 ]

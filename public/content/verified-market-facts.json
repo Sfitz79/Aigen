@@ -1,0 +1,34 @@
+{
+  "updatedAt": "2026-09-22T14:35:00.000Z",
+  "verifiedBy": "genie + live pctechguy.app API + UK street search",
+  "notes": "Refresh this file whenever live quotes/street prices change. The quality gate injects these facts into the worker-integrity check so the judge grounds claims in verified reality instead of guessing.",
+  "facts": [
+    {
+      "claim": "RTX 3060 12GB is a current, real GPU variant in 2026. It is the ORIGINAL RTX 3060 (12GB GDDR6, 192-bit bus, 170W). An 8GB RTX 3060 exists but is a later cut-down budget variant; 'latest RTX 3060 models are typically 8GB' is FALSE. The 12GB card is a 1080p-ultra card with 12GB VRAM headroom that stretches into lighter 1440p titles; it is NOT a top-tier 1440p/4K card.",
+      "supporting": "UK market guide Aug 2026 (webuildtheperfectpcforyoultd.co.uk): 'strong 1080p card that stretches to 1440p in less demanding titles'; RTX 5060 8GB and Arc B580 12GB are its newer priced alternatives."
+    },
+    {
+      "claim": "A complete UK build pairing Intel Core Ultra 5 225F with RTX 3060 12GB costs around £1,119-£1,500 all-in depending on parts and margin. PCTechGuy's own live configurator quotes this exact pairing at £1,416.88 (floor, verified 2026-09-21) to £1,499.12 all-in (live quote 2026-09-22 at £1,100 budget). A £1,416.88 quote for this pairing is NOT 'suspiciously low' and NOT overpriced vs UK market.",
+      "supporting": "Live GET/ POST pctechguy.app/api/build/recommend (1440P gaming): Ultra 5 225F + Asus Dual RTX 3060 12GB, all-in £1,499.12. Competitor: Rival builds with RTX 3060 12GB start ~£1,119 (3-yr warranty); Scan sells Ultra 5 225F + RTX 5070 12GB at £1,349.99 (2-yr warranty)."
+    },
+    {
+      "claim": "The Intel Core Ultra 5 225F is a real Arrow Lake CPU (LGA 1851, 10 cores 6P+4E, up to 4.9GHz, 20MB cache, 65W base/121W turbo, no iGPU, ~£134-£180 street). It pairs naturally with B860/H810 boards and DDR5.",
+      "supporting": "PCBoost £156.13-£180.27; scraped catalog £133.97 (2026-09-22)."
+    },
+    {
+      "claim": "PCTechGuy custom builds are hand-built in the UK, thermally tested, carry a 2-year warranty, and ship with free build & testing — these are standard brand claims, not invented."
+    }
+  ],
+  "gpuPriceBand": {
+    "rtx3060_12gb_complete_build_uk": "£1,119 - £1,500 all-in",
+    "rtx5060_8gb_complete_build_uk": "£975 - £1,118 all-in",
+    "ultra5_225f_alone_uk": "£134 - £180",
+    "referenceScan_ultra5_225f_rtx5070_12gb": "£1,349.99"
+  },
+  "pctgBuildFloor": {
+    "priceGbp": 1416.88,
+    "pairing": "Intel Core Ultra 5 225F + RTX 3060 12GB",
+    "positioning": "1080p ultra with 12GB VRAM headroom; lighter 1440p okay. NOT a top-tier 1440p/4K build.",
+    "verified": "2026-09-21 (floor) + 2026-09-22 (live engine quote £1,499.12 all-in)"
+  }
+}

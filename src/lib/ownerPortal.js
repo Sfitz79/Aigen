@@ -642,7 +642,7 @@ export function readPortal() {
 
   const partnerStats = partnershipsSummarySafe(partnerships);
 
-  const leadRows = (leads.leads || []).map((line) => parseLeadRow(line)).filter((l) => l && l.url);
+  const leadRows = (leads.leads || []).map((line) => parseLeadRow(line)).filter((l) => l && l.url && l.status !== 'junk');
   const leadCategories = LEAD_CATEGORIES.map((c) => {
     const inCat = leadRows.filter((l) => categorizeLead(l).category === c.id);
     return {
@@ -691,6 +691,7 @@ export function readPortal() {
       count: leads.count || 0,
       byStatus: leads.byStatus || {},
       hotLeads: leads.hotLeads || 0,
+      junkCount: leads.junk || 0,
       recent: (leads.leads || []).slice(0, 10).map((line) => line),
       categories: leadCategories,
     },
@@ -714,6 +715,7 @@ export function readPortal() {
           channel: it.channel,
           platform: it.platform,
           kind: it.kind,
+          mode: it.mode || null,
           to: it.to,
           postUrl: it.postUrl || null,
           emailSubject: it.emailSubject || null,

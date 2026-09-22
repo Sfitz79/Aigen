@@ -455,16 +455,20 @@ export function searchModels(query) {
 export function modelIntelContext() {
   const d = readModelIntel();
   const models = d?.models || SEED_MODELS;
+  const routing = d?.routing;
   const lines = models.map((m) => {
     const ab = (m.abilities || []).map((a) => ABILITY_LABELS[a] || a).join(', ');
     const mod = (m.modalities || []).join('+');
     const ctx = m.context ? `${(m.context >= 1000000 ? `${m.context / 1000000}M` : `${(m.context / 1000) | 0}K`)} ctx` : 'ctx n/a';
     return `- ${m.id} (${m.org} · ${m.tier}) ${ctx} · ${mod} · ${ab}. ${m.bestFor}`;
   });
+  const routeLines = routing
+    ? Object.entries(routing).map(([task, pick]) => `- ${task}: ${pick}`)
+    : [];
   const srcLine = d?.sources?.length
     ? `\nLast online refresh: ${d.updatedAt || '?'} (${d.sources.filter((s) => s.ok).length} sources; distill ${d.lastDistill ? `${d.lastDistill.added} added, ${d.lastDistill.updated} updated` : 'n/a'})`
     : `\nCatalogue is the local seed (${models.length} models) — run refresh_model_knowledge to update it from online sources.`;
   return `\n\n=== CURRENT LLM / MODEL ABILITIES (auto-updated knowledgebase) ===
 Models to reference for advice (frontier first):\n${lines.join('\n')}${srcLine}
-Use this to recommend the right model/LLM for a job, to explain what the app can power locally vs via cloud, and to suggest the best provider/model for the Boss. Never claim a frontier model is installed locally unless the knowledgebase or the app's capabilities say so.`;
+Use this to recommend the right model/LLM for a job, to explain what the app can power locally vs via cloud, and to suggest the best provider/model for the Boss. Never claim a frontier model is installed locally unless the knowledgebase or the app's capabilities say so.${routeLines.length ? `\n\n=== BEST FREE MODEL PER TASK (routing — what this studio actually runs) ===\n${routeLines.join('\n')}` : ''}`;
 }

@@ -555,7 +555,7 @@ function CeoDirectPromptBox({ onRefresh }) {
 }
 
 export default function OwnerPortalPanel() {
-  const { ownerFocus, setOwnerFocus } = useStudio();
+  const { ownerFocus, setOwnerFocus, copiedId, copyText } = useStudio();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -1360,7 +1360,31 @@ export default function OwnerPortalPanel() {
                       {expandedTasks[`osend:${it.id}`] ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />} Preview message
                     </button>
                     {!isJunk && isManual ? (
-                      <span className="text-[10px] text-slate-500">Needs Reddit/manual reply — not auto-sendable</span>
+                      <>
+                        {it.mode === 'comment' && it.postUrl ? (
+                          <>
+<button
+                              type="button"
+                              onClick={() => copyText(`rcopy:${it.id}`, String(it.message || ''))}
+                              title="Copy the prepared reply, then open the thread and paste it."
+                              className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:text-white"
+                            >
+                              {copiedId === `rcopy:${it.id}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />} {copiedId === `rcopy:${it.id}` ? 'Copied' : 'Copy reply'}
+                            </button>
+                            <a
+                              href={it.postUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open the Reddit thread, paste the prepared reply, send as yourself — no API needed."
+                              className="inline-flex items-center gap-1 rounded-md border border-[var(--pctg-primary)]/40 bg-[var(--pctg-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/20"
+                            >
+                              <ExternalLink className="h-3 w-3" /> Reply on Reddit
+                            </a>
+                          </>
+                        ) : (
+                          <span className="ml-auto text-[10px] text-slate-500">Needs Reddit/manual reply — not auto-sendable</span>
+                        )}
+                      </>
                     ) : (
                       <button
                         type="button"

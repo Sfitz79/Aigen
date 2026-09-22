@@ -302,12 +302,14 @@ async function runOutreachSend() {
   if (result.attempted) parts.push(`auto-sent ${result.sent}/${result.attempted} staged DM/email(s)`);
   if (comments.posted) parts.push(`auto-posted ${comments.posted} intro comment(s)`);
   if (comments.notConnected) parts.push(`${comments.notConnected} intro comment(s) staged, Reddit not connected`);
+  if (comments.parked) parts.push(`${comments.parked} Reddit comment(s) parked for manual paste (auto-reply standing down)`);
   if (comments.errored) parts.push(`${comments.errored} comment(s) failed`);
   return {
     status: 'ok',
     attempted: result.attempted || 0,
     sent: result.sent || 0,
     commentsPosted: comments.posted || 0,
+    commentsParked: comments.parked || 0,
     note: parts.length
       ? `Outreach: ${parts.join('; ')}.`
       : 'No staged outreach to send right now.',

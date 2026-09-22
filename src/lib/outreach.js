@@ -246,11 +246,23 @@ export async function stageLeadFromCsv(csvLead) {
  * Items stay 'ready' while Reddit is not connected — they post the moment it is,
  * so nothing is lost and nothing errors out pointlessly. `sendStaged` skips
  * these (channel is 'manual'), so this is the sole place they get dispatched.
+ *
+ * 2026-09 Reddit closed self-serve API app creation (RBP policy). This lane is
+ * STANDING DOWN by default: REDDIT_AUTO_REPLY is 'off' unless the owner flips
+ * it to 'on' AND connects a token — so the workforce doesn't chatter "Reddit
+ * not connected" at every tick while the manual paste-lane (CTA in Owner
+ * Portal) does the job. Set autoReply=false when calling to skip entirely.
  */
-export async function autoReplyPublicPosts() {
+export async function autoReplyPublicPosts({ autoReply = null } = {}) {
+  const enabled = autoReply != null
+    ? autoReply
+    : String(CONFIG.redditAutoReply || 'off').toLowerCase() === 'on';
   const outbox = readOutbox();
   const comments = outbox.items.filter((it) => it.mode === 'comment' && it.status === 'ready');
   if (!comments.length) return { ok: true, attempted: 0, posted: 0, errored: 0, notConnected: 0, note: 'No public intro comments waiting.' };
+  if (!enabled) {
+    return { ok: true, attempted: 0, posted: 0, errored: 0, notConnected: 0, parked: comments.length, note: `Reddit auto-reply standing down (REDDIT_AUTO_REPLY=off) - ${comments.length} comment(s) parked for manual paste via the Owner Portal CTA.` };
+  }
 
   let token = null;
   try {
@@ -357,6 +369,11 @@ export function classifyJunk(item = {}) {
     ['Account Activity:', 'system/security notification — not a lead'],
     ['New Sign-In detected', 'security notification — not a lead'],
     ['unsubscribe', 'bulk marketing — not a lead'],
+    ['you\u2019ve successfully sent a payment', 'payment receipt — not a lead'],
+    ["you've successfully sent a payment", 'payment receipt — not a lead'],
+    ['Receipt for your payment', 'payment receipt — not a lead'],
+    ['Receipt for your purchase', 'payment receipt — not a lead'],
+    ['payment was successful', 'payment transaction — not a lead'],
     ['updates your email preferences', 'bulk marketing — not a lead'],
     ['view this email in your browser', 'bulk marketing — not a lead'],
     ['<style', 'raw HTML/CSS — not a lead'],

@@ -6,6 +6,7 @@ import { publishPost, readPublished } from './publisher';
 import { socialAuthStatus } from './socialAuth';
 import { readMarket } from './market';
 import { readCompetitorItems } from './competitor';
+import { readItems } from './content';
 import { upcomingEvents } from './calendar';
 import { readRaw } from './knowledge';
 import { fetchBuilderBuild } from './leadReplies';
@@ -88,6 +89,15 @@ function pickCampaignTopic() {
 
   const events = upcomingEvents(120).filter((e) => e.daysUntil >= 0);
 if (events.length) return `Coming up: ${events[0].type}: ${events[0].name}${events[0].note ? ` - ${events[0].note}` : ''}.`;
+  // Tech-news fallback: headlines from the content feeds (Tom's Hardware,
+  // TechRadar, VideoCardz, PC Gamer - readItems) can anchor a campaign when
+  // there's no live demand trend yet. Kept AFTER deal titles so genuine buyer
+  // demand always wins, but news still reaches the social cadence.
+  const news = readItems()
+    .map((it) => String(it.title || '').replace(/\[object\s+Object\]/g, ' ').trim())
+    .filter((t) => PC_HINT.test(t) && !COMPLAINT.test(t))
+    .slice(0, 2);
+  if (news.length) return `UK PC builders are talking about: ${news.join('; ')}.`;
   const comp = readCompetitorItems()
     .slice()
     .sort((a, b) => ((b.reactions || 0) + (b.comments || 0) + (b.shares || 0)) - ((a.reactions || 0) + (a.comments || 0) + (a.shares || 0)));
@@ -125,16 +135,65 @@ async function removeScheduled(id) {
   return next.length !== list.length;
 }
 
+/**
+ * Heavy resource window (default 00:00-06:00): content creation = ComfyUI
+ * image/video generation which eats GPU for minutes per batch. It must never
+ * compete with the owner's actual gaming/work. Outside the window the heavy
+ * generation is DEFERRED (not cancelled) until the window opens.
+ */
+export function inContentWindow(now = new Date()) {
+  const start = Number(CONFIG.contentWindowStart ?? 0);
+  const end = Number(CONFIG.contentWindowEnd ?? 6);
+  return now.getHours() >= start && now.getHours() < end;
+}
+
+/**
+ * The two daily publication slots (07:00 and 15:00 local). Content created in
+ * the 00:00-06:00 window is scheduled into the NEXT upcoming slot(s) so it
+ * publishes at the brand-consistent 7am/3pm cadence.
+ */
+export function nextPostSlots(now = new Date()) {
+  const slots = [];
+  const morning = Number(CONFIG.postSlotMorning ?? 7);
+  const evening = Number(CONFIG.postSlotEvening ?? 15);
+  for (const hour of [morning, evening]) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+    if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+    slots.push(d);
+  }
+  slots.sort((a, b) => a.getTime() - b.getTime());
+  return slots;
+}
+
+function countPendingSoon(hours = 96) {
+  const cutoff = new Date(Date.now() + hours * 3600000).getTime();
+  return readSchedule().filter((s) => s.status === 'pending' && new Date(s.scheduledFor).getTime() <= cutoff).length;
+}
+
 export async function runAutoCampaign({ force = false, publishNow = true } = {}) {
   const st = readState();
   const enabled = String(CONFIG.autoPublishEnabled ?? '1') !== '0';
   const intervalHours = Math.max(1, Number(CONFIG.autoCampaignIntervalHours) || 48);
   const cooldownHours = Math.max(1, Number(CONFIG.autoPublishCooldownHours) || 6);
-  const now = Date.now();
+  const now = new Date();
 
-  if (!force && st.lastCampaignAt && now - new Date(st.lastCampaignAt).getTime() < intervalHours * 3600000) {
+  if (!force && st.lastCampaignAt && now.getTime() - new Date(st.lastCampaignAt).getTime() < intervalHours * 3600000) {
     const nextAt = new Date(new Date(st.lastCampaignAt).getTime() + intervalHours * 3600000);
     return { ran: false, reason: `not due — next auto-campaign ~${formatWhen(nextAt)}` };
+  }
+
+  // Heavy window: ONLY run the ComfyUI content-creation leg between 00:00-06:00
+  // unless explicitly forced (human-in-the-loop) — the window guard is skipped
+  // for force so a manual "do it now" still works.
+  if (!force && !inContentWindow(now)) {
+    const nextOpen = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(CONFIG.contentWindowStart ?? 0), 0, 0, 0);
+    if (nextOpen.getTime() <= now.getTime()) nextOpen.setDate(nextOpen.getDate() + 1);
+    return { ran: false, reason: `heavy content window closed (${CONFIG.contentWindowStart ?? 0}:00-${CONFIG.contentWindowEnd ?? 6}:00) — deferring GPU generation to ~${formatWhen(nextOpen)}` };
+  }
+
+  // Slot cadence guard: already have posts queued for the next 4 days? Nothing to invent yet.
+  if (!force && countPendingSoon(96) >= 8) {
+    return { ran: false, reason: 'slots full — posts already queued for the next 4 days' };
   }
 
   // Anchor the campaign in a REAL, verified price/spec from the live shop
@@ -146,19 +205,23 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
 
   const platforms = connectedPlatforms();
   const canPublish = enabled && platforms.length > 0;
-  const inCooldown = st.lastPublishAt && now - new Date(st.lastPublishAt).getTime() < cooldownHours * 3600000;
+  const inCooldown = st.lastPublishAt && now.getTime() - new Date(st.lastPublishAt).getTime() < cooldownHours * 3600000;
 
-  const imgStart = new Date(now + 36 * 3600000).toISOString();
-  const vidStart = new Date(now + 84 * 3600000).toISOString();
+  // Align creation to the next publication slots: morning + evening today-or-tomorrow.
+  const slots = nextPostSlots(now);
+  const imgStart = slots[0].toISOString();
+  const secondSlot = slots[1] || new Date(slots[0].getTime() + 8 * 3600000);
+  const vidStart = new Date(secondSlot.getTime() + 8 * 3600000).toISOString();
+  const spacingHours = Math.max(4, Math.round((secondSlot.getTime() - slots[0].getTime()) / 3600000));
 
   const batches = [];
   try {
-    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours: 48 })) });
+    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours })) });
   } catch (e) {
     batches.push({ kind: 'image', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
   try {
-    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 48 })) });
+    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 24 })) });
   } catch (e) {
     batches.push({ kind: 'video', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
@@ -229,6 +292,145 @@ function formatWhen(iso) {
   }
 }
 
+const REPOSTED_FILE = () => path.join(process.cwd(), '.local', 'creator-reposted.json');
+
+function readReposted() {
+  try {
+    return JSON.parse(fs.readFileSync(REPOSTED_FILE(), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function writeReposted(map) {
+  try {
+    fs.mkdirSync(path.dirname(REPOSTED_FILE()), { recursive: true });
+    fs.writeFileSync(REPOSTED_FILE(), JSON.stringify(map, null, 2));
+  } catch {}
+}
+
+/**
+ * Auto-repost of new creator feed items (Linus / Jayz / Gamer Meld) into the
+ * daily publication cadence. Only text credit posts pointing at the creator's
+ * own video — NEVER their images or clips (fair dealing). Selection is
+ * fair-share: the newest unreposted item from the least-reposted creators
+ * first, so every creator gets reposted, not just the loudest feed. Each link
+ * is reposted at most once, so the feed keeps the pipeline fresh, and posts
+ * are scheduled (not published instantly) so the quality gate runs at publish
+ * time just like every other production. Runs inside the heavy window, light
+ * on GPU.
+ */
+export async function scheduleCreatorReposts({ limit = 2 } = {}) {
+  if (String(CONFIG.creatorRepostEnabled ?? '1') === '0') return { ran: false, reason: 'creator reposts disabled (CREATOR_REPOST_ENABLED=0)' };
+  const { readCreatorFeed, fetchCreatorFeeds, buildCreditPost } = await import('./creatorFeeds');
+  let feed = readCreatorFeed();
+  if (!feed?.fetchedAt || Date.now() - new Date(feed.fetchedAt).getTime() > 12 * 3600000) {
+    try {
+      feed = await fetchCreatorFeeds();
+    } catch {}
+  }
+  const items = Array.isArray(feed?.items) ? feed.items : [];
+  const done = readReposted();
+  // Fair-share selection: pool unreposted items per creator, then pick the
+  // newest from the least-reposted creators first so one creator's feed can't
+  // starve the others (Linus was dominating every slot; GameMeld/Jayz never
+  // got selected). Items are already newest-first from the global sort, so
+  // each pool's first item is that creator's freshest.
+  const maxSel = Math.max(1, Number(limit) || 2);
+  const pools = new Map(); // creatorId -> { item(s), alreadyRepostedCount }
+  const repostCounts = new Map();
+  for (const [link, rec] of Object.entries(done)) {
+    const cid = (rec && rec.creator) || '';
+    if (cid) repostCounts.set(cid, (repostCounts.get(cid) || 0) + 1);
+  }
+  for (const it of items) {
+    if (!it?.link || done[it.link]) continue;
+    const cid = it.creatorId || it.creatorName || 'unknown';
+    if (!pools.has(cid)) pools.set(cid, { cid, arr: [], count: repostCounts.get(cid) || 0 });
+    pools.get(cid).arr.push(it);
+  }
+  const poolList = [...pools.values()].sort((a, b) => a.count - b.count || (a.arr[0].pubDate < b.arr[0].pubDate ? 1 : -1));
+  const fresh = [];
+  // Round 1: newest item from the least-reposted creators (1 each, up to limit)
+  for (const p of poolList) {
+    if (fresh.length >= maxSel) break;
+    if (p.arr.length) fresh.push(p.arr.shift());
+  }
+  // Round 2: fill any remaining slots round-robin across all pools
+  let rri = 0;
+  while (fresh.length < maxSel && poolList.some((p) => p.arr.length)) {
+    const p = poolList[rri % poolList.length];
+    if (p.arr.length) fresh.push(p.arr.shift());
+    rri++;
+  }
+  if (!fresh.length) return { ran: false, selected: 0, reason: 'no new creator items to repost' };
+
+  const pending = readSchedule().filter((s) => s.status === 'pending');
+  // Slot-occupancy guard: never double-book a slot already holding ANOTHER
+  // pending repost. Campaign/image/video posts are free to share a slot with a
+  // repost (intentional - '2 auto posts about PCs/apps' + repost lane), but two
+  // reposts in the same slot is a cadence collision (was happening when both the
+  // autoPilot tick AND the workforce creator-repost job ran within the same day).
+  const occupiedRepostSlots = new Set(
+    pending
+      .filter((s) => String(s.id || '').startsWith('repost-'))
+      .map((s) => new Date(s.scheduledFor).getTime())
+  );
+  const used = new Set(pending.map((s) => (s.message || '').match(/https?:\/\/\S+/)?.[0] || ''));
+  const created = [];
+  let slotIdx = 0;
+  for (const it of fresh) {
+    if (used.has(it.link)) continue;
+    const message = buildCreditPost(it);
+    // Advance past slots that already hold a pending repost so a second run of
+    // scheduleCreatorReposts (auto-pilot tick vs workforce job) schedules into
+    // the NEXT free day-slot instead of colliding with an existing one.
+    let scheduledFor;
+    for (;;) {
+      const guess = new Date(slots[slotIdx % slots.length].getTime() + Math.floor(slotIdx / slots.length) * 24 * 3600000);
+      if (!occupiedRepostSlots.has(guess.getTime())) {
+        scheduledFor = guess.toISOString();
+        break;
+      }
+      slotIdx++;
+    }
+    const entry = {
+      id: `repost-${Date.now()}-${slotIdx}`,
+      kind: 'creator-repost',
+      message,
+      imageUrl: '',
+      videoUrl: '',
+      mediaError: '',
+      // Text-first lane: X only. Facebook/Instagram hard-reject text-only posts
+      // (publisher IMAGE_REQUIRED) and a credit-link repost has no media, so it
+      // must only ever target the text-native platform. Campaign posts still
+      // carry fb+ig+x with their own media.
+      platforms: ['x'].filter((p) => connectedPlatforms().includes(p)),
+      scheduledFor,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      error: '',
+      platformResults: null,
+    };
+    if (!entry.platforms.length) {
+      used.add(it.link);
+      done[it.link] = { at: new Date().toISOString(), scheduledFor: null, creator: it.creatorName || it.creatorHandle || '', skipped: 'no text-native platform connected' };
+      slotIdx++;
+      continue;
+    }
+    const list = readSchedule();
+    list.push(entry);
+    writeSchedule(list);
+    done[it.link] = { at: new Date().toISOString(), scheduledFor, creator: it.creatorName || it.creatorHandle || '' };
+    created.push({ id: entry.id, scheduledFor, creator: it.creatorName, link: it.link });
+    used.add(it.link);
+    occupiedRepostSlots.add(scheduledFor);
+    slotIdx++;
+  }
+  writeReposted(done);
+  return { ran: true, selected: fresh.length, created, reason: `${created.length} creator repost(s) scheduled into the daily cadence.` };
+}
+
 export async function runAutoPilot({ force = false } = {}) {
   if (busy) return { busy: true, ok: false };
   busy = true;
@@ -241,6 +443,12 @@ export async function runAutoPilot({ force = false } = {}) {
     } catch (e) {
       campaign = { ran: false, error: String(e?.message || e).slice(0, 200) };
     }
+    let reposts = null;
+    try {
+      reposts = await scheduleCreatorReposts();
+    } catch (e) {
+      reposts = { ran: false, error: String(e?.message || e).slice(0, 200) };
+    }
     const st = readState();
     st.lastRunAt = new Date().toISOString();
     writeState(st);
@@ -250,6 +458,7 @@ export async function runAutoPilot({ force = false } = {}) {
       finishedInMs: Date.now() - started,
       publishedDue: tick.processed,
       campaign,
+      reposts,
       publishedTotal: pubOrder.length,
     };
   } catch (e) {

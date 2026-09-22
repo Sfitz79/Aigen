@@ -142,9 +142,42 @@ export async function fetchFeed(url, timeoutMs = 20000) {
     headers: { 'user-agent': 'Mozilla/5.0 (compatible; aigen-content/1.0)', accept: 'application/rss+xml, application/xml, text/xml, */*' },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
+  let text = decodeUtf8Safely(await res.arrayBuffer());
   if (!/<\s*(rss|feed|channel|entry)[\s>]/i.test(text)) throw new Error('Not an RSS/Atom feed');
   return text;
+}
+
+/* Some feeds serve UTF-8 bytes that a proxy/cache layer has already decoded
+   once as latin1 and re-encoded, producing mojibake like 'Â£' where a £ sign
+   should be ('ÃƒÆ''£' if double-encoded). Decode the raw bytes as UTF-8, and
+   if the result smells like latin1-mangled mojibake, undo the round-trip(s)
+   (re-encode to latin1 to recover the original bytes, then decode properly),
+   choosing the pass with the least mojibake residue. */
+function decodeUtf8Safely(buf) {
+  let text = Buffer.from(buf).toString('utf8');
+  const mojibakeSignal = (s) =>
+    (s.match(/\uFFFD/g) || []).length * 3 +
+    (s.match(/[\u00C3\u0084\u00C2]/g) || []).length +
+    (s.match(/[\u00E2\u0080\u0094\u00E2\u0080\u0093\u00E2\u0080\u009C\u00E2\u0080\u009D\u00E2\u0080\u0098\u00E2\u0080\u0099]/g) || []).length;
+  let best = text;
+  let bestSignal = mojibakeSignal(text);
+  if (bestSignal === 0) return text;
+  let cur = text;
+  for (let i = 0; i < 6; i++) {
+    let next;
+    try { next = Buffer.from(cur, 'latin1').toString('utf8'); } catch { break; }
+    if (next === cur) break;
+    // Guard: a latin1 round-trip on legitimately-encoded text corrupts it — only
+    // accept if mojibake residue strictly decreases and printable share improves.
+    const signal = mojibakeSignal(next);
+    const printableRatio = (next.match(/[\x20-\x7E\n\r\t]/g) || []).length / Math.max(1, next.length);
+    if (signal < bestSignal && printableRatio > 0.5) {
+      best = next;
+      bestSignal = signal;
+      cur = next;
+    } else break;
+  }
+  return best;
 }
 
 export function readCommunityDirItems() {

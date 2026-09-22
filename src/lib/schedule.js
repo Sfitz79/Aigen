@@ -92,7 +92,7 @@ export async function runDue() {
         s.videoUrl = '';
         s.mediaError = `Media file missing at publish time — ${missing.join('; ')}. Posting without media.`;
       }
-      const results = await publishPost({ message: s.message, imageUrl: absolutizeMedia(s.imageUrl), videoUrl: absolutizeMedia(s.videoUrl), platforms: s.platforms });
+      const results = await publishPost({ message: s.message, imageUrl: absolutizeMedia(s.imageUrl), videoUrl: absolutizeMedia(s.videoUrl), platforms: s.platforms, kind: s.kind });
       s.status = results.some((r) => r.ok) ? 'published' : 'error';
       s.publishedAt = new Date().toISOString();
       s.platformResults = results;

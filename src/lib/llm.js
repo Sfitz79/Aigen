@@ -66,6 +66,15 @@ export function extractJsonBatch(text) {
   return out;
 }
 
+// A caller-supplied `model` string may come from the Studio UI as an Ollama
+// tag (e.g. settings.ollamaModel) even when the active provider is Gemini.
+// Sending "qwen2.5:14b-instruct" to the Gemini endpoint 404s and would silently
+// downgrade generations back to Ollama. Only trust a model string that is NOT
+// an Ollama-style tag for native Gemini calls.
+function isOllamaTag(model) {
+  return typeof model === 'string' && /[:\/\\]/.test(model);
+}
+
 function openAIMessages({ system, prompt }) {
   return [
     { role: 'system', content: system },
@@ -110,6 +119,12 @@ async function callGemini(endpoint, key, model, { system, prompt, json, temperat
       temperature,
       maxOutputTokens: maxTokens,
       ...(json ? { responseMimeType: 'application/json' } : {}),
+      // Thinking models (e.g. gemini-3.6-flash) burn maxOutputTokens on
+      // internal thoughts before producing text — with a tight judge budget
+      // that means finishReason MAX_TOKENS and NO answer (fail-closed 0/100
+      // gates downstream). Structured JSON verdicts don't need chain-of-thought:
+      // cap the thinking budget at 0 for json requests.
+      ...(json ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   };
   const sep = endpoint.includes('?') ? '&' : '?';
@@ -305,7 +320,12 @@ async function* streamCallGemini(endpoint, key, model, { system, prompt, tempera
   parts.push({ text: prompt });
   const body = {
     contents: [{ role: 'user', parts }],
-    generationConfig: { temperature, maxOutputTokens: maxTokens },
+    generationConfig: {
+      temperature,
+      maxOutputTokens: maxTokens,
+      ...(json ? { responseMimeType: 'application/json' } : {}),
+      ...(json ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    },
   };
   const sep = endpoint.includes('?') ? '&' : '?';
   const res = await fetch(`${endpoint}${sep}key=${encodeURIComponent(key)}`, {
@@ -454,7 +474,7 @@ export async function* streamText({ system, prompt, model, temperature = 0.8, ma
     const key = CONFIG.geminiApiKey;
     if (key) {
       try {
-        const mdl = model || CONFIG.geminiModel;
+        const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
         const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':streamGenerateContent?alt=sse';
         yield* streamCallGemini(endpoint, key, mdl, { system, prompt, temperature, maxTokens }, signal);
         return;
@@ -516,7 +536,7 @@ export async function generateText({ system, prompt, model, json = false, temper
     const key = CONFIG.geminiApiKey;
     if (key) {
       try {
-        const mdl = model || CONFIG.geminiModel;
+        const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
         const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent';
         return await callGemini(endpoint, key, mdl, { system, prompt, json, temperature, maxTokens });
       } catch (err) {

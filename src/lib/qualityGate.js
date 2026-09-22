@@ -6,12 +6,34 @@ import { brandContext } from './knowledge';
 import { readAdvertHistory } from './brandProof';
 
 const PUBLISHED_FILE = path.join(process.cwd(), 'public', 'schedule', 'published.json');
+const VERIFIED_FACTS_FILE = path.join(process.cwd(), 'public', 'content', 'verified-market-facts.json');
 
 const INTEGRITY_PASS = 75;
 const GENIE_PASS = 85;
 
 export function qualityGateEnabled() {
   return String(CONFIG.qualityGate ?? '1') !== '0';
+}
+
+/**
+ * VERIFIED market facts injected into every gate check. The worker agent is
+ * instructed not to invent prices/specs — but without grounded reality it
+ * hallucinates its own "facts" (e.g. claiming the RTX 3060 12GB is outdated
+ * and the 8GB is the current variant — backwards). This block gives the judge
+ * the verified anchor to check claims AGAINST, and tells it when a challenged
+ * claim is actually TRUE and supported, so it stops false-blocking honest copy.
+ * Refresh public/content/verified-market-facts.json whenever quotes change.
+ */
+export function verifiedMarketFacts() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(VERIFIED_FACTS_FILE, 'utf8'));
+    const facts = Array.isArray(parsed.facts) ? parsed.facts : [];
+    if (!facts.length) return '';
+    const lines = facts.map((f, i) => `${i + 1}. ${f.claim}${f.supporting ? ` (Supported: ${f.supporting})` : ''}`);
+    return `\n\n=== VERIFIED MARKET FACTS (supplied by the business — do NOT reject claims that match these; use them to check accuracy instead of guessing) ===\n${lines.join('\n')}`;
+  } catch {
+    return '';
+  }
 }
 
 function readPublished() {
@@ -88,10 +110,14 @@ function duplicateIssue(content, platforms) {
   return dup ? [`Exact duplicate of a post published within the last 24h (${dup.platform}, ${(dup.date || '').slice(0, 10)}).`] : [];
 }
 
-async function workerIntegrityCheck({ content, media, platforms, topic }) {
+async function workerIntegrityCheck({ content, media, platforms, topic, kind }) {
+  const isRepost = kind === 'creator-repost';
   const system = `${productionContext()}
+${verifiedMarketFacts()}
 
 You are the PCTechGuy WORKER AGENT tasked with an INTEGRITY TEST on a draft social/media production BEFORE it can be published. You are tough, sceptical and detail-obsessed. Your job: catch anything that would embarrass the 100% 5-star brand — invented claims, fake specs, wrong prices, missing media, placeholder text, off-brand voice, unrealistic or non-professional production quality.
+
+${isRepost ? "SPECIAL CASE — CREATOR CREDIT REPOST: This post is an honest, credited share of a vetted tech creator's video (fair-dealing commentary). Text-only is EXPECTED and allowed — do NOT flag 'no attached media'. The post is allowed to promote a named external creator's video WITH FULL CREDIT because that is the lane's purpose; that is not 'misaligned brand voice'. Judge instead on: (1) the credit line is present and accurate, (2) the shared creator is a genuine PC/tech creator, (3) no invented facts about PCTechGuy's own products, prices or specs, (4) real, working link to the video, (5) no placeholder text, (6) genuinely PC/gaming relevant content, (7) the post reads professionally, not as link-spam. Score 80+ for a clean credited share." : "This is a regular PCTechGuy brand production — media is expected on platforms that show media, brand voice must be the PCTechGuy voice (see Brand Brain), and the post must sell/help the brand's audience."}
 
 Respond ONLY as JSON:
 {
@@ -108,12 +134,13 @@ Respond ONLY as JSON:
 
 Platforms: ${(platforms || []).join(', ') || 'not specified'}
 Topic/angle: ${topic || 'not specified'}
+Post kind: ${kind || 'standard production'}
 Caption:"""
 ${String(content || '').slice(0, 2500)}
 """
 Media: image=${media?.imageUrl || '(none)'} video=${media?.videoUrl || '(none)'}
 
-Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattage, warranty terms or percentages unless they were actually supplied and verifiable. (2) Brand voice = the Brand Brain (knowledgeable mate, UK English, £, no corporate jargon, honest — never oversells). (3) Studio-grade: reads like a professional PC builder, not a spammer. (4) Media attached where captions claim an image/video. (5) No placeholder text. Score each category honestly.`;
+Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattage, warranty terms or percentages unless they were actually supplied and verifiable. (2) Brand voice = the Brand Brain (knowledgeable mate, UK English, £, no corporate jargon, honest — never oversells). (3) Studio-grade: reads like a professional PC builder, not a spammer. (4) Media attached where captions claim an image/video. (5) No placeholder text. ${isRepost ? 'For a CREATOR CREDIT REPOST: text-only is fine, credited external-creator promotion is the lane\'s purpose; score 80+ for a clean credited share.' : ''} Score each category honestly.`;
   const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 900 });
   const parsed = extractJson(raw);
   if (!parsed || typeof parsed.score !== 'number') {
@@ -133,10 +160,16 @@ Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattag
   };
 }
 
-async function genieQualityReview({ content, media, platforms, topic, integrity }) {
+async function genieQualityReview({ content, media, platforms, topic, integrity, kind }) {
+  const isRepost = kind === 'creator-repost';
   const system = `${productionContext()}
+${verifiedMarketFacts()}
 
-You are the MARKETING GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be ruthless: a sub-standard post damages the 100% 5-star reputation. If there is ANY doubt on accuracy, realism, professionalism, brand fit or quality — you REJECT. Never approve a post that merely 'looks fine'; it must be genuinely studio-grade.
+You are the MARKETING GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be fair and precise: you APPROVE genuinely studio-grade posts and REJECT real problems. IMPORTANT: use the VERIFIED MARKET FACTS block as ground truth — a claim that matches those facts is accurate and must NOT be rejected for 'invented price/spec'; only reject claims that CONTRADICT the verified facts or appear nowhere and cannot be verified.
+
+Media rules (do NOT invent problems): a video attachment IS media. If the media block shows a video path, the production HAS media — do not flag 'no image' unless the caption EXPLICITLY promises a still photo (e.g. 'check out this pic'). If an image path is shown, it has media. Captions cut off at 2500 chars are normal, not placeholder text. A short/friendly caption is NOT unprofessional. Missing some optional detail is NOT a quality failure. Only REJECT for: invented/contradicted specs-prices-claims, off-brand voice, spammy/unprofessional copy, placeholder text, or media genuinely absent when the caption promises it.
+
+${isRepost ? "SPECIAL CASE — CREATOR CREDIT REPOST: this is an honest credited share of a vetted tech creator's video. Text-only is EXPECTED and allowed here — MISSING MEDIA IS NOT A REJECTION CRITERION for this kind. The post may promote a named external creator's video WITH FULL CREDIT; that is the lane's purpose, not an off-brand failure. Judge instead on: accurate credit, real working video link, no invented PCTechGuy facts/prices/specs, PC/gaming relevance, professional non-spammy copy, no placeholders. A clean credited share should APPROVE." : "Regular PCTechGuy brand production — media expected on media-capable platforms, brand voice per Brand Brain."}
 
 Respond ONLY as JSON:
 {
@@ -157,6 +190,7 @@ Respond ONLY as JSON:
 
 Platforms: ${(platforms || []).join(', ') || 'not specified'}
 Topic/angle: ${topic || 'not specified'}
+Post kind: ${kind || 'standard production'}
 Caption:"""
 ${String(content || '').slice(0, 2500)}
 """
@@ -165,7 +199,7 @@ Media: image=${media?.imageUrl || '(none)'} video=${media?.videoUrl || '(none)'}
 WORKER INTEGRITY TEST RESULT (score ${integrity?.score ?? 'n/a'}/100, passed=${integrity?.passed}):
 ${(integrity?.issues || []).slice(0, 6).map((i) => `- ${i}`).join('\n')}
 
-Verdict rules: APPROVE requires score >= ${GENIE_PASS}, every dimension >= 70, no critical accuracy issue, all worker issues resolved. Any invented spec/price/claim, off-brand voice, unprofessional copy, placeholder text, or rejected/wrong media = INSTANT REJECT.`;
+Verdict rules: APPROVE requires score >= ${GENIE_PASS}, every dimension >= 70, no critical accuracy issue, all worker issues resolved. Any invented spec/price/claim (contradicting the verified facts), off-brand voice, unprofessional copy, placeholder text, or wrong media (promised but absent) = INSTANT REJECT. Do NOT reject for missing 'extra detail' a caption never promised, nor for a video caption not having an image. ${isRepost ? 'For a CREATOR CREDIT REPOST: text-only is allowed and credited external-creator promotion is the lane\'s purpose — do NOT reject for missing media or for crediting an external creator.' : ''}`;
   const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 1000 });
   const parsed = extractJson(raw);
   if (!parsed || typeof parsed.score !== 'number') {
@@ -188,7 +222,7 @@ Verdict rules: APPROVE requires score >= ${GENIE_PASS}, every dimension >= 70, n
  * quality check. Fail-closed by design — the Genie is 100% responsible for
  * quality, integrity, accuracy and brand representation.
  */
-export async function gateProduction({ content, media = {}, platforms = [], topic = '' } = {}) {
+export async function gateProduction({ content, media = {}, platforms = [], topic = '', kind = '' } = {}) {
   const mechanical = [];
   const mechIssues = [
     ...placeholderIssues(content),
@@ -211,7 +245,7 @@ export async function gateProduction({ content, media = {}, platforms = [], topi
 
   let integrity;
   try {
-    integrity = await workerIntegrityCheck({ content, media, platforms, topic });
+    integrity = await workerIntegrityCheck({ content, media, platforms, topic, kind });
   } catch (err) {
     return {
       passed: false,
@@ -238,7 +272,7 @@ export async function gateProduction({ content, media = {}, platforms = [], topi
 
   let review;
   try {
-    review = await genieQualityReview({ content, media, platforms, topic, integrity });
+    review = await genieQualityReview({ content, media, platforms, topic, integrity, kind });
   } catch (err) {
     return {
       passed: false,

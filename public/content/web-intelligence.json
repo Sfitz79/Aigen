@@ -1,6 +1,535 @@
 {
-  "updatedAt": "2026-09-21T12:32:34.518Z",
+  "updatedAt": "2026-09-22T21:31:47.912Z",
   "items": [
+    {
+      "id": "wi-95052ce4",
+      "topic": "Reddit Ads paid campaign is LIVE (owner-managed dashboard) - the paid advertising channel alongside organic social",
+      "query": "Boss-supplied (not web research): Reddit Ads account jn9dg6uboub9, business 6d389797-0daa-4ea3-bf76-016520ce9e85, dashboard at ads.reddit.com",
+      "researchedAt": "2026-09-22T21:31:47.912Z",
+      "learned": [
+        {
+          "insight": "PCTechGuy Online runs a PAID Reddit Ads campaign. Reddit Ads account id = jn9dg6uboub9; context/business id = 6d389797-0daa-4ea3-bf76-016520ce9e85. Dashboard: https://ads.reddit.com/account/jn9dg6uboub9/dashboard?context_business_id=6d389797-0daa-4ea3-bf76-016520ce9e85",
+          "source": "https://ads.reddit.com/account/jn9dg6uboub9/dashboard?context_business_id=6d389797-0daa-4ea3-bf76-016520ce9e85",
+          "confidence": "high"
+        },
+        {
+          "insight": "Strategy implications: (1) point paid creative at proven conversion assets - the AI Builder (pctechguy.app) live quote, PCTG System Optimizer licence, and Crimson OS B2B; (2) every ad must carry an immediate CTA + Brand Brain voice (UK English, GBP, honest, no overselling, 100% 5-star); (3) quote defensible figures only (e.g. cheapest complete 1440p rig GBP 1,416.88 all-in anchored to the live catalog) - paid reach amplifies any invented claim, so verified facts are mandatory; (4) coordinate with the organic repost lane so paid and organic never look spammy together on the same subreddits.",
+          "source": "https://ads.reddit.com/account/jn9dg6uboub9/dashboard?context_business_id=6d389797-0daa-4ea3-bf76-016520ce9e85",
+          "confidence": "high"
+        },
+        {
+          "insight": "ROAS/metrics to track and file back into this knowledge base when the Boss shares them: clicks, CTR, CPC, conversions via A/B builder/optimizer/crimson landing links, spend vs income. Reddit Ads runs on a separate budget from the zero-budget organic plays - treat it as a new inflow the Genie should factor into marketing prioritisation.",
+          "source": "https://ads.reddit.com/account/jn9dg6uboub9/dashboard?context_business_id=6d389797-0daa-4ea3-bf76-016520ce9e85",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "id": "wi-0965c1c0",
+      "topic": "New free marketing tools, platforms and AI marketing tactics a zero-budget UK PC business should adopt",
+      "query": "New free marketing tools, platforms and AI marketing tactics a zero-budget UK PC business should adopt UK",
+      "researchedAt": "2026-09-22T12:51:18.437Z",
+      "learned": [
+        {
+          "insight": "Free AI tools can automate content creation, ad creative, customer research, email marketing, SEO, and social media management.",
+          "source": "https://www.shopify.com/uk/blog/ai-tools-marketing-free",
+          "confidence": "high"
+        },
+        {
+          "insight": "AI marketing tools can support small UK businesses by automating tasks and improving campaign performance.",
+          "source": "https://www.expertsure.com/uk/digital-marketing/best-ai-marketing-tools/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Canva AI, Copy.ai, Grammarly, Buffer, Mailchimp, and Semrush are free AI tools that can be used for digital marketing tasks.",
+          "source": "https://toolradar.com/guides/best-free-ai-tools-for-digital-marketing",
+          "confidence": "high"
+        },
+        {
+          "insight": "AI marketing tools can help UK small businesses scale marketing efforts and improve ROI without a large budget.",
+          "source": "https://rbrandr.com/blog/ai-marketing-tools-for-small-businesses-in-the-uk-(2026-guide)",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Zero-cost marketing tools for small businesses - fsb.org.uk",
+          "url": "https://www.fsb.org.uk/resources/article/zero-cost-marketing-tools-for-small-businesses-MCAYZF7ISEKRG4ZB324YKTRUAADA",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AI Tools for Marketing Free: 10 Best Options - Shopify UK",
+          "url": "https://www.shopify.com/uk/blog/ai-tools-marketing-free",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Best AI Marketing Tools for UK Small Businesses (2026)",
+          "url": "https://www.expertsure.com/uk/digital-marketing/best-ai-marketing-tools/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Best Free AI Tools for Digital Marketing 2026 | Toolradar",
+          "url": "https://toolradar.com/guides/best-free-ai-tools-for-digital-marketing",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AI Marketing Tools for Small Businesses in the UK (2026 Guide)",
+          "url": "https://rbrandr.com/blog/ai-marketing-tools-for-small-businesses-in-the-uk-(2026-guide)",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "The £0 Marketing Stack for UK Small Businesses in 2026 | GreenLight ...",
+          "url": "https://www.greenlightdigitalmedia.co.uk/blog/zero-budget-marketing-stack-uk-smbs-2026",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Best Free AI Tools for Marketing | LOCALiQ UK",
+          "url": "https://localiq.co.uk/blog/best-free-ai-tools-for-marketing",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Top Free AI Marketing Tools 2026 - insights.terabox.com",
+          "url": "https://insights.terabox.com/hub/how-to-build-a-zero-budget-marketing-stack-with-free-ai-tools-in-2026",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-4f914fc8",
+      "topic": "GPU street prices UK",
+      "query": "GPU street prices UK UK",
+      "researchedAt": "2026-09-21T22:34:42.367Z",
+      "learned": [
+        {
+          "insight": "The XFX RX 9070 XT Swift Gaming GPU is currently the best value at £19.65 per 1K TimeSpy score on Amazon UK.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The cheapest GPU available on Amazon UK is the Maxsun RX 550 for £99.99.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The best value NVIDIA GPU under £300 is the GUNNIR Arc A770 Photon for £279.00.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The most expensive GPU listed on HardwarePrices UK is the MSI RTX 5090 VENTUS 3X OC at £3599.99.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "Scan.co.uk offers the GeForce RTX 5090 for £2004, the most expensive consumer GPU available in the UK.",
+          "source": "https://uk.gpu.org/prices/",
+          "confidence": "high"
+        },
+        {
+          "insight": "The cheapest budget GPU available is the Radeon RX 6950 XT at £482.",
+          "source": "https://uk.gpu.org/prices/",
+          "confidence": "high"
+        },
+        {
+          "insight": "The cheapest workstation GPU is the RTX 6000 Ada for £6198.",
+          "source": "https://uk.gpu.org/prices/",
+          "confidence": "high"
+        },
+        {
+          "insight": "The cheapest data-centre GPU is the NVIDIA H100, but it is sold through partners and marked POA.",
+          "source": "https://uk.gpu.org/prices/",
+          "confidence": "high"
+        },
+        {
+          "insight": "PriceSpy lists the Gigabyte Radeon RX 9060 XT Gaming OC 16GB as the most popular graphics card at £562.87.",
+          "source": "https://pricespy.co.uk/c/graphics-cards",
+          "confidence": "high"
+        },
+        {
+          "insight": "The most expensive card on PriceSpy is the Asus GeForce RTX 5090 ROG Astral OC 32GB at £4499.99.",
+          "source": "https://pricespy.co.uk/c/graphics-cards",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "UK GPU Prices - Graphics Card Deals | HardwarePrices UK",
+          "url": "https://hardwareprices.co.uk/gpus",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU Price comparison - uk.gpu.org",
+          "url": "https://uk.gpu.org/prices/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards Price Comparison - Find the best deals at ... - PriceSpy UK",
+          "url": "https://pricespy.co.uk/c/graphics-cards",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Compare GPU Prices & Specs | GPU PRIX",
+          "url": "https://www.gpuprix.com/uk",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "UK GPU Prices & AI Value Rankings for Local AI - GPUDojo",
+          "url": "https://gpudojo.com/uk/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards (2026) at the best price | idealo.co.uk",
+          "url": "https://www.idealo.co.uk/cat/16073/graphics-cards.html",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-ff4fa44b",
+      "topic": "UK gaming PC deals",
+      "query": "UK gaming PC deals UK",
+      "researchedAt": "2026-09-21T22:34:06.454Z",
+      "learned": [
+        {
+          "insight": "CyberPowerPC offers a Ryzen 7 9700X gaming desktop with Radeon RX 9070 for £1599.99.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Gotraka offers a GTR Gaming Nebula AM5 Gaming PC with AMD Ryzen 5 7600 and Nvidia RTX 5070 for £1099 with a discount code.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Gorilla Gaming offers a Killer Elite LVL 2 Gaming PC with Ryzen 7 7800X3D and AMD 9070XT for £1799.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Fusion 45 Gaming Desktop with GeForce RTX 5070 and AMD Ryzen 7 is available for £1439.20 with a discount.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "GTR Gaming PC with Ryzen 7 9800X3D and RX 9070 XT is priced at £1896.23.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "FIREBAT Mini Gaming PC with AMD Ryzen 5 6600H and Radeon 660M is available for sale.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Gorilla Gaming offers a Killer Core LVL3 Gaming PC with Ryzen 7 5700X and RTX 5070 for a reasonable price.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "AWD-IT G370A Mesh Gaming PC with Intel Core i5 14400F and Phanteks Eclipse G370A case is available.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        },
+        {
+          "insight": "GTR Gaming PC with Intel Core i5-12400F and RX 9060XT is available for £1299.",
+          "source": "https://www.hotukdeals.com/tag/gaming-pc",
+          "confidence": "medium"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Cyberpower PCs UK - Shop Weekly Deals - Pre Built Gaming PCs",
+          "url": "https://duckduckgo.com/y.js?ad_domain=cyberpowersystem.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=GZOCgbJgz9zxam-9okB3ZHt748l94sfj0DBt1Zf1Q171nq_2S4zhn5x1AI9rn7OKHSCH698bMwdUqd4rbJy2J_CIIMhakNd-fmZcRQSScEkdJiVXRojEjMO7Vjnpfjo4J4P9txormPa77sc68NCNwVxm7CYPAk8g_AWEp3zgVX8.SiBEocvLvbqA-xIGGgPfcw&rut=0e223785302fe066772fac74407245aeb5673facc8fcc1dfc65fcc7245423936&u3=https://www.bing.com/aclick?ld=e8Ziy7rnlSjW5XUUV2o5oWLDVUCUxkOV-6rpYEiOJwPBliSV4k0HqDhRl_bZnCqeWrXuT1Bc0lHi7VKakF6g6QDMjefDb1j8gncyO2MMtf_JoM5U-GXHelteIADhp3SsjeoTpatReqadszX69kTB4ZrTMLxWk2DpB0-QpNN7PiyljQfF1Pt-Tfktz9hlsAY2ty5UQpAzadesjmM99NAlUjPJ4Ut1Y&u=aHR0cHMlM2ElMmYlMmZtb25pdG9yLnBwY3Byb3RlY3QuY29tJTJmdjEuMCUyZnRlbXBsYXRlJTNmYWNjaWQlM2Q1YmJjYTcxYTlhYmYxMTYzYjk1ZjBiMTQlMjZrdyUzZGN5YmVyJTI1MjBwb3dlciUyNTIwcGMlMjUyMGdhbWluZyUyNTIwcGMlMjZtdCUzZGIlMjZudyUzZHMlMjZjcG4lM2QzODEwOTQzNjklMjZkZXZpJTNkYyUyNmRldm0lM2QlMjZsb2NwJTNkNDE0NzElMjZsb2NpJTNkMTg4JTI2cGwlM2QlMjZjciUzZCUyNmFkcCUzZCUyNnJ1aWQlM2QlMjZzYWR0JTNkJTI2c21pZCUzZCUyNnNwY2glM2QlMjZzcGlkJTNkJTI2c3BjbyUzZCUyNnNwbGElM2QlMjZzcHBpZCUzZCUyNnNzY28lM2QlMjZ1cmwlM2RodHRwcyUyNTNBJTI1MkYlMjUyRnd3dy5jeWJlcnBvd2Vyc3lzdGVtLmNvLnVrJTI1MkYlMjZtc2Nsa2lkJTNkYjUyMDAyZTgwNDY3MTc4MzMyYTI2ODU5YjRkODgzNjglMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2RTZWFyY2glMjUyMCUyNTdDJTI1MjBCcmFuZCUyNnV0bV90ZXJtJTNkY3liZXIlMjUyMHBvd2VyJTI1MjBwYyUyNTIwZ2FtaW5nJTI1MjBwYyUyNnV0bV9jb250ZW50JTNkQ3liZXJwb3dlcg&rlid=b52002e80467178332a26859b4d88368&vqd=4-294424526957772146900416015865018278564&iurl={1}IG=D7FC765B92F943EF987B73FB17E3808E&CID=1081B40038E267AF252EA3DB39EC66F4&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Shop now at Overclockers UK - Overclockers UK",
+          "url": "https://duckduckgo.com/y.js?ad_domain=overclockers.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=xWnBGFcd--x35DZ6N93nSFIpfqgGZC1ghbjiZSHJ2_W-OvQp8w8QOqYYreI1mkxy7_JR0JdOSGPJp5o9C8sG_1vDzzZAwcg-5U4y7ocTl-XCtQHOrvRx2IVxKYcEXCnEJwk4w_gvULetuZ2-8HDwZtTVDF61uF8AyfPGBOMEiLA.ydjciDkwmXq8gXhYh1k9iA&rut=3fccd02b5a1a980fabb39cdf4abc334090cebe9604bd309d18279d5881abd2a2&u3=https://www.bing.com/aclick?ld=e8Wk-DcSGZPsRVlfbUCFna8jVUCUw-PIjwpct9sQ0-YjsVnPXyNDVEY2o_93tw3cGW2kcxhYBbqvxpNwuTdCRGocq1OujOVl7KfeWqgFgl5MRh6Q2lJclwO6HQpyLw4wYQq8RbEmY67NIZUJMMgw2vk2VgQO069tbMBP6HRBXalRSZIxymRdiT9fyXwIKIHG7qdUl8Rv9NiW85tBF4lntbQf8UQXw&u=aHR0cHMlM2ElMmYlMmZ3d3cub3ZlcmNsb2NrZXJzLmNvLnVrJTJmZGVhbHMlM2Ztc2Nsa2lkJTNkMWY1MTM0OGNjZmE1MTRhN2JmMzY1ZTNkN2YxYTAzYTAlMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2QlMjU1QldDTCUyNTVEXyUyNTVCUE1BWCUyNTVEXyUyNTVCQmklMjUzQVVLLWVuJTI1NURfJTI1NUJBJTI1M0FTcGVjaWZpY1Byb2R1Y3RJZCUyNTVEXyUyNTVCR0VOcCUyNTVEX1BST01PXyUyNTVCUk9BUyUyNTVEJTI2dXRtX3Rlcm0lM2R3d3cub3ZlcmNsb2NrZXJzLmNvLnVrJTI2dXRtX2NvbnRlbnQlM2QlMjU1QldDTCUyNTVEXyUyNTVCUE1BWCUyNTVEXyUyNTVCR28lMjUzQVVLLWVuJTI1NURfJTI1NUJBJTI1M0FTcGVjaWZpY1Byb2R1Y3RJZCUyNTVEXyUyNTVCR0VOcCUyNTVEX1BST01PXyUyNTVCUk9BUyUyNTVE&rlid=1f51348ccfa514a7bf365e3d7f1a03a0&vqd=4-62058752256606777912074362015467309144&iurl={1}IG=D7FC765B92F943EF987B73FB17E3808E&CID=1081B40038E267AF252EA3DB39EC66F4&ID=DevEx,5041.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Gaming PC Deals ️ Get Cheapest Price, Sales | Hotukdeals",
+          "url": "https://www.hotukdeals.com/tag/gaming-pc",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Gaming PC Deals - OcUK",
+          "url": "https://www.overclockers.co.uk/deals/gaming-pc-deals",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Back to School Deals | CyberPowerPC | UK",
+          "url": "https://www.cyberpowersystem.co.uk/page/pc-deals/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "PC Gaming Offers | Discount Gaming PCs, GPUs & Accessories",
+          "url": "https://www.game.co.uk/sale/pc-gaming",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-1b924070",
+      "topic": "UK PC deals",
+      "query": "UK PC deals UK",
+      "researchedAt": "2026-09-21T22:33:33.923Z",
+      "learned": [
+        {
+          "insight": "CyberPowerPC offers weekly deals on pre-built gaming PCs.",
+          "source": "https://duckduckgo.com/y.js?ad_domain=cyberpowersystem.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=Oj-EXxAt4FmrtwU6437fxNTXQI4Sd33cMDMm7SxXnuRdogaVDNCpGBrrhnFmm3gEntjTjA82PS5cpaDrajutBd2aVEy1o4QlLDTP2txSYmYDmUuvEyn9AXtTyXqLUE9jhfQto-4imrmvnOhHSSyKPtZTJtSbkh0WCUaZzeGbqtA.cMzxnQzTXH0bJS-39Lonnw&rut=c1d00f51158382d35c3fa27a75f3abfafca1c8169da9b476a625de421ce3ccf9&u3=https://www.bing.com/aclick?ld=e8cog69q6QAeDLWLofdnOpqDVUCUzBLEdMDdgOkmhDYo7uJw0VJolLwExKjn3hZHLyJcGfGBghRlO2yeakIFjXUm9hvFeHId26y9MbRVirWHnZtZ0vTXi9jn61aesHPISDZsZw53PiWOy8XOVp2kpRTdZ_VQcCzSfOBVJ3xkEr3dgcETitrqcGqORW7Ga6XYnSYrvxZTFAFQRYuubpR5Qpqtjc8ys&u=aHR0cHMlM2ElMmYlMmZtb25pdG9yLnBwY3Byb3RlY3QuY29tJTJmdjEuMCUyZnRlbXBsYXRlJTNmYWNjaWQlM2Q1YmJjYTcxYTlhYmYxMTYzYjk1ZjBiMTQlMjZrdyUzZGN5YmVyJTI1MjBwb3dlciUyNTIwcGMlMjUyMGdhbWluZyUyNTIwcGMlMjZtdCUzZGIlMjZudyUzZHMlMjZjcG4lM2QzODEwOTQzNjklMjZkZXZpJTNkYyUyNmRldm0lM2QlMjZsb2NwJTNkNDE0NzElMjZsb2NpJTNkMTg4JTI2cGwlM2QlMjZjciUzZCUyNmFkcCUzZCUyNnJ1aWQlM2QlMjZzYWR0JTNkJTI2c21pZCUzZCUyNnNwY2glM2QlMjZzcGlkJTNkJTI2c3BjbyUzZCUyNnNzbGElM2QlMjZzcGlpJTNkJTI2c3NjbyUzZCUyNnVycCUzYHRodHRwcyUyNTNBJTI1MkYlMjUyRnd3dy5jeWJlcnBvd2Vyc3lzdGVtLmNvLnVrJTI1MkYlMjZtc2Nsa2lkJTNkOTUzOTRjNTRmOWZlMWUxNzIxY2EyNmU1NDlhY2RmMDglMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2RTZWFyY2glMjUyMCUyNTdDJTI1MjBCcmFuZCUyNnV0bV90ZXJtJTNkY3liZXIlMjUyMHBvd2VyJTI1MjBwYyUyNTIwZ2FtaW5nJTI1MjBwYyUyNnV0bV9jb250ZW50JTNkQ3liZXJwb3dlcg&rlid=95394c54f9fe1e1721ca26e549acdf08&vqd=4-285171526499113569764995624265439963349&iurl={1}IG=638827C1B9664FAA838C367DF9634247&CID=165B4C158FA762901EF25BCE8EA9633D&ID=DevEx,5037.1",
+          "confidence": "medium"
+        },
+        {
+          "insight": "PCSpecialist offers built-to-order gaming PCs with buy now, pay later options.",
+          "source": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=K1ZIaA-rZvxIJrs2j44puLCyriolvCZww-BU5kcU5zSL2D2UeafGDAFUUnAhpzaUTkug_1oTCgf-X-_LqYxefBgTi574vYyuKyUzEekKHI8x0cFEd319nFYKTtyzQxrhfchEopfJ62cedIyC-Kt5Ysv0kYCq1goBeH4H9WIwRFI.ZT8d9OdDH29enQmHQwCn_Q&rut=e3f46829d16ee5b55add4c51f6e245379e9ca6de3a8f8d68210ddb9556f6f607&u3=https://www.bing.com/aclick?ld=e8-mWMn3kuuKOT1mMiPE8SIzVUCUw51DmCyGbuvQc8Bp0jkx3MOC0PrZh2SV2ArUwkazvCoCTIC07A2FYm5-Cdp1tsoOW6Cn-PNIFd79Lex1jWcHjDwbDrI3PU9P5B7U1Wr-k5XJ843Alby6q7YjAyzVxdeHH5I6IcrnBwtuOvG2QOztB6PLMbR4OhgoFd7eg6se9Ift986VdpiO6b7ryrXnjhA1E&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY3VzdG9tLXBjJTJmJTNmdXRtX25ldHdvcmslM2RzJTI2bXNjbGtpZCUzZGYwNjVhNmM4YmJiNDFmYWM0YzE5Y2M3OTBiZTY3MDZkJTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkVUslMjU3Q1BDJTI2dXRtX3Rlcm0lM2RjdXN0b20lMjUyMHBjJTI1MjBidWlsZGVyJTI2dXRtX2NvbnRlbnQlM2RQQyUyNTdDQnVpbGQ&rlid=f065a6c8bbb41fac4c19cc790be6706d&vqd=4-219242698948935449718016921331213328970&iurl={1}IG=638827C1B9664FAA838C367DF9634247&CID=165B4C158FA762901EF25BCE8EA9633D&ID=DevEx,5041.1",
+          "confidence": "medium"
+        },
+        {
+          "insight": "HotUKDeals lists various PC deals, including AMD Crossfire Gaming PC and BOSGAME P3 Mini PC.",
+          "source": "https://www.hotukdeals.com/tag/pc",
+          "confidence": "medium"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Cyberpower PCs UK - Shop Weekly Deals - Pre Built Gaming PCs",
+          "url": "https://duckduckgo.com/y.js?ad_domain=cyberpowersystem.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=Oj-EXxAt4FmrtwU6437fxNTXQI4Sd33cMDMm7SxXnuRdogaVDNCpGBrrhnFmm3gEntjTjA82PS5cpaDrajutBd2aVEy1o4QlLDTP2txSYmYDmUuvEyn9AXtTyXqLUE9jhfQto-4imrmvnOhHSSyKPtZTJtSbkh0WCUaZzeGbqtA.cMzxnQzTXH0bJS-39Lonnw&rut=c1d00f51158382d35c3fa27a75f3abfafca1c8169da9b476a625de421ce3ccf9&u3=https://www.bing.com/aclick?ld=e8cog69q6QAeDLWLofdnOpqDVUCUzBLEdMDdgOkmhDYo7uJw0VJolLwExKjn3hZHLyJcGfGBghRlO2yeakIFjXUm9hvFeHId26y9MbRVirWHnZtZ0vTXi9jn61aesHPISDZsZw53PiWOy8XOVp2kpRTdZ_VQcCzSfOBVJ3xkEr3dgcETitrqcGqORW7Ga6XYnSYrvxZTFAFQRYuubpR5Qpqtjc8ys&u=aHR0cHMlM2ElMmYlMmZtb25pdG9yLnBwY3Byb3RlY3QuY29tJTJmdjEuMCUyZnRlbXBsYXRlJTNmYWNjaWQlM2Q1YmJjYTcxYTlhYmYxMTYzYjk1ZjBiMTQlMjZrdyUzZGN5YmVyJTI1MjBwb3dlciUyNTIwcGMlMjUyMGdhbWluZyUyNTIwcGMlMjZtdCUzZGIlMjZudyUzZHMlMjZjcG4lM2QzODEwOTQzNjklMjZkZXZpJTNkYyUyNmRldm0lM2QlMjZsb2NwJTNkNDE0NzElMjZsb2NpJTNkMTg4JTI2cGwlM2QlMjZjciUzZCUyNmFkcCUzZCUyNnJ1aWQlM2QlMjZzYWR0JTNkJTI2c21pZCUzZCUyNnNwY2glM2QlMjZzcGlkJTNkJTI2c3BjbyUzZCUyNnNwbGElM2QlMjZzcHBpZCUzZCUyNnNzY28lM2QlMjZ1cmwlM2RodHRwcyUyNTNBJTI1MkYlMjUyRnd3dy5jeWJlcnBvd2Vyc3lzdGVtLmNvLnVrJTI1MkYlMjZtc2Nsa2lkJTNkOTUzOTRjNTRmOWZlMWUxNzIxY2EyNmU1NDlhY2RmMDglMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2RTZWFyY2glMjUyMCUyNTdDJTI1MjBCcmFuZCUyNnV0bV90ZXJtJTNkY3liZXIlMjUyMHBvd2VyJTI1MjBwYyUyNTIwZ2FtaW5nJTI1MjBwYyUyNnV0bV9jb250ZW50JTNkQ3liZXJwb3dlcg&rlid=95394c54f9fe1e1721ca26e549acdf08&vqd=4-285171526499113569764995624265439963349&iurl={1}IG=638827C1B9664FAA838C367DF9634247&CID=165B4C158FA762901EF25BCE8EA9633D&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Buy Now, Pay Later - PCSpecialist Built PCs - PC Your Way",
+          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=K1ZIaA-rZvxIJrs2j44puLCyriolvCZww-BU5kcU5zSL2D2UeafGDAFUUnAhpzaUTkug_1oTCgf-X-_LqYxefBgTi574vYyuKyUzEekKHI8x0cFEd319nFYKTtyzQxrhfchEopfJ62cedIyC-Kt5Ysv0kYCq1goBeH4H9WIwRFI.ZT8d9OdDH29enQmHQwCn_Q&rut=e3f46829d16ee5b55add4c51f6e245379e9ca6de3a8f8d68210ddb9556f6f607&u3=https://www.bing.com/aclick?ld=e8-mWMn3kuuKOT1mMiPE8SIzVUCUw51DmCyGbuvQc8Bp0jkx3MOC0PrZh2SV2ArUwkazvCoCTIC07A2FYm5-Cdp1tsoOW6Cn-PNIFd79Lex1jWcHjDwbDrI3PU9P5B7U1Wr-k5XJ843Alby6q7YjAyzVxdeHH5I6IcrnBwtuOvG2QOztB6PLMbR4OhgoFd7eg6se9Ift986VdpiO6b7ryrXnjhA1E&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY3VzdG9tLXBjJTJmJTNmdXRtX25ldHdvcmslM2RzJTI2bXNjbGtpZCUzZGYwNjVhNmM4YmJiNDFmYWM0YzE5Y2M3OTBiZTY3MDZkJTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkVUslMjU3Q1BDJTI2dXRtX3Rlcm0lM2RjdXN0b20lMjUyMHBjJTI1MjBidWlsZGVyJTI2dXRtX2NvbnRlbnQlM2RQQyUyNTdDQnVpbGQ&rlid=f065a6c8bbb41fac4c19cc790be6706d&vqd=4-219242698948935449718016921331213328970&iurl={1}IG=638827C1B9664FAA838C367DF9634247&CID=165B4C158FA762901EF25BCE8EA9633D&ID=DevEx,5041.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "PC Deals ️ Cheap Desktops, All-in-One & Mini PCs | hotukdeals",
+          "url": "https://www.hotukdeals.com/tag/pc",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Back to School Deals | CyberPowerPC | UK",
+          "url": "https://www.cyberpowersystem.co.uk/page/pc-deals/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Desktop PC | Best Desktop PC Deals | Fast Delivery - morgancomputers.co.uk",
+          "url": "https://www.morgancomputers.co.uk/pcs/?tn-all-pcs",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Gaming PC Deals ️ Get Cheapest Price, Sales | Hotukdeals",
+          "url": "https://www.hotukdeals.com/tag/gaming-pc",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-ad9607ca",
+      "topic": "UK GPU prices",
+      "query": "UK GPU prices UK",
+      "researchedAt": "2026-09-21T22:31:45.298Z",
+      "learned": [
+        {
+          "insight": "XFX RX 9070 XT Swift Gaming is the best value GPU on Amazon UK at £19.65 per 1K TimeSpy score.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The cheapest GPU on Amazon UK is the Maxsun RX 550 for £99.99.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The best value GPU under £300 on Amazon UK is the GUNNIR Arc A770 Photon at £20.57 per 1K TimeSpy score.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The best value NVIDIA GPU on Amazon UK is the MSI RTX 3050 VENTUS 2X OC at £22.66 per 1K TimeSpy score.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Market Leading Graphics Cards - Buy Now, Pay Later",
+          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=dIhuPNNRjMAciS5k1x7WpaVcueNoEJyGK6goSEJEY42ODnjIoHlFOlJBrW82SJZOP3hmYFsG_7HEt-t6aULk3MsDzzHW9OpjDFKDCkXyMKTIJnUO7ixgLnTb1yuE4I8YicsuqQCzWud294-dMv511Cbd-oBXmxNB-RduiDWg178.EdIfc62-mRwDIZgEihzIyg&rut=e57d012bf4c6843592ceea6550949a10fdd992344c53056746cab823f3cf3be6&u3=https://www.bing.com/aclick?ld=e8GYmoGAJLVQJxMebW6YVDmzVUCUx0_WEr28rPM4bKeI_Y-FwRv4SRmpe33Me52ryMwS0kW6L_qChlJgnU1o-nj5SOJshN4LkGKPEIwznFyRxUMfGd3KVCAqRnhlIr3OmCBWaLgJxW25oTZnD9XzY_JukoXvsfwVki_W20vdTOjv1SBaaxkNgOaO_pfPaLrAy-N6rkGFW85vfy0jqmFkkodlcRik8&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY3VzdG9tLXBjJTJmJTNmdXRtX25ldHdvcmslM2RzJTI2bXNjbGtpZCUzZGJmYmY3Yjg5ODE4NjFkZTYzMTE0MTEzODMxYmJkNjdlJTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkVUslMjU3Q0dQVXMlMjZ1dG1fdGVybSUzZGJlc3QlMjUyMGdyYXBoaWNzJTI1MjBjYXJkcyUyNnV0bV9jb250ZW50JTNkR1BVJTI1N0NHZW5lcmljcw&rlid=bfbf7b8981861de63114113831bbd67e&vqd=4-89334380095298833100077073435851748672&iurl={1}IG=41D0F24129674FA087C4581FEA8B896D&CID=3F7DACC24193613222B7BB1940E460D1&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Shop Cheap graphics cards uk - Low prices on Popular Products",
+          "url": "https://duckduckgo.com/y.js?ad_domain=amazon.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=aQwqEb1OupTqtkQRYJbCnA3_bl2QzvEbIG12xsN9i4lK1dXxobMamnP8BRS14YRAmAgR-pTOxrEGXbJS0lVjtFDzmE5zf7pFnnmiPhpAyzu_3IOyilJyxNdc8sbXGnLFFLHigbKjomN0bNyKl75Rk7RGsnzUvaHrJVbXXrYPTNY.KJT63aupuGyBqRMdjmr4Lw&rut=2e6b745771ae2e9ee71ce0d972113e23cb18c7f341888818a1ead9bfe53399dd&u3=https://www.bing.com/aclick?ld=e8gTut960us2X_ZCiXKLX-wDVUCUxH0y2a7kthu1aSeMm-xC3rl4tJAc0TnT8A6oo0HQlv3ukspy_twpbchfVzIRPs1goIHM_4LK2ST4rlYgqE9UNm_Km6BYJG3b9UMW7fM40wJhT29-Yx1-ytG8R7eHrJJ1VjGZ8hKRHKe9M832JIIEd2Pyh0KisS0Y-Ng7sfCSx5Cngqj7WDQypUNlpqlTiwXHU&u=aHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvLnVrJTJmcyUyZiUzZmllJTNkVVRGOCUyNmtleXdvcmRzJTNkY2hlYXAlMmJncmFwaGljcyUyYmNhcmRzJTJidWslMjZpbmRleCUzZGFwcyUyNnRhZyUzZG1oMGE5LTIxJTI2cmVmJTNkcGRfc2xfOGtnYTEyNnZmNF9lJTI2YWRncnBpZCUzZDExNzk3NzY4Nzg1NDM3ODMlMjZodmFkaWQlM2Q3MzczNjMwNDUyNDU2OCUyNmh2bmV0dyUzZHMlMjZodnFtdCUzZGUlMjZodmJtdCUzZGJlJTI2aHZkZXYlM2RjJTI2aHZsb2NpbnQlM2QxODglMjZodmxvY3BoeSUzZDQxNDcxJTI2aHZ0YXJnaWQlM2Rrd2QtNzM3MzYxOTcxMDAyMDglM2Fsb2MtMTg4JTI2aHlkYWRjciUzZDIyNTg0XzIyODY5NzglMjZtY2lkJTNkNTZjNWU5NjQwODBlM2EwOGI2NGE3YmZkNTdkNmMzZWElMjZodm9jaWppZCUzZDEzNTMyMTgwMTk2MDcxMjcyNzI2LS0lMjZodmV4cGxuJTNkMCUyNmdiJTNkMg&rlid=d54a2ba04cb8135268ea4111fc85d9d0&vqd=4-338637077424243335263336143003128516505&iurl={1}IG=41D0F24129674FA087C4581FEA8B896D&CID=3F7DACC24193613222B7BB1940E460D1&ID=DevEx,5041.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "UK GPU Prices - Graphics Card Deals | HardwarePrices UK",
+          "url": "https://hardwareprices.co.uk/gpus",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards Price Comparison - Find the best deals at ... - PriceSpy UK",
+          "url": "https://pricespy.co.uk/c/graphics-cards",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU Price comparison - uk.gpu.org",
+          "url": "https://uk.gpu.org/prices/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards (2026) at the best price | idealo.co.uk",
+          "url": "https://www.idealo.co.uk/cat/16073/graphics-cards.html",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-e09d4672",
+      "topic": "UK GPU market availability",
+      "query": "UK GPU market availability UK",
+      "researchedAt": "2026-09-21T21:08:39.870Z",
+      "learned": [
+        {
+          "insight": "Availability of GPUs is improving slightly, with better value options available as of August 2026.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "medium"
+        },
+        {
+          "insight": "The XFX RX 9070 XT Swift Gaming offers the best value at £19.65 per 1K TimeSpy score on Amazon UK.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "The GUNNIR Arc A770 Photon is the best value Intel GPU under £300 at £20.57 per 1K TimeSpy score.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        },
+        {
+          "insight": "MSI RTX 3050 VENTUS 2X OC is the best value NVIDIA GPU under £300 at £22.66 per 1K TimeSpy score.",
+          "source": "https://hardwareprices.co.uk/gpus",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Shop Computers - Browse all Popular Products",
+          "url": "https://duckduckgo.com/y.js?ad_domain=amazon.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=sylVDWF5YFc_OGyo5yDB3HgVaoir5eY9S3mhESxwH6DzJK4E9El4DImbjndZngrmY5qORsEP7nc5hOfmPvRPd2Y6o9rA1k9e8JFJFJIx5X59Oc73JDta9WQc3PBUibeTJvhfN-DomgEqf_nGNkKO3Aa-jr_WL0uZaLI7eHm9S54.bLlyRcBOSKjrBxjg2JYX6g&rut=a206d26709bf44cc547c2bea11fdbf68fe0c49857addb8b21352d9e26a00da8f&u3=https://www.bing.com/aclick?ld=e8QdU6TyR10gy3ZbQ62jK3ZDVUCUx25Zo_4gSDgrTf-l4tomqxaLr-2IHSfISiDunz4GEOnnw5NXFqEXS6z6P3hszrNQa11yIupVKNiiRFhGFMdDhQ9zYMb8Y8o2MZggmoObZ4OitbJzSHY7nFkHhMEXX2HhY7J-c6t0nYTBSMSJSVYqPqlmTfGDfG_WBioCyXBQ01kaC0uZ6mF-Gza4d4pLwjrt8&u=aHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvLnVrJTJmcyUyZiUzZmllJTNkVVRGOCUyNmtleXdvcmRzJTNkZ3JhcGhpY3MlMmJjYXJkJTJiYXZhaWxhYmlsaXR5JTJidWslMjZpbmRleCUzZGFwcyUyNnRhZyUzZG1oMGE5LTIxJTI2cmVmJTNkJTI2YWRncnBpZCUzZDExODE5NzczNjExMTU5OTMlMjZodmFkaWQlM2Q3Mzg3MzgxNDEwMDA4MyUyNmh2bmV0dyUzZHMlMjZodnFtdCUzZGUlMjZodmJtdCUzZGJlJTI2aHZkZXYlM2RjJTI2aHZsb2NpbnQlM2QxODglMjZodmxvY3BoeSUzZDQxMDQwJTI2aHZ0YXJnaWQlM2Rrd2QtNzM4NzQzMjc2ODgyNzQlM2Fsb2MtMTg4JTI2aHlkYWRjciUzZDIzODgyXzIyMTkwMzdfMzYwOTgyJTI2bWNpZCUzZCUyNmh2b2NpamlkJTNkMTA3NTk2OTYyNDY0MDQxMzE1MTctLSUyNmh2ZXhwbG4lM2QwJTI2bGFuZ3VhZ2UlM2RFbmdsaXNoJTI2Z2IlM2Qy&rlid=0823cac0967d1f8bb7e7a0710a0ba557&vqd=4-316047455718700203842782626033627698412&iurl={1}IG=FB1C4464777B411CA06050C67FE31A1C&CID=3AC2B97E66916E770B23AEA567EA6FE7&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "UK GPU Prices - Graphics Card Deals | HardwarePrices UK",
+          "url": "https://hardwareprices.co.uk/gpus",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "NVIDIA Marketplace - Official NVIDIA Store for Data Center, Gaming and ...",
+          "url": "https://marketplace.nvidia.com/en-gb/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Card Stock Checker - GPUStock",
+          "url": "https://www.gpustock.co.uk/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards for Every Gamer from Overclockers UK",
+          "url": "https://www.overclockers.co.uk/pc-components/graphics-cards",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "UK Graphics Card Price Guide 2026: Lowest Market Rates for Nvidia, AMD ...",
+          "url": "https://www.businesslancashire.co.uk/2026/02/25/uk-graphics-card-price-guide-2026-lowest-market-rates-for-nvidia-amd-and-intel/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-38a2ffd3",
+      "topic": "RX 9000 series GPUs",
+      "query": "RX 9000 series GPUs UK",
+      "researchedAt": "2026-09-21T21:07:01.924Z",
+      "learned": [],
+      "sources": [
+        {
+          "title": "AMD Radeon 9000 Graphics Card - Buy Now, Pay Later",
+          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=5AbGcCw_YOSXu_9-zRN84TVWSO3r7tV0jfNqum2guaSWfPJLKMoV68Gg9W3Dji4xFq6u-rNLYe27uRxTtedUqWLNMZBert6hQEcmxoN8La_qD3S9lIRrOZUTVJ6zkrEJJlkR08QfRpeHYtJM_b0tt82FW5gVghb6YbCH96LFERc.2azEPSdSdpQUO6vdANCQ3w&rut=af431eb20158b112f0a3bf16db0316da7a540c5a77d29c8c56bfee5087376bd4&u3=https://www.bing.com/aclick?ld=e8zyvfcFEYDAXHAhacWom-1TVUCUx1fxPhAKN7vwZc_-X-wCAhLUy4wGmJyz1P5DESSP7bLa6PkVaTdireZz89uSba2_R8q9K5Ki3s7c5fa-N30SY2Hyv8jUA-3od0B9lh5S3K5xjpCO-itqXC8DYFVl8UEcH2dyxo95NFgxd7V-Hw7H89MUacRmuyKG4DnmL3UeFNyU2VfrxaUnj1DRDDN9IkMa8&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmZGVza3RvcC1wY3MlMmZhbWQtcmFkZW9uLTkwMDAlMmYlM2Z1dG1fbmV0d29yayUzZHMlMjZtc2Nsa2lkJTNkNWIwOWVlNGMzY2EzMTg0MmQ3MjY4NGZkYTBkMjlhN2UlMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2RVSyUyNTdDR1BVcyUyNnV0bV90ZXJtJTNkQU1EJTI1MjBSYWRlb24lMjUyMDkwNzAlMjUyMFhUJTI2dXRtX2NvbnRlbnQlM2RBTUQlMjU3Q1JhZGVvbiUyNTIwUlglMjUyMDkwNzA&rlid=5b09ee4c3ca31842d72684fda0d29a7e&vqd=4-30121071610005552952600578982194824840&iurl={1}IG=8D0B69A914814276A2025BE196ED81F8&CID=17F6E423EF0B62732E4BF3F8EE2D6380&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Radeon Rx 9000 Amazon - Shop Radeon Rx 9000 Amazon",
+          "url": "https://duckduckgo.com/y.js?ad_domain=amazon.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=DGzaiWXHDteu1JXTq--C4zs7RYFlL8yi3fYamqfJdUZurPct104jtsTZOt1NAcyRLT8IjfiOD6lASws1adhP0nMTyYgqqb0sHd0fzewksatb9DYUN9-jjFvOA_fz1EnjHaZQ-RE8DQnHJULSHM6lH083E5ueLF08a_Z2CeKHpHM.MGSBwFJMC8m9SnegaHqdqg&rut=aa421d5549f4557d4cfe20dc17207b7ec4ae29a3795429e8d0c3ccc48a5fc865&u3=https://www.bing.com/aclick?ld=e8wgwfb-my-Uel4hyusf2FJTVUCUzxDukWhyd-tKCJZTFQYsALN82sTSXxQOtAzlQUWrjAe8AxH0GVJ7DHX-nlzXlExMexc6JEx8GlXILS3Xu5NeoKFZCmTjUkGFZ3_FuiLkRbSA-lHbLlgxtruuVErWHy09plCwXyVl2rxHwPk3ANp7fW64tJBuXX0Z5_ehmI6tNBfv6eyw8VJB0D4gZmXbaAZi8&u=aHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvLnVrJTJmcyUyZiUzZmllJTNkVVRGOCUyNmtleXdvcmRzJTNkcmFkZW9uJTJicnglMmI5MDAwJTI2aW5kZXglM2RhcHMlMjZ0YWclM2RtaDBhOS0yMSUyNnJlZiUzZHBkX3NsXzlwdm50dzI3ZDJfZSUyNmFkZ3JwaWQlM2QxMTc5Nzc3OTYwNDIxNzE5JTI2aHZhZGlkJTNkNzM3MzYzMzU5MTUyODklMjZodm5ldHclM2RzJTI2aHZxbXQlM2RlJTI2aHZibXQlM2RiZSUyNmh2ZGV2JTNkYyUyNmh2bG9jaW50JTNkMTg4JTI2aHZsb2NwaHklM2Q0MTQ3MSUyNmh2dGFyZ2lkJTNka3dkLTczNzM2NTcyMDU2MDEwJTNhbG9jLTE4OCUyNmh5ZGFkY3IlM2QxOTA3OF8yMzkzNjg0JTI2bWNpZCUzZDI4NDc2YWRmNmFhNDNhNmE4NjM2YzQ3ZGEzZDBlNDhjJTI2aHZvY2lqaWQlM2QxNDEzMTI1MDk4MzUzODM0MjQxOS0tJTI2aHZleHBsbiUzZDAlMjZnYiUzZDI&rlid=80112c18e0981ad52a2246a97ce928a6&vqd=4-20934287862006530138779039861304182879&iurl={1}IG=8D0B69A914814276A2025BE196ED81F8&CID=17F6E423EF0B62732E4BF3F8EE2D6380&ID=DevEx,5042.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AMD Radeon RX 9000 Series GPUs | Scan UK",
+          "url": "https://www.scan.co.uk/amd/rx-9000-series",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AMD Radeon 9000 Series Gaming PCs | CyberPowerPC UK",
+          "url": "https://www.cyberpowersystem.co.uk/page/amd/radeon-rx-9000-series-desktops/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AMD RX 9000 Series Prices - uk.gpu.org",
+          "url": "https://uk.gpu.org/amd/rx-9000/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "AMD Radeon RX 9000 Systems - gladiatorpc.co.uk",
+          "url": "https://www.gladiatorpc.co.uk/amd-radeon-rx-9000",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-7866ac41",
+      "topic": "RTX 50 series GPUs",
+      "query": "RTX 50 series GPUs UK",
+      "researchedAt": "2026-09-21T21:06:57.063Z",
+      "learned": [],
+      "sources": [
+        {
+          "title": "NVIDIA GeForce RTX 50 Series Graphics Cards",
+          "url": "https://www.nvidia.com/en-gb/geforce/graphics-cards/50-series/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "NVIDIA GeForce RTX™ 50 Series | Currys",
+          "url": "https://www.currys.co.uk/brand/nvidia/nvidia-rtx-50-series.html",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "NVIDIA RTX 50 Series Graphics Cards UK: Best Choice RTX 5050, 5060 ...",
+          "url": "https://houseofcomputers.co.uk/rtx-50-series-gpu-guide-uk/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "NVIDIA GEFORCE RTX 50 Series | SCAN UK",
+          "url": "https://www.scan.co.uk/nvidia/rtx-50-series",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Nvidia GeForce RTX 50 Series | Shop the Latest 50 Series GPUs",
+          "url": "https://www.awd-it.co.uk/components/graphics-cards/nvidia/nvidia-geforce-rtx-50-series.html",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "NVIDIA GeForce Graphics Cards & Gaming GPUs | SCAN UK",
+          "url": "https://www.scan.co.uk/shop/computer-hardware/gpu-nvidia-gaming/all",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+    },
     {
       "id": "wi-22a01aa0",
       "topic": "UK grants, funding schemes and free business support for sole traders starting or growing a micro business",
@@ -601,72 +1130,6 @@
         {
           "title": "CREATE PCs | Custom Gaming PCs & Workstations | Stevenage, UK",
           "url": "https://www.createpcs.co.uk/",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-0965c1c0",
-      "topic": "New free marketing tools, platforms and AI marketing tactics a zero-budget UK PC business should adopt",
-      "query": "New free marketing tools, platforms and AI marketing tactics a zero-budget UK PC business should adopt UK",
-      "researchedAt": "2026-09-08T14:09:27.053Z",
-      "learned": [
-        {
-          "insight": "Free AI tools like ChatGPT and Claude can help UK small businesses with content creation, email marketing, and social media management.",
-          "source": "https://www.shopify.com/uk/blog/ai-tools-marketing-free",
-          "confidence": "high"
-        },
-        {
-          "insight": "AI marketing tools can automate tasks and improve campaign performance, making them cost-effective for small UK businesses.",
-          "source": "https://rbrandr.com/blog/ai-marketing-tools-for-small-businesses-in-the-uk-(2026-guide)",
-          "confidence": "high"
-        },
-        {
-          "insight": "Using AI tools strategically can help UK small businesses scale their marketing efforts without a large budget or technical team.",
-          "source": "https://www.expertsure.com/uk/digital-marketing/best-ai-marketing-tools/",
-          "confidence": "high"
-        }
-      ],
-      "sources": [
-        {
-          "title": "Top 10 Marketing Tools - Free List of the Top Products",
-          "url": "https://duckduckgo.com/y.js?ad_domain=capterra.com&ad_provider=bingv7aa&ad_type=txad&click_metadata=9NdHMk_A-d60n6L_fWoxC4mn_IamoJwVjSHYWxSQ-nEoM6Pn_oM7lpbp_ZLykXTNVUwo4KPdoLsgGCAFpL2pSy5wD-5U4h9P1p0QnXuBblXojpYGdEIlhFMbXxCr54rclT7AkqpkfKuY3c6I6zY_CyTFpRmZs3zSnJRiIP3DyP4.-VcsWywn3YGoYFFh9-Npiw&rut=7863ad2d6c1c2ace8e1980eb907161ad780c9706907e53586a62c594a53a7174&u3=https://www.bing.com/aclick?ld=e8V7QN-hM-s1RQOJXhTHyxjjVUCUx9bCHiEyAi9JuNjU7bb2jlOOF66eHR_D5R3YgVQMxl4p5emT7v7lYax5ZX6dpQPgCNRWL_sduVB1IwCM7S1ES2RKxb7cDVUfvRopb2EhcR9hqHwHvaLo-OLkOrgdtqCW8hyFHBLNbXtJkQRaCwI1CN1YbXEsQOevnQz_WRc40Hz5LqdWhuRcppX8dco-mSDRlaJfGbxwt0m7_xgHKRLW6E&u=aHR0cHMlM2ElMmYlMmZ3d3cuY2FwdGVycmEuY29tJTJmc2VtLWNvbXBhcmUtYiUyZm1hcmtldGluZy1hdXRvbWF0aW9uLXNvZnR3YXJlJTJmJTNmaGVhZGxpbmUlM2RNYXJrZXRpbmclMjUyMEF1dG9tYXRpb24lMjUyMFRvb2xzJTI2YWNjb3VudF9jYW1wYWlnbl9pZCUzZDY5ODEzNTc4MCUyNmFjY291bnRfYWRncm91cF9pZCUzZDEyNDM1NDg5NTM4NTMyODElMjZ0YXJnZXQlM2R0aGUlMjUyMGJlc3QlMjUyMG1hcmtldGluZyUyNTIwYXV0b21hdGlvbiUyNTIwdG9vbHMlMjZhZF9pZCUzZCUyNm1hdGNodHlwZSUzZHAlMjZ1dG1fc291cmNlJTNkcHMtYmluZyUyNnV0bV9tZWRpdW0lM2RwcGMlMjZ1dG1fY2FtcGFpZ24lM2QlM2ExJTNhQ0FQJTNhMiUzYUNPTSUzYTMlM2FBbGwlM2E0JTNhSU5UTCUzYTUlM2FCQVUlM2E2JTNhU09GJTNhNyUzYURlc2t0b3AlM2E4JTNhQlIlM2E5JTNhTWFya2V0aW5nX0F1dG9tYXRpb24lMjZuZXR3b3JrJTNkcyUyNm1zY2xraWQlM2QxZGY3YjYzNjhmZTkxNzc1YTI4M2RjOTY5OTM5ODJjOQ&rlid=1df7b6368fe91775a283dc96993982c9&vqd=4-88660820969365619196731713821790136499&iurl={1}IG=0D64CDD9B67F4572BAB0B8BC1B9DDAF7&CID=3F1A15DBDD5762991D350215DC2063BE&ID=DevEx,5037.1",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "AI Tools for Marketing Free: 10 Best Options - Shopify UK",
-          "url": "https://www.shopify.com/uk/blog/ai-tools-marketing-free",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "FSB | Zero-cost marketing tools for small businesses",
-          "url": "https://www.fsb.org.uk/resources/article/zero-cost-marketing-tools-for-small-businesses-MCAYZF7ISEKRG4ZB324YKTRUAADA",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "AI Marketing Tools for Small Businesses in the UK (2026 Guide)",
-          "url": "https://rbrandr.com/blog/ai-marketing-tools-for-small-businesses-in-the-uk-(2026-guide)",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Best AI Marketing Tools for UK Small Businesses (2026)",
-          "url": "https://www.expertsure.com/uk/digital-marketing/best-ai-marketing-tools/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Top Free AI Marketing Tools 2026 - insights.terabox.com",
-          "url": "https://insights.terabox.com/hub/how-to-build-a-zero-budget-marketing-stack-with-free-ai-tools-in-2026",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Best Free AI Tools for Marketing | LOCALiQ UK",
-          "url": "https://localiq.co.uk/blog/best-free-ai-tools-for-marketing",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "The £0 Marketing Stack for UK Small Businesses in 2026 | GreenLight ...",
-          "url": "https://www.greenlightdigitalmedia.co.uk/blog/zero-budget-marketing-stack-uk-smbs-2026",
           "engine": "duckduckgo"
         }
       ],

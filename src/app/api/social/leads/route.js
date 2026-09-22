@@ -13,5 +13,5 @@ export async function POST(request) {
   const lead = body.lead || body;
   const result = appendLead(lead);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
-  return NextResponse.json({ ok: true, added: result.added, count: result.count, csvUrl: '/leads/leads.csv' });
+  return NextResponse.json({ ok: true, added: result.added, junk: result.junk || false, count: result.count, csvUrl: '/leads/leads.csv' });
 }

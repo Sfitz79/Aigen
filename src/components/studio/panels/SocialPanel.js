@@ -102,6 +102,7 @@ export default function SocialPanel() {
 
   const [savedLeads, setSavedLeads] = useState([]);
   const [drafts, setDrafts] = useState({});
+  const [showJunk, setShowJunk] = useState(false);
 
   const loadSavedLeads = async () => {
     try {
@@ -110,6 +111,13 @@ export default function SocialPanel() {
     } catch {}
   };
   useEffect(() => { loadSavedLeads(); }, []);
+
+  const setLeadJunk = async (lead, junk) => {
+    try {
+      const d = await (await fetch('/api/leads', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ row: lead.row, status: junk ? 'junk' : 'new' }) })).json();
+      if (d.ok) { setSavedLeads(d.leads || []); setDrafts((prev) => { const n = { ...prev }; delete n[lead.row]; return n; }); }
+    } catch {}
+  };
 
   const draftLead = async (lead) => {
     setDrafts((prev) => ({ ...prev, [lead.row]: { status: 'running', message: '' } }));
@@ -937,12 +945,17 @@ export default function SocialPanel() {
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <PanelLabel>Saved leads &amp; AI outreach drafts</PanelLabel>
-          <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Leads CSV</a>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowJunk((v) => !v)} className={`text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1 ${showJunk ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}>
+              <Trash2 className="w-3 h-3" /> Show junk
+            </button>
+            <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Leads CSV</a>
+          </div>
         </div>
-        <p className="text-[11px] text-slate-500">Every lead you save (group posts or feed scans) lands here. Generate an AI outreach message, then copy it or drop it into the publish box above.</p>
+        <p className="text-[11px] text-slate-500">Every lead you save (group posts or feed scans) lands here. Generate an AI outreach message, then copy it or drop it into the publish box above. Leads that fail the PC-relevance quality gate at filing are marked <span className="text-amber-300/80">junk</span> — use "Mark junk" to remove false leads manually, or "Restore" to bring one back.</p>
         {savedLeads.length === 0 && <p className="text-[11px] text-slate-500">No leads saved yet — use the lead finder or feed scan above.</p>}
         <div className="space-y-2">
-          {savedLeads.slice(0, 15).map((lead) => {
+          {savedLeads.filter((lead) => showJunk || lead.status !== 'junk').slice(0, 15).map((lead) => {
             const d = drafts[lead.row];
             return (
               <div key={lead.row} className="bg-slate-950 border border-slate-800 rounded-lg p-3">
@@ -952,14 +965,19 @@ export default function SocialPanel() {
                     : <span className="text-slate-300 font-medium">{lead.leadName || '(unknown)'}</span>}
                   {lead.groupName && <span>· {lead.groupName}</span>}
                   <span>· {lead.date}</span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${lead.status === 'contacted' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-700 text-slate-300'}`}>{lead.status}</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${lead.status === 'contacted' ? 'bg-sky-500/20 text-sky-300' : lead.status === 'junk' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-700 text-slate-300'}`}>{lead.status}</span>
                   {lead.url && <a href={lead.url} target="_blank" rel="noreferrer" className="text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><ExternalLink className="w-3 h-3" /> Post</a>}
+                  {showJunk && lead.status !== 'junk' && <button onClick={() => setLeadJunk(lead, true)} className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 hover:bg-amber-500/20">Mark junk</button>}
+                  {lead.status === 'junk' && <button onClick={() => setLeadJunk(lead, false)} className="text-[10px] px-2 py-0.5 rounded bg-emerald-600/10 text-emerald-300 hover:bg-emerald-600/20">Restore</button>}
                 </div>
                 {lead.messageSnippet && <p className="text-xs text-slate-400 mt-1 line-clamp-2">“{lead.messageSnippet}”</p>}
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
-                  <button onClick={() => draftLead(lead)} disabled={d?.status === 'running'} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50">
-                    {d?.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />} Draft outreach
-                  </button>
+                  {lead.status !== 'junk' && (
+                    <button onClick={() => draftLead(lead)} disabled={d?.status === 'running'} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50">
+                      {d?.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />} Draft outreach
+                    </button>
+                  )}
+                  {lead.status === 'junk' && <span className="text-[10px] text-amber-300/70 italic">Junked by quality gate or manually — not drafted or followed up.</span>}
                   {d?.status === 'done' && (
                     <>
                       <button onClick={() => useDraft(d.message)} className="text-xs px-3 py-1.5 bg-emerald-600/20 text-emerald-300 rounded-md hover:bg-emerald-600/30">Use in post box</button>

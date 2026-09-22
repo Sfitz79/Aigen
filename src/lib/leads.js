@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { csvEscape } from './catalog';
-import { isUkLead } from './pcIntent';
+import { isUkLead, isPcLead } from './pcIntent';
 
 const LEAD_FILE = path.join(process.cwd(), 'public', 'leads', 'leads.csv');
 export const LEAD_HEADER = ['date', 'platform', 'source', 'lead_name', 'url', 'group_id', 'group_name', 'message_snippet', 'status', 'phone', 'followup', 'score'];
@@ -123,6 +123,15 @@ export function appendLead(lead) {
   if (!ukCheck.uk) {
     return { ok: false, error: `Not a UK/Eire lead — ${ukCheck.reason}`, uk: false };
   }
+  // Auto junk quality gate at filing: any lead that fails the PC-relevance gate
+  // (NON_PC_SIGNALS override wins) is filed with status 'junk' so it is
+  // visible, excluded from hot/follow-up/staging, and never drafted — but can
+  // be restored manually if the gate was wrong (false positive). The row is
+  // still deduped the normal way; only the status differs.
+  const pcCheck = isPcLead(lead);
+  if (!pcCheck) {
+    lead = { ...lead, status: 'junk' };
+  }
   ensureHeader();
   const now = new Date();
   const scored = scoreLead(lead);
@@ -168,7 +177,7 @@ export function appendLead(lead) {
   });
   if (!duplicate) rows.push(line);
   fs.writeFileSync(LEAD_FILE, rows.join('\r\n') + '\r\n', 'utf8');
-  return { ok: true, added: !duplicate, count: rows.length - 1, score: scored.score, tags: scored.tags };
+  return { ok: true, added: !duplicate, count: rows.length - 1, score: scored.score, tags: scored.tags, junk: (lead.status === 'junk') };
 }
 
 export function updateLead(rowIdx, patch) {
@@ -201,12 +210,15 @@ export function updateLead(rowIdx, patch) {
 export function leadsSummary() {
   const rows = readLeads().leads.map(parseLeadRow);
   const byStatus = rows.reduce((a, l) => ({ ...a, [l.status]: (a[l.status] || 0) + 1 }), {});
+  const ACTIVE = new Set(['new', 'contacted', 'quoted', 'follow_up', 'followup']);
+  const active = rows.filter((l) => ACTIVE.has(l.status));
   const now = Date.now();
-  const dueFollowups = rows.filter((l) => l.followup && new Date(l.followup).getTime() <= now && l.status !== 'won' && l.status !== 'lost' && l.status !== 'closed');
+  const dueFollowups = rows.filter((l) => l.status === 'junk' ? false : (l.followup && new Date(l.followup).getTime() <= now && l.status !== 'won' && l.status !== 'lost' && l.status !== 'closed'));
   return {
     total: rows.length,
+    junk: byStatus.junk || 0,
     byStatus,
     dueFollowups: dueFollowups.map((l) => ({ ...l, followupDue: true })),
-    hotLeads: rows.filter((l) => (l.score || 0) >= 60 && l.status !== 'won' && l.status !== 'lost').length,
+    hotLeads: active.filter((l) => (l.score || 0) >= 60).length,
   };
 }
