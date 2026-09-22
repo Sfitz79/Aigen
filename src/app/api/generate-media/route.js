@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { CONFIG } from '@/lib/config';
 import { loadWorkflow, injectWorkflow, queueWorkflow } from '@/lib/comfy';
-import { composePcAdvertVisual } from '@/lib/advertVisual';
+import { composePcAdvertVisual, hardenBuildMockupPrompt } from '@/lib/advertVisual';
+import { pcbPartRenderTraits } from '@/lib/pcbPartsIntelScout';
 
 const NEGATIVES = {
   image: 'blurry, low quality, low resolution, distorted, deformed, bad anatomy, watermark, jpeg artifacts',
@@ -20,7 +21,7 @@ function isSdxlCheckpoint(ckpt) {
 
 export async function POST(request) {
   try {
-    const { prompt, mode = 'image', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align } =
+    const { prompt, mode = 'image', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits } =
       await request.json();
 
     if (!prompt) return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });
@@ -36,11 +37,23 @@ export async function POST(request) {
     let activePrompt = prompt;
     let extraNegative = '';
     let realismFlags = null;
-    if (mode === 'image' && PC_SIGNAL.test(String(prompt))) {
-      const visual = composePcAdvertVisual({ type: 'photo', customPrompt: String(prompt) });
+    const pcSignalText = String(prompt);
+    if (mode === 'image' && PC_SIGNAL.test(pcSignalText)) {
+      const visual = composePcAdvertVisual({ type: 'photo', customPrompt: pcSignalText });
       activePrompt = visual.prompt;
       extraNegative = visual.negative;
       realismFlags = { changed: visual.changed, hits: visual.hits };
+    }
+
+    // True-to-product build mockups: when the caller sends real part names, merge
+    // the parts-intel render-traits registry and ban invented cases/fans/content.
+    const isMockup = /mockup|pctgbuild|e-commerce product photograph/i.test(pcSignalText) || (parts && Object.keys(parts).length);
+    if (mode === 'poster' && isMockup) {
+      const registry = pcbPartRenderTraits();
+      const hardened = hardenBuildMockupPrompt(pcSignalText, traits || registry, { parts });
+      activePrompt = hardened.prompt;
+      extraNegative = hardened.negative;
+      realismFlags = { changed: hardened.changed, traits: hardened.traitsUsed };
     }
 
     let wf;

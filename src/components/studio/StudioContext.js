@@ -659,13 +659,19 @@ export function StudioProvider({ children }) {
   const buildMockupPrompt = (b) => {
     const sel = b?.selections || {};
     const pick = (cat) => { const v = sel[cat]; if (Array.isArray(v)) return v[0]?.name || ''; return v?.name || ''; };
-    const cs = pick('case'), cpu = pick('cpu'), gpu = pick('gpu');
-    return `realistic e-commerce product photography of a high-quality custom gaming PC, ${cs} tower case, ${cpu} processor, ${gpu} graphics card, clean cable management, practical airflow, premium build quality, neutral studio background, realistic lighting, product shot, no fantasy backgrounds, no exaggerated sci-fi styling`;
+    const cs = pick('case'), cpu = pick('cpu'), gpu = pick('gpu'), cooler = pick('cooler'), ram = pick('ram');
+    // The server-side poster route merges the parts-intel render-traits registry
+    // into this prompt so the tower reflects the REAL product layout (case form
+    // factor, glass panel, fans, GPU shroud) — never an invented/fantasy tower.
+    return `pctgbuild e-commerce product photograph mockup of a real custom gaming PC, case: ${cs}, cpu: ${cpu}, gpu: ${gpu}, cooler: ${cooler}, ram: ${ram}, clean cable management, practical airflow, premium build quality, neutral studio background, realistic lighting, product shot, no fantasy backgrounds, no exaggerated sci-fi styling, no invented components`;
   };
 
   const makeMockup = (b) => {
     const [w, h] = posterOpts.size.split('x').map(Number);
-    const body = { prompt: buildMockupPrompt(b), mode: 'poster', clientId: clientIdRef.current, ckpt: settings.imageCkpt, width: w, height: h, text: `${b.name} — £${computeBuildTotal(b)}`, font_size: 4, color: '#ffffff', position: 'bottom', align: 'center' };
+    const sel = b?.selections || {};
+    const pick = (cat) => { const v = sel[cat]; if (Array.isArray(v)) return v[0]?.name || ''; return v?.name || ''; };
+    const parts = { case: pick('case'), cpu: pick('cpu'), gpu: pick('gpu'), cooler: pick('cooler'), ram: pick('ram'), motherboard: pick('motherboard'), psu: pick('psu') };
+    const body = { prompt: buildMockupPrompt(b), mode: 'poster', clientId: clientIdRef.current, ckpt: settings.imageCkpt, width: w, height: h, text: `${b.name} — £${computeBuildTotal(b)}`, font_size: 4, color: '#ffffff', position: 'bottom', align: 'center', parts, mockup: true };
     startComfyRun({ mode: 'poster', prompt: `Mockup: ${b.name}`, body, meta: { buildId: b.id } });
   };
 

@@ -23,6 +23,10 @@ import { webIntelContext } from '@/lib/webIntel';
 import { workforceContext } from '@/lib/workers';
 import { orgContext } from '@/lib/orgHierarchy.js';
 import { readRdScout, rdScoutContext } from '@/lib/rdScout';
+import { pcbHardwareScoutContext } from '@/lib/pcbHardwareScout';
+import { pcbGamerScoutContext } from '@/lib/pcbGamerScout';
+import { pcbCompetitorScoutContext } from '@/lib/pcbCompetitorScout';
+import { pcbPartsIntelScoutContext } from '@/lib/pcbPartsIntelScout';
 import { startBackgroundLoop } from '@/lib/pcpitstop';
 import { startSelfImprovementLoop } from '@/lib/genieSelf';
 import { startAutoPilotLoop } from '@/lib/autoPilot';
@@ -231,7 +235,7 @@ function fullContext(role = 'ceo') {
       : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
   const now = new Date();
   const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
-  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}`;
+  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}`;
 }
 
 async function liveSnapshot() {

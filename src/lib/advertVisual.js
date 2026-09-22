@@ -63,6 +63,173 @@ const REAL_CASE_HINTS = {
   default: 'a modern gaming PC tower with a tempered-glass side panel',
 };
 
+// Curated, honest visual traits for the products and product classes the AI
+// Builder most often renders. These let the image model draw the *real* layout
+// (which it cannot name) instead of inventing a generic fantasy tower.
+export const TRUE_PRODUCT_TRAITS = {
+  case: {
+    default: 'a mid-tower ATX case with a tempered-glass side panel, clean airflow-oriented front and tidy interior',
+    'fractal meshify': 'a Fractal Design Meshify-style mid-tower with a mesh front panel, tempered-glass side and clean cable routing',
+    'fractal north': 'a Fractal North-style mid-tower with a wood-slat front panel and a tempered-glass side panel',
+    'corsair 4000d': 'a Corsair 4000D-style mid-tower with airflow mesh front, tempered-glass side and spacious interior',
+    'corsair 5000d': 'a Corsair 5000D-style mid-tower with airflow front, tempered-glass side and generous internal space',
+    'lian li o11': 'a Lian Li O11-style dual-chamber mid-tower with a full tempered-glass front and side, designed to show a clean vertical layout',
+    'nzxt h': 'an NZXT H-series style mid-tower with a clean solid front, tempered-glass side and minimalist aesthetic',
+    'deepcool cg': 'a DeepCool CG-style mid-tower with a solid front panel and tempered-glass side',
+    'antec nx': 'an Antec NX-style mid-tower with a mesh front and tempered-glass side',
+    'phanteks': 'a Phanteks-style mid-tower with a mesh front panel and tempered-glass side',
+    'montech air': 'a Montech AIR-style mid-tower with a full mesh front and tempered-glass side',
+    'be quiet pure base': 'a silent-focused be quiet! Pure Base style tower with a solid front, brushed finish and tempered-glass side',
+    'fractal torrent': 'a Fractal Design Torrent-style case with a prominent twin-front-fan open grill design and tempered-glass side',
+    'thermaltake': 'a Thermaltake-style mid-tower with tempered-glass side and clean interior',
+    'msi mag': 'an MSI MAG-style mid-tower with airflow front and tempered-glass side',
+    'gigabyte': 'a Gigabyte-style mid-tower with a mesh front and tempered-glass side',
+  },
+  gpu: {
+    default: 'a modern triple-fan graphics card with a matte shroud',
+    'founders': 'a sleek two-fan founders-edition-style graphics card with a clean aluminium shroud',
+    'dual': 'a compact dual-fan graphics card with a matte shroud',
+    'strix': 'an ASUS ROG Strix-style graphics card with triple fans and a subtly complex shroud',
+    'tuf': 'an ASUS TUF-style graphics card with triple fans and a blocky, industrial matte shroud',
+    'msi gaming': 'an MSI Gaming-style graphics card with triple fans and a red-accented shroud',
+    'msi gaming x': 'an MSI Gaming X-style graphics card with triple fans',
+    'zotac': 'a Zotac-style graphics card with triple fans and a compact shroud',
+    'gigabyte gaming': 'a Gigabyte Gaming-style graphics card with triple fans',
+    'sapphire pulse': 'a Sapphire Pulse-style graphics card with dual fans and a clean shroud',
+    'sapphire nitro': 'a Sapphire Nitro+ style graphics card with triple fans and a taller shroud',
+    'powercolor red devil': 'a PowerColor Red Devil-style graphics card with triple fans and a bold shroud',
+    'xfx': 'an XFX-style graphics card with triple fans and a stepped shroud',
+    'inno3d': 'an Inno3D-style graphics card with dual or triple fans and a simple shroud',
+    'palit': 'a Palit-style graphics card with dual fans and a rounded shroud',
+    'evga': 'an EVGA-style graphics card with dual fans and a clean black shroud',
+  },
+  cooler: {
+    default: 'an air-cooled build with a modest tower cooler',
+    'aio': 'a clean all-in-one liquid cooler with a 240mm or 360mm radiator and matching fans',
+    'noctua dh15': 'a large dual-tower Noctua-style air cooler with twin 140mm fans and brown fans',
+    'be quiet dark rock': 'a steep twin-tower dark-finned air cooler',
+    'deepcool ak': 'a compact single-tower air cooler with a black heatsink',
+    'deepcool ls': 'an all-in-one liquid cooler with a round display pump head',
+    'corsair icue': 'an all-in-one liquid cooler with a circular LED pump head',
+    'nzxt kraken': 'an all-in-one liquid cooler with an angled ring pump head',
+    'lian li galahad': 'an all-in-one liquid cooler with a clean pump head and white/black fans',
+  },
+};
+
+// Fetch-safe (no fs) import guard: the browser Studio build must not try to read
+// the scout state file directly; the API layer injects traits instead.
+const TRAITS_CHUNK_RE = /(^|[^a-z0-9])(case|gpu|cooler)[^a-z0-9]/i;
+
+export function lookupTrueProductTraits(partName, registry = {}) {
+  const n = normForTraits(partName);
+  if (!n) return null;
+  const fromRegistry = registry[n];
+  if (fromRegistry) return fromRegistry;
+  if (TRAITS_CHUNK_RE.test(partName)) {
+    const cat = (partName.match(TRAITS_CHUNK_RE) || [])[2].toLowerCase();
+    const table = cat === 'case' ? TRUE_PRODUCT_TRAITS.case : cat === 'gpu' ? TRUE_PRODUCT_TRAITS.gpu : TRUE_PRODUCT_TRAITS.cooler;
+    for (const key of Object.keys(table)) {
+      if (n.includes(key)) return table[key];
+    }
+    return table.default;
+  }
+  return null;
+}
+
+function normForTraits(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * Build a "true to product" build-mockup prompt from the actual build's part
+ * list. The image model cannot draw real product names, so we translate each
+ * real part into its honest visual layout (case form factor + panel + fans,
+ * GPU cooler/dual-or-triple fan shroud, tower/AIO cooler). Anything with no
+ * match degrades to a tasteful generic description — never an invented product.
+ *
+ * @param {Object} [opts]
+ * @param {Object} opts.parts   { case, gpu, cpu, cooler, ram, motherboard, psu } real names
+ * @param {Object} [opts.traits] registry overrides: { "case": "...", "gpu": "..." }
+ * @param {string}  [opts.scene]
+ * @returns {string} hardened, photo-real true-to-product mockup prompt
+ */
+export function buildTrueToProductPrompt({ parts = {}, traits = {}, scene = 'a clean desk setup in a British home office' } = {}) {
+  const caseDesc = lookupTrueProductTraits(parts.case || '', traits.case ? { 'case': traits.case } : {}) || 'a modern gaming tower';
+  const gpuDesc = lookupTrueProductTraits(parts.gpu || '', traits.gpu ? { 'gpu': traits.gpu } : {}) || TRUE_PRODUCT_TRAITS.gpu.default;
+  const coolerDesc = lookupTrueProductTraits(parts.cooler || '', traits.cooler ? { 'cooler': traits.cooler } : {}) || TRUE_PRODUCT_TRAITS.cooler.default;
+  const ramDesc = /(32|64) ?gb/i.test(String(parts.ram || '')) ? 'with a tidy two-or-four-stick RGB memory setup' : '';
+  const gpuPhrase = `installed with ${gpuDesc}`;
+
+  const prompt =
+    `Photo-realistic e-commerce product photograph of a real custom gaming PC: ${caseDesc}, ` +
+    `${gpuPhrase}, ${coolerDesc}${ramDesc ? `, ${ramDesc}` : ''}, clean cable management, ` +
+    `practical airflow, premium build quality, all components real and correctly sized for the case. ` +
+    `Natural studio lighting, photoreal product shot, sharp focus, realistic materials and reflections ${scene}. ` +
+    `No fictional, futuristic or CGI elements. No visible text, words, letters, numbers, ` +
+    `prices, logos or brand marks anywhere in the image. Photographed on a real camera.`;
+
+  return prompt;
+}
+
+// Explicit negatives for mockups: ban invented cases, fans and internal parts.
+export const MOCKUP_NEGATIVES =
+  PHOTO_REALISM_NEGATIVES +
+  ', invented pc case, fictional case model, nonexistent computer case, ' +
+  'fantasy fans, glowing fans, animated rgb fans, made up internal components, ' +
+  'imaginary motherboard, fake graphics card, nonexistent gpu design, ' +
+  'exaggerated air cooler, oversized heatsink, toy-like computer, model toy, ' +
+  'plastic toy, miniature, diorama';
+
+/**
+ * Hardens a build-mockup prompt using the parts-intel render-traits registry,
+ * so the rendered product matches the real case/GPU/cooler layout instead of an
+ * invented tower. Falls back gracefully when no traits match.
+ *
+ * @param {string}          prompt   the mockup prompt (may already be true-to-product text)
+ * @param {Object}          traits   { normalizedPartName: {imageHint} } from the scout state
+ * @param {Object} [opts]   { parts: { case, gpu, cooler }, scene }
+ * @returns {{ prompt: string, negative: string, changed: boolean, traitsUsed: string[] }}
+ */
+export function hardenBuildMockupPrompt(prompt, traits = {}, opts = {}) {
+  const parts = opts.parts || {};
+  const registry = {};
+  for (const key of Object.keys(traits || {})) {
+    const v = traits[key];
+    if (!v) continue;
+    const hint = typeof v === 'string' ? v : v?.imageHint;
+    if (hint) registry[key] = hint;
+  }
+  // Resolve each part against the registered traits by normalised match.
+  const find = (name) => {
+    const n = normForTraits(name);
+    if (!n) return null;
+    if (registry[n]) return registry[n];
+    const keys = Object.keys(registry);
+    for (const k of keys) {
+      if (n.includes(k) || k.includes(n)) return registry[k];
+    }
+    return null;
+  };
+  const cs = find(parts.case);
+  const gp = find(parts.gpu);
+  const cl = find(parts.cooler);
+
+  const localTraits = {};
+  if (cs) localTraits.case = cs;
+  if (gp) localTraits.gpu = gp;
+  if (cl) localTraits.cooler = cl;
+
+  const rebuilt = buildTrueToProductPrompt({ parts, traits: localTraits, scene: opts.scene });
+  const traitsUsed = [cs && 'case', gp && 'gpu', cl && 'cooler'].filter(Boolean);
+
+  return {
+    prompt: rebuilt,
+    negative: MOCKUP_NEGATIVES,
+    changed: traitsUsed.length > 0,
+    traitsUsed,
+  };
+}
+
 /**
  * Build a canonical photo-realistic PC advert prompt.
  *

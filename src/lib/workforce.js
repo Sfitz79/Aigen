@@ -5,12 +5,16 @@ import { promisify } from 'node:util';
 import { readLeads, parseLeadRow, updateLead } from './leads';
 import { runKeywordSearch } from './leadSearch';
 import { fetchMarketItems, writeMarket } from './market';
-import { runAutoCampaign } from './autoPilot';
+import { runAutoCampaign, scheduleCreatorReposts } from './autoPilot';
 import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts } from './outreach';
 import { generateDueBriefs } from './ownerPortal';
 import { runIdeation } from './ideation';
 import { autoMaintain } from './genieSelf';
 import { runRdScout } from './rdScout';
+import { runPcbHardwareScout } from './pcbHardwareScout';
+import { runPcbGamerScout } from './pcbGamerScout';
+import { runPcbCompetitorScout } from './pcbCompetitorScout';
+import { runPcbPartsIntelScout } from './pcbPartsIntelScout';
 import { isPcLead, isUkLead } from './pcIntent';
 import { runEmailScan } from './emailScan';
 import { runIgSweep } from './igSweep';
@@ -230,6 +234,12 @@ async function runAutoCampaignJob({ force = false } = {}) {
     scheduled: result.scheduledCount || 0,
     note: result.reason || `Auto-campaign done (${publishedOk} published, ${result.scheduledCount || 0} scheduled).`,
   };
+}
+
+async function runCreatorRepostJob() {
+  const result = await scheduleCreatorReposts();
+  if (result.ran === false) return { status: 'skipped', note: result.reason || 'No new creator items.' };
+  return { status: 'ok', scheduled: (result.created || []).length, note: result.reason || `${result.created?.length || 0} repost(s) scheduled.` };
 }
 
 async function runStageLeads() {
@@ -472,6 +482,46 @@ const JOB_DEFS = [
     run: runRdScout,
   },
   {
+    id: 'pcb-hardware-scout',
+    name: 'AI Builder hardware scout',
+    desc: 'UK component street prices, verified price-to-performance picks, compatibility facts and reliability notes for the AI Builder catalogue.',
+    icon: 'Cpu',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 360, active: 480, gaming: 360 },
+    run: runPcbHardwareScout,
+  },
+  {
+    id: 'pcb-gamer-scout',
+    name: 'AI Builder gamer scout',
+    desc: 'Deep-dives game titles: min/rec requirements, which platform a title runs best on, known issues and optimal system/in-game settings — feeds the AI Builder FPS panel and the PCTG Optimizer game presets.',
+    icon: 'Gamepad2',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 480, active: 600, gaming: 360 },
+    run: runPcbGamerScout,
+  },
+  {
+    id: 'pcb-competitor-scout',
+    name: 'AI Builder competitor scout',
+    desc: 'Monitors rival UK PC builders/configurators: build tools, pricing models, warranty, delivery and services — records why pctechguy.app differs and any good ideas worth borrowing.',
+    icon: 'Search',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 600, active: 720, gaming: 480 },
+    run: runPcbCompetitorScout,
+  },
+  {
+    id: 'pcb-parts-intel',
+    name: 'AI Builder parts-intel scout',
+    desc: 'Catalogue product knowledge: part availability/supersession, brand price-to-performance and reliability notes, plus true-to-product visual traits for the build mockup image generator.',
+    icon: 'Boxes',
+    dept: 'Research & Intelligence',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 600, active: 720, gaming: 480 },
+    run: runPcbPartsIntelScout,
+  },
+  {
     id: 'self-plan',
     name: 'Self-improvement plan',
     desc: 'Read Genie state + campaign history and refresh the planning note.',
@@ -484,12 +534,22 @@ const JOB_DEFS = [
   {
     id: 'auto-campaign',
     name: 'Auto-campaign',
-    desc: 'Generate + schedule image/video posts (heavy: ComfyUI). Runs in idle + active modes.',
+    desc: 'Generate + schedule image/video posts (heavy: ComfyUI). Runs in idle + active modes, gated to the 00:00-06:00 content window.',
     icon: 'Megaphone',
     dept: 'Marketing',
     allowedModes: ['idle', 'active'],
     intervals: { idle: 360, active: 480 },
     run: runAutoCampaignJob,
+  },
+  {
+    id: 'creator-repost',
+    name: 'Creator reposts',
+    desc: 'Schedule credit-only reposts of new creator feed items (Linus/Jayz/Gamer Meld) into the daily cadence. Light: text only, once per item.',
+    icon: 'Repeat',
+    dept: 'Marketing',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 720, active: 1080, gaming: 720 },
+    run: runCreatorRepostJob,
   },
   {
     id: 'outreach-send',
