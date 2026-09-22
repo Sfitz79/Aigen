@@ -74,7 +74,8 @@ function pickCampaignTopic() {
   // random deal titles (console game discounts etc.) that fail brand proofing.
   // Real buyer demand questions win over trends, which win over deal titles.
   const PC_HINT = /\bpc\b|\bbuild\b|\bgpu\b|\bcpu\b|\bssd\b|\bram\b|monitor|rtx|amd|intel|nvidia|gaming|case\b|psu\b|graphics|motherboard|ddr4|ddr5|ryzen|\bprice\b|\bbudget\b|upgrade/i;
-  const pick2 = (list) => list.filter((t) => PC_HINT.test(t)).slice(0, 2);
+  const COMPLAINT = /fans? sound|jet engine|loud|black screen|won't boot|wont boot|no display|crash|overheat|overheating|broken|repair|fix|issue|problem|virus|clear browser|reset/i;
+  const pick2 = (list) => list.filter((t) => PC_HINT.test(t) && !COMPLAINT.test(t)).slice(0, 2);
 
   const demand = pick2(titles);
   const trendPick = pick2(trends);
@@ -141,7 +142,7 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
   // never publish numbers we can't back - so write ads around honest facts.
   let topic = pickCampaignTopic();
   const anchor = await builderFloorAnchor();
-  if (anchor) topic = `${topic}\n\nREAL SPEC ANCHOR (safe to quote - verified from the live shop catalog just now): ${anchor}`;
+  if (anchor) topic = `${topic}\n\nREAL SPEC ANCHOR (safe to quote - verified against the live shop catalog): ${anchor}`;
 
   const platforms = connectedPlatforms();
   const canPublish = enabled && platforms.length > 0;

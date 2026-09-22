@@ -1366,7 +1366,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     if (strictPosts.length) posts.splice(0, posts.length, ...strictPosts);
     // Verify the regenerated batch actually passes — never schedule sub-standard copy.
     const reProof = await proofMarketing({ content: posts.join('\n\n'), useLLM: true });
-    if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (${proof.score} then ${reProof.score}/100) and were not scheduled. Revise the topic or brand knowledge before retrying.`);
+    if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (${proof.score} then ${reProof.score}/100) and were not scheduled. First-round issues: ${(proof.issues || []).slice(0, 6).join(' | ') || 'none listed'}. Second-round issues: ${(reProof.issues || []).slice(0, 6).join(' | ') || 'none listed'}.`);
   }
 
   // Final placeholder sweep — the hallucination guard emits "(insert ...)" when a
