@@ -67,11 +67,12 @@ function scoreAgainstList(content, list, kind) {
     const ruleStr = String(rule || '').toLowerCase();
     if (!ruleStr || ruleStr.length < 3) continue;
     const tokens = ruleStr.split(/[^a-z0-9]+/).filter((t) => t.length > 3);
-    let hit = false;
-    for (const tok of tokens) {
-      if (lower.includes(tok)) { hit = true; break; }
-    }
-    if (hit) matched.push(ruleStr);
+    if (!tokens.length) continue;
+    // A rule only counts as present when more than one of its meaningful
+    // tokens appears - single-word overlap (e.g. "performance" alone) is not
+    // evidence the rule was followed/breached.
+    const hitTokens = tokens.filter((tok) => lower.includes(tok));
+    if (hitTokens.length >= Math.min(2, tokens.length)) matched.push(ruleStr);
   }
   return { hits: matched.length, matched, kind, total: list.length };
 }

@@ -1346,7 +1346,8 @@ export async function createPostsAndSchedule({ topic, count = 3, platforms = ['f
   const sys =
     `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write ${n} distinct social posts about the given topic, each on its own line starting with "POST:". Make them varied angles (hook, spec/benchmark, deal/value, story/behind-the-scenes, testimonial, educational). UK English, £ prices only if supplied, each post a complete caption with 2-4 relevant hashtags, one clear CTA to ${primary}. Mention the brand's real differentiators: hand-built & tested, free build/testing, 2-year warranty. ${NO_SPEC_HALLUCINATION} No labels besides the "POST:" prefix.
 ${brandProof}${prodCtx}
-Follow the brand voice, DO list and avoid the DON'T list strictly. Match the tone, structure and quality standard of previous advert samples.`;
+Follow the brand voice, DO list and avoid the DON'T list strictly. Match the tone, structure and quality standard of previous advert samples.
+SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY post): (1) is written in an ENTHUSIASTIC, energetic, no-nonsense UK-mate tone - punchy hooks, active verbs, "we'll", contractions; (2) names concrete brand USPs - custom builds, high-performance components, honest competitive pricing, free build/testing, 2-year warranty; (3) includes an unmistakable promotional CTA with a real offer/angle (e.g. "send us your budget", "message for a free quote", "grab a ready-to-ship build before stock goes") and a pctechguyonline.com link. Never dry wording, never vague "visit us online".`;
   const out = await llmWrite(sys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}`);
   const posts = out
     .split(/\r?\n/)
