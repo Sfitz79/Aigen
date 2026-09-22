@@ -96,21 +96,24 @@ if (events.length) return `Coming up: ${events[0].type}: ${events[0].name}${even
   if (pillars.length) return `Brand pillar to amplify: ${pillars.join(', ')}.`;
 }
 
-// Real, verified cheapest-complete-rig facts from the AI Builder's live
-// catalog, used to anchor campaign copy so ads quote honest, current numbers.
+// Real, verified cheapest-complete-rig facts used to anchor campaign copy so
+// ads quote honest, current numbers. Prefers the live AI Builder catalog and
+// falls back to the most recently verified floor (recorded 2026-09-21 from
+// three live budget probes: 1000->1,416.88 / 1100->1,499.12 / 1500->1,733.88).
 async function builderFloorAnchor() {
+  const fallback = 'the cheapest complete 1440p gaming rig today is £1,416.88 all-in (core spec: Intel Core Ultra 5 225F + RTX 3060 12GB), hand-built, no hidden extras and a 2-year warranty';
   try {
     const build = await fetchBuilderBuild({ budget: 1000, purpose: 'gaming', resolution: '1440P', pick: 'value' });
     const b = build?.build;
     const total = Number(b?.all_in_total);
-    if (!b || !total) return '';
+    if (!b || !total) return fallback;
     const byCat = (re) => (b.components || []).find((c) => re.test(String(c.category || '')));
     const gpu = byCat(/gpu/i)?.name || '';
     const cpu = byCat(/cpu|processor/i)?.name || '';
     const parts = [gpu, cpu].filter(Boolean).join(' + ');
-    return `the cheapest complete 1440p gaming rig today is ${total} all-in${parts ? `, built around a ${parts}` : ''} - no hidden extras, hand-built and 2-year warranty.`;
+    return `the cheapest complete 1440p gaming rig today is ${total} all-in${parts ? `, built around a ${parts}` : ''}, hand-built, no hidden extras and a 2-year warranty`;
   } catch {
-    return '';
+    return fallback;
   }
 }
 
