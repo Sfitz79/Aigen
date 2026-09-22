@@ -17,7 +17,7 @@ import { readMarket } from './market';
 import { readPrices } from './suppliers';
 import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief } from './knowledge';
 import { listAgents, readAgent, writeAgent, deleteAgent } from './agents';
-import { brandProofContext, proofMarketing } from './brandProof';
+import { brandProofContext, proofMarketing, scoreBrandCompliance } from './brandProof';
 import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit';
 import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES } from './advertVisual';
 import { productionContext, quickIntegrityCheck, gateProduction } from './qualityGate';
@@ -1332,6 +1332,25 @@ async function generatePostMedia({ message, topic, media, imagePrompt }) {
   return { imageUrl: res.asset.url };
 }
 
+// Dual-gate brand proof for UGC posts: the deterministic heuristic (token rule
+// matcher, hard 80 bar) is the gate that actually decides — the LLM judge is
+// advisory (blocks only below 60, so its flaky 70s can never reject good copy
+// the same way it never rubber-stamps bad copy). Content must pass BOTH.
+async function campaignProof({ content, reference = brandProofContext() }) {
+  const llm = await proofMarketing({ content, reference, useLLM: true });
+  const heuristic = scoreBrandCompliance(content);
+  const passed = heuristic.score >= 80 && llm.score >= 60;
+  return {
+    score: llm.score,
+    passed,
+    issues: Array.isArray(llm.issues) ? llm.issues : [],
+    recommendations: Array.isArray(llm.recommendations) ? llm.recommendations : [],
+    heuristicScore: heuristic.score,
+    heuristicChecks: heuristic.checks,
+    method: 'heuristic-gate + llm-floor',
+  };
+}
+
 export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image' }) {
   const primary = getPrimaryDomain();
   const n = Math.max(1, Math.min(Number(count) || 3, 10));
@@ -1356,17 +1375,17 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     .slice(0, n);
   if (!posts.length) throw new Error('No usable posts were generated.');
 
-  // Brand-proof all posts before scheduling
-  const proof = await proofMarketing({ content: posts.join('\n\n'), useLLM: true });
+  // Brand-proof all posts before scheduling (deterministic heuristic hard gate + LLM floor)
+  const proof = await campaignProof({ content: posts.join('\n\n') });
   if (!proof.passed) {
     // Re-inject stricter brand constraints and regenerate
-    const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (score ${proof.score}/100). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
+    const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (heuristic ${proof.heuristicScore}/80, LLM ${proof.score}/60). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
     const strictOut = await llmWrite(strictSys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}\nYou MUST pass brand proofing. Score 85+.`);
     const strictPosts = strictOut.split(/\r?\n/).map((l) => l.replace(/^POST:\s*/i, '').trim()).filter((l) => l.length > 10).slice(0, n);
     if (strictPosts.length) posts.splice(0, posts.length, ...strictPosts);
     // Verify the regenerated batch actually passes — never schedule sub-standard copy.
-    const reProof = await proofMarketing({ content: posts.join('\n\n'), useLLM: true });
-    if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (${proof.score} then ${reProof.score}/100) and were not scheduled. First-round issues: ${(proof.issues || []).slice(0, 6).join(' | ') || 'none listed'}. Second-round issues: ${(reProof.issues || []).slice(0, 6).join(' | ') || 'none listed'}.`);
+    const reProof = await campaignProof({ content: posts.join('\n\n') });
+    if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (heuristic ${proof.heuristicScore}/${reProof.heuristicScore} vs 80 gate, LLM ${proof.score}/${reProof.score} vs 60 floor) and were not scheduled. First-round issues: ${(proof.issues || []).slice(0, 6).join(' | ') || 'none listed'}. Second-round issues: ${(reProof.issues || []).slice(0, 6).join(' | ') || 'none listed'}.`);
   }
 
   // Final placeholder sweep — the hallucination guard emits "(insert ...)" when a
