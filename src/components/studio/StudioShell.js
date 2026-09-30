@@ -83,7 +83,7 @@ function ShellContent({ children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
 
-        <main className="flex min-h-0 flex-1 flex-col bg-[#f5f5f5]">
+        <main className="flex min-h-0 flex-1 flex-col bg-[var(--pctg-bg)]">
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {children}
           </div>
@@ -92,10 +92,10 @@ function ShellContent({ children }) {
 
       {showOnboarding && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-[var(--pctg-border)] bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.3)]">
+          <div className="w-full max-w-2xl rounded-3xl border border-[var(--pctg-border)] bg-[var(--pctg-surface)] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-600">Welcome</p>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-500">Welcome</p>
                 <h3 className="mt-2 text-2xl font-bold text-[var(--pctg-text)]">Set up your AI business operator</h3>
               </div>
               <button onClick={() => completeOnboarding('owner')} className="text-sm text-[var(--pctg-text-muted)] hover:text-[var(--pctg-text)]">Skip</button>
@@ -241,12 +241,12 @@ function ShellContent({ children }) {
                 <button onClick={applyVoiceSettings} disabled={applyingVoice} className="w-full py-2 rounded-lg bg-[var(--pctg-primary)] hover:bg-[#e0313f] text-sm font-medium disabled:opacity-50">
                   {applyingVoice ? <Loader2 className="w-4 h-4 animate-spin inline mr-1.5" /> : <Check className="w-4 h-4 inline mr-1.5" />} Apply as default voice
                 </button>
-                <p className="text-[11px] text-slate-500">Sets this voice as the default for the Marketing Genie, advert voiceovers and Audio Studio narration.</p>
+                <p className="text-[11px] text-slate-500">Sets this voice as the default for the Marketing Master, advert voiceovers and Audio Studio narration.</p>
               </div>
               <div className="border-t border-slate-800 pt-4 space-y-3">
                 <span className="text-xs text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Public access</span>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${authEnabled ? 'bg-amber-500/10 border-amber-500/40 text-amber-700' : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700'}`}>
+                  <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${authEnabled ? 'bg-amber-500/10 border-amber-500/40 text-amber-300' : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'}`}>
                     <Lock className="w-3 h-3" /> {authEnabled ? 'Password protected' : 'Open — no login'}
                   </span>
                 </div>
@@ -259,7 +259,7 @@ function ShellContent({ children }) {
                   <div>
                     <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Share on your network</label>
                     <div className="flex items-center gap-2">
-                      <code className="flex-1 bg-[var(--pctg-surface)] border border-[var(--pctg-border)] rounded-md px-2 py-1.5 text-[11px] text-emerald-700 truncate">{lanUrl}</code>
+                      <code className="flex-1 bg-[var(--pctg-surface)] border border-[var(--pctg-border)] rounded-md px-2 py-1.5 text-[11px] text-emerald-300 truncate">{lanUrl}</code>
                       <button onClick={() => copyText('lan-url', lanUrl)} className="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md text-xs">
                         {copiedId === 'lan-url' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
@@ -346,16 +346,15 @@ function ShellContent({ children }) {
                   <div>
                     <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit Client Secret</label>
                     <input type="password" value={settings.redditClientSecret || ''} onChange={(e) => saveSettings({ redditClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.reddit ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                    <p className="text-xs text-slate-500 mt-1">Use a web or script app. For script apps (password grant, no approval wait) add the redirect URI anyway: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.reddit}</span></p>
+                    <p className="text-xs text-slate-500 mt-1">Create a <strong>web app</strong> at reddit.com/prefs/apps and add this redirect URL: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.reddit}</span></p>
                   </div>
-                  <div>
-                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit username (password grant — script apps)</label>
-                    <input value={settings.redditUsername || ''} onChange={(e) => saveSettings({ redditUsername: e.target.value })} placeholder="pctechguyonline" className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit password (password grant — script apps)</label>
-                    <input type="password" value={settings.redditPassword || ''} onChange={(e) => saveSettings({ redditPassword: e.target.value })} placeholder={backend.socialAuth?.connected?.reddit ? 'Connected ✓' : 'Account password (2FA off only)'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                    <p className="text-xs text-slate-500 mt-1">Reddit blocks password grants for 2FA accounts. 2FA must be off for this account.</p>
+                  <div className="sm:col-span-2">
+                    <p className="text-xs text-slate-500 bg-slate-800/60 border border-slate-700 rounded-md px-3 py-2">
+                      <strong className="text-slate-300">No Reddit password is needed.</strong> We connect with
+                      OAuth 2.0, so your account password and 2FA stay exactly as they are. Reddit only allows its
+                      password grant for <em>script</em> apps and this is a web app, so there is deliberately no
+                      field for it here. Hit <strong>Connect</strong> on the Reddit card above to authorise posting.
+                    </p>
                   </div>
                 </div>
               </div>

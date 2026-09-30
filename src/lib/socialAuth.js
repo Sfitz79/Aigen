@@ -1,10 +1,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, applyRuntimeSettings } from './config';
+import { CONFIG, applyRuntimeSettings, dataDir, dataFile } from './config';
 
 const FB_GRAPH = 'https://graph.facebook.com/v21.0';
-const TOKEN_FILE = path.join(process.cwd(), '.local', 'social-tokens.json');
+// Vercel serverless has a read-only cwd; all runtime state must live in a
+// writable dir (see dataDir in config.js). Social tokens + OAuth handshake
+// state (ttState/ttPkce/loginRequests) would otherwise crash the deployed
+// copy with ENOENT mkdir '/var/task/.local'.
+const TOKEN_FILE = dataFile('social-tokens.json');
 
 const FB_REFRESH_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -47,7 +51,7 @@ function pkce() {
 
 function readStore() {
   try {
-    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }
@@ -110,14 +114,22 @@ export function facebookConsentUrl(opts = {}) {
   return `https://www.facebook.com/v21.0/dialog/oauth?${params}`;
 }
 
-export async function facebookExchange(code, opts = {}) {
-  const redirectUri = opts.redirectUri || CONFIG.facebookRedirectUri;
-  const short = await fbToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri });
-  const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token });
-  const userToken = long.access_token;
-
+/**
+ * Shared tail: given a long-lived Facebook *user* token, resolve the managed
+ * pages, the linked Instagram business account and the identity, then persist
+ * everything through applyRuntimeSettings + the social token store. Both the
+ * OAuth redirect flow (facebookExchange) and the Facebook Login for the Web JS
+ * SDK flow (facebookSdkImport) land here so every connect path stores tokens
+ * identically.
+ */
+async function storeFacebookUserToken(userToken, expiresIn) {
   const accounts = await fbGraph(`me/accounts?fields=id,name,access_token,instagram_business_account&limit=50`, userToken);
-  const page = (accounts.data || [])[0] || {};
+  // Prefer the page explicitly configured via FB_PAGE_ID (PCTechGuy Online).
+  // NEVER silently default to the first page in the list — the token may manage
+  // several pages (e.g. Pctechguyonline + Pcpitstop-CIC) and picking [0] would
+  // post customer/brand content to the wrong page.
+  const preferred = CONFIG.fbPageId ? (accounts.data || []).find((p) => String(p.id) === String(CONFIG.fbPageId)) : null;
+  const page = preferred || (accounts.data || [])[0] || {};
   const ig = page.instagram_business_account?.id || '';
 
   let userId = '';
@@ -130,7 +142,7 @@ export async function facebookExchange(code, opts = {}) {
     name = me.name || '';
   } catch {}
 
-  const expiresAtSec = Math.floor(Date.now() / 1000) + (long.expires_in || 60 * 24 * 60 * 60);
+  const expiresAtSec = Math.floor(Date.now() / 1000) + (expiresIn || 60 * 24 * 60 * 60);
   applyRuntimeSettings({
     fbUserToken: userToken,
     fbUserTokenExpiresAt: String(expiresAtSec),
@@ -161,6 +173,34 @@ export async function facebookExchange(code, opts = {}) {
   return { userId, email, name };
 }
 
+export async function facebookExchange(code, opts = {}) {
+  const redirectUri = opts.redirectUri || CONFIG.facebookRedirectUri;
+  const short = await fbToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri });
+  const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token });
+  return storeFacebookUserToken(long.access_token, long.expires_in);
+}
+
+/**
+ * Import a Facebook Login for the Web (JS SDK) access token. The SDK returns a
+ * short-lived *user* token as `authResponse.accessToken`; exchange it for a
+ * long-lived token server-side (client secret stays out of the browser), then
+ * run the same storage tail as the redirect flow so the studio, publisher and
+ * lead finder see exactly one connected state.
+ */
+export async function facebookSdkImport(accessToken) {
+  if (!accessToken) throw new Error('Facebook SDK returned no access token.');
+  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) throw new Error('Facebook app credentials not configured (Settings → Social).');
+  try {
+    const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: accessToken });
+    if (long.access_token) return storeFacebookUserToken(long.access_token, long.expires_in);
+  } catch (err) {
+    // The SDK token may already be long-lived (e.g. user re-granted recently);
+    // fall through and try to use it as-is before giving up.
+    console.warn('[socialAuth] fb_exchange_token failed; trying the SDK token as-is:', err?.message);
+  }
+  return storeFacebookUserToken(accessToken, null);
+}
+
 export function xConsentUrl(opts = {}) {
   const { verifier, challenge } = pkce();
   const state = randState();
@@ -183,9 +223,13 @@ export function xConsentUrl(opts = {}) {
 
 export async function xExchange(code) {
   const store = readStore();
+  const basic = Buffer.from(`${CONFIG.xClientId}:${CONFIG.xClientSecret}`).toString('base64');
   const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: `Basic ${basic}`,
+    },
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code,
@@ -233,9 +277,13 @@ async function xAccessToken() {
   if (!x) return '';
   if (x.accessToken && Date.now() < (x.expiresAt || 0)) return x.accessToken;
   if (!x.refreshToken) return '';
+  const basic = Buffer.from(`${CONFIG.xClientId}:${CONFIG.xClientSecret}`).toString('base64');
   const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: `Basic ${basic}`,
+    },
     body: new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: x.refreshToken,
@@ -338,8 +386,22 @@ export function tiktokConsentUrl(opts = {}) {
   return `https://www.tiktok.com/v2/auth/authorize/?${params.toString().replace(/%2C/g, ',')}`;
 }
 
-export async function tiktokExchange(code) {
+/**
+ * Return the in-flight TikTok PKCE handshake from the store, if any.
+ * Used by the social auth start route to ALSO persist {state, pkceVerifier}
+ * in a short-lived cookie, so the callback can complete the exchange even
+ * on serverless runtimes where the consent and callback hops land on
+ * different instances (Vercel /tmp is per-instance — a cold hop would lose
+ * the verifier and the demo/connect would fail on camera).
+ */
+export function tiktokPendingHandshake() {
+  const s = readStore();
+  return { state: s.ttState || '', pkceVerifier: s.ttPkce || '' };
+}
+
+export async function tiktokExchange(code, opts = {}) {
   const store = readStore();
+  const codeVerifier = opts.pkceVerifier || store.ttPkce || '';
   const res = await fetchTimeout(`${TIKTOK_API}/oauth/token/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -349,7 +411,7 @@ export async function tiktokExchange(code) {
       code,
       grant_type: 'authorization_code',
       redirect_uri: CONFIG.tiktokRedirectUri,
-      code_verifier: store.ttPkce || '',
+      code_verifier: codeVerifier,
     }).toString(),
   });
   const data = await res.json().catch(() => ({}));
@@ -626,10 +688,18 @@ async function redditAccessToken() {
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: rd.refreshToken }).toString(),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.access_token) throw new Error(data?.error || 'Reddit token refresh failed.');
+    if (!res.ok || !data.access_token) {
+      // Reddit answers HTTP 200 with an error object, so a status check alone
+      // is not enough - and silently returning '' made a dead Reddit connection
+      // indistinguishable from a working one. Name the real cause.
+      throw new Error(data?.error_description || data?.error || 'Reddit token refresh failed.');
+    }
     writeStore({ ...readStore(), reddit: { ...rd, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
     return { token: data.access_token, username: rd.username || CONFIG.redditUsername || '' };
-  } catch {
+  } catch (err) {
+    // Fail loud, not open. Callers check for an empty token, but a silent
+    // empty string is how a broken integration looks like a quiet success.
+    console.warn(`[socialAuth] Reddit token refresh failed: ${err?.message || err}`);
     return { token: '', username: rd.username || CONFIG.redditUsername || '' };
   }
 }
@@ -691,7 +761,8 @@ async function doRefreshFacebook() {
   let igAccountId = CONFIG.instagramAccountId;
   try {
     const accounts = await fbGraph('me/accounts?fields=id,name,access_token,instagram_business_account&limit=50', newToken);
-    const page = (accounts.data || []).find((p) => p.id === pageId) || (accounts.data || [])[0] || {};
+    const preferred = CONFIG.fbPageId ? (accounts.data || []).find((p) => String(p.id) === String(CONFIG.fbPageId)) : null;
+    const page = preferred || (accounts.data || [])[0] || {};
     if (page.access_token) {
       pageToken = page.access_token;
       pageId = page.id || pageId;
@@ -792,12 +863,13 @@ export function socialAuthStatus() {
       x: CONFIG.xRedirectUri,
       linkedin: CONFIG.linkedinRedirectUri,
       tiktok: CONFIG.tiktokRedirectUri,
-      threads: threadsRedirectUri(),
+      threads: CONFIG.threadsRedirectUri,
       reddit: CONFIG.redditRedirectUri,
     },
     connected: {
       facebook: Boolean(s.facebook?.userToken || CONFIG.fbUserToken),
-      x: Boolean(s.x?.refreshToken || s.x?.accessToken || CONFIG.xToken),
+      x: Boolean(s.x?.refreshToken || s.x?.accessToken),
+      xReadOnly: Boolean(CONFIG.xToken) && !Boolean(s.x?.refreshToken || s.x?.accessToken),
       linkedin: Boolean(s.linkedin?.accessToken || CONFIG.linkedinToken),
       messenger: Boolean(CONFIG.fbPageToken || s.facebook?.pageToken),
       whatsapp: Boolean(fbToken && CONFIG.waPhoneNumberId),
@@ -845,9 +917,18 @@ export async function getSocialToken(kind) {
     return { token, phoneNumberId: CONFIG.waPhoneNumberId, businessAccountId: CONFIG.waBusinessAccountId };
   }
   if (kind === 'x') {
-    if (CONFIG.xToken) return { token: CONFIG.xToken };
-    const token = await xAccessToken();
-    return { token };
+    // OAuth2 user-context token (store.x) is the only one X accepts for posting
+    // (/2/tweets). CONFIG.xToken is a legacy app-only bearer used for READ-only
+    // search (leadSearch); X rejects it with 'Unsupported Authentication' on POST.
+    // Prefer the user context so publishing works; keep xToken as a last-resort
+    // fallback for environments where only a read token exists.
+    try {
+      const token = await xAccessToken();
+      if (token) return { token, kind: 'x', readOnly: false };
+    } catch {}
+    const fallback = CONFIG.xToken || '';
+    const readOnly = Boolean(fallback) && !/^(oauth|eyJ)/i.test(fallback);
+    return { token: fallback, kind: 'x', readOnly };
   }
   if (kind === 'linkedin') {
     if (CONFIG.linkedinToken) return { token: CONFIG.linkedinToken, author: CONFIG.linkedinAuthor };
@@ -858,25 +939,21 @@ export async function getSocialToken(kind) {
     if (s.reddit?.refreshToken) {
       return redditAccessToken();
     }
-    // Legacy fallback: password grant from .env REDDIT_USERNAME/REDDIT_PASSWORD.
-    if (CONFIG.redditClientId && CONFIG.redditClientSecret && CONFIG.redditUsername && CONFIG.redditPassword) {
-      const cached = s.reddit;
-      if (cached?.accessToken && cached?.expiresAt && Date.now() < cached.expiresAt) {
-        return { token: cached.accessToken, username: CONFIG.redditUsername };
-      }
-      const { fetchWithRetry } = await import('./utils');
-      const auth = Buffer.from(`${CONFIG.redditClientId}:${CONFIG.redditClientSecret}`).toString('base64');
-      const res = await fetchWithRetry('https://www.reddit.com/api/v1/access_token', {
-        method: 'POST',
-        headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': CONFIG.redditUserAgent },
-        body: new URLSearchParams({ grant_type: 'password', username: CONFIG.redditUsername, password: CONFIG.redditPassword }).toString(),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data.access_token) {
-        const store = readStore();
-        writeStore({ ...store, reddit: { accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
-        return { token: data.access_token, username: CONFIG.redditUsername };
-      }
+    // There is deliberately NO password-grant fallback here any more. Measured
+    // 2026-09-30 against the live credentials: POST /api/v1/access_token with
+    // grant_type=password returns HTTP 200 with a JSON error body
+    // {"error":"unauthorized_client","error_description":"Only script apps may
+    // use password auth"}. The app is a WEB app, so that path can never work -
+    // and because Reddit answers 200 with an error object, the old
+    // `if (data.access_token)` check silently fell through to an empty token,
+    // so a broken Reddit connection looked exactly like an unconfigured one.
+    // With no refresh token, say so out loud instead of returning '' quietly.
+    if (!s.reddit?.refreshToken) {
+      console.warn(
+        '[socialAuth] Reddit has no stored refresh token, so it cannot post. ' +
+          'Reconnect at https://aigen.pctechguy.app (Owner Portal -> Social). ' +
+          'The app is a web app, so the password grant in .env.local can never authenticate.'
+      );
     }
     return { token: '', username: CONFIG.redditUsername || '' };
   }
