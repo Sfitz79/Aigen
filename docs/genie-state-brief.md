@@ -10,12 +10,12 @@
 - **Session id:** 
 
 ## Current Focus
-- **Task:** PC-BUILDER COMPONENT IMAGE LANE: CLOSED AND SHIPPED TO PRODUCTION (2026-09-30). The Neon blocker cleared on its own - the Norton VPN WireGuard adapter is gone from the machine entirely, the default route is Ethernet, and 5432 answers. With that unblocked the whole image lane ran to completion and is LIVE on both domains.
+- **Task:** PC-BUILDER STOREFRONT PHOTOS: THE CATALOGUE IS ILLUSTRATED END TO END (2026-09-30). After the image backfill, the remaining question was not 'do we have photos' but 'does anything a customer sees actually render them'. Measured every consumer rather than assuming.
 
-DELIVERED, MEASURED: 1,995 of the 2,022 production rows missing an image matched a local name with a known CDN URL; 1,114 files downloaded (zero failures), cache 4,171 -> 5,285...
+THE API WAS ALREADY WIRED: /builder/catalog returns 2,708 image fields, ZERO null, every one a local /img/components/{id}.jpg. catalogItem() has always emitted 'image' => displayImage(). The live /builder page already renders it via x...
 - **Project:** pc-builder
 - **Priority:** high
-- **Notes:** THREE REAL DEFECTS WERE IN MY OWN DOWNLOADER, NOT THE DATA, and each was caught by measuring rather than reading: (1) --limit sliced the front of the plan, which is dominated by already-cached rows, so the 25-row validation run reported 'ok=0 skipped=25' - GREEN, AND PROOF OF NOTHING (rule 5). (2) T...
+- **Notes:** RETRACTION, RECORDED SO NOBODY REPEATS IT: I reported a mojibake defect in pctg/component-card.blade.php - a U+FFFD replacing the pound sign, on a live customer-facing price. IT WAS NOT REAL. The PowerShell console could not render the UTF-8 pound sign and my terminal turned it into a replacement gl...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
