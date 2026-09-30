@@ -126,5 +126,79 @@ if (fs.existsSync(statePath)) {
   console.log('  (no .local/outreach.json — outreach gate not applicable)');
 }
 
+// ---------------------------------------------------------------------------
+// 4. Studio tab ids: the server-side list must match BOTH real sources.
+// ---------------------------------------------------------------------------
+// src/lib/studioTabs.js is a hand-maintained copy, because PANEL_REGISTRY
+// (dynamic ssr:false) and constants.js ('use client') are both unreachable from
+// the server component that decides whether to 404. A copy that can silently
+// rot is how a newly added panel starts 404-ing, or a removed one keeps
+// resolving - so the copy is pinned to both sources here.
+console.log('\n=== 4. Studio tab id consistency ===');
+{
+  const listFile = path.join(root, 'src/lib/studioTabs.js');
+  const listed = fs.existsSync(listFile)
+    ? (fs.readFileSync(listFile, 'utf8').match(/export const STUDIO_TAB_IDS = \[([\s\S]*?)\];/)?.[1]
+        ?.match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1))
+    : null;
+
+  const regFile = path.join(root, 'src/components/studio/panels/PanelRegistry.js');
+  const panels = fs.existsSync(regFile)
+    ? [...fs.readFileSync(regFile, 'utf8').matchAll(/^\s{2}([A-Za-z0-9_]+):\s*dynamic\(/gm)].map((m) => m[1])
+    : null;
+
+  const constsFile = path.join(root, 'src/components/studio/constants.js');
+  let nav = null;
+  if (fs.existsSync(constsFile)) {
+    const c = fs.readFileSync(constsFile, 'utf8');
+    const s = c.indexOf('export const TABS = [');
+    if (s !== -1) {
+      nav = [...c.slice(s, c.indexOf('];', s)).matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
+    }
+  }
+
+  if (!listed || !panels || !nav) {
+    fail('could not read one of: src/lib/studioTabs.js, PanelRegistry.js, constants.js');
+  } else {
+    const diff = (a, b) => [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+    const vsPanel = diff(listed, panels);
+    const vsNav = diff(listed, nav);
+    if (vsPanel.length === 0 && vsNav.length === 0) {
+      passOk(`STUDIO_TAB_IDS matches PANEL_REGISTRY and TABS exactly (${listed.length} tabs)`);
+    } else {
+      if (vsPanel.length) fail(`STUDIO_TAB_IDS differs from PANEL_REGISTRY: ${vsPanel.join(', ')}`);
+      if (vsNav.length) fail(`STUDIO_TAB_IDS differs from TABS nav: ${vsNav.join(', ')}`);
+    }
+
+    // The soft-404 must not come back. An unknown tab has to be rejected by the
+    // server component, not silently rendered as Home.
+    //
+    // Comments are stripped before matching. Both files QUOTE the old buggy line
+    // in their explanatory comments, so matching raw text flagged the very code
+    // that documents the fix - the same self-defeating assertion as before.
+    const stripComments = (src) => src
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .map((line) => line.replace(/(^|[^:'"`])\/\/.*$/, '$1'))
+      .join('\n');
+
+    const tabFile = path.join(root, 'src/app/[tab]/page.js');
+    const tabPage = fs.existsSync(tabFile) ? stripComments(fs.readFileSync(tabFile, 'utf8')) : '';
+    if (tabPage.includes('notFound()') && tabPage.includes('isStudioTab')) {
+      passOk('[tab] page rejects an unknown tab server-side with notFound()');
+    } else {
+      fail('[tab] page does not reject an unknown tab server-side (soft-404 risk)');
+    }
+
+    const clientFile = path.join(root, 'src/components/studio/StudioTabClient.js');
+    const client = fs.existsSync(clientFile) ? stripComments(fs.readFileSync(clientFile, 'utf8')) : '';
+    if (client.includes('PANEL_REGISTRY.home')) {
+      fail('StudioTabClient still falls back to the Home panel - that is the soft-404');
+    } else {
+      passOk('StudioTabClient has no silent Home fallback');
+    }
+  }
+}
+
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 process.exit(failures === 0 ? 0 : 1);

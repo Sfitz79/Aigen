@@ -13,7 +13,9 @@
     "start": "node server.js",
     "start:http": "next start",
     "check": "node scripts/check.mjs",
-    "check:live": "node scripts/e2e-check.mjs"
+    "check:live": "node scripts/e2e-check.mjs",
+    "audit": "node scripts/audit-e2e.mjs",
+    "audit:tabs": "node scripts/audit-tabs.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.102.8",

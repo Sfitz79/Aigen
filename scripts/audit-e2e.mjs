@@ -13,12 +13,13 @@
  * POST-only answers 405 (proves wiring) and never mutates. Genie chat + a few
  * read-only POST probes are included explicitly.
  *
- * Usage:  node scripts/audit-e2e.mjs   (dev server must be running on :3000)
+ * Usage:  node scripts/audit-e2e.mjs   (defaults to the Vercel-hosted app;
+ *          override with AUDIT_BASE, e.g. http://localhost:3000 for local dev)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASE = process.env.AUDIT_BASE || 'http://localhost:3000';
+const BASE = process.env.AUDIT_BASE || 'https://aigen.pctechguy.app';
 const API_ROOT = path.join(process.cwd(), 'src', 'app', 'api');
 const PAGE_ROOTS = [
   'src/app',
@@ -67,44 +68,82 @@ async function probe(method, url, body = null) {
   }
 }
 
-function classify(entry) {
+function classify(url, entry) {
   const s = entry.status;
   if (s >= 200 && s < 400) return 'ok';
   if (s === 401 || s === 403 || s === 405 || s === 400 || s === 422) return 'expected';
   if (s === 404) {
-    if (entry.url.includes(':') && entry.hint) return 'expected';
-    if (/job not found|does not exist/i.test(entry.hint)) return 'expected';
+    if (url.includes(':') && entry.hint) return 'expected';
+    if (/job not found|does not exist/i.test(entry.hint || '')) return 'expected';
     return 'missing';
   }
   if (s === 999) return 'timeout';
   return 'broken';
 }
 
+/**
+ * Enumerate real page URLs.
+ *
+ * This previously produced fake URLs like "/page.js", "/login/page.js" and
+ * "/:tab/page.js" and then reported them as 404s - so the PAGES section was
+ * reporting MY tool's breakage as three defects in the app. The old regex only
+ * understood the app-router name ".page.js", which this project does not use.
+ *
+ * Two conventions are handled now:
+ *   - app router: <dir>/page.js|jsx|ts|tsx  under src/app
+ *   - pages router: <dir>/index.js under src/pages
+ * The [tab] segment is resolved against the app's own STUDIO_TAB_IDS rather
+ * than probed as the literal string ":tab".
+ */
 function pages() {
   const out = [];
-  for (const root of PAGE_ROOTS) {
+  const add = (rel) => {
+    // The trailing filename may have NO directory separator before it
+    // (src/app/page.js -> "page.js"), so the group must be optional. Making it
+    // required is what left a literal "/page.js" in the sweep.
+    const stripped = rel.replace(/(^|[\\/])(page|index)\.(js|jsx|ts|tsx)$/, '');
+    // Expand [tab] into every real tab BEFORE any ':' substitution runs.
+    if (/(\[tab\])|(:tab\])/.test(stripped)) {
+      for (const t of studioTabs()) out.push('/' + t);
+      return;
+    }
+    let u = stripped
+      .split(/[\\/]/)
+      .filter(Boolean)
+      .join('/');
+    u = '/' + u;
+    if (u !== '/') u = u.replace(/\/$/, '');
+    out.push(u.replace(/\[([^\]]+)\]/g, ':$1'));
+  };
+
+  for (const root of ['src/app', 'src/pages']) {
     const base = path.join(process.cwd(), root);
     if (!fs.existsSync(base)) continue;
     const walk = (d) => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {
         const full = path.join(d, e.name);
         if (e.isDirectory()) {
-          if (e.name.startsWith('api') || e.name.startsWith('_')) continue;
+          if (e.name === 'api' || e.name.startsWith('_')) continue;
           walk(full);
-        } else if (/\.(page|route)\.(js|jsx|ts|tsx)$/.test(e.name) || /^page\.(js|jsx|ts|tsx)$/.test(e.name)) {
-          let rel = path.relative(base, full).split(path.sep).join('/');
-          rel = rel
-            .replace(/\.(page|route)\.(js|jsx|ts|tsx)$/, '')
-            .replace(/^\/(page|route)\.(js|jsx|ts|tsx)$/, '')
-            .replace(/\/?index(.page)?$/, '')
-            .replace(/\[([^\]]+)\]/g, ':$1');
-          out.push('/' + rel.replace(/\/$/, '') || '/');
+        } else if (/^(page|index)\.(js|jsx|ts|tsx)$/.test(e.name)) {
+          add(path.relative(base, full).split(path.sep).join('/'));
         }
       }
     };
     walk(base);
   }
   return [...new Set(out)].sort();
+}
+
+/** The app's real tab list, straight from src/lib/studioTabs.js. */
+function studioTabs() {
+  const f = path.join(process.cwd(), 'src', 'lib', 'studioTabs.js');
+  if (!fs.existsSync(f)) return ['home'];
+  const src = fs.readFileSync(f, 'utf8');
+  const start = src.indexOf('export const STUDIO_TAB_IDS = [');
+  if (start === -1) return ['home'];
+  const block = src.slice(start, src.indexOf('];', start));
+  return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
 }
 
 async function main() {
@@ -114,7 +153,7 @@ async function main() {
   for (const url of routes) {
     const target = url === '/api/competitor/fetch' || url === '/api/content/fetch' || url === '/api/trends' ? `${url}?cache=1` : url;
     const r = await probe('GET', target);
-    results.push({ url, ...r, cls: classify(r) });
+    results.push({ url, ...r, cls: classify(url, r) });
   }
 
   const groups = { ok: [], expected: [], missing: [], broken: [], timeout: [] };
@@ -135,14 +174,25 @@ async function main() {
   console.log(pageBroke.length ? pageBroke.map((x) => `  ✕ ${x.status} ${x.p}  ${x.hint}`).join('\n') : '  all pages OK');
 
   console.log('\n=== GENIE CHAT PROBES ===');
+  // The route takes { messages: [{ role, content }] } and returns
+  // 400 "No messages." for anything else, so the old probe ({ agent, message })
+  // was testing our own bad payload rather than the chat path. Both branches
+  // are exercised: the welcome shortcut and a real single-turn message.
   const chatProbes = [
-    { welcome: true, target: 'ceo' },
-    { agent: 'aeo-foundations-architect', message: 'ping' },
+    { label: 'genie welcome (no LLM needed)', body: { welcome: true } },
+    { label: 'genie single-turn message', body: { messages: [{ role: 'user', content: 'ping' }] } },
+    { label: 'genie rejects an empty payload', body: { message: 'ping' }, expectFail: true },
   ];
-  for (const body of chatProbes) {
-    const r = await probe('POST', '/api/genie/chat', body);
-    const label = body.welcome ? 'genie welcome' : 'genie message';
-    console.log(`  ${label} → ${r.status}  ${r.hint}`);
+  for (const p of chatProbes) {
+    const r = await probe('POST', '/api/genie/chat', p.body);
+    // A 502 here means the AI provider is unavailable, which is the known
+    // AI_GATEWAY_API_KEY blocker - an external dependency, not a wiring break.
+    // Counting it as a failure would make this audit permanently red for a
+    // reason that has nothing to do with the code, and would train us to ignore it.
+    const degraded = r.status === 502;
+    const good = p.expectFail ? r.status >= 400 : r.status === 200 || degraded;
+    const tag = good ? (degraded ? 'DEGRADED' : 'ok      ') : 'FAIL    ';
+    console.log(`  ${tag} ${r.status} ${p.label}  ${degraded ? '(AI provider down - not a wiring fault)' : r.hint}`);
   }
 
   const summary = {
