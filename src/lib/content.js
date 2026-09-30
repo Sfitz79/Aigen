@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { stripTags } from './utils';
 import { CONFIG } from './config';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
 
 const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
 
@@ -19,7 +20,7 @@ export const DEFAULT_FEEDS = [
 export function readFeeds() {
   const file = path.join(CONTENT_DIR, 'feeds.json');
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed) && parsed.length) return parsed;
   } catch {}
   return DEFAULT_FEEDS;
@@ -31,22 +32,19 @@ export function writeFeeds(feeds) {
 }
 
 export function readItems() {
-  const file = path.join(CONTENT_DIR, 'items.json');
-  try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (Array.isArray(parsed)) return parsed;
-  } catch {}
+  const parsed = readRuntimeJson(['content', 'items.json'], null);
+  if (Array.isArray(parsed)) return parsed;
   return [];
 }
 
 export function writeItems(items) {
-  fs.mkdirSync(CONTENT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(CONTENT_DIR, 'items.json'), JSON.stringify(items, null, 2), 'utf8');
+  // Must not write into the deployment bundle: on Vercel /var/task is read-only.
+  writeRuntimeJson(['content', 'items.json'], items);
 }
 
 export function readJson(fileName, fallback) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, fileName), 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, fileName), 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed) && Array.isArray(fallback)) return parsed;
     if (parsed && typeof parsed === 'object') return parsed;
   } catch {}
@@ -148,8 +146,8 @@ export async function fetchFeed(url, timeoutMs = 20000) {
 }
 
 /* Some feeds serve UTF-8 bytes that a proxy/cache layer has already decoded
-   once as latin1 and re-encoded, producing mojibake like 'Â£' where a £ sign
-   should be ('ÃƒÆ''£' if double-encoded). Decode the raw bytes as UTF-8, and
+   once as latin1 and re-encoded, producing mojibake like '£' where a £ sign
+   should be ('ÃÆ''£' if double-encoded). Decode the raw bytes as UTF-8, and
    if the result smells like latin1-mangled mojibake, undo the round-trip(s)
    (re-encode to latin1 to recover the original bytes, then decode properly),
    choosing the pass with the least mojibake residue. */

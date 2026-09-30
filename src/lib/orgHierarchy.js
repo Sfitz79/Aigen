@@ -4,7 +4,7 @@
  * Simon's directive (2026-09-14): the workflow structure is a proper company:
  *
  *   1. Owner (Simon)            — oversight, direction, feedback.
- *   2. Marketing Genie (CEO)    — RUNS the business: makes decisions, sets
+ *   2. The Genie (CEO)           — RUNS the business: makes decisions, sets
  *                                 targets, delivers results. Self-responsible,
  *                                 autonomous, execution-focused.
  *   3. Senior agents (dept heads) — lead a branch of the business (marketing,
@@ -24,10 +24,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { dataDir } from './config';
 import crypto from 'node:crypto';
 import { workerSummary, goalSummary, logLedger } from './workers.js';
 
-const STATE_FILE = path.join(process.cwd(), '.local', 'org.json');
+const STATE_FILE = path.join(dataDir(), 'org.json');
 
 export const LEVELS = {
   owner: 'owner',
@@ -57,7 +58,7 @@ function defaultOrg() {
   return {
     chain: {
       owner: { name: 'Simon', level: LEVELS.owner, note: 'Owner — oversight, direction, feedback.' },
-      genie: { name: 'Marketing Genie', level: LEVELS.genie, note: 'CEO/COO/Operations Manager — runs the business, sets targets, delivers results, holds the whole team accountable.' },
+      genie: { name: 'The Genie', level: LEVELS.genie, note: 'CEO/COO/Operations Manager — runs the business, sets targets, delivers results, holds the whole team accountable.' },
     },
     departments: [],
     members: [],
@@ -69,7 +70,7 @@ function defaultOrg() {
 
 export function readOrg() {
   try {
-    const data = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (!data || !data.chain) {
       const fresh = defaultOrg();
       writeOrg(fresh);
@@ -447,7 +448,7 @@ export function orgContext() {
   }
 
   parts.push(`ORGANISATION (${chart.totals.members} members, ${chart.totals.departments} depts)`);
-  parts.push(`Owner: ${chart.owner?.name || 'Simon'} (oversight) → You (Marketing Genie, CEO/COO) run the business, set targets, deliver results.`);
+  parts.push(`Owner: ${chart.owner?.name || 'Simon'} (oversight) → You (The Genie, CEO/COO) run the business, set targets, deliver results.`);
   if (chains.length) parts.push(`Department heads reporting to you:\n${chains.map((c) => `  ${c}`).join('\n')}`);
 
   for (const d of chart.departments) {

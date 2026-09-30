@@ -5,8 +5,13 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { textToSrt, writeSrtFile } from './subtitles';
 import { getFfmpegPath } from './utils';
+import { writePath } from './runtimeStore';
 
-const OUTPUT_DIR = path.join(process.cwd(), 'public', 'generated', 'videos');
+// On Vercel process.cwd() is /var/task, which is READ-ONLY, so mkdir here threw
+// `ENOENT ... mkdir '/var/task/public/generated/videos'` and took down
+// /api/video/status and /api/video/compose with a 500. Locally this still
+// resolves to the original public/generated/videos path, unchanged.
+const OUTPUT_DIR = writePath('public', 'generated', 'videos');
 const TEMP_DIR = path.join(os.tmpdir(), 'aigen-video');
 
 function ensureDirs() {

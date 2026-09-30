@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fetchFeed, parseRss } from './content';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
 
 const CREATOR_FILE = path.join(process.cwd(), 'public', 'content', 'creator-feed.json');
 
@@ -63,15 +64,12 @@ export const CREATORS = [
 /* ---------- storage ---------- */
 
 export function readCreatorFeed() {
-  try {
-    return JSON.parse(fs.readFileSync(CREATOR_FILE, 'utf8'));
-  } catch {}
-  return { items: [], fetchedAt: null };
+  return readRuntimeJson(['content', 'creator-feed.json'], { items: [], fetchedAt: null });
 }
 
 export function writeCreatorFeed(data) {
-  fs.mkdirSync(path.dirname(CREATOR_FILE), { recursive: true });
-  fs.writeFileSync(CREATOR_FILE, JSON.stringify(data, null, 2), 'utf8');
+  // Must not write into the deployment bundle: on Vercel /var/task is read-only.
+  return writeRuntimeJson(['content', 'creator-feed.json'], data);
 }
 
 /* ---------- fetch + filter ---------- */

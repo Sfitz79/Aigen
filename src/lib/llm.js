@@ -1,4 +1,72 @@
-import { CONFIG } from './config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CONFIG, dataDir } from './config';
+
+/* ------------------------------------------------------------------ */
+/* Gemini quota circuit breaker                                        */
+/* ------------------------------------------------------------------ */
+// The free Gemini tier 429s hard (RPM/TPM quota). Throwing into the existing
+// Ollama fallback already keeps the app alive, but without a breaker every
+// batch call burns a failed round-trip hammering the quota first. When Gemini
+// trips, we skip it and go straight to Ollama for a cooldown window, then
+// half-open and retry once so the pool self-heals when quota resets.
+
+// dataDir() -> <cwd>/.local locally (unchanged), writable temp dir on Vercel.
+// Writing the circuit-breaker state into /var/task would throw EROFS exactly
+// when Gemini is already failing, masking the real error behind a 500.
+const CIRCUIT_FILE = path.join(dataDir(), 'llm-circuit.json');
+const GEMINI_COOLDOWN_MS = 15 * 60 * 1000;
+
+function loadCircuit() {
+  try {
+    const raw = fs.readFileSync(CIRCUIT_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && Number.isFinite(parsed.openUntil)) return parsed;
+  } catch {}
+  return { openUntil: 0, failCount: 0, note: '' };
+}
+
+let geminiBreaker = loadCircuit();
+
+function persistCircuit() {
+  try {
+    fs.mkdirSync(path.dirname(CIRCUIT_FILE), { recursive: true });
+    fs.writeFileSync(CIRCUIT_FILE, JSON.stringify(geminiBreaker, null, 2), 'utf8');
+  } catch {}
+}
+
+function geminiBlocked() {
+  return Date.now() < geminiBreaker.openUntil;
+}
+
+function geminiTripped(note) {
+  const backoff = Math.min(15 * 60 * 1000, 5 * 60 * 1000 * (geminiBreaker.failCount + 1));
+  geminiBreaker = { openUntil: Date.now() + backoff, failCount: geminiBreaker.failCount + 1, note: String(note || '').slice(0, 120), at: new Date().toISOString() };
+  persistCircuit();
+}
+
+function geminiRecovered() {
+  if (geminiBreaker.failCount > 0) {
+    geminiBreaker = { openUntil: 0, failCount: 0, note: '', at: null };
+    persistCircuit();
+  }
+}
+
+function geminiBreakerStatus() {
+  const blocked = geminiBlocked();
+  return { blocked, until: blocked ? geminiBreaker.openUntil : 0, failCount: geminiBreaker.failCount, note: blocked ? geminiBreaker.note || '' : '' };
+}
+
+export function llmBreakerStatus() {
+  return { gemini: geminiBreakerStatus() };
+}
+
+// True only for a 429 / quota-exhausted reply, not generic 4xx/5xx.
+function isGeminiQuotaError(res, errBody) {
+  if (res && res.status === 429) return true;
+  const status = String(errBody?.error?.status || '');
+  return /RESOURCE_EXHAUSTED|quota|rate.?limit/i.test(status) && String(errBody?.error?.message || '').toLowerCase().includes('quota');
+}
 
 export function extractJson(text) {
   const t = String(text || '');
@@ -72,8 +140,46 @@ export function extractJsonBatch(text) {
 // downgrade generations back to Ollama. Only trust a model string that is NOT
 // an Ollama-style tag for native Gemini calls.
 function isOllamaTag(model) {
-  return typeof model === 'string' && /[:\/\\]/.test(model);
+  return typeof model === 'string' && /[:/\\]/.test(model);
 }
+
+/**
+ * Ollama is a DEVELOPMENT dependency only.
+ *
+ * A Vercel Function cannot reach a loopback address on the Boss's machine:
+ * 127.0.0.1 inside a Function IS the Function's own container. Probed live on
+ * 2026-09-30 from a production Function -> TypeError ECONNREFUSED in 20ms.
+ * So when OLLAMA_URL is loopback, attempting it as a fallback is a doomed
+ * round-trip that manufactures a second misleading error on top of the real
+ * one. Skip it, and say plainly why.
+ *
+ * Returning a string means "skip, and this is the reason"; null means "try it".
+ */
+function ollamaStructuralBlock() {
+  let parsed;
+  try {
+    parsed = new URL(CONFIG.ollamaUrl);
+  } catch {
+    return `OLLAMA_URL is not a valid URL ("${CONFIG.ollamaUrl}").`;
+  }
+  const host = parsed.hostname;
+  if (process.env.VERCEL === '1') {
+    const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '0.0.0.0';
+    if (loopback) {
+      return `Ollama at ${CONFIG.ollamaUrl} is unreachable from a Vercel Function (${host} is the Function's own loopback). Set AI_GATEWAY_API_KEY or CLOUD_API_URL as the production fallback.`;
+    }
+    return `Ollama at ${CONFIG.ollamaUrl} is a private/loopback host that Vercel cannot route to. Set AI_GATEWAY_API_KEY or CLOUD_API_URL as the production fallback.`;
+  }
+  return null;
+}
+
+// True when the caller cancelled (client hung up). Retrying after an abort only
+// burns quota and time, so the chain must bail immediately.
+function isAbort(err, signal) {
+  if (!signal?.aborted) return false;
+  return /abort/i.test(String(err?.name || '')) || true;
+}
+
 
 function openAIMessages({ system, prompt }) {
   return [
@@ -81,6 +187,58 @@ function openAIMessages({ system, prompt }) {
     { role: 'user', content: prompt },
   ];
 }
+
+/* ------------------------------------------------------------------ */
+/* Ordered provider chain                                              */
+/* ------------------------------------------------------------------ */
+// Historically: try the configured provider, and if it fails fall back to
+// Ollama. On Vercel that fallback is a loopback address inside the Function,
+// so it always fails too - and the resulting message ("Ollama fallback also
+// failed") buried the real cause under a second, meaningless error. Probed
+// live 2026-09-30: ECONNREFUSED in 20ms.
+//
+// The chain is now ordered, reachability-aware, and each skip states its
+// reason, so a total failure names every provider and why each was passed over.
+
+function providerReason(id) {
+  if (id === 'gemini') {
+    if (!CONFIG.geminiApiKey) return 'GEMINI_API_KEY not set';
+    const b = geminiBreakerStatus();
+    if (b.blocked) return `quota cooldown, ${Math.ceil((b.until - Date.now()) / 60000)}m remaining`;
+    return '';
+  }
+  if (id === 'gateway') return CONFIG.aiGatewayKey ? '' : 'AI_GATEWAY_API_KEY not set';
+  if (id === 'cloud') return CONFIG.cloudApiKey && CONFIG.cloudUrl ? '' : 'CLOUD_API_URL/CLOUD_API_KEY not set';
+  return '';
+}
+
+function buildChain(provider, runners) {
+  const primary =
+    provider === 'gemini' ? 'gemini'
+      : provider === 'ai-gateway' || provider === 'gateway' ? 'gateway'
+        : provider === 'openai' || provider === 'cloud' ? 'cloud'
+          : 'ollama';
+
+  const ids = [primary];
+  if (primary !== 'ollama') {
+    if (primary !== 'gateway') ids.push('gateway');
+    if (primary !== 'cloud') ids.push('cloud');
+    if (primary !== 'gemini' && CONFIG.geminiApiKey) ids.push('gemini');
+    ids.push('ollama');
+  }
+
+  return ids.map((id) => {
+    const reason = id === 'ollama' ? (ollamaStructuralBlock() || '') : providerReason(id);
+    return { id, reason, run: reason ? null : runners[id] };
+  });
+}
+
+function describeFailure(entry, err) {
+  return entry.skip
+    ? `${entry.id} skipped (${entry.reason})`
+    : `${entry.id} failed: ${err && err.message ? err.message : String(err)}`;
+}
+
 
 async function callOpenAICompatible(endpoint, key, model, { system, prompt, json, temperature, maxTokens }) {
   const body = {
@@ -109,7 +267,7 @@ async function callOpenAICompatible(endpoint, key, model, { system, prompt, json
   return data?.choices?.[0]?.message?.content ?? '';
 }
 
-async function callGemini(endpoint, key, model, { system, prompt, json, temperature, maxTokens }) {
+async function callGemini(endpoint, key, model, { system, prompt, json, noThinking, temperature, maxTokens, signal }) {
   const parts = [];
   if (system) parts.push({ text: system });
   parts.push({ text: prompt });
@@ -123,23 +281,54 @@ async function callGemini(endpoint, key, model, { system, prompt, json, temperat
       // internal thoughts before producing text — with a tight judge budget
       // that means finishReason MAX_TOKENS and NO answer (fail-closed 0/100
       // gates downstream). Structured JSON verdicts don't need chain-of-thought:
-      // cap the thinking budget at 0 for json requests.
-      ...(json ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      // cap the thinking budget at 0 for json (and noThinking tool-round) requests.
+      ...(json || noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   };
   const sep = endpoint.includes('?') ? '&' : '?';
-  const res = await fetch(`${endpoint}${sep}key=${encodeURIComponent(key)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(120000),
-  });
+  const url = `${endpoint}${sep}key=${encodeURIComponent(key)}`;
+  const bodyJson = JSON.stringify(body);
+  const timeout = AbortSignal.timeout(120000);
+  const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
+
+  // Google returns 503 "high demand" transiently, and it hits heavier requests
+  // (long maxTokens + JSON) almost every time while short ones usually pass.
+  // Measured: 2 of 4 identical calls succeeded during one window. Retrying a
+  // capacity blip with a short backoff turns a hard failure into a success,
+  // instead of surfacing 500/502 to the user for something self-healing.
+  const MAX_ATTEMPTS = 3;
+  let res = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: bodyJson,
+        signal: sig,
+      });
+    } catch (err) {
+      lastErr = err;
+      if (attempt === MAX_ATTEMPTS) break;
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+      continue;
+    }
+    // Only capacity/availability blips are worth retrying. A 400 (bad key, bad
+    // schema) or 401 must fail immediately - retrying would just add latency.
+    if (res.status !== 503 && res.status !== 429 && res.status !== 500) break;
+    if (attempt === MAX_ATTEMPTS) break;
+    lastErr = new Error(`Gemini ${res.status}`);
+    await new Promise((r) => setTimeout(r, 1200 * attempt));
+  }
+  if (!res) throw lastErr || new Error('Gemini request failed.');
   if (!res.ok) {
     let detail = '';
+    let errBody = null;
     try {
-      const err = await res.json();
-      detail = err?.error?.message || '';
+      errBody = await res.json();
+      detail = errBody?.error?.message || '';
     } catch {}
+    if (isGeminiQuotaError(res, errBody)) geminiTripped(detail);
     throw new Error(`Gemini ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   const data = await res.json();
@@ -147,6 +336,7 @@ async function callGemini(endpoint, key, model, { system, prompt, json, temperat
     .map((p) => p.text || '')
     .filter(Boolean)
     .join('\n');
+  geminiRecovered();
   return text || '';
 }
 
@@ -314,7 +504,7 @@ async function* streamCallOpenAICompatible(endpoint, key, model, { system, promp
   }
 }
 
-async function* streamCallGemini(endpoint, key, model, { system, prompt, temperature, maxTokens }, signal) {
+async function* streamCallGemini(endpoint, key, model, { system, prompt, json, noThinking, temperature, maxTokens }, signal) {
   const parts = [];
   if (system) parts.push({ text: system });
   parts.push({ text: prompt });
@@ -324,17 +514,22 @@ async function* streamCallGemini(endpoint, key, model, { system, prompt, tempera
       temperature,
       maxOutputTokens: maxTokens,
       ...(json ? { responseMimeType: 'application/json' } : {}),
-      ...(json ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      ...(json || noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   };
   const sep = endpoint.includes('?') ? '&' : '?';
+  const timeout = AbortSignal.timeout(120000);
+  const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const res = await fetch(`${endpoint}${sep}key=${encodeURIComponent(key)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: signal || AbortSignal.timeout(120000),
+    signal: sig,
   });
-  if (!res.ok || !res.body) throw new Error(`Gemini ${res.status}`);
+  if (!res.ok || !res.body) {
+    if (res && res.status === 429) geminiTripped('quota exceeded');
+    throw new Error(`Gemini ${res.status}`);
+  }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -354,6 +549,7 @@ async function* streamCallGemini(endpoint, key, model, { system, prompt, tempera
           const j = JSON.parse(data);
           const texts = (j?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').filter(Boolean);
           if (texts.length) yield texts.join('\n');
+          if (j?.candidates?.[0]?.finishReason === 'STOP') geminiRecovered();
         } catch {}
       }
     }
@@ -466,104 +662,87 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
  * Streams a text completion from the configured provider.
  * Yields incremental text chunks. Throws on failure (with Ollama fallback).
  */
-export async function* streamText({ system, prompt, model, temperature = 0.8, maxTokens = 16000, signal }) {
+export async function* streamText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
-  const firstError = { error: null, provider };
+  const entries = buildChain(provider, {
+    gemini: () => {
+      const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
+      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':streamGenerateContent?alt=sse';
+      return streamCallGemini(endpoint, CONFIG.geminiApiKey, mdl, { system, prompt, json, noThinking, temperature, maxTokens }, signal);
+    },
+    gateway: () => streamCallOpenAICompatible(CONFIG.aiGatewayUrl, CONFIG.aiGatewayKey, CONFIG.aiGatewayModel, { system, prompt, temperature, maxTokens }, signal),
+    cloud: () => streamCallOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, { system, prompt, temperature, maxTokens }, signal),
+    ollama: () => streamCallOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, temperature, maxTokens }, signal),
+  });
 
-  if (provider === 'gemini') {
-    const key = CONFIG.geminiApiKey;
-    if (key) {
-      try {
-        const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
-        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':streamGenerateContent?alt=sse';
-        yield* streamCallGemini(endpoint, key, mdl, { system, prompt, temperature, maxTokens }, signal);
-        return;
-      } catch (err) {
-        firstError.error = err.message;
-      }
-    } else {
-      firstError.error = 'Gemini API key not configured (Settings).';
-    }
-  } else if (provider === 'openai' || provider === 'cloud') {
-    if (CONFIG.cloudApiKey && CONFIG.cloudUrl) {
-      try {
-        yield* streamCallOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, {
-          system, prompt, temperature, maxTokens,
-        }, signal);
-        return;
-      } catch (err) {
-        firstError.error = err.message;
-      }
-    } else {
-      firstError.error = 'Cloud API key/URL not configured (Settings).';
+  const failures = [];
+  for (const entry of entries) {
+    if (!entry.run) { failures.push(describeFailure({ ...entry, skip: true })); continue; }
+    let yielded = 0;
+    try {
+      for await (const chunk of entry.run()) { yielded++; yield chunk; }
+      if (yielded > 0) return;
+      // An empty stream is a failure, not a success. Treating it as success is
+      // how a broken provider ends up looking like a working one.
+      failures.push(`${entry.id} returned an empty stream`);
+    } catch (err) {
+      if (isAbort(err, signal)) throw err;
+      failures.push(describeFailure(entry, err));
+      // Bytes already went to the client - switching provider now would splice
+      // two different answers together mid-stream. Stop and surface the fault.
+      if (yielded > 0) return;
     }
   }
-
-  try {
-    yield* streamCallOllama({ system, prompt, model, temperature, maxTokens }, signal);
-  } catch (err) {
-    if (provider === 'ollama') throw err;
-    throw new Error(`${firstError.provider} failed (${firstError.error}); Ollama fallback also failed: ${err.message}`);
-  }
+  throw new Error(`All LLM providers failed -> ${failures.join(' | ')}`);
 }
 
 export function llmProviderInfo() {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
+  const alternates = buildChain(provider, { gemini: null, gateway: null, cloud: null, ollama: null })
+    .filter((e) => e.id !== (provider === 'ai-gateway' ? 'gateway' : provider))
+    .map((e) => (e.reason ? { id: e.id, available: false, reason: e.reason } : { id: e.id, available: true }));
+  const base = {
+    provider,
+    configured: providerReason(provider) === '',
+    alternates,
+  };
   if (provider === 'gemini') {
-    return {
-      provider: 'gemini',
-      configured: !!CONFIG.geminiApiKey,
-      model: CONFIG.geminiModel,
-      label: 'Google Gemini (free tier)',
-    };
+    return { ...base, model: CONFIG.geminiModel, label: 'Google Gemini (free tier)', breaker: geminiBreakerStatus() };
   }
   if (provider === 'openai' || provider === 'cloud') {
-    return {
-      provider: 'openai',
-      configured: !!CONFIG.cloudApiKey && !!CONFIG.cloudUrl,
-      model: CONFIG.cloudModel,
-      label: 'Cloud API (OpenAI-compatible)',
-    };
+    return { ...base, provider: 'openai', model: CONFIG.cloudModel, label: 'Cloud API (OpenAI-compatible)' };
   }
-  return { provider: 'ollama', configured: true, model: CONFIG.ollamaModel, label: 'Local Ollama' };
+  if (provider === 'ai-gateway' || provider === 'gateway') {
+    return { ...base, provider: 'ai-gateway', model: CONFIG.aiGatewayModel, label: 'Vercel AI Gateway' };
+  }
+  return { ...base, model: CONFIG.ollamaModel, label: 'Local Ollama' };
 }
 
-export async function generateText({ system, prompt, model, json = false, temperature = 0.8, maxTokens = 16000, signal }) {
+export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
-  const firstError = { error: null, provider };
+  const entries = buildChain(provider, {
+    gemini: () => {
+      const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
+      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent';
+      return callGemini(endpoint, CONFIG.geminiApiKey, mdl, { system, prompt, json, noThinking, temperature, maxTokens, signal });
+    },
+    gateway: () => callOpenAICompatible(CONFIG.aiGatewayUrl, CONFIG.aiGatewayKey, CONFIG.aiGatewayModel, { system, prompt, json, temperature, maxTokens }),
+    cloud: () => callOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, { system, prompt, json, temperature, maxTokens }),
+    ollama: () => callOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, json, temperature, maxTokens, signal }),
+  });
 
-  if (provider === 'gemini') {
-    const key = CONFIG.geminiApiKey;
-    if (key) {
-      try {
-        const mdl = isOllamaTag(model) ? CONFIG.geminiModel : (model || CONFIG.geminiModel);
-        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent';
-        return await callGemini(endpoint, key, mdl, { system, prompt, json, temperature, maxTokens });
-      } catch (err) {
-        firstError.error = err.message;
-      }
-    } else {
-      firstError.error = 'Gemini API key not configured (Settings).';
-    }
-  } else if (provider === 'openai' || provider === 'cloud') {
-    if (CONFIG.cloudApiKey && CONFIG.cloudUrl) {
-      try {
-        return await callOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, {
-          system, prompt, json, temperature, maxTokens,
-        });
-      } catch (err) {
-        firstError.error = err.message;
-      }
-    } else {
-      firstError.error = 'Cloud API key/URL not configured (Settings).';
+  const failures = [];
+  for (const entry of entries) {
+    if (!entry.run) { failures.push(describeFailure({ ...entry, skip: true })); continue; }
+    try {
+      const out = await entry.run();
+      if (out != null && String(out).trim() !== '') return out;
+      failures.push(`${entry.id} returned empty output`);
+    } catch (err) {
+      if (isAbort(err, signal)) throw err;
+      failures.push(describeFailure(entry, err));
     }
   }
-
-  // Ollama (explicit provider or automatic fallback)
-  try {
-    return await callOllama({ system, prompt, model, json, temperature, maxTokens, signal });
-  } catch (err) {
-    if (provider === 'ollama') throw err;
-    throw new Error(`${firstError.provider} failed (${firstError.error}); Ollama fallback also failed: ${err.message}`);
-  }
+  throw new Error(`All LLM providers failed -> ${failures.join(' | ')}`);
 }
+

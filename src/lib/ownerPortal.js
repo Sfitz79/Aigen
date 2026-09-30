@@ -24,13 +24,17 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readLeads, parseLeadRow } from './leads';
+import { dataDir } from './config';
+import { writePath } from './runtimeStore';
+import { readLeads, parseLeadRow, updateLead } from './leads';
 import { readOutreachState, classifyJunk } from './outreach';
 import { readPartnerships, updatePartnership } from './partnerships';
+import { makeJunkRule, addJunkRule, readJunkRules } from './junkRules';
 import { LEAD_CATEGORIES, categorizeLead } from './leadCategories';
 import { buildAgentInsights } from './agentInsights';
+import { openDrafts, allDrafts } from './bossInbox';
 
-const stateFile = path.join(process.cwd(), '.local', 'owner-portal.json');
+const stateFile = path.join(dataDir(), 'owner-portal.json');
 
 /* ------------------------------------------------------------------ */
 /* Small JSON helpers                                                  */
@@ -409,7 +413,10 @@ export function builderSystemsCsv({ date = todayLocal() } = {}) {
     ];
     rows.push(vals.map((v) => (v.includes(',') ? `"${v}"` : v)).join(','));
   }
-  const dir = path.join(process.cwd(), 'public', 'portal');
+  // writePath() keeps the original public/portal path locally and redirects to a
+  // writable temp dir on Vercel, where writing into /var/task/public threw EROFS
+  // and 500'd this export.
+  const dir = writePath('public', 'portal');
   fs.mkdirSync(dir, { recursive: true });
   const fileName = `builder-systems-${date}.csv`;
   const filePath = path.join(dir, fileName);
@@ -479,6 +486,7 @@ export function computeManualActions() {
       detail: `${isComment ? 'Public intro comment — auto-posts on the thread when Reddit is connected' : `Channel: ${it.channel}`}${it.postUrl ? `\nPost: ${it.postUrl}` : ''}${it.emailSubject ? `\nSubject: ${it.emailSubject}` : ''}\nSnippet: ${String(it.leadSnippet || '').slice(0, 160)}\n\nMessage:\n${String(it.message || '').slice(0, 240)}`,
       at: it.createdAt || null,
       action: isComment ? 'Auto-posts via the pipeline (no action needed)' : 'Send the staged DM/reply manually',
+      postUrl: it.postUrl && /^https?:\/\//i.test(String(it.postUrl)) ? it.postUrl : (it.to && /^https?:\/\//i.test(String(it.to)) ? it.to : ''),
     });
   }
   if (manualOutreach.length > 12) {
@@ -549,7 +557,7 @@ export function resolveManualAction(id, { resolution = 'done', title = '', note 
   if (typeof id !== 'string' || !MANUAL_ID_PREFIX.test(id)) {
     return { ok: false, error: 'Unknown manual action.' };
   }
-  const res = resolution === 'skip' ? 'skip' : 'done';
+  const res = resolution === 'skip' ? 'skip' : resolution === 'junk' ? 'junk' : 'done';
   const st = readOwnerState();
   const entry = {
     id,
@@ -577,6 +585,27 @@ export function resolveManualAction(id, { resolution = 'done', title = '', note 
           item.skippedAt = entry.at;
           item.skipNote = entry.note || 'Skipped — not needed.';
           fs.writeFileSync(file, JSON.stringify(outbox, null, 2), 'utf8');
+        } else if (res === 'junk') {
+          item.status = 'junk';
+          item.junkedAt = entry.at;
+          item.junkNote = entry.note || 'Junked from Owner Portal — filtered as noise/mis-targeted.';
+          fs.writeFileSync(file, JSON.stringify(outbox, null, 2), 'utf8');
+          // Persist an "ignore similar" rule so future posts like this are never
+          // filed or staged again. If the item has no URL at all (phone/email
+          // only), derive the rule from the snippet tokens alone.
+          const postUrl = item.postUrl && /^https?:\/\//i.test(String(item.postUrl)) ? item.postUrl : (item.to && /^https?:\/\//i.test(String(item.to)) ? item.to : '');
+          const rule = makeJunkRule({ note: item.junkNote, url: postUrl, snippet: item.leadSnippet, sourceId: rawId });
+          addJunkRule(rule);
+          // Also mark any already-filed leads pointing at the same URL as junk,
+          // so the CRM reflects the owner's call.
+          if (postUrl) {
+            for (let i = 0; i < (readLeads().leads || []).length; i++) {
+              const l = parseLeadRow(readLeads().leads[i]);
+              if (l && l.url && String(l.url).replace(/\/$/, '') === String(postUrl).replace(/\/$/, '') && l.status !== 'junk') {
+                updateLead(i, { status: 'junk' });
+              }
+            }
+          }
         }
       }
     } else if (id.startsWith('partner:')) {
@@ -698,6 +727,7 @@ export function readPortal() {
     insights: { updatedAt: insights.updatedAt, count: insights.count, items: insights.items },
     manualActions,
     manualArchive: (st.manualActionLog || []).slice(0, 30),
+    junkRules: readJunkRules().slice(0, 50),
     outreach: {
       ready: (outreach.items || []).filter((it) => it.status === 'ready').length,
       sent: (outreach.items || []).filter((it) => it.status === 'sent').length,
@@ -770,6 +800,27 @@ export function readPortal() {
     b2bInitiatives: (st.b2bInitiatives || []).slice(0, 12),
     lastCsvExport: st.lastCsvExport || null,
     analytics: { revenue: analytics?.ga4?.totals?.revenue ?? null },
+    marketingDrafts: {
+      open: openDrafts().length,
+      drafts: allDrafts()
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 30)
+        .map((d) => ({
+          id: d.id,
+          kind: d.kind || 'marketing',
+          topic: d.topic || '',
+          message: d.message || '',
+          platforms: Array.isArray(d.platforms) ? d.platforms : [],
+          scheduledAt: d.scheduledAt || '',
+          note: d.note || '',
+          status: d.status || 'awaiting-image',
+          imageUrl: d.imageUrl || '',
+          videoUrl: d.videoUrl || '',
+          createdAt: d.createdAt || '',
+          approvedAt: d.approvedAt || '',
+          specs: d.specs || '',
+        })),
+    },
   };
 }
 

@@ -103,6 +103,13 @@ const DEFAULTS = {
   cloudUrl: ['CLOUD_API_URL', ''],
   cloudApiKey: ['CLOUD_API_KEY', ''],
   cloudModel: ['CLOUD_MODEL', 'gpt-4o-mini'],
+  // Vercel AI Gateway: OpenAI-compatible, reachable from a Function (probed
+  // live 2026-09-30 - HTTP 401 "Missing Authorization header" proves DNS/TLS
+  // routing work). OIDC does NOT auto-attach in this project, so a key is
+  // required. This is the only production-reachable fallback for Gemini quota.
+  aiGatewayUrl: ['AI_GATEWAY_URL', 'https://ai-gateway.vercel.sh/v1/chat/completions'],
+  aiGatewayKey: ['AI_GATEWAY_API_KEY', ''],
+  aiGatewayModel: ['AI_GATEWAY_MODEL', 'openai/gpt-4o-mini'],
   photoroomApiKey: ['PHOTOROOM_API_KEY', ''],
   ttsProvider: ['TTS_PROVIDER', 'kokoro'],
   kokoroVoice: ['KOKORO_VOICE', 'bm_daniel'],

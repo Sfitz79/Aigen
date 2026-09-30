@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { CONFIG } from './config';
+import { CONFIG, dataDir } from './config';
 import { generateText, extractJson } from './llm';
 import { appHealth } from './genieTools';
 import { readPrices } from './suppliers';
@@ -11,7 +11,10 @@ import { readSchedule } from './schedule';
 import { readRaw } from './knowledge';
 import { leadsSummary } from './leads';
 
-const DIR = () => path.join(process.cwd(), '.local', 'pcpitstop');
+// dataDir() resolves to <cwd>/.local locally (unchanged) and to a writable
+  // temp dir on Vercel. process.cwd()/.local threw ENOENT there because
+  // /var/task is read-only and has no .local directory, 500-ing /api/org.
+  const DIR = () => path.join(dataDir(), 'pcpitstop');
 const STATE_FILE = () => path.join(DIR(), 'state.json');
 const REPORTS_FILE = () => path.join(DIR(), 'reports.json');
 const BACKUP_DIR = () => path.join(DIR(), 'backups');
@@ -235,8 +238,12 @@ function isSourceFile(file) {
 }
 
 function verifyBuild() {
+  // Invoke the real next binary directly (process.execPath + absolute bin path).
+  // Running 'npm run build' via execSync/execFile breaks on Windows because npm
+  // is a .cmd shim and the child cmd.exe does not inherit the nodejs PATH entry.
   try {
-    execSync('npm run build', { cwd: process.cwd(), timeout: 240000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const nextBin = path.join(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
+    execSync(`"${process.execPath}" "${nextBin}" build`, { cwd: process.cwd(), timeout: 240000, stdio: ['ignore', 'pipe', 'pipe'] });
     return { ok: true, error: '' };
   } catch (e) {
     const msg = String(e?.stdout || e?.stderr || e?.message || 'build failed').slice(-3000);
@@ -301,8 +308,28 @@ export async function applyImprovement(id, { force = false } = {}) {
 }
 
 export async function autoApply() {
-  // Auto-apply disabled — the genie can only report, not modify code.
-  return { ok: true, appliedCount: 0, results: [], note: 'Auto-apply is disabled. Use pcpitstop_apply with action:"apply" manually after reviewing suggestions.' };
+  // Gated autonomous apply: applies pending low/medium-risk improvements with
+  // full defensive verification in applyImprovement (backup + build check +
+  // health-regression rollback). Risk gate comes from CONFIG.pcpitstopAutoApply
+  // ('off' | 'low' | 'medium'); 'medium' also allows medium-risk suggestions.
+  const st = readState();
+  const improvements = (st.improvements || []).filter((i) => i.status === 'pending');
+  const level = String(CONFIG.pcpitstopAutoApply || 'low').toLowerCase();
+  if (level === 'off') return { ok: true, appliedCount: 0, results: [], note: 'Auto-apply is off (PCPITSTOP_AUTO_APPLY=off).' };
+  const allowed = level === 'medium' ? new Set(['low', 'medium']) : new Set(['low']);
+  const queue = improvements.filter((i) => allowed.has(String(i.risk || 'medium').toLowerCase())).slice(0, 4);
+  if (!queue.length) return { ok: true, appliedCount: 0, results: [], note: `${improvements.length} pending improvement(s); none in the auto-apply risk band (${[...allowed].join('/')}).` };
+  const results = [];
+  for (const imp of queue) {
+    try {
+      const r = await applyImprovement(imp.id);
+      results.push({ id: imp.id, title: imp.title, ok: r.ok, error: r.error || null, rolledBack: r.rolledBack || false, healthAfter: r.healthAfter || null });
+    } catch (e) {
+      results.push({ id: imp.id, title: imp.title, ok: false, error: String(e?.message || e).slice(0, 200) });
+    }
+  }
+  const appliedCount = results.filter((r) => r.ok).length;
+  return { ok: appliedCount > 0, appliedCount, results, note: `Auto-apply (risk band ${[...allowed].join('/')}): ${appliedCount}/${results.length} applied with verified build + health.` };
 }
 
 export async function ensureProofing() {
@@ -311,8 +338,7 @@ export async function ensureProofing() {
   const due = !st.lastRunAt || Date.now() - new Date(st.lastRunAt).getTime() > intervalMin * 60 * 1000;
   if (!due) return { ok: true, skipped: 'not due' };
   await runProofing({ suggest: false });
-  // Auto-apply disabled — only run proofing to generate suggestions
-  return { ok: true, appliedCount: 0, results: [] };
+  return autoApply();
 }
 
 let loopStarted = false;

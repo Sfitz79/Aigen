@@ -1,31 +1,46 @@
+# aigen studio — private internal tool. Not a marketing surface.
+#
+# This file previously inherited the marketing site's robots.txt, which ended
+# with "Sitemap: https://pctechguyonline.com/sitemap.xml" and Allow: / for every
+# crawler including GPTBot, ClaudeBot, PerplexityBot, Bytespider, Amazonbot and
+# Meta-ExternalAgent. Served from the studio hostname that asked every AI crawler
+# to index a private app that holds customer CRM data (lead names and phone
+# numbers) behind a login.
+#
+# robots.txt is advisory, not an access control - it stops well-behaved crawlers,
+# it does not stop a determined one. The real control is src/proxy.js plus
+# requireAuth(), which become active once AUTH_PASSWORD is set.
 User-agent: *
-Allow: /
+Disallow: /
 
 User-agent: GPTBot
-Allow: /
+Disallow: /
 
 User-agent: ChatGPT-User
-Allow: /
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
 
 User-agent: PerplexityBot
-Allow: /
+Disallow: /
 
 User-agent: ClaudeBot
-Allow: /
+Disallow: /
 
 User-agent: Anthropic-ai
-Allow: /
+Disallow: /
 
 User-agent: Google-Extended
-Allow: /
+Disallow: /
 
 User-agent: Bytespider
-Allow: /
+Disallow: /
 
 User-agent: Amazonbot
-Allow: /
+Disallow: /
 
 User-agent: Meta-ExternalAgent
-Allow: /
+Disallow: /
 
-Sitemap: https://pctechguyonline.com/sitemap.xml
+# No sitemap: this host is not intended for indexing.

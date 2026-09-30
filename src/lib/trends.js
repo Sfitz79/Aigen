@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
 
 const TRENDS_FILE = path.join(process.cwd(), 'public', 'content', 'trends.json');
 
@@ -178,16 +179,12 @@ function localNumber(n) {
 }
 
 export function readTrends() {
-  try {
-    return JSON.parse(fs.readFileSync(TRENDS_FILE, 'utf8'));
-  } catch {
-    return { keywords: [], pulledAt: null };
-  }
+  return readRuntimeJson(['content', 'trends.json'], { keywords: [], pulledAt: null });
 }
 
 export function writeTrends(data) {
-  fs.mkdirSync(path.dirname(TRENDS_FILE), { recursive: true });
-  fs.writeFileSync(TRENDS_FILE, JSON.stringify(data, null, 2), 'utf8');
+  // Must not write into the deployment bundle: on Vercel /var/task is read-only.
+  return writeRuntimeJson(['content', 'trends.json'], data);
 }
 
 /**

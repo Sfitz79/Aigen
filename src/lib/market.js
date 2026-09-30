@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fetchFeed, parseRss } from './content';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
 
 const MARKET_FILE = path.join(process.cwd(), 'public', 'content', 'market.json');
 
@@ -41,16 +42,12 @@ const PRICE_NORM = t => String(t).replace(/°/g, '£');
 const STOCK_HINTS = /out of stock|back in stock|restock|in stock now|limited stock|pre-?order|shortage|launch|release|newly? (launch|released)|just (released|launched)/i;
 
 export function readMarket() {
-  try {
-    return JSON.parse(fs.readFileSync(MARKET_FILE, 'utf8'));
-  } catch {
-    return { items: [], brief: null, pulledAt: null };
-  }
+  return readRuntimeJson(['content', 'market.json'], { items: [], brief: null, pulledAt: null });
 }
 
 export function writeMarket(data) {
-  fs.mkdirSync(path.dirname(MARKET_FILE), { recursive: true });
-  fs.writeFileSync(MARKET_FILE, JSON.stringify(data, null, 2), 'utf8');
+  // Must not write into the deployment bundle: on Vercel /var/task is read-only.
+  return writeRuntimeJson(['content', 'market.json'], data);
 }
 
 export async function fetchMarketItems() {

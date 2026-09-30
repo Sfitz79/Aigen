@@ -1,8 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { dataDir } from './config';
 
-const CRM_FILE = path.resolve(process.cwd(), '.local', 'crm.json');
+// dataDir() resolves to <cwd>/.local locally (unchanged) and to a writable temp
+// dir on Vercel. This file was seeding itself with mkdir+write on EVERY read,
+// which threw `ENOENT: mkdir '/var/task/.local'` on the read-only deployment
+// filesystem and made /api/crm return 500 on a plain GET.
+const CRM_FILE = path.join(dataDir(), 'crm.json');
 
 function ensureFile() {
   fs.mkdirSync(path.dirname(CRM_FILE), { recursive: true });
