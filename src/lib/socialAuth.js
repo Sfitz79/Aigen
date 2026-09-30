@@ -273,10 +273,19 @@ export async function xExchange(code) {
 
 async function xAccessToken() {
   const store = readStore();
-  const x = store.x;
+  // Fall back to env-supplied tokens. dataFile() resolves to ephemeral /tmp on
+  // Vercel, so the store is lost on a cold restart and the whole X lane would
+  // go read-only. The Boss supplies a long-lived refresh token, so recover from
+  // that instead of silently degrading to CONFIG.xToken (app-only, read-only).
+  const x = store.x || (CONFIG.xRefreshToken || CONFIG.xAccessToken
+    ? { accessToken: CONFIG.xAccessToken || '', refreshToken: CONFIG.xRefreshToken || '', expiresAt: 0 }
+    : null);
   if (!x) return '';
   if (x.accessToken && Date.now() < (x.expiresAt || 0)) return x.accessToken;
-  if (!x.refreshToken) return '';
+  if (!x.refreshToken) return x.accessToken || '';
+  if (!CONFIG.xClientId || !CONFIG.xClientSecret) {
+    throw new Error('X token needs refreshing but X_CLIENT_ID / X_CLIENT_SECRET are not configured.');
+  }
   const basic = Buffer.from(`${CONFIG.xClientId}:${CONFIG.xClientSecret}`).toString('base64');
   const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
     method: 'POST',
@@ -292,7 +301,18 @@ async function xAccessToken() {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) throw new Error(data?.error_description || data?.error || 'X token refresh failed.');
-  writeStore({ ...store, x: { ...x, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 7200) * 1000 } });
+  // X may hand back a REPLACEMENT refresh token, and the one we just used is
+  // then dead. Discarding it means the next refresh fails with
+  // "Value passed for the token was invalid" and the lane dies permanently,
+  // which is exactly what happened when a token pair was validated by hand:
+  // the probe consumed the refresh token and could not put it back.
+  const rotated = data.refresh_token || x.refreshToken;
+  writeStore({ ...store, x: { ...x, accessToken: data.access_token, refreshToken: rotated, expiresAt: Date.now() + (data.expires_in || 7200) * 1000 } });
+  if (data.refresh_token && !store.x) {
+    // We recovered from env rather than the store, so persist for this warm
+    // instance but warn: the env copy is now stale and must be replaced.
+    console.warn('[socialAuth] X refresh token was ROTATED by X. The env copy of X_REFRESH_TOKEN is now invalid and should be updated, or the lane will break on the next cold start.');
+  }
   return data.access_token;
 }
 

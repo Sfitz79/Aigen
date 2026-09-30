@@ -1,11 +1,59 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SETTINGS_FILE = path.join(process.cwd(), '.local', 'settings.json');
+/**
+ * Resolve a writable data directory for this runtime.
+ * - Local / dev / self-hosted: <cwd>/.local (as designed).
+ * - Vercel serverless: process.cwd() (/var/task) is READ-ONLY, so use /tmp.
+ * Every runtime state file (settings, social tokens, OAuth debug) must go
+ * through this so the deployed copy can complete OAuth handshakes instead
+ * of crashing with ENOENT mkdir '/var/task/.local'.
+ */
+export function dataDir() {
+  return process.env.VERCEL === '1' ? '/tmp/aigen-local' : path.join(process.cwd(), '.local');
+}
+
+export function dataFile(name) {
+  return path.join(dataDir(), name);
+}
+
+/**
+ * Resolve a directory for generated media (images, video, audio).
+ *
+ * These files are both WRITTEN and served, so the location has to be writable.
+ * - Local / dev / self-hosted: <cwd>/public/generated (served at /generated/*).
+ * - Vercel serverless: /var/task is READ-ONLY, so mkdir at import time threw
+ *   `ENOENT: ... mkdir '/var/task/public/generated'` and crashed the whole
+ *   module import chain (which is why /api/workforce 500'd). Use a writable
+ *   /tmp dir there instead.
+ *
+ * Callers must use ensureDir() (not a bare mkdirSync at module scope) so that
+ * merely importing a module never touches the filesystem.
+ */
+export function generatedDir() {
+  return process.env.VERCEL === '1'
+    ? path.join(dataDir(), 'generated')
+    : path.join(process.cwd(), 'public', 'generated');
+}
+
+/**
+ * mkdir -p that is safe to call at module scope and never throws.
+ * Importing a module must not be able to crash a route on a read-only FS.
+ */
+export function ensureDir(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const SETTINGS_FILE = dataFile('settings.json');
 
 const RUNTIME = (() => {
   try {
-    return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) || {};
+    return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8').replace(/^\uFEFF/, '')) || {};
   } catch {
     return {};
   }
@@ -38,6 +86,9 @@ const DEFAULTS = {
   domains: ['DOMAINS', 'pctechguyonline.com,pctechguyonline.co.uk,pcpitstop-cic.co.uk,pcpitstop-cic.com,pctechguy.co.uk,thepctechguy.co.uk,thepctechguy.com'],
   ollamaUrl: ['OLLAMA_URL', 'http://127.0.0.1:11434'],
   ollamaModel: ['OLLAMA_MODEL', 'hermes3:8b'],
+  fallbackModel: ['OLLAMA_FALLBACK_MODEL', 'qwen2.5:14b-instruct'],
+  fastModel: ['OLLAMA_FAST_MODEL', 'qwen2.5:14b-instruct'],
+  reasoningModel: ['OLLAMA_REASONING_MODEL', 'qwen3.6:latest'],
   llmProvider: ['LLM_PROVIDER', 'ollama'],
   geminiApiKey: ['GEMINI_API_KEY', ''],
   geminiModel: ['GEMINI_MODEL', 'gemini-3.6-flash'],
@@ -66,6 +117,7 @@ const DEFAULTS = {
   comfyModelsDir: ['COMFY_MODELS_DIR', 'F:/ComfyUI_windows_portable/ComfyUI/models'],
   fbPageId: ['FB_PAGE_ID', ''],
   fbPageToken: ['FB_PAGE_TOKEN', ''],
+  fbPageName: ['FB_PAGE_NAME', ''],
   fbUserToken: ['FB_USER_TOKEN', ''],
   fbUserTokenExpiresAt: ['FB_USER_TOKEN_EXPIRES_AT', ''],
   fbLastRefreshAt: ['FB_LAST_REFRESH_AT', ''],
@@ -96,6 +148,12 @@ const DEFAULTS = {
   xClientId: ['X_CLIENT_ID', ''],
   xClientSecret: ['X_CLIENT_SECRET', ''],
   xRedirectUri: ['X_REDIRECT_URI', 'http://localhost:3000/api/social/auth/x/callback'],
+  // Long-lived OAuth tokens supplied out-of-band. The store file is the normal
+  // source of truth, but dataFile() resolves to ephemeral /tmp on Vercel, so a
+  // cold restart loses it. These let the X lane recover a token without the Boss
+  // having to re-authorise by hand.
+  xAccessToken: ['X_ACCESS_TOKEN', ''],
+  xRefreshToken: ['X_REFRESH_TOKEN', ''],
   linkedinClientId: ['LINKEDIN_CLIENT_ID', ''],
   linkedinClientSecret: ['LINKEDIN_CLIENT_SECRET', ''],
   linkedinRedirectUri: ['LINKEDIN_REDIRECT_URI', 'http://localhost:3000/api/social/auth/linkedin/callback'],
@@ -109,6 +167,7 @@ const DEFAULTS = {
   pcpitstopUrl: ['PCPITSTOP_URL', ''],
   pcpitstopDir: ['PCPITSTOP_DIR', ''],
   pcpitstopAutoApply: ['PCPITSTOP_AUTO_APPLY', 'low'],
+  productEngineAutoApply: ['PCTG_ENGINEER_AUTO_APPLY', 'medium'],
   pcpitstopIntervalMinutes: ['PCPITSTOP_INTERVAL_MINUTES', '60'],
   modelIntelRefreshHours: ['MODEL_INTEL_REFRESH_HOURS', '12'],
   appReviewHours: ['APP_REVIEW_HOURS', '24'],
@@ -128,6 +187,7 @@ const DEFAULTS = {
   defaultVideoHeight: ['VIDEO_HEIGHT', '1080'],
   uploadPostApiKey: ['UPLOAD_POST_API_KEY', ''],
   uploadPostPlatforms: ['UPLOAD_POST_PLATFORMS', 'tiktok,youtube,instagram'],
+  approvedMediaDir: ['APPROVED_MEDIA_DIR', 'public/media/approved'],
   redditClientId: ['REDDIT_CLIENT_ID', ''],
   redditClientSecret: ['REDDIT_CLIENT_SECRET', ''],
   redditUsername: ['REDDIT_USERNAME', ''],
