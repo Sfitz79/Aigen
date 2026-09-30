@@ -346,7 +346,9 @@ function ShellContent({ children }) {
                   <div>
                     <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit Client Secret</label>
                     <input type="password" value={settings.redditClientSecret || ''} onChange={(e) => saveSettings({ redditClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.reddit ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                    <p className="text-xs text-slate-500 mt-1">Create a <strong>web app</strong> at reddit.com/prefs/apps and add this redirect URL: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.reddit}</span></p>
+                    <p className="text-xs text-slate-500 mt-1">Create a <strong>web app</strong> at reddit.com/prefs/apps and set its redirect URI to exactly this (Reddit rejects it if a single character differs):</p>
+                    <p className="text-xs font-mono text-[#8ecbff] mt-1 break-all bg-slate-900/60 border border-slate-700 rounded px-2 py-1.5 select-all">{backend.socialAuth?.redirectUris?.reddit}</p>
+                    <p className="text-xs text-slate-500 mt-1">Copy the <strong>client ID shown just under the app name</strong> on that page — it is not the secret. Authorise while signed in as <span className="font-mono text-[#8ecbff]">PCTechGuyOnline</span>, or Reddit will link the wrong account.</p>
                   </div>
                   <div className="sm:col-span-2">
                     <p className="text-xs text-slate-500 bg-slate-800/60 border border-slate-700 rounded-md px-3 py-2">
@@ -354,6 +356,12 @@ function ShellContent({ children }) {
                       OAuth 2.0, so your account password and 2FA stay exactly as they are. Reddit only allows its
                       password grant for <em>script</em> apps and this is a web app, so there is deliberately no
                       field for it here. Hit <strong>Connect</strong> on the Reddit card above to authorise posting.
+                    </p>
+                    <p className="text-xs text-amber-400/90 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2 mt-2">
+                      <strong>Seeing &ldquo;bad request &mdash; invalid redirect_uri parameter&rdquo;?</strong> That is
+                      Reddit saying the redirect URI in your app settings does not <em>exactly</em> match the one
+                      above. Copy it from this panel, paste it into the app settings, save, then Connect again. It is
+                      a paste-and-save fix, not a code change.
                     </p>
                   </div>
                 </div>

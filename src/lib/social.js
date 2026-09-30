@@ -4,6 +4,23 @@ const LI_API = 'https://api.linkedin.com/v2';
 const REDDIT_API = 'https://oauth.reddit.com';
 const TIKTOK_API = 'https://open.tiktokapis.com/v2';
 
+// Reddit's API rules require a descriptive User-Agent that identifies the
+// client and gives a way to get in touch. These calls used to hardcode a bare
+// 'aigen-studio/1.0' while the rest of the codebase used the configured
+// REDDIT_USER_AGENT, which is the compliant one. Read it once, lazily, so this
+// module stays free of a top-level config import cycle.
+let redditUaCache = '';
+async function redditUserAgent() {
+  if (redditUaCache) return redditUaCache;
+  try {
+    const { CONFIG } = await import('./config');
+    redditUaCache = String(CONFIG.redditUserAgent || '').trim() || 'aigen-studio/1.0';
+  } catch {
+    redditUaCache = 'aigen-studio/1.0';
+  }
+  return redditUaCache;
+}
+
 function qs(params) {
   const s = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') s.set(k, v);
@@ -94,6 +111,24 @@ export async function fbPublishGroup(groupId, message, token) {
   return graph(token, `/${groupId}/feed`, 'POST', { message });
 }
 
+const IG_PUBLISH_MAX_MS = 180000;
+const IG_RETRY_DELAY_MS = 10000;
+
+async function igPublishWithBackoff(accountId, creationId, token) {
+  const deadline = Date.now() + IG_PUBLISH_MAX_MS;
+  let lastErr = '';
+  while (Date.now() < deadline) {
+    try {
+      return await graph(token, `/${accountId}/media_publish`, 'POST', { creation_id: creationId });
+    } catch (err) {
+      lastErr = String(err?.message || err);
+      if (!/not ready|still processing|is not processed|please wait/i.test(lastErr)) throw err;
+      await new Promise((r) => setTimeout(r, IG_RETRY_DELAY_MS));
+    }
+  }
+  throw new Error(`Instagram media container ${creationId} not ready after timeout (last: ${lastErr || 'unknown'}).`);
+}
+
 export async function igPublish(accountId, caption, imageUrl, token, videoUrl = '') {
   if (!accountId) throw new Error('Instagram account ID is not configured.');
   if (!imageUrl && !videoUrl) throw new Error('Instagram requires a public image or video URL.');
@@ -102,7 +137,7 @@ export async function igPublish(accountId, caption, imageUrl, token, videoUrl = 
     : await graph(token, `/${accountId}/media`, 'POST', { image_url: imageUrl, caption });
   const creationId = media?.id;
   if (!creationId) throw new Error('Instagram returned no creation id.');
-  return graph(token, `/${accountId}/media_publish`, 'POST', { creation_id: creationId });
+  return igPublishWithBackoff(accountId, creationId, token);
 }
 
 export async function messengerSend(pageId, recipientId, message, token, messagingType = 'RESPONSE') {
@@ -166,12 +201,24 @@ export async function whatsappSendTemplate(phoneNumberId, to, templateName, temp
 
 export async function whatsappTemplates(businessAccountId, token) {
   if (!businessAccountId) throw new Error('WhatsApp business account ID is not configured.');
+  // A WABA ID is numeric. An @handle here means the env var was filled with an
+  // Instagram/Facebook handle, which made Graph 500 with "Object with ID
+  // '@pctechguy' does not exist". Fail with a useful message, not a dead call.
+  if (!/^\d+$/.test(String(businessAccountId).trim())) {
+    throw new Error(
+      `WhatsApp Business Account ID must be the numeric WABA id from Meta Business Manager > Accounts > WhatsApp Accounts (got "${businessAccountId}"). ` +
+      'An @handle or page name is not valid here.'
+    );
+  }
   if (!token) throw new Error('WhatsApp API token is not configured.');
   return graph(token, `/${businessAccountId}/message_templates?${qs({ fields: 'name,status,language' })}`).then((d) => d.data || []);
 }
 
 export async function xPublish(text, token) {
   if (!token) throw new Error('X API token is not configured.');
+  if (/^AAAA/.test(String(token || ''))) {
+    throw new Error('X posting needs the connected user account (OAuth) — the configured token is an app-only read token. Connect X in Studio → Social (owner login required).');
+  }
   const res = await fetch(`${X_API}/2/tweets`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -229,7 +276,7 @@ export async function redditSubmit({ subreddit, title, text, url, flair, nsfw = 
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'aigen-studio/1.0',
+      'User-Agent': await redditUserAgent(),
     },
     body: new URLSearchParams(body).toString(),
     signal: AbortSignal.timeout(30000),
@@ -254,7 +301,7 @@ export async function redditComment({ postUrl, text }, token) {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'aigen-studio/1.0',
+      'User-Agent': await redditUserAgent(),
     },
     body: new URLSearchParams({ api_type: 'json', thing_id: parent, text: String(text || '') }).toString(),
     signal: AbortSignal.timeout(30000),
@@ -272,7 +319,7 @@ export async function redditComment({ postUrl, text }, token) {
 export async function redditSubredditInfo(subreddit, token) {
   const sub = subreddit.replace(/^r\//, '');
   const res = await fetch(`${REDDIT_API}/r/${sub}/about.json`, {
-    headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'aigen-studio/1.0' },
+    headers: { Authorization: `Bearer ${token}`, 'User-Agent': await redditUserAgent() },
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Reddit HTTP ${res.status}`);
