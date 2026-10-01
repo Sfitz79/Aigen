@@ -18,17 +18,28 @@ import { dataFile, ensureDir } from './config';
 // media projects. Every asset carries a `note` — the Boss's comment on what
 // the item is to be used for.
 
+// The bundled kit. This is the SEED and the fallback, not the write target:
+// public/ is read-only on Vercel, which is why the durable store exists. Keeping
+// the read path pointed at dataFile() alone would silently serve brandKitDefaults()
+// on every cold start and lose the Boss's taglines, styles and scenario templates.
+const BUNDLED_KIT_FILE = path.join(process.cwd(), 'public', 'content', 'brand-kit.json');
 const BRAND_KIT_FILE = dataFile('brand-kit.json');
 ensureDir(path.dirname(BRAND_KIT_FILE));
+
+function readKitFile(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    return null;
+  }
+}
 
 const brandKitStore = makeDurable({
   key: 'brand-kit',
   readLocal: () => {
-    try {
-      return JSON.parse(fs.readFileSync(BRAND_KIT_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    } catch {
-      return null;
-    }
+    // Post-mutation local copy wins; otherwise the bundled real kit; otherwise
+    // the defaults. Never silently blank.
+    return readKitFile(BRAND_KIT_FILE) || readKitFile(BUNDLED_KIT_FILE);
   },
   writeLocal: (value) => {
     try {

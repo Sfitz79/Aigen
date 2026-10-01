@@ -662,5 +662,36 @@ console.log('\n=== 7. Runtime state is not tracked by git ===');
   }
 }
 
+console.log('\n=== 8. The brand kit survives a cold start ===');
+{
+  // The kit is the QC gate for every customer-facing output. It was written to
+  // public/content/brand-kit.json, which is EROFS on Vercel, so it moved to
+  // makeDurable('brand-kit'). The trap that follows: readLocal pointed only at
+  // dataFile(), which is EMPTY on a Vercel cold start, so every read returned
+  // brandKitDefaults() and the Boss's 41 real assets quietly became blanks.
+  const src = fs.readFileSync(path.join(root, 'src/lib/brandKit.js'), 'utf8');
+  const route = fs.readFileSync(path.join(root, 'src/app/api/knowledge/brand-kit/route.js'), 'utf8');
+
+  if (!/makeDurable\(\{[\s\S]*?key:\s*'brand-kit'/.test(src)) {
+    fail('brandKit.js does not use makeDurable with key brand-kit - it will EROFS on Vercel');
+  } else {
+    passOk('brandKit.js is on the durable store');
+  }
+
+  if (!/readKitFile\(BUNDLED_KIT_FILE\)|readKitFile\(BRAND_KIT_FILE\)\s*\|\|\s*readKitFile\(BUNDLED_KIT_FILE\)/.test(src)) {
+    fail('brandKit readLocal does not fall back to the bundled kit - a cold start serves brandKitDefaults() and loses every real asset');
+  } else {
+    passOk('brandKit read falls back to the bundled kit, never to bare defaults');
+  }
+
+  const primes = (route.match(/await primeBrandKit\(\)/g) || []).length;
+  const flushes = (route.match(/await flushBrandKit\(\)/g) || []).length;
+  // 4 handlers: GET, POST, PATCH, DELETE. POST has three success returns.
+  if (primes < 4) fail(`brand-kit route primes ${primes}/4 handlers - an unprimed handler writes a default kit over the real one`);
+  else passOk(`brand-kit route primes all ${primes} handler(s)`);
+  if (flushes < 3) fail(`brand-kit route awaits flushBrandKit ${flushes}/5 success paths - a fire-and-forget write dies with the response`);
+  else passOk(`brand-kit route awaits flushBrandKit on ${flushes} success path(s)`);
+}
+
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 process.exit(failures === 0 ? 0 : 1);
