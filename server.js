@@ -68,6 +68,16 @@ async function main() {
   }, workforceSec * 1000);
   if (workforceTimer.unref) workforceTimer.unref();
 
+  // Analytics cache: refresh overview.json (GSC / GA4 / PageSpeed / FB page) on a
+  // schedule so the dashboard shows current numbers without a manual SEO refresh.
+  const analyticsMs = Math.max(30, parseInt(process.env.ANALYTICS_REFRESH_MINUTES || '180', 10)) * 60000;
+  const analyticsTimer = setInterval(() => {
+    fetch(`http://127.0.0.1:${port}/api/seo/overview?days=30`).catch(() => {});
+  }, analyticsMs);
+  if (analyticsTimer.unref) analyticsTimer.unref();
+  // Prime it once shortly after boot so the dashboard is never stale.
+  setTimeout(() => { fetch(`http://127.0.0.1:${port}/api/seo/overview?days=30`).catch(() => {}); }, 45000);
+
   const useHttps = process.env.HTTPS === '1' || process.env.USE_HTTPS === '1' || fs.existsSync(keyPath);
   if (useHttps) {
     const creds = ensureSelfSignedCert();
