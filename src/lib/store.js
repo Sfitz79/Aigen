@@ -104,19 +104,53 @@ function localPath(key) {
 }
 
 /**
+ * The last read failure, kept so a silent fallback cannot hide a broken store.
+ *
+ * readState() falls back to the local file when Neon cannot answer, which is the
+ * right behaviour for availability but catastrophic for honesty: on
+ * 2026-10-01 the health probe reported "wrote: true, readBack: null" and the
+ * only way to tell a missing row from a failed query was to reproduce the query by
+ * hand outside the app. This records the reason so /api/health/storage can report
+ * it instead of the symptom.
+ */
+let lastReadFailure = null;
+
+/**
  * Read a state document. Never throws: a missing key is a normal outcome and
  * callers have their own defaults for "no state yet".
  */
 export async function readState(key) {
   if (isDurable()) {
     try {
-      const rows = await (await sql())`SELECT value FROM app_state WHERE key = ${key} LIMIT 1`;
-      if (rows.length && rows[0].value != null) return rows[0].value;
+      // Same explicit two-step shape as writeState, on purpose.
+      // This used to read `await (await sql())\`...\``, which works when run
+      // directly under Node but fails in the bundled server build with
+      // "E(...) is not a function" - found by surfacing the swallowed error, not
+      // by reading the code. Two steps, matching the call site that demonstrably
+      // works, so the bundler cannot mis-bind the tagged template.
+      const client = await sql();
+      const rows = await client`SELECT value FROM app_state WHERE key = ${key} LIMIT 1`;
+      if (rows.length && rows[0].value != null) {
+        lastReadFailure = null;
+        return rows[0].value;
+      }
+      // Zero rows or a null value. Recorded explicitly, because falling through
+      // silently here is indistinguishable from the query having failed.
+      lastReadFailure = {
+        key,
+        reason: rows.length ? 'row exists but value is null' : 'query returned 0 rows',
+        at: new Date().toISOString(),
+      };
     } catch (err) {
+      lastReadFailure = {
+        key,
+        reason: `${err?.code || 'ERR'}: ${err?.message || err}`,
+        at: new Date().toISOString(),
+      };
       // Falling back here is SAFE and desirable: a read that cannot reach Neon
       // should still find the last known value rather than reporting empty.
       // Writes are the opposite - see writeState.
-      console.warn(`[store] readState("${key}") from Neon failed (${err?.code || 'ERR'}: ${err?.message || err}) - falling back to file`);
+      console.warn(`[store] readState("${key}") from Neon failed (${lastReadFailure.reason}) - falling back to file`);
     }
   }
   try {
@@ -186,6 +220,8 @@ export async function recordEvent(kind, detail = {}, actor = 'system') {
 export async function storageDiagnostics() {
   const mode = storageMode();
   const out = { mode, durable: mode === 'neon', checkedAt: new Date().toISOString() };
+  // Surfaced so a silent fallback is visible rather than inferred.
+  if (lastReadFailure) out.lastReadFailure = lastReadFailure;
   if (mode !== 'neon') {
     out.reason =
       mode === 'file'

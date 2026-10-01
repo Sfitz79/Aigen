@@ -19,6 +19,7 @@
 
 import fs from 'node:fs';
 import { CONFIG, dataFile } from './config';
+import { makeDurable } from './durable.js';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { generateText } from './llm';
@@ -33,7 +34,22 @@ import { isUkLead } from './pcIntent';
 
 const OUTBOX_FILE = () => dataFile('outreach.json');
 
-function readOutbox() {
+/*
+ * DURABLE OUTBOX.
+ *
+ * Measured 2026-10-01: the Owner Portal's "Send approved queue" reported
+ * `ok:true, attempted:0` and looked broken. It was not broken - the queue was
+ * EMPTY. Production had ready=0 / readyItems=0 while this machine held 120 items
+ * of which 50 were status=ready. The outbox lived in a per-instance ephemeral
+ * path, so on Vercel it was empty on every cold start. 50 ready items is live
+ * sales pipeline, so this was revenue, not housekeeping.
+ *
+ * Same shape as the org chart and the draft queue: the synchronous read/write
+ * pair is preserved (16 readInbox-style call sites) and makeDurable puts Neon
+ * behind it. primeOutreach() at the top of a handler, flushOutreach() after a
+ * mutation. Both are no-ops without DATABASE_URL.
+ */
+function readOutboxLocal() {
   try {
     const data = JSON.parse(fs.readFileSync(OUTBOX_FILE(), 'utf8').replace(/^\uFEFF/, ''));
     return { items: Array.isArray(data.items) ? data.items : [], lastSendAt: data.lastSendAt || null };
@@ -42,11 +58,35 @@ function readOutbox() {
   }
 }
 
-function writeOutbox(outbox) {
+function writeOutboxLocal(outbox) {
   try {
     fs.mkdirSync(path.dirname(OUTBOX_FILE()), { recursive: true });
     fs.writeFileSync(OUTBOX_FILE(), JSON.stringify(outbox, null, 2), 'utf8');
-  } catch {}
+  } catch { /* local copy is best-effort; the durable write is reported by flushOutreach */ }
+}
+
+const durableOutreach = makeDurable({
+  key: 'outreach',
+  readLocal: readOutboxLocal,
+  writeLocal: writeOutboxLocal,
+  seed: { items: [], lastSendAt: null },
+});
+
+/** Load the durable outbox into memory. Await at the top of a handler. */
+export const primeOutreach = () => durableOutreach.prime();
+/** Await queued durable writes. Await after any mutation. */
+export const flushOutreach = () => durableOutreach.flush();
+
+function readOutbox() {
+  const v = durableOutreach.read();
+  return {
+    items: Array.isArray(v?.items) ? v.items : [],
+    lastSendAt: v?.lastSendAt || null,
+  };
+}
+
+function writeOutbox(outbox) {
+  durableOutreach.write({ items: Array.isArray(outbox?.items) ? outbox.items : [], lastSendAt: outbox?.lastSendAt || null });
 }
 
 function toE164(phone) {

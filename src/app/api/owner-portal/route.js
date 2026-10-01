@@ -102,14 +102,23 @@ export async function POST(request) {
         return apiOk({ ...result, rdScout: readPortal().rdScout });
       }
       case 'outreach-gate': {
-        const { applyQualityGate } = await import('@/lib/outreach');
+        const { applyQualityGate, primeOutreach, flushOutreach } = await import('@/lib/outreach');
+        await primeOutreach();
         const result = applyQualityGate();
+        await flushOutreach();
         return apiOk({ ...result, outreach: readPortal().outreach });
       }
       case 'outreach-send': {
-        const { sendApprovedItems } = await import('@/lib/outreach');
+        // primeOutreach loads the durable outbox from Neon; flushOutreach awaits
+        // the write. Without prime, readOutbox() falls back to the ephemeral
+        // per-instance file, which on Vercel is empty - that is why this button
+        // reported attempted:0 while 50 items sat ready.
+        const { sendApprovedItems, primeOutreach, flushOutreach } = await import('@/lib/outreach');
+        await primeOutreach();
         const result = await sendApprovedItems({ ids: Array.isArray(body.ids) ? body.ids : [], channel: body.channel || null });
-        return apiOk({ ...result, outreach: readPortal().outreach, insights: readPortal().insights, manualActions: readPortal().manualActions });
+        const saved = await flushOutreach();
+        if (!saved.ok) console.error(`[owner-portal] outreach write not durable: ${saved.error}`);
+        return apiOk({ ...result, durable: saved.ok, outreach: readPortal().outreach, insights: readPortal().insights, manualActions: readPortal().manualActions });
       }
       case 'outreach-skip': {
         const { setOutreachItemSkipped } = await import('@/lib/outreach');

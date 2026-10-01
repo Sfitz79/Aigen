@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
-import { readOutreachState, stageOutreach, sendStaged } from '@/lib/outreach';
+import { readOutreachState, stageOutreach, sendStaged, primeOutreach, flushOutreach } from '@/lib/outreach';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET() {
+  // Load the durable outbox from Neon first. Without this the read falls back to
+  // the ephemeral per-instance file, which on Vercel is empty - the queue showed
+  // 0 ready while 50 items sat in the database.
+  await primeOutreach();
   const outbox = readOutreachState();
   return NextResponse.json({
     ok: true,
