@@ -1,0 +1,26 @@
+# Genie hard rule: never ship local state, secrets, logs or heavy tools to Vercel.
+node_modules
+.next
+out
+ffmpeg
+voices
+.git
+.opencode
+.local
+# Customer PII (lead_name + phone + message_snippet). leads.js reads
+# src/data/leads.csv now. If this ever ships, Vercel's CDN serves it BEFORE
+# proxy() runs and no matcher can gate it - proven, x-vercel-cache:HIT.
+public/leads
+deployment
+*.log
+.env
+.env.*
+!.env.example
+public/generated
+public/uploads
+public/builder
+# Keep static brand/content/image assets that the storefront needs
+!public/content/**
+!public/brand/**
+!public/parts-images/**
+!public/suppliers/**

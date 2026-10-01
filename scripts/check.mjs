@@ -662,7 +662,31 @@ console.log('\n=== 7. Runtime state is not tracked by git ===');
   }
 }
 
-console.log('\n=== 8. The brand kit survives a cold start ===');
+console.log('\n=== 8. Customer PII cannot reach the CDN ===');
+{
+  // public/leads/leads.csv served 200 unauthenticated for a day even though
+  // proxy() was written to gate it: files under public/ are answered by Vercel's
+  // CDN before the compute layer runs, so the matcher never saw the request.
+  // The file is gitignored and leads.js now reads src/data/leads.csv, but
+  // "gitignored" is not a deployment guarantee - .vercelignore is.
+  const vi = fs.existsSync(path.join(root, '.vercelignore'))
+    ? fs.readFileSync(path.join(root, '.vercelignore'), 'utf8')
+    : '';
+  if (!/^public\/leads\s*$/m.test(vi)) {
+    fail('.vercelignore does not exclude public/leads - the CSV would ship and the CDN would serve it before proxy()');
+  } else {
+    passOk('.vercelignore excludes public/leads (PII cannot reach the CDN)');
+  }
+
+  const leadsSrc = fs.readFileSync(path.join(root, 'src/lib/leads.js'), 'utf8');
+  if (!/src['"]\s*,\s*['"]data['"]\s*,\s*['"]leads\.csv/.test(leadsSrc)) {
+    fail('leads.js does not read src/data/leads.csv - it is still reading the CDN-served public/ copy');
+  } else {
+    passOk('leads.js reads the non-public copy');
+  }
+}
+
+console.log('\n=== 9. The brand kit survives a cold start ===');
 {
   // The kit is the QC gate for every customer-facing output. It was written to
   // public/content/brand-kit.json, which is EROFS on Vercel, so it moved to
