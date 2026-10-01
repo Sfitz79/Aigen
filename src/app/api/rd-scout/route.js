@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server';
-import { runRdScout, readRdScout, implementFinding, ceoReviewFindings } from '@/lib/rdScout';
+﻿import { NextResponse } from 'next/server';
+import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScout, flushScout } from '@/lib/rdScout';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET() {
+  await primeScout();
   const st = readRdScout();
   const findings = (st.findings || []).slice(0, 30).map((f) => ({
     id: f.id,
@@ -41,8 +42,12 @@ export async function GET() {
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
+    // Load the durable scout state before anything reads it. No-op without
+    // DATABASE_URL.
+    await primeScout();
     if (body.action === 'review') {
       const review = await ceoReviewFindings({ limit: Number(body.limit) || 24 });
+      await flushScout();
       const st = readRdScout();
       return NextResponse.json({
         ok: review.status !== 'error',
@@ -57,6 +62,7 @@ export async function POST(request) {
       if (!result.ok) {
         return NextResponse.json({ ok: false, error: result.error || 'Failed to implement finding' }, { status: 400 });
       }
+      await flushScout();
       const st = readRdScout();
       return NextResponse.json({
         ok: true,

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   orgChart, addDepartment, addMember, promoteMember,
   assignTask, setTaskStatus, reviewMember, seedDefaultOrg,
-  resetOrg, readOrg,
+  resetOrg, readOrg, primeOrg, flushOrg,
 } from '@/lib/orgHierarchy.js';
 import { deptStandup } from '@/lib/workforce.js';
 import { requireAuth } from '@/lib/apiUtils';
@@ -16,6 +16,9 @@ export async function GET(request) {
     const standup = deptStandup();
     return NextResponse.json({ ok: true, ...standup });
   }
+  // Load the durable org into memory before any read. A no-op without
+  // DATABASE_URL, so this is safe to leave in unconditionally.
+  await primeOrg();
   const chart = orgChart();
   return NextResponse.json(raw ? { ok: true, raw: readOrg(), chart } : { ok: true, ...chart });
 }
@@ -23,6 +26,10 @@ export async function GET(request) {
 export async function POST(request) {
   const authErr = await requireAuth(request);
   if (authErr) return authErr;
+
+  // Prime before the action runs, so any readOrg() inside the switch sees the
+  // durable org rather than a cold cache.
+  await primeOrg();
 
   try {
     const body = await request.json().catch(() => ({}));
@@ -120,7 +127,16 @@ export async function POST(request) {
         );
     }
 
-    return NextResponse.json({ ok: true, ...result });
+    // Await the durable write. Deliberately NOT fire-and-forget: Vercel can
+    // freeze the lambda the moment the response is returned, which would kill an
+    // in-flight database write. The write result is reported so a storage
+    // failure is visible instead of silently losing the change.
+    await primeOrg();
+    const saved = await flushOrg();
+    if (!saved.ok) {
+      console.error(`[api/org] durable write failed: ${saved.error}`);
+    }
+    return NextResponse.json({ ok: true, ...result, durable: saved.ok, ...(saved.ok ? {} : { storageError: saved.error }) });
   } catch (error) {
     return NextResponse.json({ ok: false, error: String(error?.message || error) }, { status: 500 });
   }

@@ -27,6 +27,7 @@ import path from 'node:path';
 import { dataDir } from './config';
 import crypto from 'node:crypto';
 import { workerSummary, goalSummary, logLedger } from './workers.js';
+import { makeDurable } from './durable.js';
 // The shipped org, used as a read-only seed. Bundled by the compiler, so it is
 // present in the Vercel function where .local/org.json never is.
 import orgSeed from './org-seed.json' with { type: 'json' };
@@ -104,7 +105,21 @@ function seededOrg() {
   return null;
 }
 
-export function readOrg() {
+/* ------------------------------------------------------------------ */
+/* Durable org state.                                                    */
+/*                                                                        */
+/* readOrg()/writeOrg() keep their SYNCHRONOUS signatures because there   */
+/* are 34 readOrg call sites across the app and converting them all to   */
+/* async would be the highest-risk change available in a working          */
+/* production system. Instead the synchronous pair is now backed by       */
+/* makeDurable: the same values, the same file, plus Neon underneath.     */
+/*                                                                        */
+/* primeOrg() must be awaited once at the top of a route handler and       */
+/* flushOrg() after a mutation. Both are safe no-ops when no DATABASE_URL  */
+/* is configured, so local dev and self-hosted need no database.          */
+/* ------------------------------------------------------------------ */
+
+function readOrgFile() {
   try {
     const data = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, ''));
     // A present-but-empty runtime file must not mask the seed, otherwise the one
@@ -115,16 +130,35 @@ export function readOrg() {
   } catch {
     /* no runtime state yet - expected on a cold instance */
   }
-  const fresh = seededOrg() || defaultOrg();
-  try { writeOrg(fresh); } catch { /* read-only or full - the seed still serves reads */ }
-  return fresh;
+  return seededOrg() || defaultOrg();
+}
+
+function writeOrgFile(org) {
+  org.updatedAt = new Date().toISOString();
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  fs.writeFileSync(STATE_FILE, JSON.stringify(org, null, 2), 'utf8');
+}
+
+const durableOrg = makeDurable({
+  key: 'org',
+  readLocal: readOrgFile,
+  writeLocal: (org) => {
+    writeOrgFile(org);
+    try { logLedger({ kind: 'org', action: 'persist', memberCount: org.members.length, deptCount: org.departments.length }); } catch { /* ledger is best-effort */ }
+  },
+});
+
+/** Load the durable org into memory. Await at the top of a route handler. */
+export const primeOrg = () => durableOrg.prime();
+/** Await queued durable writes. Await after a mutation. */
+export const flushOrg = () => durableOrg.flush();
+
+export function readOrg() {
+  return durableOrg.read();
 }
 
 export function writeOrg(org) {
-  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  org.updatedAt = new Date().toISOString();
-  fs.writeFileSync(STATE_FILE, JSON.stringify(org, null, 2), 'utf8');
-  try { logLedger({ kind: 'org', action: 'persist', memberCount: org.members.length, deptCount: org.departments.length }); } catch {}
+  return durableOrg.write(org);
 }
 
 export function resetOrg() {

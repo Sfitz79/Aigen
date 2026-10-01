@@ -19,6 +19,7 @@
     "audit:tabs": "node scripts/audit-tabs.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
     "@tanstack/react-query": "^5.102.8",
     "framer-motion": "^13.2.0",
     "imapflow": "^2.0.3",

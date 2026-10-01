@@ -293,20 +293,25 @@ console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
     }
   }
 
-  // e) A silent `catch {}` around a state write turns a read-only filesystem
+// e) A silent `catch {}` around a state write turns a read-only filesystem
   //    into "the feature did nothing" with no clue why. writeState() in
   //    rdScout.js swallowed exactly this, so the Owner Portal R&D button looked
-  //    inert. Assert the scout reports its outcome instead.
+  //    inert. Assert the scout reports the outcome instead.
+  //
+  //    This asserts the INVARIANT, not one literal expression. An earlier version
+  //    required the exact text `persisted: saved.ok` and went red the moment the
+  //    scout correctly started reporting a combined local+Neon result - a check
+  //    that fails when the code improves is a check that gets deleted.
   {
     const scout = read('src/lib/rdScout.js');
     if (!scout) {
       fail('src/lib/rdScout.js not found');
     } else if (/function writeState\(st\)\s*\{\s*try\s*\{[\s\S]*?\}\s*catch\s*\{\s*\}\s*\}/.test(scout)) {
       fail('rdScout writeState swallows write failures in a bare catch - a failed save must be reported, not hidden');
-    } else if (/function writeState/.test(scout) && /persisted:\s*saved\.ok/.test(scout)) {
-      passOk('rdScout reports whether the run was actually persisted');
+    } else if (/await\s+flushScout\(\)/.test(scout) && /\bpersisted\b/.test(scout)) {
+      passOk('rdScout awaits a durable flush and reports whether the run was persisted');
     } else {
-      fail('rdScout does not surface its persistence outcome');
+      fail('rdScout does not await a durable flush and report its persistence outcome');
     }
   }
 

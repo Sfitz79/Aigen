@@ -1,0 +1,219 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { dataDir } from './config.js';
+
+/**
+ * Durable application state.
+ *
+ * THE PROBLEM THIS SOLVES, measured on production 2026-10-01.
+ *
+ * dataDir() resolves to /tmp/aigen-local on Vercel. /tmp is per-instance and is
+ * wiped on a cold start, and .local is in .vercelignore so it never ships. Every
+ * subsystem that kept state in a file therefore lost it, silently:
+ *
+ *   - /development rendered 0 departments and 0 members while the workforce jobs
+ *     ran on the same page.
+ *   - The R&D scout stored nothing while reporting ok:true.
+ *   - The marketing draft queue is empty in production although 6 drafts exist
+ *     locally with 2 still awaiting the Boss's image - which means mandate 15
+ *     (draft-first, Boss-approves-before-publish) cannot function on the
+ *     deployed app at all.
+ *
+ * Thirteen further modules write into public/ or docs/, which throws EROFS.
+ *
+ * THE FIX, deliberately minimal.
+ *
+ * Two tables, not forty. This app's state is a set of JSON documents keyed by
+ * name (org, rd-scout, drafts, schedule, workforce...) - that is a key/value
+ * workload wearing a database costume, and pretending otherwise is how you end
+ * up maintaining 40 empty tables. So:
+ *
+ *   app_state   key, value jsonb, updated_at   - the state documents
+ *   app_events  an append-only audit trail      - who changed what, when
+ *
+ * A schema designed for the workflow you actually run today can be added later,
+ * in Postgres, when the workflow needs it. Adding it now would be 40 tables
+ * with no code behind them.
+ *
+ * BEHAVIOUR IS UNCHANGED LOCALLY. With no DATABASE_URL, or off Vercel, every
+ * call goes to the file in dataDir() exactly as before - same path, same
+ * format. Local dev and self-hosted need no database and no configuration.
+ *
+ * FAIL CLOSED AND SAY SO. If Neon is configured but a write fails, this does NOT
+ * silently fall back to a file: that is the exact failure this whole exercise
+ * exists to kill. It throws a named error and the caller reports it, because a
+ * quiet fallback means the feature looks fine and the data is gone.
+ */
+
+// Neon is only used when we are actually serverless AND have been given a
+// connection string. Anything else means local dev, where files are correct.
+const ON_SERVERLESS = process.env.VERCEL === '1';
+
+let neonSql = null;
+let neonInitError = null;
+let neonInitialised = false;
+
+function databaseUrl() {
+  // DATABASE_URL is the name Neon/Vercel's integration injects. The pooled
+  // variants are accepted so this also works against a manual Neon connection.
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.NEON_DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    ''
+  ).trim();
+}
+
+/** Is durable storage actually available right now? Used by /api/health/storage. */
+export function storageMode() {
+  const url = databaseUrl();
+  if (!ON_SERVERLESS) return 'file';
+  if (!url) return 'file-fallback-no-database-url';
+  if (neonInitError) return 'neon-config-error';
+  return 'neon';
+}
+
+export function isDurable() {
+  return storageMode() === 'neon';
+}
+
+async function sql() {
+  if (!neonInitialised) {
+    neonInitialised = true;
+    const url = databaseUrl();
+    if (url) {
+      try {
+        const mod = await import('@neondatabase/serverless');
+        neonSql = mod.neon(url);
+      } catch (err) {
+        neonInitError = `${err?.code || 'ERR'}: ${err?.message || err}`;
+        console.warn(`[store] @neondatabase/serverless failed to load - ${neonInitError}`);
+      }
+    }
+  }
+  if (!neonSql) throw new Error(`[store] no database client: ${neonInitError || 'DATABASE_URL not set'}`);
+  return neonSql;
+}
+
+function localPath(key) {
+  // Keys come from our own code, never from a request, but normalise anyway so
+  // a key can never escape dataDir().
+  const safe = String(key).replace(/[^a-zA-Z0-9._-]/g, '_');
+  return path.join(dataDir(), 'db', `${safe}.json`);
+}
+
+/**
+ * Read a state document. Never throws: a missing key is a normal outcome and
+ * callers have their own defaults for "no state yet".
+ */
+export async function readState(key) {
+  if (isDurable()) {
+    try {
+      const rows = await (await sql())`SELECT value FROM app_state WHERE key = ${key} LIMIT 1`;
+      if (rows.length && rows[0].value != null) return rows[0].value;
+    } catch (err) {
+      // Falling back here is SAFE and desirable: a read that cannot reach Neon
+      // should still find the last known value rather than reporting empty.
+      // Writes are the opposite - see writeState.
+      console.warn(`[store] readState("${key}") from Neon failed (${err?.code || 'ERR'}: ${err?.message || err}) - falling back to file`);
+    }
+  }
+  try {
+    const raw = fs.readFileSync(localPath(key), 'utf8').replace(/^\uFEFF/, '');
+    const parsed = JSON.parse(raw);
+    // Wrapped so a file write and a Neon write are the same shape.
+    if (parsed && typeof parsed === 'object' && parsed.__v !== undefined) return parsed.__v;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Write a state document. Returns { ok, backend, error }.
+ *
+ * When durable storage is configured this THROWS on failure rather than
+ * degrading to a file, because a write that silently goes to a file that is
+ * about to be deleted is precisely the bug class that made three features look
+ * broken with no clue why. The caller is expected to surface it.
+ */
+export async function writeState(key, value) {
+  if (isDurable()) {
+    const client = await sql();
+    try {
+      await client`
+        INSERT INTO app_state (key, value, updated_at)
+        VALUES (${key}, ${JSON.stringify(value)}::jsonb, now())
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+      `;
+      return { ok: true, backend: 'neon' };
+    } catch (err) {
+      const message = `${err?.code || 'ERR'}: ${err?.message || err}`;
+      console.error(`[store] writeState("${key}") to Neon FAILED - ${message}`);
+      throw new Error(`Durable write of "${key}" failed and was NOT saved anywhere else: ${message}`);
+    }
+  }
+  try {
+    const p = localPath(key);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify({ __v: value, at: new Date().toISOString() }, null, 2), 'utf8');
+    return { ok: true, backend: 'file' };
+  } catch (err) {
+    const message = `${err?.code || 'ERR'}: ${err?.message || err}`;
+    console.error(`[store] writeState("${key}") to file failed - ${message}`);
+    throw new Error(`writeState("${key}") failed: ${message}`);
+  }
+}
+
+/** Append to the audit trail. Best effort: never breaks the operation it records. */
+export async function recordEvent(kind, detail = {}, actor = 'system') {
+  if (!isDurable()) return { ok: false, reason: 'durable storage not configured' };
+  try {
+    const client = await sql();
+    await client`
+      INSERT INTO app_events (kind, actor, detail)
+      VALUES (${kind}, ${actor}, ${JSON.stringify(detail)}::jsonb)
+    `;
+    return { ok: true };
+  } catch (err) {
+    console.warn(`[store] recordEvent("${kind}") failed - ${err?.code || 'ERR'}: ${err?.message || err}`);
+    return { ok: false, reason: String(err?.message || err) };
+  }
+}
+
+/** Diagnostics for /api/health/storage. Read-only. */
+export async function storageDiagnostics() {
+  const mode = storageMode();
+  const out = { mode, durable: mode === 'neon', checkedAt: new Date().toISOString() };
+  if (mode !== 'neon') {
+    out.reason =
+      mode === 'file'
+        ? 'not serverless - local/self-hosted, file storage is correct'
+        : 'serverless but DATABASE_URL is not set - state is going to ephemeral /tmp and WILL be lost on a cold start';
+    return out;
+  }
+  try {
+    const client = await sql();
+    const rows = await client`SELECT count(*)::int AS n, max(updated_at) AS newest FROM app_state`;
+    out.stateDocuments = rows[0]?.n ?? 0;
+    out.newestWrite = rows[0]?.newest || null;
+    const ok = await client`SELECT 1 AS ok`;
+    out.queryable = ok.length === 1;
+  } catch (err) {
+    out.queryable = false;
+    out.error = String(err?.message || err).slice(0, 200);
+  }
+  return out;
+}
+
+/** All keys currently stored. Used by the migration and the diagnostics. */
+export async function listKeys() {
+  if (!isDurable()) return [];
+  try {
+    const rows = await (await sql())`SELECT key FROM app_state ORDER BY key`;
+    return rows.map((r) => r.key);
+  } catch {
+    return [];
+  }
+}
