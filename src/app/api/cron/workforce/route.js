@@ -57,19 +57,31 @@ async function handle(request) {
   try {
     // Never force: a forced tick runs EVERY job regardless of its interval,
     // which is for the Boss's manual button and not for a scheduler.
-    const result = await runWorkforceTick({ force: false });
+    //
+    // budgetMs leaves real headroom inside this function's 300s ceiling. Without
+    // it the tick ran all 22 due jobs sequentially, was killed by the platform
+    // before it could respond, and the caller saw a bare timeout - which is
+    // exactly how the first GitHub heartbeat run failed and looked like a
+    // network fault rather than "the job set cannot finish in one invocation".
+    const budgetMs = Math.max(5000, Number(process.env.WORKFORCE_TICK_BUDGET_MS || 180000));
+    const result = await runWorkforceTick({ force: false, budgetMs });
     const st = readWorkforceState();
 
     const body = {
       ok: result?.ok !== false,
       triggeredBy: auth.via,
       busy: !!result?.busy,
-      ranJobs: result?.ran || result?.jobs || null,
+      ranJobs: result?.ran || null,
+      // What was due but not run, and why. Never silently dropped.
+      deferred: result?.deferred || [],
+      deferredNote: result?.deferredNote || null,
+      budgetMs,
+      finishedInMs: result?.finishedInMs ?? null,
       lastTickAt: st?.lastTickAt || null,
       tickCount: st?.tickCount ?? null,
       note: result?.busy
         ? 'A tick was already running, so this call did nothing. That is the busy guard working.'
-        : 'Due jobs only. Jobs whose interval has not elapsed are skipped.',
+        : 'Due jobs only. Jobs whose interval has not elapsed are skipped; jobs still due when the budget runs out are reported in `deferred`.',
       ...(result?.error ? { error: String(result.error).slice(0, 200) } : {}),
     };
 

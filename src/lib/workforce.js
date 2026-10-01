@@ -777,7 +777,8 @@ export function isWorkforceBusy() {
 /* Tick                                                                */
 /* ------------------------------------------------------------------ */
 
-export async function runWorkforceTick({ force = false } = {}) {
+export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
+  const options = { force, budgetMs };
   if (busy) return { busy: true, ok: false };
   busy = true;
   const started = Date.now();
@@ -796,11 +797,42 @@ export async function runWorkforceTick({ force = false } = {}) {
     // PCTG_GOVERNOR=1, and it never touches the game itself.
     const governor = await resourceGovernorTick(mode).catch(() => null);
     if (governor && (governor.active !== undefined)) logLedger({ kind: 'governor', action: mode === 'gaming' ? 'engage' : 'release', mode });
-    const jobs = st.jobs || {};
-    const ran = [];
+const jobs = st.jobs || {};
+  const ran = [];
+  /*
+   * WALL-CLOCK BUDGET.
+   *
+   * Found by measuring, not by reading: this loop has 22 jobs, several of them
+   * LLM- and web-heavy (rd-scout does a web search plus a model call, plus
+   * product-qc, citation-monitor, ideation, self-improve, app-engineer). They
+   * run SEQUENTIALLY, so a tick that finds many jobs due runs for minutes. On
+   * Vercel the function is killed at maxDuration and the caller gets no
+   * response at all - the cron endpoint simply times out, and the GitHub
+   * heartbeat reports a failure that looks like a network problem rather than
+   * "this job set cannot finish in one invocation".
+   *
+   * So the tick now stops before its deadline and SAYS what it deferred. Jobs
+   * left undone stay due, so the next tick picks them up. Nothing is lost and
+   * nothing silently disappears: the deferred list is returned and recorded.
+   */
+  const budgetMs = Math.max(
+    5000,
+    Number(options?.budgetMs || process.env.WORKFORCE_TICK_BUDGET_MS || 200000)
+  );
+  const tickStart = Date.now();
+  const deferred = [];
+  // Leave room to write state and return before the platform kills us.
+  const RESERVE_MS = 8000;
+  const deadline = tickStart + budgetMs - RESERVE_MS;
 
-    for (const job of JOB_DEFS) {
-      const rec = jobs[job.id] || jobRecord(job);
+  for (const job of JOB_DEFS) {
+    // Checked before starting the NEXT job, never mid-job: killing a job halfway
+    // would leave its record stuck in 'running' and its partial work unwritten.
+    if (Date.now() >= deadline) {
+      deferred.push({ id: job.id, name: job.name, why: 'tick time budget spent' });
+      continue;
+    }
+    const rec = jobs[job.id] || jobRecord(job);
       jobs[job.id] = rec;
       // Keep stored record metadata in sync with the live definitions (job
       // records persist across code changes).
@@ -869,15 +901,25 @@ export async function runWorkforceTick({ force = false } = {}) {
     st.tickCount = Number(st.tickCount || 0) + 1;
     writeState(st);
 
-    return {
-      ok: true,
-      mode,
-      modeReason: decision.reason,
-      probe,
-      tickCount: st.tickCount,
-      ran,
-      finishedInMs: Date.now() - started,
-    };
+return {
+        ok: true,
+        mode,
+        modeReason: decision.reason,
+        probe,
+        tickCount: st.tickCount,
+        ran,
+        // Jobs that were due but not started, because the tick hit its budget.
+        // Reported rather than dropped: they remain due, so the next tick runs
+        // them, and a caller can see that a tick did not do everything.
+        deferred,
+        budgetMs,
+        finishedInMs: Date.now() - started,
+        ...(deferred.length
+          ? {
+              deferredNote: `${deferred.length} job(s) were due but deferred - this tick ran ${ran.length} job(s) and used its ${budgetMs}ms budget. They stay due for the next tick.`,
+            }
+          : {}),
+      };
   } catch (error) {
     return { ok: false, error: String(error?.message || error).slice(0, 300) };
   } finally {
