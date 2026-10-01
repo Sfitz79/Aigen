@@ -234,6 +234,18 @@ export async function storageDiagnostics() {
     const rows = await client`SELECT count(*)::int AS n, max(updated_at) AS newest FROM app_state`;
     out.stateDocuments = rows[0]?.n ?? 0;
     out.newestWrite = rows[0]?.newest || null;
+    // The audit trail is reported too, because it was documented as "who changed
+    // what, when" while sitting at zero rows - a table that exists and is never
+    // written to is a claim, not a control. A count of 0 is legitimate on a fresh
+    // database, so this is reported rather than judged.
+    try {
+      const events = await client`SELECT count(*)::int AS n, max(at) AS newest FROM app_events`;
+      out.eventRows = events[0]?.n ?? 0;
+      out.newestEvent = events[0]?.newest || null;
+    } catch (err) {
+      out.eventRows = null;
+      out.auditTrailError = String(err?.message || err).slice(0, 120);
+    }
     const ok = await client`SELECT 1 AS ok`;
     out.queryable = ok.length === 1;
   } catch (err) {
@@ -258,6 +270,21 @@ export async function deleteState(key) {
   const client = await sql();
   await client`DELETE FROM app_state WHERE key = ${key}`;
   return { ok: true, backend: 'neon' };
+}
+
+/**
+ * Delete audit rows of ONE kind.
+ *
+ * Only ever call this for synthetic kinds (the storage probe). Business events -
+ * crm.lead-created, workforce.tick and the rest - are the reason the table exists
+ * and are never deleted by anything in this codebase. There is no "delete all
+ * events" function here on purpose.
+ */
+export async function deleteEventsByKind(kind) {
+  if (!isDurable()) return { ok: false, reason: 'durable storage not configured', deleted: 0 };
+  const client = await sql();
+  const rows = await client`DELETE FROM app_events WHERE kind = ${kind} RETURNING id`;
+  return { ok: true, deleted: rows.length };
 }
 
 /** All keys currently stored. Used by the migration and the diagnostics. */

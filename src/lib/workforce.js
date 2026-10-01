@@ -24,6 +24,8 @@ import { logLedger, readGoals } from './workers';
 import { orgChart, readOrg } from './orgHierarchy.js';
 import { resourceGovernorTick } from './resourceGovernor';
 import { dataFile } from './config';
+import { makeDurable } from './durable.js';
+import { recordEvent } from './store.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -35,7 +37,7 @@ const PLAN_FILE = () => dataFile('workforce-plan.md');
 
 // Any job still marked "running" for longer than this is assumed to be a stale
 // lock left by a process that died mid-run, and is retried on the next tick.
-const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour — heavy ComfyUI jobs can run for minutes.
+const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour â€” heavy ComfyUI jobs can run for minutes.
 
 /* ------------------------------------------------------------------ */
 /* System probe (Windows)                                              */
@@ -153,7 +155,7 @@ function decideMode(probe, prevMode, streak) {
     return { mode: 'gaming', reason: `'${hotGame}' is active at ${probe.cpuPct}% CPU` };
   }
   if (prevMode === 'gaming' && streak < 2) {
-    return { mode: 'gaming', reason: 'game recently active — holding low-power mode' };
+    return { mode: 'gaming', reason: 'game recently active â€” holding low-power mode' };
   }
   const cpu = Number(probe.cpuPct) || 0;
   if (cpu < 15) return { mode: 'idle', reason: `CPU at ${cpu}% - quiet` };
@@ -173,7 +175,7 @@ async function runLeadsSweep() {
     if (b.error) parts.push(`${name} error: ${b.error}`);
   }
   const note = parts.length
-    ? `Keyword sweep: scanned ${res.scanned} post(s) — ${res.filed} new lead(s) filed. [${parts.join(' · ')}]`
+    ? `Keyword sweep: scanned ${res.scanned} post(s) â€” ${res.filed} new lead(s) filed. [${parts.join(' Â· ')}]`
     : 'Keyword sweep: nothing scanned (no sources enabled).';
   return { status: res.filed ? 'ok' : 'done', scanned: res.scanned, saved: res.filed, note };
 }
@@ -250,7 +252,7 @@ async function runCreatorRepostJob() {
 
 async function runStageLeads() {
   // Read scored leads from CSV and stage outreach for high-value ones (score >= 60, status=new).
-  // Only stage leads we haven't already pitched — dedup via outbox to field.
+  // Only stage leads we haven't already pitched â€” dedup via outbox to field.
   const { leads: rows } = readLeads();
   if (!rows.length) return { status: 'ok', staged: 0, note: 'No leads in CSV yet.' };
 
@@ -283,7 +285,7 @@ async function runStageLeads() {
         updateLead(i, { status: 'staged', followup: new Date().toISOString() });
       }
     } catch {
-      // Skip — don't let one bad lead block the rest.
+      // Skip â€” don't let one bad lead block the rest.
     }
   }
 
@@ -326,10 +328,10 @@ async function runPartnershipPrep() {
   const { readPartnerships, updatePartnership } = await import('./partnerships');
   const st = readPartnerships();
   const targets = (st.partners || []).filter((p) => p.status === 'new');
-  // Don't spam all of them in one tick — do one per tick so the funnel is steady.
+  // Don't spam all of them in one tick â€” do one per tick so the funnel is steady.
   const target = targets[0];
   if (!target) {
-    return { status: 'ok', prepared: 0, note: 'No untouched partnership targets left — all are in the funnel.' };
+    return { status: 'ok', prepared: 0, note: 'No untouched partnership targets left â€” all are in the funnel.' };
   }
   updatePartnership(target.id, { status: 'prepared' });
   return {
@@ -379,9 +381,9 @@ export function deptStandup() {
   }
 
   const lines = [];
-  lines.push(`# Company standup — ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
+  lines.push(`# Company standup â€” ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
   lines.push('');
-  lines.push(`Mode: ${mode} · Org: ${chart.totals.departments} departments, ${chart.totals.members} members · ${openTasks.length} open task(s) · ${goals.length} goal(s) (${activeGoals.length} active).`);
+  lines.push(`Mode: ${mode} Â· Org: ${chart.totals.departments} departments, ${chart.totals.members} members Â· ${openTasks.length} open task(s) Â· ${goals.length} goal(s) (${activeGoals.length} active).`);
   lines.push('');
 
   const headName = {};
@@ -395,18 +397,18 @@ export function deptStandup() {
     const goal = goals.find((g) => g.dept === d.name || g.dept === d.id);
     const jobs = deptJobs[d.name] || [];
     lines.push(`## ${d.name}`);
-    lines.push(`Head: ${headName[d.id] || '(vacant)'} — team ${team.length} (${managers.length} manager(s), ${workers.length} worker(s))`);
+    lines.push(`Head: ${headName[d.id] || '(vacant)'} â€” team ${team.length} (${managers.length} manager(s), ${workers.length} worker(s))`);
     if (open) lines.push(`Open tasks: ${open}`);
-    if (goal) lines.push(`Goal: [${goal.priority}] ${goal.goal} — ${goal.current}/${goal.target ?? 'n/a'} ${goal.metric} — ${goal.status}${goal.deadline ? ` (by ${goal.deadline})` : ''}`);
+    if (goal) lines.push(`Goal: [${goal.priority}] ${goal.goal} â€” ${goal.current}/${goal.target ?? 'n/a'} ${goal.metric} â€” ${goal.status}${goal.deadline ? ` (by ${goal.deadline})` : ''}`);
     if (jobs.length) {
-      lines.push(`Jobs: ${jobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' · ')}`);
+      lines.push(`Jobs: ${jobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' Â· ')}`);
     }
     lines.push('');
   }
 
   if (officeJobs.length) {
     lines.push(`## Genie office (owner reporting)`);
-    lines.push(`Jobs: ${officeJobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' · ')}`);
+    lines.push(`Jobs: ${officeJobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' Â· ')}`);
     lines.push('');
   }
 
@@ -509,7 +511,7 @@ const JOB_DEFS = [
   {
     id: 'citation-monitor',
     name: 'AI citation monitor',
-    desc: 'Probes the AI engines (Gemini web-grounded + model knowledge, ChatGPT when keyed) with buyer-intent UK searches and logs every time PCTechGuy is recommended/cited — the only real measure of AI visibility (GSC has no AI Overviews API). Rotates queries to respect free-tier quota.',
+    desc: 'Probes the AI engines (Gemini web-grounded + model knowledge, ChatGPT when keyed) with buyer-intent UK searches and logs every time PCTechGuy is recommended/cited â€” the only real measure of AI visibility (GSC has no AI Overviews API). Rotates queries to respect free-tier quota.',
     icon: 'Sparkles',
     dept: 'SEO / AEO',
     allowedModes: ['idle', 'active', 'gaming'],
@@ -521,7 +523,7 @@ const JOB_DEFS = [
   },
   {
     id: 'app-engineer',
-    name: 'App Engineer (R&D → code)',
+    name: 'App Engineer (R&D â†’ code)',
     desc: 'Autonomously implements CEO-approved R&D findings as verified code changes across all products: generates a patch guided by the CEO executive directive, applies it to a real product file, verifies syntax (node --check / php -l), backs up + rolls back on any failure. Only findings with explicit CEO sign-off are implemented.',
     icon: 'Wrench',
     dept: 'Engineering',
@@ -547,7 +549,7 @@ const JOB_DEFS = [
   {
     id: 'pcb-gamer-scout',
     name: 'AI Builder gamer scout',
-    desc: 'Deep-dives game titles: min/rec requirements, which platform a title runs best on, known issues and optimal system/in-game settings — feeds the AI Builder FPS panel and the PCTG Optimizer game presets.',
+    desc: 'Deep-dives game titles: min/rec requirements, which platform a title runs best on, known issues and optimal system/in-game settings â€” feeds the AI Builder FPS panel and the PCTG Optimizer game presets.',
     icon: 'Gamepad2',
     dept: 'Research & Intelligence',
     allowedModes: ['idle', 'active', 'gaming'],
@@ -557,7 +559,7 @@ const JOB_DEFS = [
   {
     id: 'pcb-competitor-scout',
     name: 'AI Builder competitor scout',
-    desc: 'Monitors rival UK PC builders/configurators: build tools, pricing models, warranty, delivery and services — records why pctechguy.app differs and any good ideas worth borrowing.',
+    desc: 'Monitors rival UK PC builders/configurators: build tools, pricing models, warranty, delivery and services â€” records why pctechguy.app differs and any good ideas worth borrowing.',
     icon: 'Search',
     dept: 'Research & Intelligence',
     allowedModes: ['idle', 'active', 'gaming'],
@@ -670,7 +672,7 @@ const JOB_DEFS = [
       else parts.push(r.research.skipped ? `research: ${r.research.skipped}` : 'research: skipped');
       if (r.review.ran) parts.push(`app-review: applied ${r.review.applied ?? 0}/${r.review.suggested ?? 0} of ${r.review.suggested ?? 0} suggestion(s)`);
       else parts.push(`app-review: ${r.review.skipped || 'skipped'}`);
-      return { status: 'ok', ...r, note: `Self-improve: ${parts.join(' · ')}.` };
+      return { status: 'ok', ...r, note: `Self-improve: ${parts.join(' Â· ')}.` };
     },
   },
   {
@@ -683,7 +685,7 @@ const JOB_DEFS = [
     intervals: { idle: 20, active: 30, gaming: 20 },
     run: async () => {
       const s = deptStandup();
-      return { status: 'ok', ...s, note: `Standup refreshed: ${s.deptCount} departments · ${s.members} members · ${s.openTasks} open tasks.` };
+      return { status: 'ok', ...s, note: `Standup refreshed: ${s.deptCount} departments Â· ${s.members} members Â· ${s.openTasks} open tasks.` };
     },
   },
 ];
@@ -717,7 +719,7 @@ export function workforceNextRuns(st = readState()) {
 /* State persistence                                                   */
 /* ------------------------------------------------------------------ */
 
-function readState() {
+function readStateLocal() {
   try {
     return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
@@ -725,11 +727,50 @@ function readState() {
   }
 }
 
-function writeState(st) {
+function writeStateLocal(st) {
   try {
     fs.mkdirSync(path.dirname(STATE_FILE()), { recursive: true });
     fs.writeFileSync(STATE_FILE(), JSON.stringify(st, null, 2), 'utf8');
   } catch {}
+}
+
+/*
+ * DURABLE STATE, measured on the deployed app 2026-10-01 before this change:
+ *   /api/workforce -> mode:"idle", modeReason:"Not measured yet.", lastTickAt:null,
+ *                     tickCount:0, jobs:{}
+ * Not because the company is idle. CRON_SECRET is set (the cron route returns
+ * 401 Unauthorised, not 503), so Vercel's daily cron does fire - but the tick's
+ * memory went to dataFile() = /tmp, which is wiped on every cold start. So the
+ * workforce forgot everything it had ever done: every job's lastRunAt, every
+ * error, every mode decision, tickCount permanently 0.
+ *
+ * THAT IS THE DANGEROUS PART, and it is why priming is not optional here. The
+ * tick does readState() -> mutate -> writeState(). If it read an unprimed cache
+ * it would read {} (the wiped local file), run a job, and write back a state
+ * document with an empty job history - overwriting the good copy in Neon. So
+ * primeWorkforce() is awaited INSIDE runWorkforceTick and runSingleJob, before
+ * the first read, and flushWorkforce() after the last write. A tick that cannot
+ * reach the database keeps the old file behaviour rather than blanking the state.
+ */
+const durableWorkforce = makeDurable({
+  key: 'workforce',
+  readLocal: readStateLocal,
+  writeLocal: writeStateLocal,
+  seed: () => ({}),
+});
+
+/** Load the durable tick state into memory. Await before any read or write. */
+export const primeWorkforce = () => durableWorkforce.prime();
+
+/** Await the queued durable write. Call after a mutation. */
+export const flushWorkforce = () => durableWorkforce.flush();
+
+function readState() {
+  return durableWorkforce.read() || {};
+}
+
+function writeState(st) {
+  durableWorkforce.write(st);
 }
 
 function jobRecord(job) {
@@ -783,6 +824,9 @@ export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
   busy = true;
   const started = Date.now();
   try {
+    // Before ANY read. Without this the tick reads the wiped local file, sees {},
+    // and writes that back - destroying the job history it was about to extend.
+    await primeWorkforce();
     const probe = await probeSystem();
     const st = readState();
     const prevMode = st.mode || 'idle';
@@ -791,7 +835,7 @@ export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
     const mode = decision.mode;
     // Best-effort gaming resource governor: when the workforce clock decides
     // `gaming` (fullscreen game / launcher foreground, or a hot game process)
-    // the governor throttles OUR side of the machine only — worker, Ollama and
+    // the governor throttles OUR side of the machine only â€” worker, Ollama and
     // ComfyUI drop to BelowNormal priority with a leaner CPU affinity, plus an
     // optional GPU clock clamp (nvidia-smi). It is a no-op unless
     // PCTG_GOVERNOR=1, and it never touches the game itself.
@@ -840,7 +884,7 @@ const jobs = st.jobs || {};
       rec.name = job.name;
       rec.desc = job.desc;
       rec.allowedModes = job.allowedModes;
-      // A forced tick runs EVERY job regardless of mode — the Boss's "run the
+      // A forced tick runs EVERY job regardless of mode â€” the Boss's "run the
       // whole business now" button. Normal ticks still respect mode gating.
       if (!force && !job.allowedModes.includes(mode)) continue;
       const dueMs = intervalFor(job, mode) * 60000;
@@ -855,7 +899,7 @@ const jobs = st.jobs || {};
         if (startedAt <= 0 || runningFor > STALE_RUN_MS) {
           rec.status = 'idle';
           rec.stuckRecoveredAt = new Date().toISOString();
-          rec.lastNote = 'Recovered from a stale "running" lock left by a previous process crash — retrying now.';
+          rec.lastNote = 'Recovered from a stale "running" lock left by a previous process crash â€” retrying now.';
           logLedger({ kind: 'workforce', action: 'recover-stuck', job: job.id });
         } else {
           continue;
@@ -901,8 +945,26 @@ const jobs = st.jobs || {};
     st.tickCount = Number(st.tickCount || 0) + 1;
     writeState(st);
 
-return {
-        ok: true,
+    // Awaited, not fire-and-forget: Vercel freezes the lambda as soon as the
+    // response is returned, which would kill an in-flight query and lose the
+    // tick. Reported so a caller can see the tick was NOT remembered.
+    const persisted = await flushWorkforce();
+
+    // The audit trail was an empty table: store.js documents app_events as "who
+    // changed what, when" and nothing wrote to it. Job NAMES and outcomes only -
+    // never lead names, phones or message text.
+    await recordEvent('workforce.tick', {
+      mode,
+      ran: ran.length,
+      failed: ran.filter((r) => r.status === 'error').length,
+      deferred: deferred.length,
+      tickCount: st.tickCount,
+      persisted: persisted.ok,
+      ...(persisted.ok ? {} : { error: persisted.error }),
+});
+
+    return {
+      ok: true,
         mode,
         modeReason: decision.reason,
         probe,
@@ -914,6 +976,8 @@ return {
         deferred,
         budgetMs,
         finishedInMs: Date.now() - started,
+        persisted: persisted.ok,
+        ...(persisted.ok ? {} : { persistenceError: persisted.error }),
         ...(deferred.length
           ? {
               deferredNote: `${deferred.length} job(s) were due but deferred - this tick ran ${ran.length} job(s) and used its ${budgetMs}ms budget. They stay due for the next tick.`,
@@ -924,6 +988,10 @@ return {
     return { ok: false, error: String(error?.message || error).slice(0, 300) };
   } finally {
     busy = false;
+    // Even on the error path: jobs write their "running" state before running, so
+    // something is usually queued. Letting it go would leave a job marked running
+    // with no trace, which the stale-lock recovery would then have to clean up.
+    await flushWorkforce();
   }
 }
 
@@ -935,6 +1003,9 @@ export async function runSingleJob(jobId) {
   const job = JOB_DEFS.find((j) => j.id === jobId);
   if (!job) return { ok: false, error: `Unknown job "${jobId}".` };
 
+  // Same reason as the tick: this writes state, so it must read the durable copy
+  // first rather than the local file.
+  await primeWorkforce();
   const st = readState();
   const jobs = st.jobs || {};
   const rec = jobs[job.id] || jobRecord(job);
@@ -968,6 +1039,14 @@ export async function runSingleJob(jobId) {
   });
   st.jobs = jobs;
   writeState(st);
+  const persisted = await flushWorkforce();
+  await recordEvent('workforce.job', {
+    jobId,
+    status: rec.status,
+    forced: true,
+    persisted: persisted.ok,
+    ...(persisted.ok ? {} : { error: persisted.error }),
+  });
 
   return {
     ok: true,
@@ -975,5 +1054,7 @@ export async function runSingleJob(jobId) {
     status: rec.status,
     result,
     lastNote: rec.lastNote,
+    persisted: persisted.ok,
+    ...(persisted.ok ? {} : { persistenceError: persisted.error }),
   };
 }

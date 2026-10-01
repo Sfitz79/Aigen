@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorkforceTick, readWorkforceState, isWorkforceBusy } from '@/lib/workforce.js';
+import { runWorkforceTick, readWorkforceState, isWorkforceBusy, primeWorkforce } from '@/lib/workforce.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -65,6 +65,10 @@ async function handle(request) {
     // network fault rather than "the job set cannot finish in one invocation".
     const budgetMs = Math.max(5000, Number(process.env.WORKFORCE_TICK_BUDGET_MS || 180000));
     const result = await runWorkforceTick({ force: false, budgetMs });
+    // The tick primes and flushes itself, but readWorkforceState() below is a
+    // synchronous read - priming here means the reported tickCount/lastTickAt are
+    // the durable ones even if the tick returned early on the busy guard.
+    await primeWorkforce();
     const st = readWorkforceState();
 
     const body = {
@@ -79,6 +83,11 @@ async function handle(request) {
       finishedInMs: result?.finishedInMs ?? null,
       lastTickAt: st?.lastTickAt || null,
       tickCount: st?.tickCount ?? null,
+      // Did this tick actually survive? Reported, never assumed: a tick whose
+      // state only reached /tmp has to be visible as a tick that will be
+      // forgotten, or the Boss has no way to tell it from one that stuck.
+      persisted: result?.persisted ?? null,
+      ...(result?.persisted === false ? { persistenceError: result?.persistenceError || 'durable write failed' } : {}),
       note: result?.busy
         ? 'A tick was already running, so this call did nothing. That is the busy guard working.'
         : 'Due jobs only. Jobs whose interval has not elapsed are skipped; jobs still due when the budget runs out are reported in `deferred`.',

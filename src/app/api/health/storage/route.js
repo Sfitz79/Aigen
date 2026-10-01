@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { storageDiagnostics, writeState, readState, deleteState } from '@/lib/store.js';
+import { storageDiagnostics, writeState, readState, deleteState, recordEvent, deleteEventsByKind } from '@/lib/store.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -46,6 +46,41 @@ export async function POST() {
     // JSON null, which then counted as a phantom state document and made the next
     // read look like it had missed.
     const cleanup = await deleteState(key).then(() => 'deleted').catch((e) => `delete failed: ${String(e?.message || e).slice(0, 80)}`);
+
+    /*
+     * AUDIT-TRAIL PROOF, in the same round trip.
+     *
+     * app_events is documented in store.js as "who changed what, when", and it sat
+     * at ZERO rows - a table nobody wrote to. A route that writes state is not
+     * much use if nothing can later show that it happened.
+     *
+     * This lives here, in the public /api/health lane, on purpose: the routes that
+     * carry real audit events (CRM mutations, workforce ticks) are behind
+     * AUTH_PASSWORD, so without this there is no way to prove the audit trail
+     * works at all without a session cookie.
+     *
+     * The probe event is DELETED afterwards, and that is a deliberate exception to
+     * an append-only table: it is a synthetic event, not a business one, and this
+     * endpoint can be called at any time. Leaving a trail of fake "storage probe"
+     * rows would grow the table on every check and would devalue the real events
+     * sitting next to them. The business events - crm.lead-created,
+     * workforce.tick - are never deleted.
+     */
+    const auditKey = key;
+    const audit = await recordEvent('storage.probe', { key: auditKey, survived })
+      .then((r) => (r.ok ? { recorded: true } : { recorded: false, reason: r.reason }))
+      .catch((e) => ({ recorded: false, reason: String(e?.message || e).slice(0, 120) }));
+    if (audit.recorded) {
+      // Kind-scoped delete against app_events - NOT deleteState, which removes a
+      // row from app_state and would have quietly deleted nothing at all while
+      // reporting success.
+      const pruned = await deleteEventsByKind('storage.probe')
+        .then((r) => `removed ${r.deleted} probe event(s)`)
+        .catch((e) => `could not remove the probe event: ${String(e?.message || e).slice(0, 100)}`);
+      audit.probeEvent = pruned;
+    }
+    audit.keptForRealEvents = 'crm.lead-created, crm.lead-updated, crm.lead-deleted, workforce.tick, workforce.job';
+
     return NextResponse.json({
       ok: survived,
       wrote: true,
@@ -53,6 +88,7 @@ export async function POST() {
       readBackShape,
       backend: 'neon',
       cleanup,
+      audit,
       ...(survived
         ? { note: 'Value written to Neon and read back in a separate query. This survives a cold start, unlike /tmp.' }
         : {

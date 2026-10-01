@@ -343,7 +343,102 @@ console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
     }
   }
 
-  // g) Runtime state must never be WRITTEN into public/ or docs/ on Vercel.
+  // g) A durable writer must PRIME before it reads.
+  //
+  //    Measured on the deployed app 2026-10-01, the class that still bit:
+  //      /api/workforce -> tickCount:0, lastTickAt:null, jobs:{}  (the cron does
+  //                         fire - CRON_SECRET is set - but the tick's memory went
+  //                         to /tmp, which a cold start wipes)
+  //      /api/crm       -> leads:[]  while /api/leads served 37 KB of real leads
+  //
+  //    The workforce case is the dangerous one and is why this guard exists. The
+  //    tick does readState() -> mutate -> writeState(). If it reads an UNPRIMED
+  //    cache it reads the wiped local file, sees {}, runs a job, and writes back
+  //    a state document with an empty job history - overwriting the good copy in
+  //    the database. So the tick has to await primeWorkforce() before the first
+  //    read and await flushWorkforce() before it returns.
+  {
+    // Slice a function body out of a file, bounded by the next top-level
+    // `export` - NOT to end-of-file.
+    //
+    // I got this wrong first time and proved it wrong: `tick` was sliced from
+    // runWorkforceTick to the end of the file, so it still contained
+    // runSingleJob's primeWorkforce() call. Deleting the tick's prime left the
+    // check GREEN. A guard that cannot fail is worse than no guard, because it
+    // is trusted. Every slice below is therefore bounded.
+    const bodyOf = (src, name, nextName) => {
+      const start = src.indexOf(name);
+      if (start === -1) return '';
+      const end = nextName ? src.indexOf(nextName, start + name.length) : -1;
+      return end === -1 ? src.slice(start) : src.slice(start, end);
+    };
+    const wf = read('src/lib/workforce.js');
+    const tick = wf ? bodyOf(wf, 'export async function runWorkforceTick', 'export function readWorkforceState') : '';
+    const single = wf ? bodyOf(wf, 'export async function runSingleJob') : '';
+    const problems = [];
+    if (!wf) {
+      problems.push('src/lib/workforce.js not found');
+    } else if (!tick || !single) {
+      problems.push('could not locate runWorkforceTick / runSingleJob in src/lib/workforce.js');
+    } else {
+      if (!/await\s+primeWorkforce\(\)/.test(tick)) problems.push('runWorkforceTick does not await primeWorkforce() - it would read the wiped local file and write that back over the durable state');
+      // flushWorkforce() may be awaited before the return OR in the finally -
+      // both are correct, because the finally is awaited before the caller gets
+      // its value. What is NOT acceptable is a tick that returns without any
+      // awaited flush at all, which is the fire-and-forget write that Vercel's
+      // lambda freeze turns into a silently lost tick.
+      if (!/await\s+flushWorkforce\(\)/.test(tick)) problems.push('runWorkforceTick never awaits flushWorkforce() - Vercel can freeze the lambda before an un-awaited write finishes');
+      // Key-level, on the RESPONSE OBJECT - not anywhere in the function.
+      //
+      // Two versions of this check were wrong before this one, and the mutation
+      // test caught both:
+      //   1. "does the word `persisted` appear in the function" stayed green when
+      //      the payload field was deleted, because a local variable was still
+      //      called `persisted`.
+      //   2. "does `persisted:` appear in the function" stayed green after I
+      //      added an audit-trail call that ALSO contains `persisted:` - i.e. the
+      //      code I was writing re-broke the guard I had just fixed.
+      // So the slice is the returned object only. `return {\n` is required so the
+      // one-line `return { busy: true, ok: false };` early-out cannot match.
+      const responseObject = (body) => (body.match(/return \{\n[\s\S]*?\n\s*\};/) || [''])[0];
+      if (!/persisted\s*:/.test(responseObject(tick))) problems.push("runWorkforceTick's response object does not carry a `persisted` field, so a caller cannot tell a remembered tick from a lost one");
+      if (!/await\s+primeWorkforce\(\)/.test(single)) problems.push('runSingleJob does not await primeWorkforce() before writing state');
+      if (!/await\s+flushWorkforce\(\)/.test(single)) problems.push('runSingleJob does not await flushWorkforce()');
+      if (!/persisted\s*:/.test(responseObject(single))) problems.push('runSingleJob does not report whether the run was persisted');
+    }
+    if (problems.length) fail(problems.join('; '));
+    else passOk('the workforce primes before it reads and flushes before it returns (crm + workforce durability)');
+
+    // The CRM routes are the other half: read-only GET still has to prime, or the
+    // pipeline renders empty while the database holds the leads. Asserted per
+    // handler rather than across the joined file, so priming one handler cannot
+    // satisfy the check for the other.
+    const crmGet = read('src/app/api/crm/route.js');
+    const crmById = read('src/app/api/crm/[id]/route.js');
+    if (!crmGet || !crmById) {
+      fail('could not read the /api/crm routes to check durable priming');
+    } else {
+      const handlers = [
+        ['GET /api/crm', crmGet, /export async function GET\([\s\S]*?\n}/],
+        ['POST /api/crm', crmGet, /export async function POST\([\s\S]*?\n}/],
+        ['PUT /api/crm/[id]', crmById, /export async function PUT\([\s\S]*?\n}/],
+        ['DELETE /api/crm/[id]', crmById, /export async function DELETE\([\s\S]*?\n}/],
+      ];
+      const misses = [];
+      for (const [label, src, re] of handlers) {
+        const m = src.match(re);
+        if (!m) { misses.push(`${label}: handler not found`); continue; }
+        const body = m[0];
+        const mutating = !label.startsWith('GET');
+        if (!/await\s+primeCrm\(\)/.test(body)) misses.push(`${label} does not await primeCrm() - it reads the empty /tmp copy`);
+        if (mutating && !/await\s+flushCrm\(\)/.test(body)) misses.push(`${label} mutates state but never awaits flushCrm() - the change only reaches /tmp`);
+      }
+      if (misses.length) fail(`the CRM routes are not durably primed: ${misses.join('; ')}`);
+      else passOk('every CRM handler primes before reading, and every mutating one flushes after writing');
+    }
+  }
+
+  // h) Runtime state must never be WRITTEN into public/ or docs/ on Vercel.
   //    POST /api/knowledge/models shipped HTTP 500 `EROFS: read-only file
   //    system, open '/var/task/public/content/model-intel.json'` for 28 seconds
   //    because modelIntel.js wrote a runtime-updated file straight into the

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob } from '@/lib/workforce';
+import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob, primeWorkforce } from '@/lib/workforce';
 import { readOutreachState } from '@/lib/outreach';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,11 @@ export async function GET() {
   // opaque empty 500 that the panels could not explain. Degrade to a readable
   // payload instead: the UI shows "unavailable", never a blank crash.
   try {
+    // Otherwise this reads the local file, which on Vercel is /tmp and empty
+    // after a cold start - so the panels showed mode "idle", tickCount 0 and no
+    // jobs even though ticks had been running. It is the only reason this
+    // endpoint needs priming: it is read-only, but it reads.
+    await primeWorkforce();
     const st = readWorkforceState();
     const outreach = readOutreachState();
     const items = Array.isArray(outreach?.items) ? outreach.items : [];

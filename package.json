@@ -13,6 +13,7 @@
     "start": "node server.js",
     "start:http": "next start",
     "check": "node scripts/check.mjs",
+    "check:mutate": "node scripts/mutate-durable-guards.mjs",
     "check:live": "node scripts/e2e-check.mjs",
     "audit": "node scripts/audit-e2e.mjs",
     "audit:methods": "node scripts/audit-methods.mjs",
