@@ -20,6 +20,7 @@ import { readCompetitorItems } from '@/lib/competitor';
 import { leadsSummary } from '@/lib/leads';
 import { readSchedule } from '@/lib/schedule';
 import { GENIE_TOOLS, genieSystemHeader, runGenieTool, appHealth } from '@/lib/genieTools';
+import { primeCrm, flushCrm } from '@/lib/crm';
 import { modelIntelContext } from '@/lib/modelIntel';
 import { webIntelContext } from '@/lib/webIntel';
 import { workforceContext } from '@/lib/workers';
@@ -402,7 +403,16 @@ export async function POST(request) {
                 const toolName = call.tool;
                 usedTools.push(toolName);
                 push({ s: `Running tool: ${toolName}…` });
+                // Some tools write durable state - find_buyers_uk creates CRM
+                // leads. Prime so the write extends the real pipeline rather than
+                // starting a blank one, and flush afterwards so the leads are not
+                // left in /tmp to be wiped on the next cold start.
+                await primeCrm();
                 const result = await runGenieTool(toolName, call.args);
+                const toolPersisted = await flushCrm();
+                if (toolPersisted.ok === false) {
+                  facts.push(`WARNING: tool "${toolName}" changed state but the durable write FAILED (${toolPersisted.error}) - it is only in temporary storage and will be lost.`);
+                }
                 executed.push(toolName);
                 if (result.asset) {
                   assets.push(result.asset);
