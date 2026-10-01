@@ -41,6 +41,21 @@ const PUBLIC_PREFIXES = [
   // Inbound provider webhooks cannot present a session cookie.
   '/api/social/webhook',
   '/api/health/',
+  /*
+   * Cron/heartbeat lane. Added 2026-10-01, and it is not optional.
+   *
+   * Measured: enabling AUTH_PASSWORD made every /api/cron/ call fail 401 at the
+   * proxy, BEFORE the route's own CRON_SECRET check ran. The GitHub Actions
+   * heartbeat (every 5 min) and the daily Vercel cron both died silently -
+   * the workforce stopped running entirely, with no error anywhere the Boss
+   * would see. A network gate that blocks the automation the product is built
+   * on is worse than no gate.
+   *
+   * This stays safe: these routes authenticate with CRON_SECRET themselves and
+   * verify it in code. The proxy gate and the route gate are separate layers,
+   * and this one simply must not be the one that decides.
+   */
+  '/api/cron/',
 ];
 
 const PUBLIC_EXACT = new Set([

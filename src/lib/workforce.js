@@ -6,7 +6,7 @@ import { readLeads, parseLeadRow, updateLead } from './leads';
 import { runKeywordSearch } from './leadSearch';
 import { fetchMarketItems, writeMarket } from './market';
 import { runAutoCampaign, scheduleCreatorReposts } from './autoPilot';
-import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts } from './outreach';
+import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts, primeOutreach } from './outreach';
 import { generateDueBriefs } from './ownerPortal';
 import { runIdeation } from './ideation';
 import { autoMaintain } from './genieSelf';
@@ -250,13 +250,21 @@ async function runCreatorRepostJob() {
   return { status: 'ok', scheduled: (result.created || []).length, note: result.reason || `${result.created?.length || 0} repost(s) scheduled.` };
 }
 
-async function runStageLeads() {
-  // Read scored leads from CSV and stage outreach for high-value ones (score >= 60, status=new).
-  // Only stage leads we haven't already pitched â€” dedup via outbox to field.
-  const { leads: rows } = readLeads();
-  if (!rows.length) return { status: 'ok', staged: 0, note: 'No leads in CSV yet.' };
+  async function runStageLeads() {
+    // Read scored leads from CSV and stage outreach for high-value ones (score >= 60, status=new).
+    // Only stage leads we haven't already pitched �?" dedup via outbox to field.
+    //
+    // primeOutreach() is required, not cosmetic. readOutreachState() falls back to
+    // an ephemeral per-instance file when the durable outbox is not primed, which on
+    // Vercel is EMPTY. That makes existingKeys empty, so the dedup below passes and
+    // this stages outreach to customers who have ALREADY been pitched - duplicate
+    // contact with real people, on an autonomous job, with no human watching.
+    // Measured 2026-10-01; the outbox holds 50 ready items that this job could not see.
+    await primeOutreach();
+    const { leads: rows } = readLeads();
+    if (!rows.length) return { status: 'ok', staged: 0, note: 'No leads in CSV yet.' };
 
-  const outbox = readOutreachState();
+    const outbox = readOutreachState();
   const existingKeys = new Set((outbox.items || []).map((it) => it.to));
   let staged = 0;
   let skippedNoise = 0;
