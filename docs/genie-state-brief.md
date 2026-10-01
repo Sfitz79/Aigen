@@ -10,12 +10,12 @@
 - **Session id:** 
 
 ## Current Focus
-- **Task:** AIGEN: ONE ROOT CAUSE, THREE SYMPTOMS, PLUS A FULL LIVE PRODUCTION AUDIT (2026-10-01). Started from 'R&D scout does nothing when I run it from the owner portal', escalated to a full live server-side audit, and ended at 'why does /development show no workers or agents'. All three were the same defect wearing different clothes: runtime state addressed through a path that either does not exist or gets wiped in production.
+- **Task:** AIGEN DURABLE STORAGE: BUILT AND PROVEN (2026-10-01). The Boss's question was 'how do we fix this' after the audit proved aigen has no durable store. First established the facts that decide everything: aigen has 72 production env vars and NOT ONE database credential, so it was never connected to Neon; the existing Neon is reachable and healthy (PostgreSQL 18.6, 16 MB, database neondb, user neondb_owner, ep-bold-grass-zamkpj3f) and belongs to pc-builder.
 
-1) R&D SCOUT. rdScout.js wrote its state to process.cwd() + '.local', which ...
+BUILT, in order of what was measured rath...
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** I CAUSED ONE OF THE DEFECTS I THEN AUDITED FOR, and the only reason it was caught is that the symptom was unexplained. My path codemod inserted `import { CONFIG, dataFile } from './config'` after the first line matching an import pattern - and in mail.js the only such line was INSIDE the /** banner ...
+- **Notes:** LIVE PROOF THAT THE LOSS IS REAL AND ONGOING, captured today rather than argued: an rd-scan recorded runCount:1 earlier in the session, and by the next cold start /api/rd-scout reported runCount:0 again. Nothing had failed - the value was simply gone. The org chart survives only because of the bundl...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
