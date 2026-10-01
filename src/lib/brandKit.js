@@ -39,7 +39,7 @@ export function brandKitDefaults() {
 
 export function readBrandKit() {
   try {
-    const d = JSON.parse(fs.readFileSync(BRAND_KIT_FILE, 'utf8'));
+    const d = JSON.parse(fs.readFileSync(BRAND_KIT_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (!d || typeof d !== 'object' || !d.verticals) return brandKitDefaults();
     // Guarantee every vertical + category exists so older files don't break the UI
     const base = brandKitDefaults();

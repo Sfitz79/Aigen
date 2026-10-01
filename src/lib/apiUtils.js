@@ -59,6 +59,26 @@ export async function requireAuth(request) {
   return null;
 }
 
+/**
+ * Answers "does THIS request carry a genuinely valid session?" without the
+ * fail-open escape hatch that requireAuth() deliberately has.
+ *
+ * This exists because requireAuth() returns null when AUTH_PASSWORD is unset,
+ * which is the current production state. Any control that needs to decide
+ * whether the *caller specifically* proved who they are cannot use that
+ * shortcut, or it will happily serve secrets to the entire internet. With no
+ * password configured nothing can validate, so this correctly returns false.
+ */
+export async function hasValidSession(request) {
+  const password = process.env.AUTH_PASSWORD;
+  if (!password) return false;
+  const token = request?.cookies?.get?.(SESSION_COOKIE)?.value;
+  if (!token) return false;
+  if (!(await verify(token, password))) return false;
+  const exp = Number(token.slice(0, token.lastIndexOf('.')));
+  return Number.isFinite(exp) && Date.now() <= exp;
+}
+
 export function sanitizeFilename(name) {
   return String(name || '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 255);
 }

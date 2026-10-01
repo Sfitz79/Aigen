@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Heart, MessageCircle, Share2, ExternalLink, Link2, Globe, Trash2, ChevronDown, ChevronRight, Trophy, Check, Eye, Sparkles } from 'lucide-react';
@@ -72,7 +72,7 @@ export default function CompetitorsPanel() {
 
   const Metric = ({ label, value }) => (
     <div>
-      <div className="text-lg font-semibold text-slate-700">{value}</div>
+      <div className="text-lg font-semibold text-slate-100">{value}</div>
       <div className="text-[10px] text-slate-500 uppercase tracking-wider">{label}</div>
     </div>
   );
@@ -149,7 +149,7 @@ export default function CompetitorsPanel() {
           <div className="flex flex-wrap gap-1.5">
             {sources.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-full pl-3 pr-1.5 py-1 text-xs text-slate-300">
-                {s.name} <span className="text-slate-600">({typeLabel[s.type] || s.type})</span>
+                {s.name} <span className="text-slate-400">({typeLabel[s.type] || s.type})</span>
                 {siteLink(s) && <a href={siteLink(s)} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-[var(--pctg-primary)]"><Globe className="w-3 h-3" /></a>}
                 <button onClick={() => removeSource(s.id)} className="text-slate-500 hover:text-rose-400"><Trash2 className="w-3 h-3" /></button>
               </span>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Mail, Send, RefreshCw, ShieldCheck, Zap, Inbox } from 'lucide-react';
@@ -251,7 +251,7 @@ export default function MailPanel() {
             <button onClick={sendComposed} disabled={sending || !compose.to.trim() || !compose.subject.trim() || !compose.body.trim() || !status?.configured} className="px-4 py-2 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg text-xs font-medium flex items-center gap-1.5 disabled:opacity-50">
               {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} Send email
             </button>
-            <p className="text-[10px] text-slate-600">Use "GBP" (no £ symbol) so emails never mojibake. The Genie never sends without a subject + body.</p>
+            <p className="text-[10px] text-slate-400">Use "GBP" (no £ symbol) so emails never mojibake. The Genie never sends without a subject + body.</p>
           </div>
         </Card>
       </div>
@@ -278,7 +278,7 @@ export default function MailPanel() {
       <Card>
         <h3 className="text-sm font-semibold text-slate-200 mb-3">Staged email replies <span className="text-[10px] text-slate-500 font-normal">(auto-send only when auto-reply is on; otherwise review + send)</span></h3>
         {(!status?.emailItems || status.emailItems.length === 0) ? (
-          <p className="text-xs text-slate-600">No email-channel items in the outbox yet.{status?.configured ? '' : ' Connect a mailbox above first.'}</p>
+          <p className="text-xs text-slate-400">No email-channel items in the outbox yet.{status?.configured ? '' : ' Connect a mailbox above first.'}</p>
         ) : (
           <div className="space-y-2">
             {status.emailItems.map((it) => (
@@ -293,7 +293,7 @@ export default function MailPanel() {
                     </button>
                   )}
                   {sentIds[it.id] && <span className="text-[11px] text-emerald-300">Sent</span>}
-                  <span className="text-[10px] text-slate-600">score {it.score}</span>
+                  <span className="text-[10px] text-slate-400">score {it.score}</span>
                 </div>
                 {it.status === 'error' && it.error && <p className="text-[11px] text-rose-300 mt-1 break-all">{it.error}</p>}
                 <p className="text-[11px] text-slate-400 mt-1.5 whitespace-pre-wrap line-clamp-3">{it.messagePreview}…</p>

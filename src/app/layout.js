@@ -50,9 +50,10 @@ export default function RootLayout({ children }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="tiktok-developers-site-verification" content="xuS60dz1bSbAYUfYFEWSUKDymW1CxIpo" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
       </head>
-      <body className="bg-[#F5F5F7] text-[#111827] antialiased">
+      <body className="bg-[#0B1016] text-[#E2E8F0] antialiased">
         <Providers>
           <OrganizationSchema />
           {children}

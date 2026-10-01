@@ -27,7 +27,7 @@ export function MediaUnavailable({ caption, name, type = 'image', compact = fals
       role="img"
       aria-label={`${type} no longer available`}
       title={String(caption || name || '')}
-      className={`rounded-lg border border-dashed border-slate-400/70 bg-slate-100 flex flex-col items-center justify-center text-center text-slate-500 ${compact ? 'p-1.5 gap-0.5' : 'p-3 gap-1'} ${className}`}
+      className={`rounded-lg border border-dashed border-slate-600/70 bg-[var(--pctg-surface)] flex flex-col items-center justify-center text-center text-slate-400 ${compact ? 'p-1.5 gap-0.5' : 'p-3 gap-1'} ${className}`}
     >
       <Icon className={`${compact ? 'w-3.5 h-3.5' : 'w-5 h-5'} shrink-0`} />
       {!compact && <span className="text-[11px] font-medium">Media no longer available</span>}

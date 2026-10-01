@@ -74,9 +74,9 @@ export function StudioProvider({ children }) {
   const [lanUrl, setLanUrl] = useState('');
   const [lastRefreshed, setLastRefreshed] = useState(null);
 
-  // marketing genie chat
+  // marketing master chat
   const [genieMessages, setGenieMessages] = useState([
-    { role: 'assistant', content: "Hey! I'm your Marketing Genie agent — your dedicated AI Product & Marketing Specialist for pctechguyonline. I create viral TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns. Tell me what build, campaign, or offer you want to market!" },
+    { role: 'assistant', content: "Hey! I'm your Marketing Master agent — your dedicated AI Product & Marketing Specialist for pctechguyonline. I create viral TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns. Tell me what build, campaign, or offer you want to market!" },
   ]);
   const [genieBusy, setGenieBusy] = useState(false);
   const genieAbortRef = useRef(null);
@@ -285,8 +285,34 @@ export function StudioProvider({ children }) {
   }, [pollOnce, stopPoll]);
 
   const checkHealth = useCallback(async () => {
-    try { const d = await (await fetch('/api/health')).json(); setHealth({ ollama: !!d.ollama, comfy: !!d.comfy }); }
-    catch { setHealth({ ollama: false, comfy: false }); }
+    // Local services (Ollama/ComfyUI) run on THIS machine, not on the server.
+    // When the app is hosted on Vercel, server-side probes of 127.0.0.1 can
+    // never see them, so probe from the browser first (the browser IS on the
+    // Boss's machine when he uses the studio) and only fall back to the server
+    // endpoint where it is accurate (same-host local dev).
+    const probe = async (url) => {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(2500), cache: 'no-store' });
+        return res.ok;
+      } catch { return null; }
+    };
+    const [ollamaLocal, comfyLocal] = await Promise.all([
+      probe('http://127.0.0.1:11434/api/tags'),
+      probe('http://127.0.0.1:8188/system_stats'),
+    ]);
+    if (ollamaLocal !== null && comfyLocal !== null) {
+      setHealth({ ollama: ollamaLocal, comfy: comfyLocal });
+      return;
+    }
+    try {
+      const d = await (await fetch('/api/health')).json();
+      setHealth({
+        ollama: ollamaLocal !== null ? ollamaLocal : !!d.ollama,
+        comfy: comfyLocal !== null ? comfyLocal : !!d.comfy,
+      });
+    } catch {
+      setHealth({ ollama: ollamaLocal === true, comfy: comfyLocal === true });
+    }
   }, []);
 
   const checkSocialStatus = useCallback(async () => {
@@ -368,7 +394,7 @@ export function StudioProvider({ children }) {
   };
 
   const sampleGenieVoice = async (provider = 'kokoro') => {
-    const text = "Hey there! I'm your Marketing Genie. This is what I sound like.";
+    const text = "Hey there! I'm your Marketing Master. This is what I sound like.";
     const body = { text };
     if (provider === 'fish') {
       body.provider = 'fish';

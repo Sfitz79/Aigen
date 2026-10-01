@@ -1,27 +1,27 @@
 export const pctgTheme = {
   name: "PCTG Command Center - A2 Soft Neumorphic",
-  mode: "light",
+  mode: "dark",
   colors: {
-    background: "#F5F5F7",
-    surface: "#E5E7EB",
-    surfaceStrong: "#D4D4DD",
+    background: "#0B1016",
+    surface: "#141A24",
+    surfaceStrong: "#1D2632",
     primary: "#C026D3",
     primaryDark: "#9D1FB0",
-    secondary: "#3B82F6",
+    secondary: "#60A5FA",
     accent: "#C026D3",
-    accentLight: "#FAE8FC",
-    navBackground: "#E5E7EB",
-    navHover: "#EDEEF2",
+    accentLight: "#2A1236",
+    navBackground: "#10151D",
+    navHover: "#1B2430",
     navActive: "#C026D3",
-    textPrimary: "#111827",
-    textSecondary: "#6B7280",
-    border: "#D1D5DB",
-    borderLight: "#E5E7EB",
-    success: "#12B07E",
-    successLight: "#ECFDF5",
-    warning: "#F97316",
-    danger: "#EF4444",
-    shadow: "6px 6px 16px rgba(0, 0, 0, 0.08)"
+    textPrimary: "#E2E8F0",
+    textSecondary: "#94A3B8",
+    border: "#283243",
+    borderLight: "#1D2632",
+    success: "#34D399",
+    successLight: "#10312B",
+    warning: "#FB923C",
+    danger: "#F87171",
+    shadow: "0 8px 24px rgba(0, 0, 0, 0.45)"
   },
   typography: {
     fontFamily: "'Inter', 'Segoe UI', sans-serif",
@@ -44,15 +44,15 @@ export const pctgTheme = {
       shadow: "0 4px 12px rgba(192, 38, 211, 0.35)"
     },
     card: {
-      background: "#E5E7EB",
+      background: "#141A24",
       borderRadius: "16px",
-      border: "1px solid #D1D5DB",
-      shadow: "6px 6px 16px rgba(0, 0, 0, 0.08)"
+      border: "1px solid #283243",
+      shadow: "0 8px 24px rgba(0, 0, 0, 0.45)"
     },
     input: {
-      background: "#F5F5F7",
-      border: "1px solid #D1D5DB",
-      color: "#111827",
+      background: "#10161F",
+      border: "1px solid #283243",
+      color: "#E2E8F0",
       focusBorder: "#C026D3"
     }
   }

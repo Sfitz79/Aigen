@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Loader2, Boxes, Brain } from 'lucide-react';
@@ -324,7 +324,7 @@ function PcpitstopPanel() {
               {modelIntel?.lastRefreshAt ? `Refreshed ${new Date(modelIntel.lastRefreshAt).toLocaleString()}` : 'No refresh yet'} · {modelIntel?.sources || 0} sources
               {modelIntel?.lastDistill?.error ? ` · distill ⚠` : ''}
             </div>
-            <p className="text-[10px] text-slate-600 mt-1">Powering why the Genie can recommend the right LLM/model for any job. Auto-refreshes from online sources; hit "Update model knowledge" to force it now.</p>
+            <p className="text-[10px] text-slate-400 mt-1">Powering why the Genie can recommend the right LLM/model for any job. Auto-refreshes from online sources; hit "Update model knowledge" to force it now.</p>
           </div>
           <div className="border border-slate-800 bg-slate-950 rounded-lg p-3">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><Brain className="w-3 h-3" /> Genie app self-review</div>
@@ -337,7 +337,7 @@ function PcpitstopPanel() {
             <div className="text-[11px] text-slate-500 mt-1">
               {reviewInfo?.lastReview?.at ? `Reviewed ${new Date(reviewInfo.lastReview.at).toLocaleString()}` : 'Reviews functionality, performance, usability & navigation'}
             </div>
-            <p className="text-[10px] text-slate-600 mt-1">Suggests safe code changes with backup + health-check + rollback protection, then auto-applies approved low-risk fixes on the schedule.</p>
+            <p className="text-[10px] text-slate-400 mt-1">Suggests safe code changes with backup + health-check + rollback protection, then auto-applies approved low-risk fixes on the schedule.</p>
           </div>
         </div>
         {latest && (

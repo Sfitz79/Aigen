@@ -43,6 +43,7 @@ Plan the ${target.name} (${target.type}) campaign. Reply with ONLY JSON:
     if (!parsed || !parsed.posts) throw new Error('The model returned an unexpected shape.');
 
     const scheduled = [];
+    const drafted = [];
     let scheduledError = '';
     try {
       const ts = Number(target.start) || new Date(String(target.start)).getTime();
@@ -61,19 +62,24 @@ Plan the ${target.name} (${target.type}) campaign. Reply with ONLY JSON:
         'Auto-scheduling took too long — the build/scheduling pipeline is busy.'
       );
       scheduled.push(...(Array.isArray(impl.scheduled) ? impl.scheduled : []));
+      drafted.push(...(Array.isArray(impl.drafts) ? impl.drafts : []));
     } catch (err) {
       scheduledError = String(err?.message || err);
     }
 
+    const draftedCount = drafted.length;
     return NextResponse.json({
       event: target.name,
       ...parsed,
-      implemented: scheduled.length > 0,
+      implemented: scheduled.length > 0 || draftedCount > 0,
       scheduled,
       scheduledError,
+      drafted,
       note: scheduled.length
-        ? `Campaign implemented: ${scheduled.length} on-brand posts with AI images are now queued in the scheduler, spaced 48h apart from ${new Date(scheduled[0].scheduledFor).toLocaleString('en-GB')} — they will auto-publish to Facebook + Instagram at their times.`
-        : 'Plan ready but nothing was scheduled yet.',
+        ? `Campaign implemented: ${scheduled.length} on-brand posts are now queued in the scheduler, spaced 48h apart from ${new Date(scheduled[0].scheduledFor).toLocaleString('en-GB')} — they will auto-publish to Facebook + Instagram at their times.`
+        : draftedCount
+          ? `Campaign written: ${draftedCount} posts are in the Owner Portal → Marketing Drafts queue, waiting for your image + approval before anything publishes (no AI visuals are auto-posted).`
+          : 'Plan ready but nothing was scheduled yet.',
     });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

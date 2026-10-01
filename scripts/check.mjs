@@ -309,6 +309,152 @@ console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
       fail('rdScout does not surface its persistence outcome');
     }
   }
+
+  // f) apiError() is (error, status). Six call sites in api/mail/scan and
+  //    api/mail/send had them SWAPPED, so the numeric status became the error
+  //    message and the real message became an invalid HTTP status - which is why
+  //    /api/mail/scan answered 500 with a ZERO-BYTE body, hiding the reason a
+  //    customer email failed to send. The call reads fine; only the signature
+  //    knows, so assert it.
+  {
+    const offenders = [];
+    const walkApi = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walkApi(full);
+        else if (e.name.endsWith('.js')) {
+          const body = stripComments(fs.readFileSync(full, 'utf8'));
+          if (/apiError\(\s*\d/.test(body)) {
+            offenders.push(path.relative(root, full).split(path.sep).join('/'));
+          }
+        }
+      }
+    };
+    walkApi(path.join(root, 'src', 'app', 'api'));
+    if (offenders.length) {
+      fail(`apiError() called with the status first in: ${offenders.join(', ')} - the signature is apiError(error, status), so these return a malformed response with no error body`);
+    } else {
+      passOk('every apiError() call passes (error, status) in the right order');
+    }
+  }
+
+  // g) Runtime state must never be WRITTEN into public/ or docs/ on Vercel.
+  //    POST /api/knowledge/models shipped HTTP 500 `EROFS: read-only file
+  //    system, open '/var/task/public/content/model-intel.json'` for 28 seconds
+  //    because modelIntel.js wrote a runtime-updated file straight into the
+  //    served bundle. The fix routes it through runtimeStore.
+  //
+  //    Deliberately narrow, because the obvious broad version is a false-positive
+  //    machine: 23 modules mention process.cwd() + public/ AND call writeFileSync
+  //    somewhere, but almost all of them only READ from public/ (which is legal
+  //    and is how bundled content is served) and write their state to dataFile().
+  //    So this matches only two unambiguous shapes:
+  //      1. an inline write to a cwd-relative public/ or docs/ path, and
+  //      2. a constant assigned such a path that is then passed to writeFileSync
+  //         - which is the exact shape the real bug had, and which a regex on
+  //         the call site alone would have MISSED.
+  {
+    const offenders = [];
+    const walkLib = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) { walkLib(full); continue; }
+        if (!e.name.endsWith('.js')) continue;
+        const rel = path.relative(root, full).split(path.sep).join('/');
+        const body = stripComments(fs.readFileSync(full, 'utf8'));
+        const bad = [];
+
+        // (1) inline write straight into the bundle
+        for (const m of body.matchAll(/(?:writeFileSync|mkdirSync|appendFileSync|renameSync|copyFileSync)\s*\(\s*path\.join\(\s*process\.cwd\(\)\s*,\s*'(?:public|docs)'/g)) {
+          bad.push(`inline write at line ${body.slice(0, m.index).split('\n').length}`);
+        }
+        // (2) a constant pointing into the bundle that is written to
+        for (const m of body.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*path\.join\(\s*process\.cwd\(\)\s*,\s*'(?:public|docs)'/g)) {
+          const name = m[1];
+          const uses = new RegExp(`(?:writeFileSync|mkdirSync|appendFileSync|renameSync|copyFileSync)\\s*\\([^)]*\\b${name}\\b`).test(body);
+          if (uses) bad.push(`writes ${name} (line ${body.slice(0, m.index).split('\n').length})`);
+        }
+        if (bad.length) offenders.push(`${rel} [${bad.join('; ')}]`);
+      }
+    };
+    walkLib(path.join(root, 'src', 'lib'));
+
+    // KNOWN DEBT, enumerated rather than shrugged. Every one of these writes
+    // runtime state into public/ or docs/, which is read-only on Vercel. The
+    // class is PROVEN live, not theoretical: POST /api/knowledge/models returned
+    // HTTP 500 `EROFS ... /var/task/public/content/model-intel.json` on
+    // 2026-10-01, and modelIntel.js is now fixed, which is why it is not listed.
+    //
+    // These 13 are the same code shape, each verified by reading, NOT each
+    // individually reproduced in production - so they are a baseline, not a set
+    // of confirmed live defects. The proper fix is durable storage (Neon/KV),
+    // because these files are simultaneously repo-committed public assets and
+    // runtime state, and writing them to /tmp would stop them being served at
+    // their public URL.
+    //
+    // A guard that is simply always red teaches people to ignore it, so new
+    // violations fail the run and the baseline is printed every time so the debt
+    // stays visible. Deleting an entry here without fixing the module is a
+    // regression, not a cleanup.
+    const KNOWN_PUBLIC_WRITE_DEBT = new Set([
+      'src/lib/advertJobs.js',
+      'src/lib/brandKit.js',
+      'src/lib/calendar.js',
+      'src/lib/catalog.js',
+      'src/lib/content.js',
+      'src/lib/footage.js',
+      'src/lib/knowledge.js',
+      'src/lib/leads.js',
+      'src/lib/mux.js',
+      'src/lib/run_social.js',
+      'src/lib/schedule.js',
+      'src/lib/suppliers.js',
+      'src/lib/webIntel.js',
+    ]);
+
+    const newViolations = offenders.filter((o) => !KNOWN_PUBLIC_WRITE_DEBT.has(o.split(' [')[0]));
+    const stillInDebt = offenders.filter((o) => KNOWN_PUBLIC_WRITE_DEBT.has(o.split(' [')[0]));
+
+    if (newViolations.length) {
+      fail(`${newViolations.length} NEW module(s) writing runtime state into the read-only public/ or docs/ bundle - route the write through writePath()/writeRuntimeJson() from src/lib/runtimeStore.js: ${newViolations.join('; ')}`);
+    } else {
+      passOk('no NEW module writes runtime state into the read-only public/ or docs/ bundle');
+    }
+    if (stillInDebt.length) {
+      console.log(`  ! KNOWN DEBT: ${stillInDebt.length} module(s) still write into public//docs and will fail on Vercel (EROFS, usually swallowed). Needs durable storage:`);
+      for (const o of stillInDebt) console.log(`      ${o}`);
+    }
+  }
+
+  // h) An import trapped inside a block comment is invisible: the file still
+  //    parses and the module still loads, it just has undeclared identifiers
+  //    that throw ReferenceError the first time a function touches one. A path
+  //    codemod caused exactly this in mail.js by matching an import line that
+  //    was only inside a /** banner, leaving CONFIG and dataFile undeclared - and
+  //    /api/mail/scan plus /api/mail/send then answered HTTP 500 with a
+  //    ZERO-BYTE body, so the real cause was invisible from the response alone.
+  {
+    const trapped = [];
+    const walkAll = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) { walkAll(full); continue; }
+        if (!/\.(js|jsx|ts|tsx)$/.test(e.name)) continue;
+        const src = fs.readFileSync(full, 'utf8');
+        for (const m of src.matchAll(/\/\*[\s\S]*?\*\//g)) {
+          if (/^\s*import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/m.test(m[0])) {
+            trapped.push(`${path.relative(root, full).split(path.sep).join('/')}:${src.slice(0, m.index).split('\n').length}`);
+          }
+        }
+      }
+    };
+    walkAll(path.join(root, 'src'));
+    if (trapped.length) {
+      fail(`import statement(s) trapped inside a block comment, leaving identifiers undeclared: ${trapped.join(', ')}`);
+    } else {
+      passOk('no import statement is trapped inside a block comment');
+    }
+  }
 }
 
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));

@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG } from './config';
+import { CONFIG, generatedDir, ensureDir } from './config';
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
-fs.mkdirSync(OUT_DIR, { recursive: true });
+const OUT_DIR = generatedDir();
+// Guarded: a bare mkdirSync at import threw on Vercel's read-only /var/task.
+ensureDir(OUT_DIR);
 
 export function hasPhotoroomKey() {
   return !!CONFIG.photoroomApiKey;

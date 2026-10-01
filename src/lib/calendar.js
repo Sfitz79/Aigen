@@ -5,7 +5,7 @@ const CAL_FILE = path.join(process.cwd(), 'public', 'calendar', 'events.json');
 
 export function readEvents() {
   try {
-    const d = JSON.parse(fs.readFileSync(CAL_FILE, 'utf8'));
+    const d = JSON.parse(fs.readFileSync(CAL_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(d)) return d;
   } catch {}
   return [];

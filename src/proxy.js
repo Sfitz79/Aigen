@@ -17,6 +17,16 @@ import { verify, SESSION_COOKIE } from '@/lib/auth';
  *
  * Fails open only when AUTH_PASSWORD is unset, so enabling it is an explicit,
  * reversible act by the operator rather than a deploy that locks them out.
+ *
+ * `/api/config` is deliberately NOT public. Every consumer of it (StudioShell,
+ * StudioContext, SocialPanel, GeniePanel, MailPanel) renders inside the
+ * authenticated shell, and the /login page never fetches it. When it was
+ * allowlisted here, an unauthenticated GET returned 65 fields including the
+ * first six characters of the live Gemini, Facebook Page, WhatsApp and
+ * Photoroom credentials, the mail server host and account prefix, the
+ * WhatsApp number and every provider object id. Masking a key and then serving
+ * the mask to the world is not masking. Identity-checked before every allowlist
+ * entry was added, not after.
  */
 
 // Must be statically analysable constants - Next.js ignores dynamic matchers.
@@ -35,7 +45,6 @@ const PUBLIC_PREFIXES = [
 
 const PUBLIC_EXACT = new Set([
   '/login',
-  '/api/config',
   '/robots.txt',
   '/sitemap.xml',
   '/llms.txt',

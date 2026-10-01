@@ -3,7 +3,7 @@ import { autoApply } from '@/lib/pcpitstop';
 import { requireAuth } from '@/lib/apiUtils';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 600;
+export const maxDuration = 300;
 
 export async function POST(request) {
   const authErr = await requireAuth(request);

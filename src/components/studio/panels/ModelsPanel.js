@@ -6,6 +6,7 @@ import { useStudio } from '../StudioContext';
 
 const COMFY_CATALOG = [
   { name: 'flux1-schnell-fp8.safetensors', url: 'https://huggingface.co/Comfy-Org/flux1-schnell/resolve/main/flux1-schnell-fp8.safetensors', folder: 'checkpoints' },
+  { name: 'flux1-dev-fp8.safetensors', url: 'https://huggingface.co/Comfy-Org/flux1-dev/resolve/main/flux1-dev-fp8.safetensors', folder: 'checkpoints' },
   { name: 'wan_2.1_vae.safetensors', url: 'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors', folder: 'vae' },
   { name: 'umt5_xxl_fp8_e4m3fn_scaled.safetensors', url: 'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors', folder: 'text_encoders' },
 ];

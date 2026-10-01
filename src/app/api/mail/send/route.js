@@ -23,7 +23,7 @@ export async function POST(request) {
       });
       return NextResponse.json(res);
     } catch (error) {
-      return apiError(500, error?.message || error);
+      return apiError(error?.message || error, 500);
     }
   }
 
@@ -31,8 +31,8 @@ export async function POST(request) {
   if (body.outboxId) {
     const outbox = readOutreachState();
     const item = (outbox.items || []).find((it) => it.id === body.outboxId);
-    if (!item) return apiError(404, 'Outbox item not found.');
-    if (item.channel !== 'email') return apiError(400, 'Item is not an email channel message.');
+    if (!item) return apiError('Outbox item not found.', 404);
+    if (item.channel !== 'email') return apiError('Item is not an email channel message.', 400);
     try {
       const res = await sendEmail({
         to: item.to,
@@ -41,9 +41,9 @@ export async function POST(request) {
       });
       return NextResponse.json(res);
     } catch (error) {
-      return apiError(500, error?.message || error);
+      return apiError(error?.message || error, 500);
     }
   }
 
-  return apiError(400, 'Provide to (compose) or outboxId (resend).');
+  return apiError('Provide to (compose) or outboxId (resend).', 400);
 }

@@ -11,6 +11,6 @@ export async function POST(request) {
     const result = await runEmailScan({ force: true });
     return NextResponse.json(result);
   } catch (error) {
-    return apiError(500, error?.message || error);
+    return apiError(error?.message || error, 500);
   }
 }

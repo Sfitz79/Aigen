@@ -24,7 +24,7 @@ export const KOKORO_VOICES = [
 ];
 
 export const TABS = [
-  { id: 'genie', name: 'Marketing Genie', icon: 'MessageCircle', desc: 'Chat with your expert-level Senior Product & Marketing Manager.' },
+  { id: 'genie', name: 'Marketing Master', icon: 'MessageCircle', desc: 'Chat with your expert-level Senior Product & Marketing Manager.' },
   { id: 'home', name: 'Home', icon: 'Home', desc: 'What needs your attention right now, plus the quick campaign flow.' },
   { id: 'hub', name: 'Hub', icon: 'LayoutDashboard', desc: 'One-glance dashboard: traffic, what\'s hot, upcoming posts and what the brand brain knows.' },
   { id: 'market', name: 'Market Pulse', icon: 'Activity', desc: 'Live PC market signals from deal boards + builder communities, turned into a weekly brief.' },

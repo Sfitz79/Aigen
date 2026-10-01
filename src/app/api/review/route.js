@@ -4,7 +4,7 @@ import { requireAuth } from '@/lib/apiUtils';
 import { startSelfImprovementLoop } from '@/lib/genieSelf';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 600;
+export const maxDuration = 300;
 
 export async function GET() {
   startSelfImprovementLoop();

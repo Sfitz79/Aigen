@@ -12,7 +12,7 @@ function inline(text) {
     if (t.startsWith('**') && t.endsWith('**')) {
       nodes.push(<strong key={key}>{t.slice(2, -2)}</strong>);
     } else if (t.startsWith('`') && t.endsWith('`')) {
-      nodes.push(<code key={key} className="bg-slate-200 text-slate-800 px-1 py-0.5 rounded text-[0.9em]">{t.slice(1, -1)}</code>);
+      nodes.push(<code key={key} className="bg-slate-800 text-slate-100 px-1 py-0.5 rounded text-[0.9em]">{t.slice(1, -1)}</code>);
     } else if (t.startsWith('*') && t.endsWith('*')) {
       nodes.push(<em key={key}>{t.slice(1, -1)}</em>);
     } else {
@@ -36,18 +36,18 @@ function inline(text) {
 function block(text, key) {
   const t = String(text).trimStart();
   const trim = (s) => String(s).replace(/^\s+/, '').replace(/\s+$/, '');
-  if (t.startsWith('###')) return <p key={key} className="font-semibold text-slate-900 mt-3 mb-1">{inline(trim(t.slice(3)))}</p>;
-  if (t.startsWith('##')) return <p key={key} className="font-semibold text-lg text-slate-900 mt-3 mb-1">{inline(trim(t.slice(2)))}</p>;
-  if (t.startsWith('#')) return <p key={key} className="font-semibold text-xl text-slate-900 mt-3 mb-1">{inline(trim(t.slice(1)))}</p>;
+  if (t.startsWith('###')) return <p key={key} className="font-semibold text-slate-100 mt-3 mb-1">{inline(trim(t.slice(3)))}</p>;
+  if (t.startsWith('##')) return <p key={key} className="font-semibold text-lg text-slate-100 mt-3 mb-1">{inline(trim(t.slice(2)))}</p>;
+  if (t.startsWith('#')) return <p key={key} className="font-semibold text-xl text-slate-100 mt-3 mb-1">{inline(trim(t.slice(1)))}</p>;
   const bq = t.match(/^>\s?(.*)$/);
-  if (bq) return <blockquote key={key} className="border-l-2 border-[var(--pctg-primary)]/40 pl-3 my-2 text-slate-600 italic">{inline(bq[1])}</blockquote>;
+  if (bq) return <blockquote key={key} className="border-l-2 border-[var(--pctg-primary)]/40 pl-3 my-2 text-slate-300 italic">{inline(bq[1])}</blockquote>;
   const li = t.match(/^\s*[-*+]\s+(.*)$/);
-  if (li) return <li key={key} className="ml-4 list-disc text-slate-700">{inline(li[1])}</li>;
+  if (li) return <li key={key} className="ml-4 list-disc text-slate-200">{inline(li[1])}</li>;
   const num = t.match(/^\s*\d+[.)]\s+(.*)$/);
-  if (num) return <li key={key} className="ml-6 list-decimal text-slate-700">{inline(num[1])}</li>;
+  if (num) return <li key={key} className="ml-6 list-decimal text-slate-200">{inline(num[1])}</li>;
   const hr = /^\s*([-*_])(\s*\1){2,}\s*$/.test(t);
-  if (hr) return <hr key={key} className="my-2 border-slate-200" />;
-  return <p key={key} className="text-slate-700">{inline(t)}</p>;
+  if (hr) return <hr key={key} className="my-2 border-slate-700" />;
+  return <p key={key} className="text-slate-200">{inline(t)}</p>;
 }
 
 export default function Markdown({ text }) {

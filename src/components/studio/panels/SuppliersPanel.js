@@ -58,8 +58,25 @@ export default function SuppliersPanel() {
       else {
         setRefreshState({ status: 'done', text: `Fetched ${d.products} products from ${d.suppliers} suppliers${d.failed ? ` (${d.failed} failed)` : ''}.` });
         const p = await (await fetch('/api/suppliers')).json();
-        const prods = await fetch('/api/suppliers/products').then((r) => r.json()).catch(() => []);
-        if (prods.products) { setProducts(prods.products); setComparison(compareLocal(prods.products)); }
+        // A failed fetch used to become `[]` and the panel then rendered "no
+        // products" - indistinguishable from a genuinely empty catalogue. Say
+        // which one it is, and honour the route's truncation flag so a partial
+        // page is never presented as the whole price table.
+        const prods = await fetch('/api/suppliers/products')
+          .then((r) => r.json())
+          .catch(() => ({ error: 'Could not reach /api/suppliers/products' }));
+        if (prods.error) {
+          setRefreshState({ status: 'error', text: prods.error });
+        } else if (prods.products) {
+          setProducts(prods.products);
+          setComparison(compareLocal(prods.products));
+          if (prods.truncated) {
+            setRefreshState({
+              status: 'done',
+              text: `Fetched ${d.products} products from ${d.suppliers} suppliers${d.failed ? ` (${d.failed} failed)` : ''}. Showing ${prods.returned} of ${prods.total} - ${prods.note}`,
+            });
+          }
+        }
       }
     } catch (err) { setRefreshState({ status: 'error', text: String(err?.message || err) }); }
   };

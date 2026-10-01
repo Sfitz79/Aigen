@@ -143,7 +143,7 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => openOwnerPortal('manual-actions')}
-          className="w-full flex items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-[#F5F5F7] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#EDEEF2] transition-colors"
+          className="w-full flex items-center justify-center gap-2 rounded-full border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-3 py-2 text-xs font-semibold text-[var(--pctg-text)] hover:bg-[var(--pctg-nav-hover)] transition-colors"
         >
           <CrownIcon className="w-3.5 h-3.5 text-[#C026D3]" /> Owner Portal
           {manualCount > 0 && (

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -13,7 +13,7 @@ let moduleStopSpeech = null;
 
 function AssetBlock({ asset }) {
   if (!asset || !asset.url) return null;
-  return <SafeMedia type={asset.type} src={asset.url} caption={asset.caption} controls playsInline className="w-full max-h-72 object-contain rounded-lg border border-slate-200 bg-slate-100" />;
+  return <SafeMedia type={asset.type} src={asset.url} caption={asset.caption} controls playsInline className="w-full max-h-72 object-contain rounded-lg border border-[var(--pctg-border)] bg-[var(--pctg-surface)]" />;
 }
 
 function JobChip({ job }) {
@@ -39,7 +39,7 @@ function JobChip({ job }) {
   const done = state.stageStatus === 'done' || state.stageStatus === 'published' || !!state.result;
   const failed = state.stageStatus === 'error' || state.stageStatus === 'cancelled';
   return (
-    <div className="rounded-lg border border-slate-200 bg-white/70 p-2 text-xs text-slate-600">
+    <div className="rounded-lg border border-[var(--pctg-border)] bg-[var(--pctg-surface)] p-2 text-xs text-[var(--pctg-text-muted)]">
       <div className="flex items-center gap-2">
         {failed ? (
           <X className="w-4 h-4 text-rose-500 shrink-0" />
@@ -100,18 +100,18 @@ function CreatedPostsBlock({ posts, onUpdate }) {
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pctg-primary)]">Created posts — review before publishing</span>
       </div>
       {posts.map((post) => (
-        <div key={post.id} className="border border-slate-200 rounded-lg p-3 bg-white/80">
+        <div key={post.id} className="border border-[var(--pctg-border)] rounded-lg p-3 bg-[var(--pctg-surface)]">
           {editing === post.id ? (
             <div className="space-y-2">
-              <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} className="w-full bg-white border border-slate-300 rounded-md p-2 text-xs text-slate-800 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
+              <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} className="w-full bg-[var(--pctg-bg)] border border-[var(--pctg-border)] rounded-md p-2 text-xs text-[var(--pctg-text)] focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
               <div className="flex gap-1.5">
-                <button onClick={() => saveEdit(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-[var(--pctg-primary)] text-white hover:bg-[#0B6FD6]">Save</button>
-                <button onClick={() => setEditing(null)} className="text-[11px] px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 hover:bg-slate-300">Cancel</button>
+                <button onClick={() => saveEdit(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-[var(--pctg-primary)] text-white hover:bg-[#e0313f]">Save</button>
+                <button onClick={() => setEditing(null)} className="text-[11px] px-2.5 py-1 rounded-md bg-slate-600/30 text-[var(--pctg-text-muted)] hover:bg-slate-600/50">Cancel</button>
               </div>
             </div>
           ) : (
             <>
-              <p className="text-xs text-slate-700 whitespace-pre-wrap mb-2">{post.message}</p>
+              <p className="text-xs text-[var(--pctg-text)] whitespace-pre-wrap mb-2">{post.message}</p>
               {(post.imageUrl || post.videoUrl) && (
                 <div className="mb-2">
                   {post.videoUrl ? (
@@ -127,9 +127,9 @@ function CreatedPostsBlock({ posts, onUpdate }) {
                 <span>{(post.platforms || []).join(', ')}</span>
               </div>
               <div className="flex gap-1.5">
-                <button onClick={() => approvePost(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-200 hover:bg-emerald-500/20">✓ Approve</button>
-                <button onClick={() => startEdit(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200">Edit</button>
-                <button onClick={() => rejectPost(post)} disabled={rejecting === post.id} className="text-[11px] px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-600 border border-rose-200 hover:bg-rose-500/20 disabled:opacity-50">{rejecting === post.id ? 'Rejecting…' : '✕ Reject'}</button>
+                <button onClick={() => approvePost(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20">✓ Approve</button>
+                <button onClick={() => startEdit(post)} className="text-[11px] px-2.5 py-1 rounded-md bg-[var(--pctg-bg)] text-[var(--pctg-text-muted)] border border-[var(--pctg-border)] hover:bg-[var(--pctg-nav-hover)]">Edit</button>
+                <button onClick={() => rejectPost(post)} disabled={rejecting === post.id} className="text-[11px] px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-50">{rejecting === post.id ? 'Rejecting…' : '✕ Reject'}</button>
               </div>
             </>
           )}
@@ -262,7 +262,7 @@ export default function GeniePanel() {
     } catch {}
     sessionIdRef.current = 'current';
     setPreviewSession(null);
-    setMessages([{ role: 'assistant', content: "Hey! I'm your Marketing Genie agent — your dedicated AI Product & Marketing Specialist. I create high-converting TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns for pctechguyonline. Tell me what build, campaign, or offer you want to market!" }]);
+    setMessages([{ role: 'assistant', content: "Hey! I'm your Marketing Master agent — your dedicated AI Product & Marketing Specialist. I create high-converting TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns for pctechguyonline. Tell me what build, campaign, or offer you want to market!" }]);
     welcomeLoadedRef.current = false;
   };
 
@@ -405,7 +405,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_genie' }),
+        body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_master' }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.result) {
@@ -451,7 +451,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, attachments: userAttachments, target: 'marketing', agent: 'marketing_genie' }),
+        body: JSON.stringify({ messages: next, attachments: userAttachments, target: 'marketing', agent: 'marketing_master' }),
         signal: ctrl.signal,
       });
       const parseStream = async () => {
@@ -532,7 +532,7 @@ export default function GeniePanel() {
       <div className="flex flex-wrap gap-1.5 mt-2">
         {atts.map((a, i) => (
           <a key={i} href={a.url} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full bg-slate-200 text-slate-600 hover:bg-slate-300 border border-slate-300">
+            className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full bg-[var(--pctg-surface)] text-[var(--pctg-text-muted)] hover:bg-[var(--pctg-nav-hover)] border border-[var(--pctg-border)]">
             <Paperclip className="w-3 h-3" />{a.name}
           </a>
         ))}
@@ -583,7 +583,7 @@ export default function GeniePanel() {
                 className={`px-3 py-2.5 border-b border-slate-800/50 cursor-pointer hover:bg-slate-800/50 transition-colors ${previewSession?.id === s.id ? 'bg-slate-800/70' : ''}`}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-slate-200 truncate flex-1">{s.title}</p>
-                  <button onClick={(e) => { e.stopPropagation(); deleteSession(s.id); }} className="text-slate-600 hover:text-rose-400 shrink-0"><Trash2 className="w-3 h-3" /></button>
+                  <button onClick={(e) => { e.stopPropagation(); deleteSession(s.id); }} className="text-slate-400 hover:text-rose-400 shrink-0"><Trash2 className="w-3 h-3" /></button>
                 </div>
                 <p className="text-[10px] text-slate-500 mt-0.5">{new Date(s.timestamp).toLocaleDateString()} {new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
               </div>
@@ -597,15 +597,15 @@ export default function GeniePanel() {
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed break-words ${m.role === 'user' ? 'bg-[var(--pctg-primary)] text-white rounded-br-sm whitespace-pre-wrap' : 'bg-slate-100 border border-slate-200 text-slate-800 rounded-bl-sm'}`}>
+                  <div className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed break-words ${m.role === 'user' ? 'bg-[var(--pctg-primary)] text-white rounded-br-sm whitespace-pre-wrap' : 'bg-[var(--pctg-surface)] border border-[var(--pctg-border)] text-[var(--pctg-text)] rounded-bl-sm'}`}>
                     {m.role === 'user' ? m.content : <Markdown text={m.content} />}
                     {renderAttachments(m.attachments)}
                     {m.role !== 'user' && onSendTo && typeof m.content === 'string' && m.content.length > 60 && (
-                      <div className="mt-2 pt-2 border-t border-slate-200/70 flex flex-wrap gap-1 items-center">
-                        <span className="text-[10px] text-slate-500 uppercase tracking-wider mr-1">Send to:</span>
+                      <div className="mt-2 pt-2 border-t border-[var(--pctg-border)] flex flex-wrap gap-1 items-center">
+                        <span className="text-[10px] text-[var(--pctg-text-muted)] uppercase tracking-wider mr-1">Send to:</span>
                         {([['video', 'Video Studio', Video], ['image', 'Image Studio', ImageIcon], ['poster', 'Poster', Wand2], ['social', 'Social', Share2], ['voice', 'Voiceover', Music], ['campaign', 'Marketing Suite', FileText]]).map(([id, label, Ic]) => (
                           <button key={id} onClick={() => onSendTo(id, m.content)} title={`Open ${label} with this text prefilled`}
-                            className="text-[10px] px-2 py-0.5 rounded-full bg-white border border-slate-300 hover:border-[var(--pctg-primary)] hover:text-[var(--pctg-primary)] flex items-center gap-1 transition-colors">
+                            className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--pctg-bg)] border border-[var(--pctg-border)] hover:border-[var(--pctg-primary)] hover:text-[var(--pctg-primary)] flex items-center gap-1 transition-colors">
                             <Ic className="w-3 h-3" /> {label}
                           </button>
                         ))}
@@ -631,7 +631,7 @@ export default function GeniePanel() {
                     {m.role !== 'user' && Array.isArray(m.publishResults) && m.publishResults.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {m.publishResults.map((r, j) => (
-                          <span key={j} className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${r.ok ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}`}>
+                          <span key={j} className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${r.ok ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}`}>
                             {r.platform} {r.ok ? `✓ ${r.id || 'posted'}` : `✕ ${r.error || 'failed'}`}
                           </span>
                         ))}
@@ -651,7 +651,7 @@ export default function GeniePanel() {
                           <div className="flex flex-wrap gap-1.5">
                             {m.suggestions.map((sg, k) => (
                               <button key={k} onClick={() => send(sg)} disabled={busy}
-                                className="text-[11px] px-2.5 py-1 rounded-full bg-white border border-[var(--pctg-primary)]/30 text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/10 disabled:opacity-50 text-left">
+                                className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--pctg-bg)] border border-[var(--pctg-primary)]/30 text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/10 disabled:opacity-50 text-left">
                                 {sg}
                               </button>
                             ))}
@@ -667,7 +667,7 @@ export default function GeniePanel() {
               ))}
               {busy && (
                 <div className="flex justify-start">
-                  <div className="bg-slate-100 border border-slate-200 text-slate-600 rounded-xl rounded-bl-sm px-4 py-3 text-sm flex items-center gap-2">
+                  <div className="bg-[var(--pctg-surface)] border border-[var(--pctg-border)] text-[var(--pctg-text-muted)] rounded-xl rounded-bl-sm px-4 py-3 text-sm flex items-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" />
                     <span><span className="font-medium">Genie is working:</span> {activitySteps[activityIndex]}</span>
                     <button onClick={stopGeneration} title="Stop generation" className="ml-2 p-1 rounded-md text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"><StopCircle className="w-4 h-4" /></button>
@@ -690,7 +690,7 @@ export default function GeniePanel() {
                 <div className="flex flex-wrap gap-1.5">
                   {GENIE_SUGGESTIONS.map((s) => (
                     <button key={s} onClick={() => send(s)} disabled={busy}
-                      className="text-xs px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[var(--pctg-primary)]/10 hover:border-[var(--pctg-primary)]/40 disabled:opacity-50 text-left">
+                      className="text-xs px-3 py-1.5 rounded-full bg-[var(--pctg-surface)] border border-[var(--pctg-border)] text-[var(--pctg-text-muted)] hover:bg-[var(--pctg-primary)]/10 hover:border-[var(--pctg-primary)]/40 disabled:opacity-50 text-left">
                       {s}
                     </button>
                   ))}
@@ -718,7 +718,7 @@ export default function GeniePanel() {
               </div>
               <div className="flex gap-2">
                 <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-                  placeholder={busy ? 'Genie is working… (click ⏹ to stop)' : 'Ask the Marketing Genie anything… (Enter to send, Shift+Enter for a new line)'}
+                  placeholder={busy ? 'Genie is working… (click ⏹ to stop)' : 'Ask the Marketing Master anything… (Enter to send, Shift+Enter for a new line)'}
                   rows={2}
                   disabled={busy}
                   className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none disabled:opacity-50" />
@@ -729,7 +729,7 @@ export default function GeniePanel() {
                   </button>
                 ) : (
                   <button onClick={() => send(input)} disabled={!input.trim()}
-                    className="px-5 py-2 bg-gradient-to-r from-[#1E9BFF] to-[#0B6FD6] hover:from-[#0B6FD6] hover:to-[#0B6FD6] text-white rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50 shrink-0">
+                    className="px-5 py-2 bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] text-white rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50 shrink-0">
                     <Sparkles className="w-4 h-4" /> Send
                   </button>
                 )}

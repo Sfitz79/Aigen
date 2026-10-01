@@ -77,6 +77,19 @@ export async function POST(request) {
         const portal = readPortal();
         return apiOk({ ...result, manualActions: portal.manualActions, manualArchive: portal.manualArchive });
       }
+      case 'insight-implement': {
+        const { resolveInsight } = await import('@/lib/agentInsights');
+        const result = await resolveInsight(body.id);
+        const portal = readPortal();
+        if (!result.ok) return apiError(result.error);
+        return apiOk({ ...result, insights: portal.insights });
+      }
+      case 'insight-decline': {
+        const { dismissInsight } = await import('@/lib/agentInsights');
+        const result = dismissInsight(body.id);
+        const portal = readPortal();
+        return apiOk({ ...result, insights: portal.insights });
+      }
       case 'rd-scan': {
         const { runRdScout } = await import('@/lib/rdScout');
         const result = await runRdScout();

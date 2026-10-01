@@ -43,7 +43,7 @@ export function BackendRow({ name, up, url }) {
 }
 
 export function EmptyState() {
-  return <div className="border border-dashed border-slate-800 rounded-xl p-10 text-center text-slate-600 text-sm">No results yet. Enter a prompt above and hit Generate.</div>;
+  return <div className="border border-dashed border-[var(--pctg-border)] rounded-xl p-10 text-center text-[var(--pctg-muted)] text-sm">No results yet. Enter a prompt above and hit Generate.</div>;
 }
 
 export function SettingsField({ label, value, onChange, hint }) {

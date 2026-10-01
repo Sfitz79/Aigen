@@ -2,11 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fbPublishPage, fbPublishGroup, igPublish, xPublish, linkedinPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social';
 import { getSocialToken } from './socialAuth';
-import { CONFIG } from './config';
+import { CONFIG, dataFile } from './config';
 import { pushPublishEvent, distributePost } from './socialPipeline';
 import { gateProduction, qualityGateEnabled } from './qualityGate';
 
-const PUBLISHED_FILE = path.join(process.cwd(), 'public', 'schedule', 'published.json');
+// published.json is MUTABLE runtime state (recordPublished appends to it), so it
+// must live in a writable dir. process.cwd() (/var/task) is READ-ONLY on Vercel
+// serverless, which made every write throw EROFS and 500 /api/social/insights.
+// dataFile() routes to /tmp/aigen-local on Vercel and .local locally.
+const PUBLISHED_FILE = dataFile('schedule/published.json');
 
 const IMAGE_REQUIRED = new Set(['facebook-page', 'facebook-group', 'instagram']);
 
@@ -37,46 +41,56 @@ async function validateMediaFile(url, kind) {
   }
 }
 
-function isDuplicate(message, platforms) {
+function duplicatePlatforms(message, platforms) {
   const posts = readPublished();
   const cutoff = Date.now() - 24 * 3600000;
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300);
   const msg = norm(message);
-  return posts.some((p) => {
-    const pDate = new Date(p.date).getTime();
-    if (pDate < cutoff) return false;
-    if (!platforms.includes(p.platform)) return false;
-    return norm(p.message) === msg;
-  });
+  const dups = new Set();
+  for (const p of platforms) {
+    if (posts.some((x) => new Date(x.date).getTime() >= cutoff && x.platform === p && norm(x.message) === msg)) dups.add(p);
+  }
+  return dups;
 }
 
 export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '' }) {
   const normalised = platforms.map((p) => (typeof p === 'string' && p === 'facebook') ? 'facebook-page' : (typeof p === 'string' ? p : p?.id));
-  if (isDuplicate(message, normalised)) {
-    return platforms.map((p) => {
-      const label = typeof p === 'string' ? (p === 'facebook' ? 'facebook-page' : p) : p?.id;
-      return { platform: label, ok: false, error: 'Duplicate detected — this exact post was already published within the last 24 hours.' };
-    });
-  }
-
-  // THE QUALITY GATE — Genie is 100% responsible for quality, integrity,
-  // accuracy and brand representation across every platform. Fail-closed: if
-  // the worker integrity test or the Genie quality check fails (or cannot
-  // run), nothing is published. Optional via QUALITY_GATE=0.
-  if (gate && qualityGateEnabled()) {
-    const verdict = await gateProduction({ content: message, media: { imageUrl, videoUrl }, platforms: normalised, topic, kind });
-    if (!verdict.passed) {
-      return platforms.map((p) => {
-        const label = typeof p === 'string' ? (p === 'facebook' ? 'facebook-page' : p) : p?.id;
-        return { platform: label, ok: false, error: `Quality gate block: ${verdict.summary}`, qualityGate: verdict };
-      });
-    }
-  }
-
+  // Per-platform dedupe: a partial retry (e.g. X leg failed) must NOT be
+  // blocked wholesale because the Facebook leg already took this post — only
+  // the platforms that genuinely ran this exact message in the last 24h are
+  // skipped, the rest still publish.
+  const dups = duplicatePlatforms(message, normalised);
   const results = [];
   for (const p of platforms) {
     let label = typeof p === 'string' ? p : p?.id;
     if (label === 'facebook') label = 'facebook-page';
+    if (dups.has(label)) {
+      results.push({ platform: label, ok: false, error: 'Duplicate detected — this exact post was already published to this platform within the last 24 hours.' });
+    }
+  }
+  if (results.length === platforms.length) return results;
+
+  // THE QUALITY GATE — Genie is 100% responsible for quality, integrity,
+  // accuracy and brand representation across every platform. Fail-closed: if
+  // the worker integrity test or the Genie quality check fails (or cannot
+  // run), nothing is published. Optional via QUALITY_GATE=0. Platforms already
+  // skipped as duplicates are excluded from the gate — the gate's own
+  // duplicateIssue would otherwise block the whole retry for a partial post.
+  if (gate && qualityGateEnabled()) {
+    const gatePlatforms = normalised.filter((p) => !dups.has(p));
+    const verdict = await gateProduction({ content: message, media: { imageUrl, videoUrl }, platforms: gatePlatforms, topic, kind });
+    if (!verdict.passed) {
+      const blocked = gatePlatforms.map((p) => {
+        return { platform: p, ok: false, error: `Quality gate block: ${verdict.summary}`, qualityGate: verdict };
+      });
+      return results.concat(blocked);
+    }
+  }
+
+  for (const p of platforms) {
+    let label = typeof p === 'string' ? p : p?.id;
+    if (label === 'facebook') label = 'facebook-page';
+    if (results.some((r) => r.platform === label)) continue;
     const target = typeof p === 'string' ? {} : p;
     if (IMAGE_REQUIRED.has(label) && !imageUrl && !videoUrl) {
       results.push({ platform: label, ok: false, error: `${label} requires an image or video — text-only posts are not allowed.` });
@@ -155,7 +169,7 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
 
 export function readPublished() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed)) return parsed;
   } catch {}
   return [];

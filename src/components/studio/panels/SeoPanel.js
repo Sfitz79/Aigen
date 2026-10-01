@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
@@ -191,7 +191,7 @@ export default function SeoPanel() {
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-slate-600 mt-1">Field data (LCP·INP·CLS) is real-user experience from the Chrome UX Report when available; lab metrics are from a fresh Lighthouse run.</p>
+        <p className="text-[10px] text-slate-400 mt-1">Field data (LCP·INP·CLS) is real-user experience from the Chrome UX Report when available; lab metrics are from a fresh Lighthouse run.</p>
       </div>
     );
   });
@@ -313,7 +313,7 @@ export default function SeoPanel() {
                             <span className={`font-mono ${q.positionDelta > 0.4 ? 'text-emerald-400' : q.positionDelta < -0.4 ? 'text-rose-400' : 'text-slate-500'}`} title={`Previous period: ${q.prevPosition ?? '—'}`}>
                               {q.positionDelta > 0.4 ? '▲' : q.positionDelta < -0.4 ? '▼' : '·'} {Math.abs(q.positionDelta)}
                             </span>
-                          ) : <span className="text-slate-600">·</span>}
+                          ) : <span className="text-slate-400">·</span>}
                         </td>
                         <td className="py-1.5 text-slate-400">{(q.ctr * 100).toFixed(1)}%</td>
                       </tr>

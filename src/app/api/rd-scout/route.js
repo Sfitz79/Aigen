@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runRdScout, readRdScout, implementFinding } from '@/lib/rdScout';
+import { runRdScout, readRdScout, implementFinding, ceoReviewFindings } from '@/lib/rdScout';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,6 +17,9 @@ export async function GET() {
     source: f.source,
     at: f.at,
     status: f.status || 'suggested',
+    ceoGuidance: f.ceoGuidance || null,
+    ceoSignedOffAt: f.ceoSignedOffAt || null,
+    revisedAction: f.revisedAction || null,
     implementedAt: f.implementedAt || null,
     assignedAgent: f.assignedAgent || null,
     managerGuidance: f.managerGuidance || null,
@@ -25,6 +28,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     updatedAt: st.updatedAt || null,
+    lastCeoReviewAt: st.lastCeoReviewAt || null,
     runCount: st.runCount || 0,
     lastAgenda: st.lastAgenda || null,
     lastQuery: st.lastQuery || null,
@@ -37,6 +41,17 @@ export async function GET() {
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
+    if (body.action === 'review') {
+      const review = await ceoReviewFindings({ limit: Number(body.limit) || 24 });
+      const st = readRdScout();
+      return NextResponse.json({
+        ok: review.status !== 'error',
+        ...review,
+        updatedAt: st.updatedAt,
+        total: (st.findings || []).length,
+        implementedCount: (st.findings || []).filter((f) => f.status === 'implemented').length,
+      });
+    }
     if (body.action === 'implement' || body.id) {
       const result = await implementFinding(body.id, { guidance: body.guidance });
       if (!result.ok) {

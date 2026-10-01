@@ -1,5 +1,5 @@
 async function runE2E() {
-  const base = 'http://localhost:3000';
+  const base = process.env.E2E_BASE || 'https://aigen.pctechguy.app';
   const routes = [
     '/',
     '/owner',
@@ -54,12 +54,12 @@ async function runE2E() {
     }
   }
 
-  console.log('\n=== 3. TESTING MARKETING GENIE & CEO CHAT PROTOCOL ===');
+  console.log('\n=== 3. TESTING MARKETING MASTER & CEO CHAT PROTOCOL ===');
   try {
     const welcomeRes = await fetch(base + '/api/genie/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_genie' })
+      body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_master' })
     });
     const welcomeData = await welcomeRes.json();
     console.log('Marketing Welcome API:', welcomeRes.status, welcomeData.result ? '✓ Got Greeting' : '✕ No Greeting');

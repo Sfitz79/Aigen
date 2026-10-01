@@ -57,10 +57,10 @@ export const PC_SIGNAL =
   /pc|gaming pc|gaming rig|gaming build|custom pc|build|rig|computer|desktop|tower|case|gpu|graphics card|rtx|geforce|radeon|ryzen|core i|threadripper|nvidia|amd|intel|corsair|asus|msi|gigabyte|psu|motherboard|ram|ssd|nvme|cooler|aio|monitor|keyboard|mouse/i;
 
 const REAL_CASE_HINTS = {
-  tower: 'a full-tower ATX gaming case with a tempered-glass side panel showing the internal layout',
-  mid: 'a mid-tower gaming case with a tempered-glass side panel revealing the tidy interior',
-  compact: 'a compact micro-ATX gaming case with a clean tempered-glass panel',
-  default: 'a modern gaming PC tower with a tempered-glass side panel',
+  tower: 'a full-tower ATX gaming case with a tempered-glass side panel angled so the graphics card, motherboard, RAM and CPU cooler are clearly visible inside',
+  mid: 'a mid-tower gaming case with a tempered-glass side panel angled to reveal the internal components - graphics card, motherboard, RAM and cooler - inside',
+  compact: 'a compact micro-ATX gaming case with a tempered-glass panel clear enough to see the graphics card and motherboard inside',
+  default: 'a modern gaming PC tower with a tempered-glass side panel showing the complete internal build with the graphics card, motherboard, RAM and CPU cooler clearly visible inside',
 };
 
 // Curated, honest visual traits for the products and product classes the AI
@@ -68,22 +68,22 @@ const REAL_CASE_HINTS = {
 // (which it cannot name) instead of inventing a generic fantasy tower.
 export const TRUE_PRODUCT_TRAITS = {
   case: {
-    default: 'a mid-tower ATX case with a tempered-glass side panel, clean airflow-oriented front and tidy interior',
-    'fractal meshify': 'a Fractal Design Meshify-style mid-tower with a mesh front panel, tempered-glass side and clean cable routing',
-    'fractal north': 'a Fractal North-style mid-tower with a wood-slat front panel and a tempered-glass side panel',
-    'corsair 4000d': 'a Corsair 4000D-style mid-tower with airflow mesh front, tempered-glass side and spacious interior',
-    'corsair 5000d': 'a Corsair 5000D-style mid-tower with airflow front, tempered-glass side and generous internal space',
-    'lian li o11': 'a Lian Li O11-style dual-chamber mid-tower with a full tempered-glass front and side, designed to show a clean vertical layout',
-    'nzxt h': 'an NZXT H-series style mid-tower with a clean solid front, tempered-glass side and minimalist aesthetic',
-    'deepcool cg': 'a DeepCool CG-style mid-tower with a solid front panel and tempered-glass side',
-    'antec nx': 'an Antec NX-style mid-tower with a mesh front and tempered-glass side',
-    'phanteks': 'a Phanteks-style mid-tower with a mesh front panel and tempered-glass side',
-    'montech air': 'a Montech AIR-style mid-tower with a full mesh front and tempered-glass side',
-    'be quiet pure base': 'a silent-focused be quiet! Pure Base style tower with a solid front, brushed finish and tempered-glass side',
-    'fractal torrent': 'a Fractal Design Torrent-style case with a prominent twin-front-fan open grill design and tempered-glass side',
-    'thermaltake': 'a Thermaltake-style mid-tower with tempered-glass side and clean interior',
-    'msi mag': 'an MSI MAG-style mid-tower with airflow front and tempered-glass side',
-    'gigabyte': 'a Gigabyte-style mid-tower with a mesh front and tempered-glass side',
+    default: 'a mid-tower ATX case with a tempered-glass side panel angled so the graphics card, motherboard, RAM sticks and CPU cooler are clearly visible inside, clean airflow-oriented front',
+    'fractal meshify': 'a Fractal Design Meshify-style mid-tower with a mesh front panel, tempered-glass side showing the graphics card and motherboard inside, and clean cable routing',
+    'fractal north': 'a Fractal North-style mid-tower with a wood-slat front panel and a tempered-glass side panel revealing the internal components inside',
+    'corsair 4000d': 'a Corsair 4000D-style mid-tower with airflow mesh front, tempered-glass side showing the graphics card and motherboard inside, and spacious interior',
+    'corsair 5000d': 'a Corsair 5000D-style mid-tower with airflow front, tempered-glass side revealing the internal components, and generous internal space',
+    'lian li o11': 'a Lian Li O11-style dual-chamber mid-tower with a full tempered-glass front and side, designed to show the graphics card, motherboard and clean vertical layout inside',
+    'nzxt h': 'an NZXT H-series style mid-tower with a clean solid front, tempered-glass side showing the graphics card and motherboard inside, and minimalist aesthetic',
+    'deepcool cg': 'a DeepCool CG-style mid-tower with a solid front panel and tempered-glass side revealing the internal components',
+    'antec nx': 'an Antec NX-style mid-tower with a mesh front and tempered-glass side showing the graphics card inside',
+    'phanteks': 'a Phanteks-style mid-tower with a mesh front panel and tempered-glass side revealing the internal components',
+    'montech air': 'a Montech AIR-style mid-tower with a full mesh front and tempered-glass side showing the graphics card and motherboard inside',
+    'be quiet pure base': 'a silent-focused be quiet! Pure Base style tower with a solid front, brushed finish and tempered-glass side showing the internal components',
+    'fractal torrent': 'a Fractal Design Torrent-style case with a prominent twin-front-fan open grill design and tempered-glass side angled to show the graphics card, CPU cooler and motherboard inside',
+    'thermaltake': 'a Thermaltake-style mid-tower with tempered-glass side showing the graphics card and motherboard inside',
+    'msi mag': 'an MSI MAG-style mid-tower with airflow front and tempered-glass side revealing the internal components',
+    'gigabyte': 'a Gigabyte-style mid-tower with a mesh front and tempered-glass side showing the graphics card inside',
   },
   gpu: {
     default: 'a modern triple-fan graphics card with a matte shroud',
@@ -151,24 +151,65 @@ function normForTraits(s) {
  * @param {Object} opts.parts   { case, gpu, cpu, cooler, ram, motherboard, psu } real names
  * @param {Object} [opts.traits] registry overrides: { "case": "...", "gpu": "..." }
  * @param {string}  [opts.scene]
+ * @param {boolean} [opts.anchoredCase] true when the image is refined FROM a real
+ *                      photo of this exact case — tells the model to keep the
+ *                      outer case shell exactly as photographed and only
+ *                      refresh the interior with category-level realistic parts.
  * @returns {string} hardened, photo-real true-to-product mockup prompt
  */
-export function buildTrueToProductPrompt({ parts = {}, traits = {}, scene = 'a clean desk setup in a British home office' } = {}) {
-  const caseDesc = lookupTrueProductTraits(parts.case || '', traits.case ? { 'case': traits.case } : {}) || 'a modern gaming tower';
-  const gpuDesc = lookupTrueProductTraits(parts.gpu || '', traits.gpu ? { 'gpu': traits.gpu } : {}) || TRUE_PRODUCT_TRAITS.gpu.default;
-  const coolerDesc = lookupTrueProductTraits(parts.cooler || '', traits.cooler ? { 'cooler': traits.cooler } : {}) || TRUE_PRODUCT_TRAITS.cooler.default;
-  const ramDesc = /(32|64) ?gb/i.test(String(parts.ram || '')) ? 'with a tidy two-or-four-stick RGB memory setup' : '';
-  const gpuPhrase = `installed with ${gpuDesc}`;
+export function buildTrueToProductPrompt({ parts = {}, traits = {}, scene = 'a clean desk setup in a British home office', anchoredCase = false } = {}) {
+  const scenePhrase = String(scene || '').trim();
+
+  const caseDesc = stripArticle(lookupTrueProductTraits(parts.case || '', traits.case ? { 'case': traits.case } : {}) || 'a modern gaming tower');
+  const gpuDesc = stripArticle(lookupTrueProductTraits(parts.gpu || '', traits.gpu ? { 'gpu': traits.gpu } : {}) || TRUE_PRODUCT_TRAITS.gpu.default);
+  const coolerTrait = lookupTrueProductTraits(parts.cooler || '', traits.cooler ? { 'cooler': traits.cooler } : {});
+  const liquid = /liquid|all-in-one|aio|round|display|pump head/i.test(coolerTrait || '') || /aio|liquid|icue|kraken|galahad|deepcool ls/i.test(String(parts.cooler || ''));
+  const coolerDesc = coolerTrait || TRUE_PRODUCT_TRAITS.cooler.default;
+  const coolerPhrase = liquid
+    ? `a liquid-cooling block seated over the CPU with clear tubes${/(240mm|360mm|radiator|matching fans)/i.test(coolerTrait) ? ' and a neatly mounted radiator' : ''}`
+    : `a CPU cooler seated over the processor`;
+  const ramPhrase = /(32|64) ?gb/i.test(String(parts.ram || '')) ? 'RGB memory sticks seated with clean, evenly-spaced slots' : '';
+  const psuPhrase = uniquePsuPhrase(parts.psu) || 'a correctly seated modular power supply with cleanly routed cables at the base';
+  const gpuPhrase = gpuDesc;
+  const casePhrase = caseDesc;
+
+  // Hybrid GPU/photo anchor: when refining from a real photo of THIS case, keep
+  // the outer shell/tower exactly as photographed — never swap the case — and
+  // only repopulate the interior with the generalised realistic parts listed.
+  const anchorClause = anchoredCase
+    ? `Preserve the outer case shell, tower and exterior exactly as in the reference photograph — it is the exact case for this build. `
+    : '';
+
+  const internals = [
+    `the ${gpuPhrase} with its illuminated brand lettering`,
+    coolerPhrase,
+    ramPhrase,
+    'a standard ATX motherboard',
+    psuPhrase,
+  ].filter(Boolean).join(', ');
 
   const prompt =
-    `Photo-realistic e-commerce product photograph of a real custom gaming PC: ${caseDesc}, ` +
-    `${gpuPhrase}, ${coolerDesc}${ramDesc ? `, ${ramDesc}` : ''}, clean cable management, ` +
-    `practical airflow, premium build quality, all components real and correctly sized for the case. ` +
-    `Natural studio lighting, photoreal product shot, sharp focus, realistic materials and reflections ${scene}. ` +
+    `A professional studio product photograph of a fully assembled custom desktop gaming PC, ` +
+    `shot inside a ${casePhrase} chassis. ` +
+    `Through the tempered-glass panel, the internal build is cleanly visible: ${internals}, ` +
+    `pristine cable management, practical airflow, premium build quality, every internal component ` +
+    `realistic, correct and properly sized inside the case. ` +
+    `${anchorClause}Natural soft studio lighting, crisp commercial storefront aesthetic, ` +
+    `photoreal product shot, sharp focus, realistic materials and reflections${scenePhrase ? `, ${scenePhrase}` : ''}. ` +
     `No fictional, futuristic or CGI elements. No visible text, words, letters, numbers, ` +
-    `prices, logos or brand marks anywhere in the image. Photographed on a real camera.`;
+    `prices or logos anywhere in the image. Photographed on a real camera.`;
 
   return prompt;
+}
+
+function stripArticle(s) {
+  return String(s || '').replace(/^(?:a|an|the)\s+/i, '').trim();
+}
+
+function uniquePsuPhrase(psu) {
+  const name = String(psu || '').toLowerCase();
+  if (/(850|1000|1200)/.test(name)) return 'a correctly seated 850W-or-higher modular power supply';
+  return null;
 }
 
 // Explicit negatives for mockups: ban invented cases, fans and internal parts.
@@ -250,7 +291,9 @@ export function buildPhotoRealisticPcPrompt(opts = {}) {
 
   const base =
     `A photo-realistic photograph of a just-assembled custom gaming PC ` +
-    `(${caseHint}) with ${gpuPhrase}. Natural studio lighting, no digital effects. ` +
+    `(${caseHint}) with ${gpuPhrase}. The tempered-glass side panel is angled so the ` +
+    `internal components - graphics card, motherboard, RAM sticks and CPU cooler - ` +
+    `are clearly visible inside the case. Natural studio lighting, no digital effects. ` +
     `Every cable neatly routed, tempered glass clean, the system looks freshly ` +
     `built and photographed by a professional tech shop ${scene}.`;
 

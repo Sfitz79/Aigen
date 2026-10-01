@@ -1,11 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG } from './config';
+import { CONFIG, generatedDir, ensureDir } from './config';
 import { removeBackground as prRemoveBackground, editImageV2 } from './photoroom';
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
-fs.mkdirSync(OUT_DIR, { recursive: true });
+const OUT_DIR = generatedDir();
+// Guarded + safe at import: a bare mkdirSync here threw on Vercel's read-only
+// /var/task and poisoned every route importing this module.
+ensureDir(OUT_DIR);
 
 function saveOutput(buf, prefix = 'edit') {
   const id = crypto.randomBytes(6).toString('hex');

@@ -2,8 +2,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { generateText, extractJson, llmProviderInfo } from './llm';
 import { CONFIG } from './config';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 
-const MODEL_INTEL_FILE = path.join(process.cwd(), 'public', 'content', 'model-intel.json');
+// Logical bundle-relative path, resolved through runtimeStore. This file is BOTH
+// a public asset (served at /content/model-intel.json) and runtime-updated
+// state, and that combination is why it went wrong: it was written straight to
+// public/content/, which is inside the read-only deployment bundle on Vercel.
+//
+// Measured on production 2026-10-01: POST /api/knowledge/models returned
+// HTTP 500 `EROFS: read-only file system, open
+// '/var/task/public/content/model-intel.json'` after burning 28 seconds. The
+// GET worked, because reading the bundled seed is allowed - only the write
+// failed, which is why this looked like a working feature.
+//
+// runtimeStore keeps local behaviour byte-identical (writePath returns the
+// original bundle path off Vercel, so public/ assets and every existing script
+// are untouched) and only redirects the WRITE to a writable dir on Vercel,
+// preferring that value on later reads in the same instance.
+const MODEL_INTEL_PARTS = ['public', 'content', 'model-intel.json'];
 
 /* Online sources the Genie uses to keep its model/LLM knowledgebase current.
    Plain public pages (no auth). fetch is best-effort: any source that fails is
@@ -254,17 +270,16 @@ function defaultData() {
 }
 
 export function readModelIntel() {
-  try {
-    const d = JSON.parse(fs.readFileSync(MODEL_INTEL_FILE, 'utf8'));
-    return Array.isArray(d.models) ? d : null;
-  } catch {
-    return null;
-  }
+  // Never throws and returns null when neither the runtime mirror nor the
+  // bundled seed is usable, which is what makes ensureModelIntel fall back to
+  // the built-in defaults below instead of crashing.
+  const d = readRuntimeJson(MODEL_INTEL_PARTS, null);
+  if (d && Array.isArray(d.models)) return d;
+  return null;
 }
 
 export function writeModelIntel(data) {
-  fs.mkdirSync(path.dirname(MODEL_INTEL_FILE), { recursive: true });
-  fs.writeFileSync(MODEL_INTEL_FILE, JSON.stringify(data, null, 2), 'utf8');
+  return writeRuntimeJson(MODEL_INTEL_PARTS, data);
 }
 
 export function ensureModelIntel() {

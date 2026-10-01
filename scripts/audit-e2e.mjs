@@ -173,7 +173,68 @@ async function main() {
   }
   console.log(pageBroke.length ? pageBroke.map((x) => `  ✕ ${x.status} ${x.p}  ${x.hint}`).join('\n') : '  all pages OK');
 
-  console.log('\n=== GENIE CHAT PROBES ===');
+  console.log('\n=== DYNAMIC PARAMS (real values, not the literal ":provider") ===');
+  // The main sweep probes every route as a literal path, so a dynamic segment
+  // arrives as the string ":provider". That proves the route exists but not
+  // that the handler builds a correct URL from the value. These probe real
+  // values and assert the actual OAuth contract.
+  {
+    const manual = async (url) => {
+      try {
+        const r = await fetch(BASE + url, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+        return { status: r.status, location: r.headers.get('location') || '' };
+      } catch (e) {
+        return { status: 0, location: e?.message || String(e) };
+      }
+    };
+
+    const oauth = [
+      { p: 'reddit', host: 'reddit.com', extra: 'duration=permanent' },
+      { p: 'facebook', host: 'facebook.com', extra: '' },
+      { p: 'x', host: 'twitter.com', extra: 'code_challenge=' },
+    ];
+    for (const o of oauth) {
+      const r = await manual(`/api/social/auth/${o.p}`);
+      const redirects = r.status >= 300 && r.status < 400;
+      const rightHost = r.location.includes(o.host);
+      const callback = r.location.includes('social.pctechguy.app');
+      const hasExtra = !o.extra || r.location.includes(o.extra);
+      const ok = redirects && rightHost && callback && hasExtra;
+      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${o.p} -> ${r.status} ${rightHost ? '' : '[wrong host] '}${callback ? '' : '[callback not on social lane] '}${hasExtra ? '' : '[missing ' + o.extra + ']'}`);
+      if (!ok) console.log(`         location: ${r.location.slice(0, 200)}`);
+    }
+
+    // Unknown provider must FAIL CLOSED, not fall through to some default.
+    const bogus = await manual('/api/social/auth/notaprovider');
+    console.log(`  ${bogus.status === 400 ? 'ok  ' : 'FAIL'} unknown provider -> ${bogus.status} (expect 400, must not redirect)`);
+
+    // A callback with no code must not 500 or loop; it reports a clean error.
+    const cb = await manual('/api/social/auth/reddit/callback');
+    const cbOk = cb.status >= 300 && cb.status < 400 && cb.location.includes('social=error');
+    console.log(`  ${cbOk ? 'ok  ' : 'FAIL'} callback with no code -> ${cb.status} ${cb.location.slice(0, 90)}`);
+
+    // Non-dynamic sibling routes that take an id.
+    const cases = [
+      { url: '/api/agents/marketing_master', expect: 200, why: 'a real agent resolves' },
+      { url: '/api/agents/nonexistent-agent-xyz', expect: 404, why: 'an unknown agent 404s, not a crash' },
+      { url: '/api/crm/999999', expect: 405, why: 'crm [id] is PUT/DELETE only, so GET is refused' },
+    ];
+    for (const c of cases) {
+      const r = await probe('GET', c.url);
+      const ok = r.status === c.expect;
+      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${c.url} -> ${r.status} (expect ${c.expect}: ${c.why})`);
+    }
+
+    // DELIBERATELY NOT PROBED, and this is the point:
+    //   /api/social/auth/[provider]/disconnect  (POST)
+    // A POST there DISCONNECTS a live account. Probing it to "check the method"
+    // would drop a real Facebook/X/TikTok connection from production. There is
+    // no safe empty-body probe for it, so it is excluded by design and its
+    // method is verified statically by scripts/audit-methods.mjs instead.
+    console.log('  SKIPPED /api/social/auth/[provider]/disconnect (POST) - probing it would disconnect a live account');
+  }
+
+console.log('\n=== GENIE CHAT PROBES ===');
   // The route takes { messages: [{ role, content }] } and returns
   // 400 "No messages." for anything else, so the old probe ({ agent, message })
   // was testing our own bad payload rather than the chat path. Both branches

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
@@ -38,7 +38,7 @@ function DonutChart({ data }) {
   const items = (data || []).filter((d) => Number(d.value) > 0);
   if (items.length === 0) {
     return (
-      <div className="flex items-center justify-center text-xs text-[#838383]" style={{ width: 160, height: 160 }}>
+      <div className="flex items-center justify-center text-xs text-[var(--pctg-muted)]" style={{ width: 160, height: 160 }}>
         No data
       </div>
     );
@@ -170,6 +170,7 @@ function normalizeDateLabel(raw) {
 export default function VividDashboard() {
   const { hub, loadHub } = useStudio();
   const [social, setSocial] = useState({ status: 'idle', data: null, error: '' });
+  const [citations, setCitations] = useState({ status: 'idle', data: null, error: '', probing: false });
 
   const busy = hub.status === 'running';
   const d = hub.data;
@@ -183,9 +184,27 @@ export default function VividDashboard() {
     } catch (err) { setSocial((s) => ({ ...s, status: 'error', error: String(err?.message || err) })); }
   }, []);
 
-  useEffect(() => { loadSocial(false); }, [loadSocial]);
+  const loadCitations = useCallback(async () => {
+    setCitations((c) => ({ ...c, status: 'running', error: '' }));
+    try {
+      const r = await fetch('/api/citations');
+      const j = await r.json();
+      setCitations((c) => ({ ...c, status: 'done', data: j, error: j.error || '' }));
+    } catch (err) { setCitations((c) => ({ ...c, status: 'error', error: String(err?.message || err) })); }
+  }, []);
 
-  const refreshAll = () => { loadHub(); loadSocial(true); };
+  const probeNow = useCallback(async () => {
+    setCitations((c) => ({ ...c, probing: true, error: '' }));
+    try {
+      const r = await fetch('/api/citations?force=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: true }) });
+      const j = await r.json();
+      setCitations({ status: 'done', data: j.summary, error: j.error || '', probing: false });
+    } catch (err) { setCitations((c) => ({ ...c, probing: false, error: String(err?.message || err) })); }
+  }, []);
+
+  useEffect(() => { loadSocial(true); loadCitations(); }, [loadSocial, loadCitations]);
+
+  const refreshAll = () => { loadHub(); loadSocial(true); loadCitations(); };
 
   const gscTotals = d?.gsc || null;
   const ga4Totals = d?.ga4 || null;
@@ -196,16 +215,39 @@ export default function VividDashboard() {
 
   const socialConnect = d?.social || null;
   const platformStats = socialConnect?.platformStats || [];
-  const socialGa4Sources = socialConnect?.ga4Sources?.length ? socialConnect.ga4Sources : ga4Sources;
-  const socialGa4Channels = socialConnect?.ga4Channels?.length ? socialConnect.ga4Channels : ga4Channels;
 
   const liveSummary = social.data?.live?.summary || null;
   const livePlatforms = liveSummary?.platforms || [];
+  const liveGa4 = liveSummary?.ga4 || null;
+  const liveGa4Channels = liveGa4?.channels || [];
+  const liveGa4Sources = liveGa4?.sources || [];
+  const socialGa4Sources = liveGa4Sources.length ? liveGa4Sources : (socialConnect?.ga4Sources?.length ? socialConnect.ga4Sources : ga4Sources);
+  const socialGa4Channels = liveGa4Channels.length ? liveGa4Channels : (socialConnect?.ga4Channels?.length ? socialConnect.ga4Channels : ga4Channels);
+
+  const allSources = liveSummary?.sources?.length ? liveSummary.sources : [];
+  const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString());
+  const fmtN = (v) => Number(v || 0);
+
+  const totals = allSources.reduce((a, s) => ({
+    visits: a.visits + fmtN(s.visits),
+    impressions: a.impressions + fmtN(s.impressions),
+    clicks: a.clicks + fmtN(s.clicks),
+  }), { visits: 0, impressions: 0, clicks: 0 });
+
+  const hasSourceStats = totals.visits + totals.impressions + totals.clicks > 0;
 
   const totalFollowers = liveSummary?.totalFollowers ?? 0;
   const totalSocialViews = liveSummary?.totalViews ?? 0;
   const totalReactions = platformStats.reduce((a, p) => a + (p.reactions || 0), 0);
   const totalPublished = platformStats.reduce((a, p) => a + (p.posts || 0), 0);
+
+  const platformStatsAll = platformStats.length ? platformStats : livePlatforms.map((p) => ({
+    platform: p.platform,
+    label: p.label || p.platform,
+    posts: 0,
+    reactions: 0,
+    reach: 0,
+  }));
 
   const impressionsSeries = gscDates.map((p) => Number(p.impressions || 0));
   const clicksSeries = gscDates.map((p) => Number(p.clicks || 0));
@@ -217,6 +259,11 @@ export default function VividDashboard() {
   const maxRevenue = Math.max(5, ...impressionsSeries, ...clicksSeries) * 1.15;
 
   const statCards = [
+    ...(hasSourceStats ? [
+      { label: 'Visits (all sources)', value: fmt(totals.visits), trend: 'last 30 days', gradient: 'linear-gradient(135deg, #6c60f3, #9086fa)', data: [] },
+      { label: 'Impressions (all sources)', value: fmt(totals.impressions), trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
+      { label: 'Clicks (all sources)', value: fmt(totals.clicks), trend: 'google + social engagement', gradient: 'linear-gradient(135deg, #ee658e, #ffa6b5)', data: clicksSeries },
+    ] : []),
     { label: 'Clicks (GSC)', value: gscTotals ? gscTotals.clicks?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #ee658e, #ffa6b5)', data: clicksSeries },
     { label: 'Impressions', value: gscTotals ? gscTotals.impressions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
     { label: 'Views (GA4)', value: ga4Totals ? ga4Totals.views?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #a2f8b1, #2abc9c)', data: [] },
@@ -254,11 +301,11 @@ export default function VividDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-[#838383]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
+        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
         <button
           onClick={refreshAll}
           disabled={busy || social.status === 'running'}
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md text-[var(--pctg-text)] border border-slate-300 hover:bg-slate-100 disabled:opacity-50"
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md text-[var(--pctg-text)] border border-[var(--pctg-border)] hover:bg-[var(--pctg-surface-strong)] disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${busy || social.status === 'running' ? 'animate-spin' : ''}`} />
           {busy || social.status === 'running' ? 'Refreshing…' : 'Refresh'}
@@ -268,10 +315,10 @@ export default function VividDashboard() {
       {social.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{social.error}</div>}
 
       {hub.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{hub.error}</div>}
-      {busy && <div className="flex items-center gap-3 text-sm text-[#838383]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Loading your dashboard…</div>}
+      {busy && <div className="flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Loading your dashboard…</div>}
 
       {!d && !busy && (
-        <div className="vivid-card p-6 text-sm text-[#838383]">No analytics data yet. Open SEO &amp; Analytics and connect Google to populate this dashboard.</div>
+        <div className="vivid-card p-6 text-sm text-[var(--pctg-muted)]">No analytics data yet. Open SEO &amp; Analytics and connect Google to populate this dashboard.</div>
       )}
 
       {d && (
@@ -306,11 +353,11 @@ export default function VividDashboard() {
                   <div className="flex items-center gap-4 mt-2">
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#6c60f3]"></span>
-                      <span className="text-xs text-[#838383]">Impressions</span>
+                      <span className="text-xs text-[var(--pctg-muted)]">Impressions</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#37c39e]"></span>
-                      <span className="text-xs text-[#838383]">Clicks</span>
+                      <span className="text-xs text-[var(--pctg-muted)]">Clicks</span>
                     </div>
                   </div>
                 </div>
@@ -318,7 +365,7 @@ export default function VividDashboard() {
                   <div className="text-sm font-medium text-[var(--pctg-text)]">
                     {gscTotals ? gscTotals.impressions?.toLocaleString() : '—'}
                   </div>
-                  <div className="text-xs text-[#838383]">impressions</div>
+                  <div className="text-xs text-[var(--pctg-muted)]">impressions</div>
                 </div>
               </div>
               <div className="vivid-card-body">
@@ -338,15 +385,15 @@ export default function VividDashboard() {
                     <div key={item.label} className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ background: item.color }}></span>
-                        <span className="text-xs text-[#838383]">{item.label}</span>
+                        <span className="text-xs text-[var(--pctg-muted)]">{item.label}</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-medium text-[var(--pctg-text)]">{item.value}</span>
-                        <span className="text-[10px] text-[#838383]">{totalPct(item.value, acquisitionData)}%</span>
+                        <span className="text-[10px] text-[var(--pctg-muted)]">{totalPct(item.value, acquisitionData)}%</span>
                       </div>
                     </div>
                   )) : (
-                    <p className="text-xs text-[#838383]">No acquisition data yet.</p>
+                    <p className="text-xs text-[var(--pctg-muted)]">No acquisition data yet.</p>
                   )}
                 </div>
               </div>
@@ -359,7 +406,7 @@ export default function VividDashboard() {
             <div className="vivid-card">
               <div className="vivid-card-header">
                 <h3 className="text-lg font-medium text-[var(--pctg-text)]">Top Pages</h3>
-                <span className="text-xs text-[#838383] font-medium">GSC</span>
+                <span className="text-xs text-[var(--pctg-muted)] font-medium">GSC</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="vivid-table">
@@ -377,19 +424,19 @@ export default function VividDashboard() {
                       <tr key={i}>
                         <td>
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-[#f5f5f5] flex items-center justify-center text-[10px] text-[#838383]">
+                            <div className="w-8 h-8 rounded-lg bg-[#f5f5f5] flex items-center justify-center text-[10px] text-[var(--pctg-muted)]">
                               {String(i + 1).padStart(2, '0')}
                             </div>
                             <span className="font-medium truncate max-w-[240px]" title={page.name}>{page.name}</span>
                           </div>
                         </td>
-                        <td className="text-[#838383]">{page.date}</td>
+                        <td className="text-[var(--pctg-muted)]">{page.date}</td>
                         <td className="font-medium">{page.price}</td>
                         <td>{page.quantity}</td>
-                        <td className="text-[#838383]">{page.code}</td>
+                        <td className="text-[var(--pctg-muted)]">{page.code}</td>
                       </tr>
                     )) : (
-                      <tr><td colSpan="5" className="text-center text-xs text-[#838383] py-4">No page data yet.</td></tr>
+                      <tr><td colSpan="5" className="text-center text-xs text-[var(--pctg-muted)] py-4">No page data yet.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -401,11 +448,11 @@ export default function VividDashboard() {
               <div className="vivid-card-header">
                 <div>
                   <h3 className="text-lg font-medium text-[var(--pctg-text)]">Traffic sources (origins)</h3>
-                  <div className="text-xs text-[#838383] mt-0.5">{ga4Totals ? `${ga4Totals.sessions?.toLocaleString()} sessions` : '—'}</div>
+                  <div className="text-xs text-[var(--pctg-muted)] mt-0.5">{ga4Totals ? `${ga4Totals.sessions?.toLocaleString()} sessions` : '—'}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-medium text-[var(--pctg-text)]">{socialGa4Sources.length}</div>
-                  <div className="text-xs text-[#838383]">sources</div>
+                  <div className="text-xs text-[var(--pctg-muted)]">sources</div>
                 </div>
               </div>
               <div className="vivid-card-body">
@@ -415,20 +462,148 @@ export default function VividDashboard() {
                     <div className="space-y-1.5">
                       {socialGa4Sources.slice(0, 8).map((s) => (
                         <div key={s.key} className="flex items-center gap-2 text-xs">
-                          <span className="text-[#838383] w-40 truncate" title={s.key}>{s.key.split(' / ')[0]}</span>
-                          <div className="flex-1 bg-slate-200 rounded h-2 overflow-hidden">
+                          <span className="text-[var(--pctg-muted)] w-40 truncate" title={s.key}>{s.key.split(' / ')[0]}</span>
+                          <div className="flex-1 bg-slate-700 rounded h-2 overflow-hidden">
                             <div className="bg-[#6c60f3] h-2" style={{ width: `${(s.sessions / (socialGa4Sources[0]?.sessions || 1)) * 100}%` }} />
                           </div>
-                          <span className="text-[#333] font-mono">{s.sessions}</span>
+                          <span className="text-slate-300 font-mono">{s.sessions}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#838383]">No traffic source data yet.</p>
+                  <p className="text-xs text-[var(--pctg-muted)]">No traffic source data yet.</p>
                 )}
               </div>
             </div>
+          </div>
+
+          {/* All Sources — Visits / Impressions / Clicks */}
+          {allSources.length > 0 && (
+            <div className="vivid-card">
+              <div className="vivid-card-header">
+                <div>
+                  <h3 className="text-lg font-medium text-[var(--pctg-text)]">Performance by source</h3>
+                  <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Visits, impressions and clicks from website, Google search and every connected social platform over the last 30 days.</div>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-[var(--pctg-muted)]">
+                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#6c60f3]"></span>Visits</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#d4b3ff]"></span>Impressions</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#ee658e]"></span>Clicks</span>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="vivid-table">
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Visits</th>
+                      <th>Impressions</th>
+                      <th>Clicks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allSources.map((s) => {
+                      const brand = PLATFORM_BRANDS[s.source] || { label: s.label, color: CHANNEL_COLORS[0] };
+                      return (
+                        <tr key={s.source}>
+                          <td>
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${brand.color}22` }}>
+                                <span className="text-[11px] font-semibold" style={{ color: brand.color }}>{brand.label[0]}</span>
+                              </span>
+                              <span className="font-medium">{brand.label}</span>
+                            </div>
+                          </td>
+                          <td className="font-medium">{fmt(s.visits)}</td>
+                          <td>{fmt(s.impressions)}</td>
+                          <td>{fmt(s.clicks)}</td>
+                        </tr>
+                      );
+                    })}
+                    {hasSourceStats && (
+                      <tr className="bg-[var(--pctg-surface-strong)]/40">
+                        <td className="font-semibold text-[var(--pctg-text)]">All sources</td>
+                        <td className="font-bold">{fmt(totals.visits)}</td>
+                        <td className="font-bold">{fmt(totals.impressions)}</td>
+                        <td className="font-bold">{fmt(totals.clicks)}</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* AI Citation Monitor — how often AI engines recommend us */}
+          <div className="vivid-card">
+            <div className="vivid-card-header">
+              <div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">AI visibility — does the AI recommend you?</h3>
+                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">We probe ChatGPT/Google AI with real UK buyer-intent queries and count every citation of PCTechGuy. Google gives NO AI Overviews API, so this probe is the only real measure.</div>
+              </div>
+              <div className="flex items-center gap-2">
+                {citations.data?.lastRunAt && (
+                  <div className="text-[11px] text-[var(--pctg-muted)] text-right">last probe {new Date(citations.data.lastRunAt).toLocaleTimeString()}</div>
+                )}
+                <button
+                  onClick={probeNow}
+                  disabled={citations.probing}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--pctg-primary)]/15 text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/25 disabled:opacity-50 transition-colors"
+                >
+                  {citations.probing ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : <RefreshCw className="w-3.5 h-3.5 inline mr-1" />}
+                  Probe now
+                </button>
+              </div>
+            </div>
+            {citations.error && <div className="p-4 text-xs text-amber-400">{citations.error}</div>}
+            {citations.status === 'running' && (
+              <div className="p-4 flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Probing AI engines…</div>
+            )}
+            {citations.status === 'done' && citations.data && (
+              <div className="vivid-card-body space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-lg border border-[var(--pctg-border)] p-3">
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Cites found</div>
+                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.totalCited ?? 0}</div>
+                  </div>
+                  <div className="rounded-lg border border-[var(--pctg-border)] p-3">
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Probes run</div>
+                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.totalProbes ?? 0}</div>
+                  </div>
+                  <div className="rounded-lg border border-[var(--pctg-border)] p-3">
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Citation rate</div>
+                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.overallRate ?? 0}%</div>
+                  </div>
+                  <div className="rounded-lg border border-[var(--pctg-border)] p-3">
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Engines probed</div>
+                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{(citations.data.configuredLanes || []).length}</div>
+                    <div className="text-[10px] text-[var(--pctg-muted)]">{(citations.data.configuredLanes || []).map((l) => l.engine).join(', ') || 'none configured'}</div>
+                  </div>
+                </div>
+                {(citations.data.configuredLanes || []).length === 0 && (
+                  <p className="text-xs text-amber-400">No AI probe lanes configured. Add GEMINI_API_KEY (and optionally OPENAI_API_KEY) in Settings → AI Models to start tracking citations.</p>
+                )}
+                {(citations.data.recent || []).length > 0 && (
+                  <div className="pt-2 border-t border-[var(--pctg-border)]">
+                    <div className="text-[11px] text-[var(--pctg-muted)] uppercase tracking-wider mb-2">Latest probes ({citations.data.recent.length})</div>
+                    <div className="space-y-1.5">
+                      {citations.data.recent.slice(0, 8).map((r, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs">
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${r.cited ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
+                            {r.cited ? 'CITED' : r.error ? 'ERR' : 'no'}
+                          </span>
+                          <span className="w-20 truncate text-slate-400 font-medium">{r.engine}</span>
+                          <span className="flex-1 truncate text-slate-300" title={r.query}>{r.query}</span>
+                          {r.cited && <span className="text-emerald-400 text-[11px]">matched “{r.token}”</span>}
+                          {r.error && <span className="text-amber-400 text-[11px] truncate max-w-[120px]" title={r.error}>{r.error}</span>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* All Connected Assets — Social Platforms */}
@@ -436,11 +611,11 @@ export default function VividDashboard() {
             <div className="vivid-card-header">
               <div>
                 <h3 className="text-lg font-medium text-[var(--pctg-text)]">All connected social assets</h3>
-                <div className="text-xs text-[#838383] mt-0.5">Followers, views and engagement across every connected platform.</div>
+                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Followers, views and engagement across every connected platform.</div>
               </div>
               {social.data?.fetchedAt && (
                 <div className="text-right">
-                  <div className="text-[11px] text-[#838383]">updated {new Date(social.data.fetchedAt).toLocaleString()}</div>
+                  <div className="text-[11px] text-[var(--pctg-muted)]">updated {new Date(social.data.fetchedAt).toLocaleString()}</div>
                 </div>
               )}
             </div>
@@ -451,52 +626,52 @@ export default function VividDashboard() {
                     {livePlatforms.map((p) => renderAssetCard(p))}
                   </div>
                   {totalFollowers + totalSocialViews > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--pctg-border)]">
                       <div>
-                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Total followers</div>
+                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Total followers</div>
                         <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalFollowers.toLocaleString()}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Total lifetime views</div>
+                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Total lifetime views</div>
                         <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalSocialViews.toLocaleString()}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-[#838383] uppercase tracking-wider">Connected platforms</div>
+                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Connected platforms</div>
                         <div className="text-lg font-semibold text-[var(--pctg-text)]">{livePlatforms.length}</div>
                       </div>
                     </div>
                   )}
                 </>
               ) : social.status === 'running' ? (
-                <div className="flex items-center gap-3 text-sm text-[#838383]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Fetching live platform metrics…</div>
+                <div className="flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Fetching live platform metrics…</div>
               ) : (
-                <p className="text-xs text-[#838383]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings → Social to see their metrics here.</p>
+                <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings → Social to see their metrics here.</p>
               )}
 
               {platformStats.length > 0 && (
-                <div className="pt-3 border-t border-slate-200">
-                  <div className="text-[11px] text-[#838383] uppercase tracking-wider mb-2">Published posts — reactions &amp; reach (Facebook insights)</div>
+                <div className="pt-3 border-t border-[var(--pctg-border)]">
+                  <div className="text-[11px] text-[var(--pctg-muted)] uppercase tracking-wider mb-2">Published posts — reactions &amp; reach (Facebook insights)</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {platformStats.map((stat) => {
                       const brand = PLATFORM_BRANDS[stat.platform] || { label: stat.label, color: CHANNEL_COLORS[0] };
                       return (
-                        <div key={stat.platform} className="rounded-lg border border-slate-200 p-3 flex items-center justify-between">
+                        <div key={stat.platform} className="rounded-lg border border-[var(--pctg-border)] p-3 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }}></span>
                             <span className="text-xs font-medium text-[var(--pctg-text)]">{brand.label}</span>
                           </div>
                           <div className="text-right">
                             <div className="text-sm font-semibold text-[var(--pctg-text)]">{stat.posts} posts</div>
-                            <div className="text-[11px] text-[#838383]">{stat.reactions} reactions · {stat.reach} reach</div>
+                            <div className="text-[11px] text-[var(--pctg-muted)]">{stat.reactions} reactions · {stat.reach} reach</div>
                           </div>
                         </div>
                       );
                     })}
-                    {totalPublished > 0 && <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+                    {totalPublished > 0 && <div className="flex items-center justify-between rounded-lg border border-[var(--pctg-border)] p-3">
                       <span className="text-xs font-medium text-[var(--pctg-text)]">All platforms</span>
                       <div className="text-right">
                         <div className="text-sm font-semibold text-[var(--pctg-text)]">{totalPublished} posts</div>
-                        <div className="text-[11px] text-[#838383]">{totalReactions} reactions</div>
+                        <div className="text-[11px] text-[var(--pctg-muted)]">{totalReactions} reactions</div>
                       </div>
                     </div>}
                   </div>
@@ -504,8 +679,8 @@ export default function VividDashboard() {
               )}
 
               {socialGa4Sources.length > 0 && (
-                <div className="pt-3 border-t border-slate-200">
-                  <div className="text-[11px] text-[#838383] uppercase tracking-wider mb-2">Where every visit originates</div>
+                <div className="pt-3 border-t border-[var(--pctg-border)]">
+                  <div className="text-[11px] text-[var(--pctg-muted)] uppercase tracking-wider mb-2">Where every visit originates</div>
                   <div className="space-y-1.5">
                     {socialGa4Sources.slice(0, 8).map((s) => {
                       const [src, med] = s.key.split(' / ');
@@ -514,14 +689,14 @@ export default function VividDashboard() {
                       const isReferral = /referral/i.test(med || '');
                       return (
                         <div key={s.key} className="flex items-center gap-2 text-xs">
-                          <span className="w-40 truncate text-[#333]" title={s.key}>{src}</span>
-                          {isDirect && <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-[#838383]">direct</span>}
+                          <span className="w-40 truncate text-slate-300" title={s.key}>{src}</span>
+                          {isDirect && <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">direct</span>}
                           {isSocial && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#6c60f3]/10 text-[#6c60f3]">social</span>}
-                          {isReferral && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#37c39e]/10 text-[#0a8f6e]">3rd-party link</span>}
-                          <div className="flex-1 bg-slate-200 rounded h-2 overflow-hidden">
+                          {isReferral && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#37c39e]/10 text-[#37c39e]">3rd-party link</span>}
+                          <div className="flex-1 bg-slate-700 rounded h-2 overflow-hidden">
                             <div className="bg-[#f5789c] h-2" style={{ width: `${(s.sessions || s.views || 0) / (socialGa4Sources[0]?.sessions || socialGa4Sources[0]?.views || 1) * 100}%` }} />
                           </div>
-                          <span className="font-mono text-[#333]">{s.sessions ?? s.views}</span>
+                          <span className="font-mono text-slate-300">{s.sessions ?? s.views}</span>
                         </div>
                       );
                     })}
@@ -556,27 +731,27 @@ function renderAssetCard(p) {
   else if (p.platform === 'linkedin') { name = p.profile?.name || brand.label; first = ['Name', p.profile?.name]; second = null; }
 
   return (
-    <div key={p.platform} className="rounded-lg border border-slate-200 p-4">
+    <div key={p.platform} className="rounded-lg border border-[var(--pctg-border)] p-4">
       <div className="flex items-center gap-2">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }}></span>
         <span className="text-sm font-medium text-[var(--pctg-text)]">{brand.label}</span>
       </div>
-      <div className="text-[13px] text-[#333] truncate mt-1" title={name || undefined}>{name || '—'}</div>
+      <div className="text-[13px] text-slate-300 truncate mt-1" title={name || undefined}>{name || '—'}</div>
       <div className="flex gap-6 mt-3">
         {first && first[1] != null && (
           <div>
-            <div className="text-[10px] text-[#838383] uppercase tracking-wider">{first[0]}</div>
+            <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{first[0]}</div>
             <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(first[1]).toLocaleString()}</div>
           </div>
         )}
         {second && second[1] != null && (
           <div>
-            <div className="text-[10px] text-[#838383] uppercase tracking-wider">{second[0]}</div>
+            <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{second[0]}</div>
             <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(second[1]).toLocaleString()}</div>
           </div>
         )}
         {!(first && first[1] != null) && !(second && second[1] != null) && (
-          <div className="text-xs text-[#838383]">Connected — metrics pending permissions.</div>
+          <div className="text-xs text-[var(--pctg-muted)]">Connected — metrics pending permissions.</div>
         )}
       </div>
     </div>

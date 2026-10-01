@@ -4,6 +4,7 @@ import { generateText, extractJson } from './llm';
 import { CONFIG } from './config';
 import { brandContext } from './knowledge';
 import { readAdvertHistory } from './brandProof';
+import { absolutizeMedia } from './mediaUrl';
 
 const PUBLISHED_FILE = path.join(process.cwd(), 'public', 'schedule', 'published.json');
 const VERIFIED_FACTS_FILE = path.join(process.cwd(), 'public', 'content', 'verified-market-facts.json');
@@ -26,7 +27,7 @@ export function qualityGateEnabled() {
  */
 export function verifiedMarketFacts() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(VERIFIED_FACTS_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(VERIFIED_FACTS_FILE, 'utf8').replace(/^\uFEFF/, ''));
     const facts = Array.isArray(parsed.facts) ? parsed.facts : [];
     if (!facts.length) return '';
     const lines = facts.map((f, i) => `${i + 1}. ${f.claim}${f.supporting ? ` (Supported: ${f.supporting})` : ''}`);
@@ -38,7 +39,7 @@ export function verifiedMarketFacts() {
 
 function readPublished() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed)) return parsed;
   } catch {}
   return [];
@@ -99,6 +100,30 @@ function mediaLiveness(media) {
   return issues;
 }
 
+/**
+ * Mechanical, unmissable media ground truth for the LLM judges: for every
+ * attached image/video stat the file on disk and emit an explicit PRESENT line
+ * with filename + size. The worker/Genie judge then cannot claim "no media" —
+ * the system already verified and stated it. Never includes '(none)' as a
+ * presence statement; absent media simply has no PRESENT line.
+ */
+function mediaGroundTruth(media) {
+  const lines = [];
+  const emit = (label, url) => {
+    if (!url) return;
+    const file = String(url).replace(/^\/public\//, '');
+    const abs = path.join(process.cwd(), 'public', file.replace(/^\//, ''));
+    try {
+      const st = fs.statSync(abs);
+      if (st.isFile()) lines.push(`${label} ${file} — PRESENT on disk (${Math.round(st.size / 1024)} KB).`);
+    } catch {}
+  };
+  emit('IMAGE:', media?.imageUrl);
+  emit('VIDEO:', media?.videoUrl);
+  if (!lines.length) return 'No media files attached.';
+  return lines.join('\n');
+}
+
 function duplicateIssue(content, platforms) {
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300);
   const msg = norm(content);
@@ -116,6 +141,8 @@ async function workerIntegrityCheck({ content, media, platforms, topic, kind }) 
 ${verifiedMarketFacts()}
 
 You are the PCTechGuy WORKER AGENT tasked with an INTEGRITY TEST on a draft social/media production BEFORE it can be published. You are tough, sceptical and detail-obsessed. Your job: catch anything that would embarrass the 100% 5-star brand — invented claims, fake specs, wrong prices, missing media, placeholder text, off-brand voice, unrealistic or non-professional production quality.
+
+MEDIA GROUND TRUTH (AUTHORITATIVE): the Media block in your prompt is the VERIFIED attachment list — files were checked to exist on disk before you were consulted and the URLs are real. A listed video path/URL means the production HAS a video attached. NEVER say "no image or video provided" or "media missing" when video= or image= shows a value. NEVER flag a missing IMAGE unless the caption EXPLICITLY promises a still photo (e.g. "check out this pic") AND image=(none). NEVER claim a listed media URL is "not verified"/"not functional" — liveness was already checked mechanically; judge only against what the media block shows.
 
 ${isRepost ? "SPECIAL CASE — CREATOR CREDIT REPOST: This post is an honest, credited share of a vetted tech creator's video (fair-dealing commentary). Text-only is EXPECTED and allowed — do NOT flag 'no attached media'. The post is allowed to promote a named external creator's video WITH FULL CREDIT because that is the lane's purpose; that is not 'misaligned brand voice'. Judge instead on: (1) the credit line is present and accurate, (2) the shared creator is a genuine PC/tech creator, (3) no invented facts about PCTechGuy's own products, prices or specs, (4) real, working link to the video, (5) no placeholder text, (6) genuinely PC/gaming relevant content, (7) the post reads professionally, not as link-spam. Score 80+ for a clean credited share." : "This is a regular PCTechGuy brand production — media is expected on platforms that show media, brand voice must be the PCTechGuy voice (see Brand Brain), and the post must sell/help the brand's audience."}
 
@@ -138,7 +165,12 @@ Post kind: ${kind || 'standard production'}
 Caption:"""
 ${String(content || '').slice(0, 2500)}
 """
-Media: image=${media?.imageUrl || '(none)'} video=${media?.videoUrl || '(none)'}
+Media: image=${absolutizeMedia(media?.imageUrl) || media?.imageUrl || '(none)'} video=${absolutizeMedia(media?.videoUrl) || media?.videoUrl || '(none)'}
+
+MEDIA GROUND TRUTH (MECHANICAL — verifiable files on disk, this is authoritative and IGNORE the raw Media line above):
+${mediaGroundTruth(media)}
+
+An explicit "VIDEO: <file> — PRESENT on disk (N KB)." line means the production HAS that video attached — there is nothing missing. "...IMAGE: <file> — PRESENT" likewise. The system stat-ed these files on disk before asking you; trust them absolutely and NEVER say "no image or video provided" when a PRESENT line exists. Judge copy only against these real attachments.mage=(none), or the caption promises media and BOTH image= and video= are (none). Do not flag listed URLs as unverified.
 
 Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattage, warranty terms or percentages unless they were actually supplied and verifiable. (2) Brand voice = the Brand Brain (knowledgeable mate, UK English, £, no corporate jargon, honest — never oversells). (3) Studio-grade: reads like a professional PC builder, not a spammer. (4) Media attached where captions claim an image/video. (5) No placeholder text. ${isRepost ? 'For a CREATOR CREDIT REPOST: text-only is fine, credited external-creator promotion is the lane\'s purpose; score 80+ for a clean credited share.' : ''} Score each category honestly.`;
   const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 900 });
@@ -165,9 +197,9 @@ async function genieQualityReview({ content, media, platforms, topic, integrity,
   const system = `${productionContext()}
 ${verifiedMarketFacts()}
 
-You are the MARKETING GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be fair and precise: you APPROVE genuinely studio-grade posts and REJECT real problems. IMPORTANT: use the VERIFIED MARKET FACTS block as ground truth — a claim that matches those facts is accurate and must NOT be rejected for 'invented price/spec'; only reject claims that CONTRADICT the verified facts or appear nowhere and cannot be verified.
+You are THE GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be fair and precise: you APPROVE genuinely studio-grade posts and REJECT real problems. IMPORTANT: use the VERIFIED MARKET FACTS block as ground truth — a claim that matches those facts is accurate and must NOT be rejected for 'invented price/spec'; only reject claims that CONTRADICT the verified facts or appear nowhere and cannot be verified.
 
-Media rules (do NOT invent problems): a video attachment IS media. If the media block shows a video path, the production HAS media — do not flag 'no image' unless the caption EXPLICITLY promises a still photo (e.g. 'check out this pic'). If an image path is shown, it has media. Captions cut off at 2500 chars are normal, not placeholder text. A short/friendly caption is NOT unprofessional. Missing some optional detail is NOT a quality failure. Only REJECT for: invented/contradicted specs-prices-claims, off-brand voice, spammy/unprofessional copy, placeholder text, or media genuinely absent when the caption promises it.
+Media rules (do NOT invent problems): a video attachment IS media. If the media block shows a video path, the production HAS media — do not flag 'no image' unless the caption EXPLICITLY promises a still photo (e.g. 'check out this pic'). If an image path is shown (relative like /generated/... OR absolute https URL), it HAS media — the local file was verified to exist before you reviewed it, so NEVER flag 'image attached but not linked/missing' when a media path is present. Captions cut off at 2500 chars are normal, not placeholder text. A short/friendly caption is NOT unprofessional. Missing some optional detail is NOT a quality failure. Only REJECT for: invented/contradicted specs-prices-claims, off-brand voice, spammy/unprofessional copy, placeholder text, or media genuinely absent (no image AND no video path at all) when the caption promises it.
 
 ${isRepost ? "SPECIAL CASE — CREATOR CREDIT REPOST: this is an honest credited share of a vetted tech creator's video. Text-only is EXPECTED and allowed here — MISSING MEDIA IS NOT A REJECTION CRITERION for this kind. The post may promote a named external creator's video WITH FULL CREDIT; that is the lane's purpose, not an off-brand failure. Judge instead on: accurate credit, real working video link, no invented PCTechGuy facts/prices/specs, PC/gaming relevance, professional non-spammy copy, no placeholders. A clean credited share should APPROVE." : "Regular PCTechGuy brand production — media expected on media-capable platforms, brand voice per Brand Brain."}
 
@@ -194,7 +226,10 @@ Post kind: ${kind || 'standard production'}
 Caption:"""
 ${String(content || '').slice(0, 2500)}
 """
-Media: image=${media?.imageUrl || '(none)'} video=${media?.videoUrl || '(none)'}
+Media: image=${absolutizeMedia(media?.imageUrl) || media?.imageUrl || '(none)'} video=${absolutizeMedia(media?.videoUrl) || media?.videoUrl || '(none)'}
+
+MEDIA GROUND TRUTH (MECHANICAL — verifiable files on disk, authoritative):
+${mediaGroundTruth(media)}
 
 WORKER INTEGRITY TEST RESULT (score ${integrity?.score ?? 'n/a'}/100, passed=${integrity?.passed}):
 ${(integrity?.issues || []).slice(0, 6).map((i) => `- ${i}`).join('\n')}

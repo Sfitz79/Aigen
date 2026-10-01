@@ -27,6 +27,9 @@ import path from 'node:path';
 import { dataDir } from './config';
 import crypto from 'node:crypto';
 import { workerSummary, goalSummary, logLedger } from './workers.js';
+// The shipped org, used as a read-only seed. Bundled by the compiler, so it is
+// present in the Vercel function where .local/org.json never is.
+import orgSeed from './org-seed.json' with { type: 'json' };
 
 const STATE_FILE = path.join(dataDir(), 'org.json');
 
@@ -68,20 +71,53 @@ function defaultOrg() {
   };
 }
 
+/**
+ * The shipped org, bundled read-only as a SEED.
+ *
+ * Why this exists, measured 2026-10-01: https://aigen.pctechguy.app/development
+ * rendered 0 departments, 0 members and 0 tasks while the standup on the same
+ * page showed the workforce jobs running. STATE_FILE is dataDir(), which is
+ * /tmp/aigen-local on Vercel - and /tmp is per-instance and wiped on a cold
+ * start. So a cold instance called readOrg(), found nothing, fell back to
+ * defaultOrg() (which is EMPTY by design) and wrote that empty org back. The
+ * Development page could therefore never show the team, and pressing "Seed
+ * default" appeared to work until the next cold start erased it again.
+ *
+ * The real org (16 members, 10 departments) lived only in the local
+ * .local/org.json, which .vercelignore excludes from the deployment entirely.
+ *
+ * Reading the bundled seed first means a cold instance always starts from the
+ * real org. Runtime writes still go to dataDir() and are still ephemeral - that
+ * is a separate, still-open problem needing durable storage - but the org is no
+ * longer silently empty, and this is the difference between "the workforce tab
+ * is broken" and "the workforce tab shows the team".
+ */
+function seededOrg() {
+  try {
+    const seed = orgSeed;
+    if (seed && Array.isArray(seed.members) && seed.members.length) {
+      return JSON.parse(JSON.stringify(seed));
+    }
+  } catch {
+    /* fall through to the empty default */
+  }
+  return null;
+}
+
 export function readOrg() {
   try {
     const data = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    if (!data || !data.chain) {
-      const fresh = defaultOrg();
-      writeOrg(fresh);
-      return fresh;
+    // A present-but-empty runtime file must not mask the seed, otherwise the one
+    // bad cold start writes an empty org and every later read trusts it.
+    if (data && data.chain && (data.members?.length || data.departments?.length)) {
+      return data;
     }
-    return data;
   } catch {
-    const fresh = defaultOrg();
-    writeOrg(fresh);
-    return fresh;
+    /* no runtime state yet - expected on a cold instance */
   }
+  const fresh = seededOrg() || defaultOrg();
+  try { writeOrg(fresh); } catch { /* read-only or full - the seed still serves reads */ }
+  return fresh;
 }
 
 export function writeOrg(org) {
@@ -494,7 +530,18 @@ export function orgContext() {
  */
 export function seedDefaultOrg() {
   const org = readOrg();
-  if (org.departments.length || org.members.length) return { ok: false, note: 'Org already seeded.' };
+  // readOrg() now falls back to the bundled seed, so an org that merely LOOKS
+  // populated may still be the seed with no runtime state behind it. Seeding on
+  // top of the seed would duplicate every department and member, so test the
+  // RUNTIME file specifically rather than the effective view.
+  let hasRuntimeState = false;
+  try {
+    const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, ''));
+    hasRuntimeState = !!(raw && raw.members?.length);
+  } catch {
+    hasRuntimeState = false;
+  }
+  if (hasRuntimeState) return { ok: false, note: 'Org already seeded.' };
 
   addDepartment({
     name: 'Marketing',

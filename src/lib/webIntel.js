@@ -54,7 +54,7 @@ function defaultIntel() {
 
 export function readWebIntel() {
   try {
-    const d = JSON.parse(fs.readFileSync(INTEL_FILE, 'utf8'));
+    const d = JSON.parse(fs.readFileSync(INTEL_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (d && Array.isArray(d.items)) return d;
   } catch {}
   return defaultIntel();
@@ -218,7 +218,7 @@ export async function researchTopic({ topic, query, maxResults = 10, maxPages = 
     sources: results
       .slice(0, 8)
       .map((r) => ({ title: r.title, url: r.url, engine: r.engine })),
-    note: 'Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills.',
+    note: 'Collected by the Genie from live web search — improves its knowledgebase and marketing skills.',
   };
 
   let saved = false;

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
 import {
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { PanelLabel, CopyBtn } from '../StudioUi';
 import SafeMedia from '../SafeMedia';
+import FacebookSdkConnect from '../FacebookSdkConnect';
 import { useStudio } from '../StudioContext';
 
 const SOCIAL_PLATFORMS = [
@@ -216,6 +217,11 @@ export default function SocialPanel() {
     try { const d = await (await fetch('/api/social/status')).json(); setStatus(d); } catch {}
   }, []);
 
+  const [fbAppId, setFbAppId] = useState('');
+  useEffect(() => {
+    fetch('/api/config').then((r) => r.json()).then((d) => setFbAppId(d.facebookAppId || '')).catch(() => {});
+  }, []);
+
   const [connecting, setConnecting] = useState(null);
   const popupRef = useRef(null);
   const reconnectRef = useRef(false);
@@ -223,7 +229,8 @@ export default function SocialPanel() {
 
   const groupedConnectCards = useMemo(() => CONNECT_CARDS.map((card) => {
     const cfg = status?.[card.key] || {};
-    const connected = Boolean(cfg.configured);
+    const connected = Boolean(card.key === 'x' ? (status?.oauth?.connected?.x) : cfg.configured);
+
     const appOk = Boolean(status?.oauth?.appConfigured?.[card.authProvider]);
     const account = card.key === 'instagram'
       ? cfg.accountId
@@ -515,6 +522,17 @@ export default function SocialPanel() {
       {authMsg && (
         <div className={`text-xs rounded-lg p-3 border ${authMsg.status === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`}>{authMsg.text}</div>
       )}
+      <div className="flex flex-wrap items-center gap-3 border border-slate-800 bg-slate-900/50 rounded-xl p-4">
+        <div className="flex-1 min-w-0">
+          <div className="text-sm text-slate-200">Facebook Login for the Web (JS SDK)</div>
+          <div className="text-[11px] text-slate-500">Popup connect — loads <span className="font-mono text-[#8ecbff]">connect.facebook.net/en_US/sdk.js</span> with App ID <span className="font-mono text-[#8ecbff]">{fbAppId || '…'}</span> on Graph <span className="font-mono text-[#8ecbff]">v21.0</span>, then grants the full publish + insights + IG scopes in one tap.</div>
+        </div>
+        <FacebookSdkConnect
+          appId={fbAppId}
+          onConnected={() => { loadStatus(); setAuthMsg({ status: 'ok', text: 'Facebook connected via JS SDK — page + Instagram tokens stored.' }); }}
+          onError={(msg) => setAuthMsg({ status: 'error', text: `Facebook SDK connect failed: ${msg}` })}
+        />
+      </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {groupedConnectCards.map((card) => {
           const cfg = status?.[card.key] || {};
@@ -524,10 +542,16 @@ export default function SocialPanel() {
                 <span className={`w-2.5 h-2.5 rounded-full ${card.connected ? 'bg-emerald-400' : 'bg-slate-600'}`} />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-slate-200 capitalize">{card.label}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{card.connected ? (card.account || 'Connected') : (card.key === 'instagram' || card.key === 'messenger' ? 'Needs a linked Facebook login' : card.key === 'whatsapp' ? 'Needs WhatsApp Business API token' : 'Not connected')}</div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {card.connected
+                      ? (card.key === 'x' && status?.oauth?.connected?.xReadOnly
+                          ? 'Connected (read-only bearer — cannot post). Reconnect to enable posting.'
+                          : (card.account || 'Connected'))
+                      : (card.key === 'instagram' || card.key === 'messenger' ? 'Needs a linked Facebook login' : card.key === 'whatsapp' ? 'Needs WhatsApp Business API token' : 'Not connected')}
+                  </div>
                 </div>
               </div>
-              {(card.key === 'instagram' || card.key === 'messenger') && card.connected && !cfg.oauth && <div className="mt-1 text-[10px] text-slate-600">uses page token</div>}
+              {(card.key === 'instagram' || card.key === 'messenger') && card.connected && !cfg.oauth && <div className="mt-1 text-[10px] text-slate-400">uses page token</div>}
               <div className="mt-3 flex gap-2 items-center">
                 {card.connected && card.key !== 'whatsapp' ? (
                   <>
@@ -551,8 +575,8 @@ export default function SocialPanel() {
                   <button onClick={saveWhatsApp} className="w-full text-[11px] px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md">Save WhatsApp settings</button>
                 </div>
               )}
-              {!card.appOk && !card.connected && card.key !== 'whatsapp' && <div className="mt-2 text-[10px] text-slate-600">Add app credentials in Settings → Social → OAuth to enable one-click login.</div>}
-              {card.key === 'whatsapp' && !card.connected && <div className="mt-2 text-[10px] text-slate-600">Meta Business → WhatsApp → API setup → get your token + phone number ID.</div>}
+              {!card.appOk && !card.connected && card.key !== 'whatsapp' && <div className="mt-2 text-[10px] text-slate-400">Add app credentials in Settings → Social → OAuth to enable one-click login.</div>}
+              {card.key === 'whatsapp' && !card.connected && <div className="mt-2 text-[10px] text-slate-400">Meta Business → WhatsApp → API setup → get your token + phone number ID.</div>}
             </div>
           );
         })}
@@ -659,7 +683,7 @@ export default function SocialPanel() {
                         {s.error && ` · ${s.error}`}
                       </div>
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${s.status === 'published' ? 'bg-emerald-500/20 text-emerald-300' : s.status === 'error' ? 'bg-rose-500/20 text-rose-300' : s.status === 'publishing' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-700 text-slate-300'}`}>{s.status}</span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${s.status === 'published' ? 'bg-emerald-500/20 text-emerald-300' : s.status === 'partial' ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40' : s.status === 'error' ? 'bg-rose-500/20 text-rose-300' : s.status === 'publishing' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-700 text-slate-300'}`}>{s.status === 'partial' ? 'partial' : s.status}</span>
                     {s.status !== 'published' && (
                       <button onClick={() => setEditing({ id: s.id, message: s.message, scheduledFor: toLocalDatetime(s.scheduledFor), platforms: s.platforms, imageUrl: s.imageUrl, videoUrl: s.videoUrl })} className="text-slate-500 hover:text-[#e0313f]" title="Edit post or time"><Pencil className="w-4 h-4" /></button>
                     )}
@@ -864,7 +888,7 @@ export default function SocialPanel() {
             <span className="text-[11px] text-slate-500">Matched items ({leadSource.candidates.length}) — saved to CSV marked ✓</span>
             {leadSource.candidates.slice(0, 10).map((c, i) => (
               <div key={i} className="flex items-center gap-2 text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-                <span className={`${c.saved ? 'text-emerald-400' : 'text-slate-600'}`}>{c.saved ? '✓' : '·'}</span>
+                <span className={`${c.saved ? 'text-emerald-400' : 'text-slate-400'}`}>{c.saved ? '✓' : '·'}</span>
                 <a href={c.link} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-[#e0313f] truncate flex-1">{c.title}</a>
                 <span className="text-slate-500">{c.source}</span>
               </div>
@@ -935,7 +959,7 @@ export default function SocialPanel() {
                 <span className="text-slate-500 capitalize w-16 shrink-0">{m.source}</span>
                 <span className="text-[10px] bg-[var(--pctg-primary)]/20 text-[#ff6b78] px-2 py-0.5 rounded-full shrink-0">{m.score}</span>
                 <a href={m.link} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-[#e0313f] truncate flex-1">{m.title}</a>
-                <span className="text-slate-600 hidden md:inline truncate whitespace-nowrap">{(m.hits || []).slice(0, 4).join(', ')}</span>
+                <span className="text-slate-400 hidden md:inline truncate whitespace-nowrap">{(m.hits || []).slice(0, 4).join(', ')}</span>
               </div>
             ))}
           </div>

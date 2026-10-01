@@ -1,0 +1,234 @@
+# ============================================================
+#  PCTG START ALL - Bring everything back up (Vercel-first)
+#  Docker Desktop + compose stack, Ollama, ComfyUI,
+#  the Vercel-hosted app (aigen.pctechguy.app) verification,
+#  pc-builder PHP, Byparr, WebStorm.
+#
+#  The studio app runs on Vercel now (aigen.pctechguy.app).
+#  The old local node server (server.js on :3000) and the
+#  cloudflared/ngrok tunnels are DEV-ONLY - pass -LocalStudio
+#  to boot them alongside the local infra.
+#
+#  Byparr was added 2026-09-28: it is the anti-bot proxy that lets
+#  pc-builder reach uk.pcpartpicker.com, so the live UK price/stock
+#  evidence pass is dead without it.
+#  Idempotent: services already up are skipped. Do NOT touch
+#  the aigen compose service (the studio is Vercel-hosted).
+#  Logs to aigen\.local\service-control.log
+# ============================================================
+[CmdletBinding()]
+param(
+    [switch]$LocalStudio
+)
+$ErrorActionPreference = 'SilentlyContinue'
+$LogFile = 'C:\Users\simon\WebstormProjects\aigen\.local\service-control.log'
+New-Item -ItemType Directory -Force -Path (Split-Path $LogFile) | Out-Null
+
+function Log([string]$msg) {
+  $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
+  Write-Host $line
+  Add-Content -Path $LogFile -Value $line
+}
+
+function IsUp([int]$port) {
+  return [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
+}
+
+$AppDir = 'C:\Users\simon\WebstormProjects\aigen'
+$NgrokExe = (Get-Command ngrok -ErrorAction SilentlyContinue).Source
+if (-not $NgrokExe) { $NgrokExe = "$env:LOCALAPPDATA\Microsoft\WinGet\Links\ngrok.exe" }
+$OllamaExe = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
+if (-not (Test-Path $OllamaExe)) { $OllamaExe = "$env:LOCALAPPDATA\Programs\Ollama\ollama app.exe" }
+$ComfyBat = 'F:\ComfyUI_windows_portable\run_nvidia_gpu.bat'
+$ComfyDir = Split-Path $ComfyBat
+$PhpExe = 'C:\Users\simon\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe'
+$BuilderDir = 'C:\Users\simon\WebstormProjects\pc-builder'
+$WebStorm = 'C:\Program Files\JetBrains\WebStorm 2026.2.3\bin\webstorm64.exe'
+$ComposeDir = 'C:\Users\simon\WebstormProjects\aigen\deployment\self-hosted'
+# Every compose service EXCEPT 'aigen' (host Studio owns :3000)
+$ComposeServices = @(
+  'matomo','matomo_db','listmonk','listmonk_db','activepieces','activepieces_worker',
+  'ap_postgres','ap_redis','mixpost','mixpost_db','mixpost_redis','linkstack'
+)
+
+Log '==== START ALL SERVICES ===='
+
+# --- 1. Docker Desktop (slowest to boot, start first) ---
+if (-not (Get-Process 'Docker Desktop' -ErrorAction SilentlyContinue)) {
+  Log 'DOCKER Desktop starting...'
+  Start-Process 'C:\Program Files\Docker\Docker\Docker Desktop.exe' -WindowStyle Hidden
+  $ready = $false
+  for ($i = 0; $i -lt 90 -and -not $ready; $i++) {
+    Start-Sleep -Seconds 2
+    & docker info 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $ready = $true }
+  }
+  if ($ready) { Log 'DOCKER Desktop ready (engine responding).' }
+  else { Log 'DOCKER Desktop still booting (engine not responding yet) - continuing.' }
+} else { Log 'DOCKER Desktop already running - skipped.' }
+
+# --- 2. Docker compose stack (explicit services, no 'aigen') ---
+if (Get-Command docker -ErrorAction SilentlyContinue) {
+  Push-Location $ComposeDir
+  if (-not (Test-Path (Join-Path $ComposeDir 'docker-compose.yml'))) {
+    Log 'DOCKER compose file missing - skipping compose up.'
+  } else {
+    Log ("DOCKER compose up -d for: " + ($ComposeServices -join ', '))
+    & docker compose up -d $ComposeServices 2>&1 | ForEach-Object { Log ("  " + $_) }
+    Log "DOCKER compose stack: $((& docker compose ps --services 2>$null) -join ', ')"
+  }
+  Pop-Location
+}
+
+# --- 3. Ollama (11434) ---
+if (-not (IsUp 11434)) {
+  Log 'OLLAMA starting (serve)...'
+  # CORS for the Vercel-hosted studio probes (browser -> local Ollama).
+  $env:OLLAMA_ORIGINS = 'https://aigen.pctechguy.app,http://localhost:3000,http://127.0.0.1:3000,https://studio.pctechguyonline.com'
+  Start-Process -FilePath $OllamaExe -ArgumentList 'serve' -WindowStyle Hidden
+  for ($i = 0; $i -lt 15 -and -not (IsUp 11434); $i++) { Start-Sleep 1 }
+  if (IsUp 11434) { Log 'OLLAMA up on 11434.' } else { Log 'OLLAMA not responding yet.' }
+} else {
+  Log 'OLLAMA already up on 11434 - skipped.'
+  Log "  NOTE: if the studio shows Ollama offline despite this, restart Ollama so OLLAMA_ORIGINS="$env:OLLAMA_ORIGINS" applies (browser CORS)."
+}
+
+# --- 4. Vercel-hosted app (the public lane is Vercel now) ---
+# The studio app runs on Vercel: https://aigen.pctechguy.app. Locally we just
+# verify it is reachable. The old cloudflared/ngrok tunnels only exist to
+# expose the LOCAL dev server, so they boot only when -LocalStudio is passed.
+$AppUrl = 'https://aigen.pctechguy.app'
+
+function Test-AppUrl {
+  try {
+    $r = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 25 -MaximumRedirection 5
+    return ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400)
+  } catch { return $false }
+}
+
+if (Test-AppUrl) {
+  Log "APP verified on Vercel: $AppUrl (HTTP 200)."
+} else {
+  Log "APP on Vercel NOT reachable ($AppUrl) - check the deployment / internet."
+}
+
+if ($LocalStudio) {
+  # --- 4b. Local dev tunnels (dev only) ---
+  # Durable: Cloudflare tunnel -> https://studio.pctechguyonline.com (dev mirror).
+  # Fallback: ngrok http 3000 (old static URL) only if cloudflared is missing.
+  $CloudflaredExe = 'C:\Program Files (x86)\cloudflared\cloudflared.exe'
+  if (Test-Path $CloudflaredExe) {
+    $cfRun = Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -match 'aigen-studio' }
+    if (-not $cfRun) {
+      Log 'CLOUDFLARED dev tunnel starting (studio.pctechguyonline.com)...'
+      $cfLog = Join-Path (Split-Path $LogFile) 'cloudflared.log'
+      Start-Process -FilePath $CloudflaredExe `
+        -ArgumentList 'tunnel','--config',"$env:USERPROFILE\.cloudflared\config.yml",'run','aigen-studio' `
+        -RedirectStandardOutput $cfLog -RedirectStandardError "$cfLog.err" -WindowStyle Hidden
+      Start-Sleep -Seconds 10
+      $cfUp = Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -match 'aigen-studio' }
+      if ($cfUp) { Log 'CLOUDFLARED dev tunnel up (aigen-studio).' }
+      else { Log 'CLOUDFLARED dev tunnel not running - check .local\cloudflared.log' }
+    } else { Log 'CLOUDFLARED dev tunnel already running - skipped.' }
+  } elseif (-not (IsUp 4040)) {
+    Log 'NGROK dev tunnel starting (http 3000 - FALLBACK, cloudflared missing)...'
+    Start-Process -FilePath $NgrokExe -ArgumentList 'http','3000' -WindowStyle Hidden
+    Start-Sleep -Seconds 8
+    if (IsUp 4040) { Log 'NGROK up on 4040.' } else { Log 'NGROK api not responding yet (tunnel usually ok).' }
+  } else { Log 'NGROK already up on 4040 - skipped.' }
+}
+
+# --- 5. ComfyUI (8188) ---
+if (-not (IsUp 8188)) {
+  Log 'COMFYUI starting...'
+  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$ComfyBat`"" -WorkingDirectory $ComfyDir -WindowStyle Hidden
+  for ($i = 0; $i -lt 60 -and -not (IsUp 8188); $i++) { Start-Sleep 2 }
+  if (IsUp 8188) { Log 'COMFYUI up on 8188.' } else { Log 'COMFYUI still booting.' }
+} else { Log 'COMFYUI already up on 8188 - skipped.' }
+
+# --- 6. Aigen Studio (Vercel-hosted app) ---
+if ($LocalStudio) {
+  # Dev-only: local node server on :3000 (direct node.exe, bypass npm shim).
+  if (-not (IsUp 3000)) {
+    Log 'AIGEN Studio starting (node server.js - LOCAL DEV MODE)...'
+    $log = Join-Path $AppDir '.local\app.log'
+    Start-Process -FilePath 'C:\Program Files\nodejs\node.exe' -ArgumentList 'server.js' -WorkingDirectory $AppDir -WindowStyle Hidden
+    for ($i = 0; $i -lt 20 -and -not (IsUp 3000); $i++) { Start-Sleep 1 }
+    if (IsUp 3000) { Log 'AIGEN Studio (dev) up on 3000.' } else { Log 'AIGEN Studio (dev) not responding yet - check .local\app.log' }
+  } else { Log 'AIGEN Studio (dev) already up on 3000 - skipped.' }
+} else {
+  Log "AIGEN Studio: app is hosted on Vercel ($AppUrl) - verified above. Local node server skipped (pass -LocalStudio for local dev)."
+}
+
+# --- 7. pc-builder local PHP dev server (8124) ---
+if (-not (IsUp 8124)) {
+  Log 'PC-BUILDER PHP server starting (127.0.0.1:8124)...'
+  Start-Process -FilePath $PhpExe -ArgumentList '-S','127.0.0.1:8124','-t','public' -WorkingDirectory $BuilderDir -WindowStyle Hidden
+  for ($i = 0; $i -lt 10 -and -not (IsUp 8124); $i++) { Start-Sleep 1 }
+  if (IsUp 8124) { Log 'PC-BUILDER PHP up on 8124.' } else { Log 'PC-BUILDER PHP not responding yet.' }
+} else { Log 'PC-BUILDER PHP already up on 8124 - skipped.' }
+
+# --- 8. Byparr anti-bot proxy (8191) - pc-builder live price/stock evidence ---
+#
+# Added 2026-09-28 (boss: "ensure byparr starts when PCTG START ALL is launched").
+# Byparr is the only way pc-builder can reach uk.pcpartpicker.com, so the live
+# price/stock pass is dead without it.
+#
+# Two failure modes are handled, and they are NOT the same:
+#   1. Port not listening          -> launch it.
+#   2. Port listening, /health dead -> launch it. The launcher kills the stale
+#      process tree first, because a half-dead instance keeps the socket open
+#      and looks alive while every page load times out.
+# A healthy /health is necessary but NOT sufficient (it answers even when the
+# browser stack cannot launch), so we also run one cheap functional probe and
+# WARN rather than auto-relaunch - a flaky external dependency must not put the
+# whole launcher into a relaunch loop.
+$ByparrLauncher = 'C:\Users\simon\WebstormProjects\pc-builder\scripts\launch-byparr.ps1'
+$ByparrPort = 8191
+
+function Test-ByparrHealth {
+  if (-not (IsUp $ByparrPort)) { return $false }
+  try {
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:$ByparrPort/health" -UseBasicParsing -TimeoutSec 10
+    return ($r.StatusCode -eq 200)
+  } catch { return $false }
+}
+
+if (-not (Test-Path -LiteralPath $ByparrLauncher)) {
+  Log 'BYPARR launcher script missing - price refresh will not work.'
+} elseif (Test-ByparrHealth) {
+  Log "BYPARR already healthy on $ByparrPort - skipped."
+  try {
+    $probe = @{ cmd = 'request.get'; url = 'https://example.com'; max_timeout = 25000 } | ConvertTo-Json
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:$ByparrPort/v1" -Method POST -ContentType 'application/json' -Body $probe -UseBasicParsing -TimeoutSec 60
+    $st = ($r.Content | ConvertFrom-Json).status
+    if ($st -eq 'ok') {
+      Log 'BYPARR functional probe ok.'
+    } else {
+      Log "BYPARR health ok but render probe returned '$st' - restart it with: powershell -ExecutionPolicy Bypass -File `"$ByparrLauncher`""
+    }
+  } catch {
+    Log 'BYPARR health ok but render probe FAILED (half-dead instance) - restart it with: powershell -ExecutionPolicy Bypass -File "' + $ByparrLauncher + '"'
+  }
+} else {
+  Log "BYPARR not healthy on $ByparrPort - launching (kills any stale tree)..."
+  Start-Process -FilePath 'powershell.exe' `
+    -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$ByparrLauncher`"" `
+    -WindowStyle Hidden
+  for ($i = 0; $i -lt 45; $i++) {
+    Start-Sleep 2
+    if (Test-ByparrHealth) { break }
+  }
+  if (Test-ByparrHealth) { Log "BYPARR up on $ByparrPort." }
+  else { Log "BYPARR still not answering /health on $ByparrPort - price refresh unavailable until it is up." }
+}
+
+# --- 9. WebStorm IDE (aigen project) ---
+if (-not (Get-Process webstorm64 -ErrorAction SilentlyContinue)) {
+  Log 'WEBSTORM launching (aigen project)...'
+  Start-Process -FilePath $WebStorm -ArgumentList '"C:\Users\simon\WebstormProjects\aigen"'
+} else { Log 'WEBSTORM already running - skipped.' }
+
+Log 'All services started.'

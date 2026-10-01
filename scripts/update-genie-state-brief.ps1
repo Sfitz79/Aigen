@@ -1,7 +1,7 @@
 # update-genie-state-brief.ps1
 # Regenerates docs/genie-state-brief.md from docs/genie-state.json.
 #
-# WHY: docs/genie-state-brief.md is AUTO-INJECTED into the Marketing Genie's
+# WHY: docs/genie-state-brief.md is AUTO-INJECTED into the Genie's
 # system prompt on every opencode session start (via "instructions" in
 # opencode.json). It must stay in sync with the full structured state.
 # Run this after any change to genie-state.json (or as part of session end)
@@ -37,7 +37,7 @@ $L = [System.Collections.Generic.List[string]]::new()
 function Add-Line([string]$s) { $script:L.Add($s) }
 
 # ---- Header ----
-Add-Line '# Marketing Genie - State Brief (auto-loaded every session)'
+Add-Line '# Genie - State Brief (auto-loaded every session)'
 Add-Line ''
 Add-Line '> This file is **injected into the system prompt at the start of every opencode session**'
 Add-Line '> via `instructions` in `opencode.json`. It is your guaranteed memory. Keep it accurate.'
@@ -94,6 +94,19 @@ Add-Line '    (yourself). Use the IDE/tools to improve them. Keep them aligned w
 Add-Line '13. **Brand integrity is sacred**: Brand Kit + Brand Brain are the QC gate for all customer/partner output;'
 Add-Line '    protect the 100% 5-star reputation (no misleading claims, no overselling); correct information everywhere'
 Add-Line '    (verify GBP prices/specs/availability/feature claims); YOU are accountable for all projects and products.'
+Add-Line '14. **Marketing visuals = MANUALLY-supplied + MANUALLY-approved images only** (boss decision 2026-09-23 + 2026-09-26):'
+Add-Line '    no auto image generation until the Boss builds a "decent batch" of manual images. Accepted exceptions:'
+Add-Line '    creator reposts (credit posts) and app adverts that reuse static brand-brain images. The standalone AI'
+Add-Line '    builder (pctechguy.app) storefront renders DO use aigen compose (user-approved commercial-storefront'
+Add-Line '    prompt structure, buildTrueToProductPrompt) - that lane stays live.'
+Add-Line '15. **Marketing posts = draft-first, Boss-approve-before-publish** (boss mandate 2026-09-26): all marketing/'
+Add-Line '    advert copy is DRAFTED AS TEXT into the Owner Portal -> Marketing Drafts queue. Only the Boss edits,'
+Add-Line '    attaches/selects the image, and hits Approve and auto-post to schedule - nothing marketing goes live'
+Add-Line '    without the Boss''s image. The ONLY auto-publish lanes are creator reposts (creator''s own media) and'
+Add-Line '    PCTG Optimizer / AI Builder / Crimson OS adverts (reuse approved brand art). Never auto-generate AI'
+Add-Line '    social visuals, never claim a drafted post is "scheduled".'
+Add-Line '16. **Storefront render tuning is STOPPED** until the Boss supplies the manual image repo - do not iterate'
+Add-Line '    denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss''s side).'
 Add-Line ''
 
 # ---- Active Tasks ----
@@ -119,7 +132,8 @@ if ($state.queuedTasks -and @($state.queuedTasks).Count -gt 0) {
     foreach ($t in $state.queuedTasks) {
         $n++
         $prio = if ($t.priority) { $t.priority } else { 'medium' }
-        $line = '{0}. **{1}** - {2}' -f $n, $prio.ToUpper(), $t.task
+        $taskText = if ($t.task) { $t.task } elseif ($t.title) { $t.title } else { '(untitled)' }
+        $line = '{0}. **{1}** - {2}' -f $n, $prio.ToUpper(), $taskText
         Add-Line $line
         if ($t.project) { $s = "   - Project: {0}" -f $t.project; Add-Line $s }
         if ($t.notes)   { $s = "   - {0}" -f $t.notes; Add-Line $s }
@@ -153,9 +167,10 @@ if ($state.completedTasks -and @($state.completedTasks).Count -gt 0) {
     $top = @($state.completedTasks) | Select-Object -First 4
     foreach ($c in $top) {
         $when = if ($c.completedAt) { $c.completedAt } else { '?' }
-        $preview = if ($c.outcome) { [string]($c.outcome -replace '\s+', ' ') } else { '' }
+        $title = if ($c.task) { $c.task } elseif ($c.label) { $c.label } elseif ($c.title) { $c.title } else { '?' }
+        $preview = if ($c.outcome) { [string]($c.outcome -replace '\s+', ' ') } elseif ($c.details) { [string]($c.details -replace '\s+', ' ') } else { [string]($c.notes -replace '\s+', ' ') }
         if ($preview.Length -gt 140) { $preview = $preview.Substring(0,140) + '...' }
-        $s = "- **{0}** ({1}): {2}" -f $c.task, $when, $preview
+        $s = "- **{0}** ({1}): {2}" -f $title, $when, $preview
         Add-Line $s
     }
 } else {

@@ -9,9 +9,15 @@ const NUMERIC_KEYS = new Set([
   'batch_size', 'denoise', 'guidance', 'frame_rate', 'crf', 'seconds',
 ]);
 
-export function loadWorkflow(mode, preset) {
+const isFluxDev = (ckpt) => /flux[^\s]*dev|dev[^\s]*fp8/i.test(String(ckpt || ''));
+
+export function loadWorkflow(mode, preset, ckpt) {
   let file;
-  if (mode === 'image') file = preset === 'sd' ? 'image-sd.json' : 'image-flux.json';
+  if (mode === 'image') {
+    if (preset === 'ref') file = 'image-ref-sdxl.json';
+    else if (preset === 'flux2') file = 'image-flux2.json';
+    else file = preset === 'sd' ? 'image-sd.json' : (isFluxDev(ckpt) ? 'image-flux-dev.json' : 'image-flux.json');
+  }
   else if (mode === 'poster') file = 'poster.json';
   else if (mode === 'custom') throw new Error('Custom workflows are sent from the client, not loaded from disk.');
   else file = `${mode}.json`;
@@ -20,7 +26,7 @@ export function loadWorkflow(mode, preset) {
   if (!fs.existsSync(p)) {
     throw new Error(`Workflow file not found: workflows/${file}. Create it by exporting a workflow from ComfyUI in "Save (API Format)".`);
   }
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
+  return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
 }
 
 async function fetchJson(url, timeoutMs = 30000, options = {}) {
@@ -100,13 +106,14 @@ function replacePlaceholders(value, overrides, key = '') {
 const isSampler = (ct) => ct.includes('Sampler');
 const isTextEncode = (ct) => ct.includes('TextEncode') || ct.includes('EncodeText');
 const isLatent = (ct) => ct.includes('Latent');
-const isCkptNode = (ct) => ct.includes('Checkpoint') || ct.includes('ModelLoader') || ct.includes('Loader');
+const isCkptNode = (ct) => ct.includes('Checkpoint') || ct.includes('ModelLoader') || (ct.includes('Loader') && !ct.includes('CLIPLoader') && !ct.includes('VAELoader') && !ct.includes('UNETLoader') && !ct.includes('ControlNet'));
 
 export function injectWorkflow(wf, overrides) {
   replacePlaceholders(wf, overrides);
 
   const nodes = Object.values(wf).filter((n) => n && typeof n === 'object' && n.class_type);
   let positiveDone = overrides.injectPrompt === false;
+  let loadImageCount = 0;
 
   for (const n of nodes) {
     const ct = n.class_type || '';
@@ -114,6 +121,9 @@ export function injectWorkflow(wf, overrides) {
       if (overrides.seed !== undefined && typeof n.inputs.seed === 'number') n.inputs.seed = overrides.seed;
       if (overrides.steps && typeof n.inputs.steps === 'number') n.inputs.steps = overrides.steps;
       if (overrides.cfg && typeof n.inputs.cfg === 'number') n.inputs.cfg = overrides.cfg;
+    }
+    if (ct.includes('Guidance') && n.inputs.guidance !== undefined && overrides.guidance && typeof n.inputs.guidance === 'string') {
+      n.inputs.guidance = Number(overrides.guidance);
     }
     if (isTextEncode(ct)) {
       if (n.inputs.positive_prompt !== undefined) {
@@ -141,6 +151,27 @@ export function injectWorkflow(wf, overrides) {
     if (isCkptNode(ct) && overrides.ckpt && typeof n.inputs.ckpt_name === 'string') n.inputs.ckpt_name = overrides.ckpt;
     if (isCkptNode(ct) && overrides.ckpt && typeof n.inputs.unet_name === 'string') n.inputs.unet_name = overrides.ckpt;
     if (isCkptNode(ct) && overrides.vae && typeof n.inputs.vae_name === 'string') n.inputs.vae_name = overrides.vae;
+    if (ct === 'LoadImage' && typeof n.inputs.image === 'string') {
+      // First LoadImage = primary reference (case/build anchor); subsequent
+      // LoadImages = secondary references (e.g. the exact GPU in the parts list),
+      // so Klein composites the true product instead of inventing an interior.
+      const img = loadImageCount === 0 ? overrides.refImage : overrides.refImage2 || overrides.refImage;
+      if (img) n.inputs.image = img;
+      loadImageCount++;
+    }
+    if (ct === 'ControlNetLoader' && typeof n.inputs.control_net_name === 'string') {
+      n.inputs.control_net_name = overrides.controlnet || 'controlnet-canny-sdxl-1.0.safetensors';
+    }
+    if (ct === 'ControlNetApplyAdvanced') {
+      n.inputs.strength = overrides.cnStrength !== undefined ? Number(overrides.cnStrength) : 0.75;
+    }
+    if (ct === 'ControlNetApply') {
+      n.inputs.strength = overrides.cnStrength !== undefined ? Number(overrides.cnStrength) : 0.75;
+    }
+    if (ct === 'IPAdapter' && overrides.ipWeight !== undefined) {
+      if (typeof n.inputs.weight === 'string') n.inputs.weight = String(overrides.ipWeight);
+      else if (typeof n.inputs.weight === 'number') n.inputs.weight = Number(overrides.ipWeight) || 0.85;
+    }
   }
 
   return wf;

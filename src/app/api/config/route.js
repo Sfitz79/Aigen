@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { CONFIG, hasGoogleService, applyRuntimeSettings } from '@/lib/config';
 import { socialAuthStatus } from '@/lib/socialAuth';
-import { requireAuth, apiError } from '@/lib/apiUtils';
+import { requireAuth, hasValidSession, apiError } from '@/lib/apiUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +20,30 @@ function lanUrl() {
   return null;
 }
 
-export async function GET() {
-  return NextResponse.json({
+// Credential-derived values. Each of these leaks the first six characters of a
+// live secret to anyone who can reach the endpoint. Masking a key and then
+// handing the mask to the world is not masking, so these are blanked unless the
+// caller has proved who they are. The studio panels already treat masked values
+// as write-only (MailPanel deliberately starts the user field empty and only
+// posts it if it was actually typed), so blanking them breaks nothing.
+const CREDENTIAL_DERIVED = [
+  'geminiApiKeyMasked',
+  'trendsApiKeyMasked',
+  'cloudApiKeyMasked',
+  'photoroomApiKeyMasked',
+  'fishApiKeyMasked',
+  'fbPageTokenMasked',
+  'instagramTokenMasked',
+  'waTokenMasked',
+  'waVerifyTokenMasked',
+  'youtubeApiKeyMasked',
+  'mailUserMasked',
+  'lanUrl',
+];
+
+export async function GET(request) {
+  const trusted = await hasValidSession(request);
+  const payload = {
     ollamaUrl: CONFIG.ollamaUrl,
     ollamaModel: CONFIG.ollamaModel,
     llmProvider: CONFIG.llmProvider,
@@ -84,9 +106,16 @@ export async function GET() {
     mailScanSinceDays: CONFIG.mailScanSinceDays,
     mailAutoReply: CONFIG.mailAutoReply,
     socialAuth: socialAuthStatus(),
+    facebookAppId: CONFIG.facebookAppId || '',
     authEnabled: !!process.env.AUTH_PASSWORD,
     lanUrl: lanUrl(),
-  });
+  };
+
+  // Unauthenticated callers still get everything the studio needs to render and
+  // to report its own security posture - only credential material is withheld.
+  if (!trusted) for (const key of CREDENTIAL_DERIVED) payload[key] = '';
+
+  return NextResponse.json(payload);
 }
 
 const ENV_KEYS = {
@@ -169,6 +198,7 @@ export async function POST(request) {
 
   const lines = content.split(/\r?\n/);
   const applied = {};
+  const envNames = new Set();
   for (const [key, envKey] of Object.entries(ENV_KEYS)) {
     const value = body[key];
     if (value === undefined || value === null) continue;
@@ -178,8 +208,35 @@ export async function POST(request) {
     if (idx >= 0) lines[idx] = entry;
     else lines.push(entry);
     applied[key] = cleaned;
+    envNames.add(envKey);
   }
-  fs.writeFileSync(envPath, lines.join('\n'));
+
+  // The deployed bundle is read-only on Vercel (EROFS), so this write throws.
+  // Measured live: POST /api/config returned 500 with an empty body, which meant
+  // the Studio's "set a password" control looked broken with no explanation - and
+  // worse, any caller that ignored the status would assume the change was saved.
+  // Never report ok:true for a write that did not happen; say what to do instead.
+  try {
+    fs.writeFileSync(envPath, lines.join('\n'));
+  } catch (err) {
+    const readOnly = /EROFS|EPERM|read-only|Read-only/i.test(String(err && (err.code || err.message)));
+    return NextResponse.json(
+      {
+        ok: false,
+        error: readOnly
+          ? 'This deployment cannot write environment files at runtime (read-only bundle). Nothing was saved.'
+          : `Could not write ${envPath}: ${err && (err.code || err.message)}`,
+        runtimeWritable: !readOnly,
+        setTheseEnvVars: [...envNames].sort(),
+        instructions: readOnly
+          ? 'Set these as environment variables in the hosting provider (e.g. Vercel) and redeploy. Removing a variable reverts it.'
+          : 'Check the process working directory and file permissions.',
+      },
+      { status: readOnly ? 501 : 500 },
+    );
+  }
+
   applyRuntimeSettings(applied);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, runtimeWritable: true, applied: Object.keys(applied) });
 }
+

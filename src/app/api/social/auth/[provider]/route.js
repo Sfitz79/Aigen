@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
-import { facebookConsentUrl, facebookRedirectUri, xConsentUrl, linkedinConsentUrl, tiktokConsentUrl, threadsConsentUrl, threadsRedirectUri, redditConsentUrl, redditRedirectUri, socialAuthStatus } from '@/lib/socialAuth';
+import { facebookConsentUrl, xConsentUrl, linkedinConsentUrl, tiktokConsentUrl, tiktokPendingHandshake, threadsConsentUrl, redditConsentUrl, socialAuthStatus } from '@/lib/socialAuth';
 
 export const dynamic = 'force-dynamic';
 
+export const TIKTOK_HANDSHAKE_COOKIE = 'tt_handshake';
+
 const PROVIDERS = {
-  facebook: (request) => {
-    const { appConfigured } = socialAuthStatus();
+  facebook: () => {
+    const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.facebook) throw new Error('Facebook app credentials not configured (Settings → Social).');
-    const redirectUri = facebookRedirectUri(request.headers.get('host') || '');
+    const redirectUri = redirectUris.facebook;
     return { url: facebookConsentUrl({ redirectUri }), redirectUri };
   },
   x: () => {
@@ -23,18 +25,19 @@ const PROVIDERS = {
   tiktok: () => {
     const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.tiktok) throw new Error('TikTok app credentials not configured (Settings → Social).');
-    return { url: tiktokConsentUrl(), redirectUri: redirectUris.tiktok };
+    const { state, pkceVerifier } = tiktokPendingHandshake();
+    return { url: tiktokConsentUrl(), redirectUri: redirectUris.tiktok, handshake: state && pkceVerifier ? { state, pkceVerifier } : null };
   },
-  threads: (request) => {
-    const { appConfigured } = socialAuthStatus();
+  threads: () => {
+    const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.threads) throw new Error('Threads app credentials not configured — add the Threads product to your Meta app (Facebook/Instagram app credentials power Threads) or set THREADS_APP_ID/THREADS_APP_SECRET (Settings → Social).');
-    const redirectUri = threadsRedirectUri(request.headers.get('host') || '');
+    const redirectUri = redirectUris.threads;
     return { url: threadsConsentUrl({ redirectUri }), redirectUri };
   },
   reddit: (request) => {
-    const { appConfigured } = socialAuthStatus();
+    const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.reddit) throw new Error('Reddit app credentials not configured — create a "web app" at reddit.com/prefs/apps and set REDDIT_CLIENT_ID/REDDIT_CLIENT_SECRET (Settings → Social).');
-    const redirectUri = redditRedirectUri(request.headers.get('host') || '');
+    const redirectUri = redirectUris.reddit;
     return { url: redditConsentUrl({ redirectUri }), redirectUri };
   },
 };
@@ -44,8 +47,21 @@ export async function GET(request, { params }) {
   const fn = PROVIDERS[provider];
   if (!fn) return NextResponse.json({ error: `Unknown provider "${provider}".` }, { status: 400 });
   try {
-    const { url } = fn(request);
-    return NextResponse.redirect(url);
+    const { url, handshake } = fn(request);
+    const res = NextResponse.redirect(url);
+    if (provider === 'tiktok' && handshake) {
+      // Persist the PKCE verifier in a short-lived cookie so the callback can
+      // complete the exchange even if the consent -> callback hops land on
+      // different serverless instances (Vercel /tmp is per-instance).
+      res.cookies.set(TIKTOK_HANDSHAKE_COOKIE, JSON.stringify(handshake), {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: request.nextUrl.protocol === 'https:',
+        path: '/',
+        maxAge: 10 * 60,
+      });
+    }
+    return res;
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 400 });
   }

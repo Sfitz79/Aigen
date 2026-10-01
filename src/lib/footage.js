@@ -22,7 +22,7 @@ function cacheKey(provider, query, orientation, width, height) {
 function readCache(key) {
   const fp = path.join(CACHE_DIR, `${key}.json`);
   try {
-    const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(fp, 'utf8').replace(/^\uFEFF/, ''));
     if (Date.now() - data.ts < CACHE_TTL_MS) return data.results;
     fs.unlinkSync(fp);
   } catch {}

@@ -4,7 +4,7 @@ import { CONFIG } from './config';
 import { getSocialToken, socialAuthStatus } from './socialAuth';
 import { readPublished } from './publisher';
 import { fbPostInsights } from './social';
-import { ga4Report, lastNDays } from './google';
+import { ga4Report, gscQuery, lastNDays } from './google';
 
 const FB = 'https://graph.facebook.com/v23.0';
 const LI_API = 'https://api.linkedin.com/v2';
@@ -82,7 +82,7 @@ async function collectInstagram(days) {
   const out = { configured: true, platform: 'instagram', label: 'Instagram', account: null };
 
   try {
-    const acct = await fbGraph(`/${ig.accountId}?fields=id,username,followers_count,media_count,media{id,caption,timestamp,like_count,comments_count,insights.metric(reach,impressions,likes,comments,shares,saved,plays)&limit=25}`, ig.token);
+    const acct = await fbGraph(`/${ig.accountId}?fields=id,username,followers_count,media_count,media.limit(25){id,caption,timestamp,like_count,comments_count,insights.metric(impressions,reach,likes,comments,shares,saved,views)}`, ig.token);
     if (!acct.error) {
       const latest = (acct.media?.data || []).slice(0, 25);
       out.account = {
@@ -211,8 +211,27 @@ async function collectGa4Channels(days) {
   }
 }
 
+async function collectGsc(days) {
+  try {
+    const period = lastNDays(days);
+    const rows = await gscQuery({ dimensions: [], startDate: period.startDate, endDate: period.endDate, rowLimit: 1 });
+    const totals = rows.reduce((a, r) => ({ clicks: a.clicks + (r.clicks || 0), impressions: a.impressions + (r.impressions || 0) }), { clicks: 0, impressions: 0 });
+    return {
+      configured: Array.isArray(rows),
+      clicks: totals.clicks,
+      impressions: totals.impressions,
+    };
+  } catch {
+    return { configured: false, clicks: 0, impressions: 0 };
+  }
+}
+
+function sourceRow({ id, label, visits = null, impressions = null, clicks = null }) {
+  return { source: id, label, visits, impressions, clicks };
+}
+
 export async function collectAllSocialAnalytics(days = 30) {
-  const [facebook, instagram, x, youtube, linkedin, tiktok, ga4] = await Promise.all([
+  const [facebook, instagram, x, youtube, linkedin, tiktok, ga4, gsc] = await Promise.all([
     collectFacebook(days).catch((e) => ({ configured: false, platform: 'facebook', error: e.message })),
     collectInstagram(days).catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
     collectX().catch((e) => ({ configured: false, platform: 'x', error: e.message })),
@@ -220,6 +239,7 @@ export async function collectAllSocialAnalytics(days = 30) {
     collectLinkedIn().catch((e) => ({ configured: false, platform: 'linkedin', error: e.message })),
     collectTikTok().catch((e) => ({ configured: false, platform: 'tiktok', error: e.message })),
     collectGa4Channels(days),
+    collectGsc(days),
   ]);
 
   const platforms = [facebook, instagram, x, youtube, linkedin, tiktok].filter((p) => p?.configured);
@@ -235,9 +255,75 @@ export async function collectAllSocialAnalytics(days = 30) {
       return a + (Number(n) || 0);
     }, 0),
     ga4,
+    gsc,
+    sources: buildSources({ facebook, instagram, x, youtube, tiktok, ga4, gsc }),
   };
 
   return { days, fetchedAt: new Date().toISOString(), summary };
+}
+
+function buildSources({ facebook, instagram, x, youtube, tiktok, ga4, gsc }) {
+  const rows = [];
+
+  if (gsc?.configured) {
+    rows.push(sourceRow({ id: 'google', label: 'Google Search', visits: gsc.clicks, impressions: gsc.impressions, clicks: gsc.clicks }));
+  }
+
+  if (ga4?.configured) {
+    const totals = (ga4.channels || []).reduce((a, c) => ({ visits: a.visits + c.sessions, impressions: a.impressions + c.views }), { visits: 0, impressions: 0 });
+    if (totals.impressions || totals.visits) {
+      rows.push(sourceRow({ id: 'website', label: 'Website', visits: totals.visits, impressions: totals.impressions, clicks: null }));
+    }
+  }
+
+  if (facebook?.configured) {
+    const reach = (facebook.posts || []).reduce((a, pp) => a + (pp.reach || 0), 0);
+    const engaged = (facebook.posts || []).reduce((a, pp) => a + (pp.engaged || 0), 0);
+    rows.push(sourceRow({
+      id: 'facebook', label: 'Facebook',
+      visits: facebook.page?.totalViews ?? null,
+      impressions: reach || (facebook.page?.totalViews ?? null),
+      clicks: engaged || null,
+    }));
+  }
+
+  if (instagram?.configured && instagram.account) {
+    rows.push(sourceRow({
+      id: 'instagram', label: 'Instagram',
+      visits: instagram.account.totalImpressions ?? null,
+      impressions: instagram.account.totalReach ?? instagram.account.totalImpressions ?? null,
+      clicks: (instagram.account.totalLikes || 0) + (instagram.account.totalComments || 0) || null,
+    }));
+  }
+
+  if (youtube?.configured && youtube.channel) {
+    rows.push(sourceRow({
+      id: 'youtube', label: 'YouTube',
+      visits: youtube.channel?.views ?? null,
+      impressions: youtube.channel?.views ?? null,
+      clicks: null,
+    }));
+  }
+
+  if (tiktok?.configured && tiktok.account) {
+    rows.push(sourceRow({
+      id: 'tiktok', label: 'TikTok',
+      visits: null,
+      impressions: null,
+      clicks: tiktok.account?.likes ?? null,
+    }));
+  }
+
+  if (x?.configured && x.account) {
+    rows.push(sourceRow({
+      id: 'x', label: 'X',
+      visits: null,
+      impressions: null,
+      clicks: null,
+    }));
+  }
+
+  return rows;
 }
 
 export function socialConnectSummary() {
@@ -257,7 +343,7 @@ export function socialConnectSummary() {
   let gscTotals = null;
   let facebookBuiltin = null;
   try {
-    const ov = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), 'utf8'));
+    const ov = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), 'utf8').replace(/^\uFEFF/, ''));
     ga4Sources = ov.ga4?.sources || [];
     ga4Channels = ov.ga4?.channels || [];
     gscTotals = ov.gsc?.totals || null;

@@ -31,3 +31,4 @@ export async function POST(request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+const cache = {};async function search(query) { if (cache[query]) return cache[query]; const result = await originalSearch(query); cache[query] = result; return result; }

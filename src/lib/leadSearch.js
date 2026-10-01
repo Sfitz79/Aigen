@@ -28,6 +28,7 @@
 import { readJson, writeJson, fetchFeed, parseRss } from './content';
 import { appendLead } from './leads';
 import { isPcLead, isUkLead } from './pcIntent';
+import { matchesJunkRule } from './junkRules';
 import { getSocialToken } from './socialAuth';
 import { fbMyGroups, fbGroupFeed } from './social';
 
@@ -218,6 +219,11 @@ export function matchKeywords(text, config) {
 export function evaluateCandidate({ text = '', platform = '', source = '', url = '', leadName = '', groupId = '', groupName = '' }, config, { dryRun = false, feedKeywords = [], minHits } = {}) {
   const cleanText = String(text || '').slice(0, 300);
   const cfg = config || readConfig();
+
+  // Owner-set junk rules (from Owner Portal → Junk) skip anything matching an
+  // "ignore similar" rule before it is scored or filed.
+  const junk = matchesJunkRule({ url, text: cleanText });
+  if (junk) return { pass: false, reason: 'junk-rule', score: 0, hits: [], junk: junk.id };
 
   // Feed-level keywords (from lead-feeds.json) act like a 'custom' category.
   const merged = feedKeywords?.length

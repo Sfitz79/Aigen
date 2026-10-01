@@ -43,6 +43,30 @@ export function isBulkEmail(text, subject = '') {
 }
 
 /**
+ * Automated / promotional sender gate — these addresses can never be buyers.
+ * Notification, newsletter, no-reply, service@, transactional senders (banks,
+ * gaming platforms, SaaS, delivery) and marketing-blast infrastructure must
+ * never be filed as leads or staged for outreach. A real PC buyer emails from
+ * a personal mailbox, not from "service@paypal.co.uk" or "reply@engage.amd.com".
+ *
+ * Deliberately CONSERVATIVE on generic role accounts (info@, hello@, sales@,
+ * contact@): small businesses and B2B buyers genuinely write from those, so
+ * content gates (isBulkEmail + classifyLeadIntent) decide, not this gate.
+ */
+const AUTOMATED_SENDER_RE =
+  /(^|[._+@-])(no[.-]?reply|donotreply|newsletters?|notifications?|marketing|promo|promotions|updates?|alerts?|service|support|accounts?|billing|payments?|abuse|postmaster|privacy|security|sender|despatch|dispatch|engage|respond|reply|welcome|webmaster|unsubscribes?|bulk|broadcast|broadcaster|mailer|website|team)([._+@-]|$)/i;
+
+export function isAutomatedSender(fromEmail = '', fromName = '') {
+  const addr = String(fromEmail || '').trim();
+  // Explicitly not a person, e.g. "X <no-reply@...>" or bare service addresses.
+  if (AUTOMATED_SENDER_RE.test(addr)) return true;
+  // Name-only fallback for the common alias pattern (e.g. "Capital One <...>").
+  const name = String(fromName || '').trim().toLowerCase();
+  if (/(no reply|notifications|newsletter|marketing|service team|support team|accounts team|billing team|payment team)/.test(name)) return true;
+  return false;
+}
+
+/**
  * Run one inbox lead-scan pass. Idempotent + brand-safe.
  * @returns {Promise<{status, configured:boolean, scanned, filed, replied, staged, skippedDupes, clean, marketing, note}>}
  */
@@ -80,6 +104,13 @@ export async function runEmailScan({ force = false } = {}) {
     handledKeys.push(key);
 
     if (isBulkEmail(msg.text, msg.subject)) {
+      marketing++;
+      continue;
+    }
+
+    // Automated/notification/promotional senders can never be PC buyers —
+    // "reply@engage.amd.com" and "service@paypal.co.uk" are not leads.
+    if (isAutomatedSender(msg.fromEmail, msg.fromName)) {
       marketing++;
       continue;
     }

@@ -6,7 +6,7 @@ const HISTORY_FILE = path.join(process.cwd(), 'public', 'adverts', 'history.json
 
 export function readAdvertHistory(limit = 30) {
   try {
-    const hist = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+    const hist = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (!Array.isArray(hist)) return [];
     return hist.slice(0, limit).map((h) => ({
       id: h.id,

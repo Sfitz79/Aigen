@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -230,8 +230,8 @@ export default function OrgPanel() {
         <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
           <div className="flex flex-wrap items-center justify-center gap-3">
             <PersonCard member={{ name: chart.owner?.name || 'Simon', level: 'owner', role: 'Oversight & direction' }} />
-            <ArrowDown className="h-4 w-4 shrink-0 text-slate-600" />
-            <PersonCard member={{ name: 'Marketing Genie', level: 'genie', role: 'CEO / COO — runs the business, sets targets, delivers results' }} />
+            <ArrowDown className="h-4 w-4 shrink-0 text-slate-400" />
+            <PersonCard member={{ name: 'The Genie', level: 'genie', role: 'CEO / COO — runs the business, sets targets, delivers results' }} />
           </div>
         </div>
       )}

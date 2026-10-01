@@ -40,9 +40,18 @@ export async function GET(request) {
     if (channel === 'whatsapp' || channel === 'whatsapp-templates') {
       const t = await getSocialToken('whatsapp');
       if (channel === 'whatsapp-templates') {
-        if (!t.token || !t.businessAccountId) return NextResponse.json({ templates: [] });
-        const templates = await whatsappTemplates(t.businessAccountId, t.token);
-        return NextResponse.json({ templates });
+        if (!t.token || !t.businessAccountId) {
+          return NextResponse.json({ templates: [], configured: false, reason: 'WhatsApp token or WABA id not configured.' });
+        }
+        try {
+          const templates = await whatsappTemplates(t.businessAccountId, t.token);
+          return NextResponse.json({ templates, configured: true });
+        } catch (err) {
+          // A misconfigured WABA id is a setup problem, not a server fault.
+          // Return 200 with the reason so the panel can show it instead of
+          // logging an opaque 500 on every poll.
+          return NextResponse.json({ templates: [], configured: false, reason: err.message });
+        }
       }
       return NextResponse.json({ configured: !!(t.token && t.phoneNumberId), phoneNumberId: t.phoneNumberId });
     }

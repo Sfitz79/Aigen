@@ -11,13 +11,19 @@
  *
  * This module is pure mail I/O — lead detection/replies live in emailScan.js
  * and the workforce job so there are no import cycles.
-import { CONFIG, dataFile } from './config';
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImapFlow } from 'imapflow';
 import nodemailer from 'nodemailer';
+// This import was briefly trapped INSIDE the banner comment above, which left
+// CONFIG and dataFile undeclared for the whole module. Nothing failed to parse
+// and the module imported cleanly - it just threw ReferenceError the moment any
+// function touched either name, which is why /api/mail/scan and /api/mail/send
+// answered HTTP 500 with a ZERO-BYTE body instead of a JSON error. Caught by
+// scripts/audit-commented-imports.mjs.
+import { CONFIG, dataFile } from './config';
 
 const MAIL_STATE_FILE = () => dataFile('mail-state.json');
 

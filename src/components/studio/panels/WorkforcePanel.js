@@ -178,7 +178,9 @@ export default function WorkforcePanel() {
   const mode = data?.mode || 'idle';
   const modeStyle = MODE_STYLES[mode] || MODE_STYLES.idle;
   const probe = data?.probe || {};
-  const jobs = data?.jobs || {};
+  // Shape-guard: a failed poll can leave data.jobs as a non-object, and
+  // Object.values() on that throws during render.
+  const jobs = (data?.jobs && typeof data.jobs === 'object') ? data.jobs : {};
   const jobList = Object.values(jobs);
 
   return (

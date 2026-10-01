@@ -19,7 +19,7 @@ const GlobalStyle = createGlobalStyle`
 
   html {
     background: var(--pctg-bg);
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {
@@ -39,9 +39,9 @@ const GlobalStyle = createGlobalStyle`
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #f1f1f1; }
-  ::-webkit-scrollbar-thumb { background: #B9BFCB; border-radius: 5px; }
-  ::-webkit-scrollbar-thumb:hover { background: #A0A7B5; }
+  ::-webkit-scrollbar-track { background: var(--pctg-bg); }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
   *:focus-visible { outline: 2px solid var(--pctg-primary); outline-offset: 1px; }
 `;

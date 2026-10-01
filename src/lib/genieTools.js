@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain } from './config';
+import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain, generatedDir, ensureDir } from './config';
 import { generateText, extractJson, llmProviderInfo } from './llm';
 import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
 import { synthText, ttsProvider, ttsVoice, kokoroReady } from './tts';
@@ -10,6 +10,7 @@ import { readSchedule, writeSchedule } from './schedule';
 import { getSocialToken, socialAuthStatus } from './socialAuth';
 import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social';
 import { createAdvertJob, runAdvertPipeline } from './advertJobs';
+import { queueDraft, isAutoAuthorized } from './bossInbox';
 import { leadsSummary, appendLead } from './leads';
 import { createLead } from './crm';
 import { readCompetitorItems } from './competitor';
@@ -19,7 +20,9 @@ import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief 
 import { listAgents, readAgent, writeAgent, deleteAgent } from './agents';
 import { brandProofContext, proofMarketing, scoreBrandCompliance } from './brandProof';
 import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit';
-import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES } from './advertVisual';
+import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES, buildTrueToProductPrompt, lookupTrueProductTraits } from './advertVisual';
+import { fetchCaseBuildReference, lookupPartImage } from './buildRef';
+import { pcbPartRenderTraits } from './pcbPartsIntelScout';
 import { productionContext, quickIntegrityCheck, gateProduction } from './qualityGate';
 import { runProofing, readState } from './pcpitstop';
 import { modelIntelContext, refreshModelIntel, searchModels, modelIntelStatus } from './modelIntel';
@@ -33,13 +36,15 @@ import {
   assignTask, setTaskStatus, reviewMember, LEVELS, readOrg,
 } from './orgHierarchy.js';
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
-fs.mkdirSync(OUT_DIR, { recursive: true });
+const OUT_DIR = generatedDir();
+// Guarded: a bare mkdirSync at import threw on Vercel's read-only /var/task,
+// which crashed the import chain for /api/workforce.
+ensureDir(OUT_DIR);
 
 const META_FILE = path.join(OUT_DIR, 'metadata.json');
 
 function readMeta() {
-  try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8').replace(/^\uFEFF/, '')); } catch { return {}; }
 }
 
 function writeMeta(meta) {
@@ -112,25 +117,66 @@ async function waitForComfy(promptId, kind, timeoutMs) {
   throw new Error(`Timed out after ${Math.round(timeoutMs / 60000)} min while ComfyUI generated the ${kind}.`);
 }
 
-async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, size = null, length = null, steps = null, timeoutMs, negative }) {
-  if (!prompt || !String(prompt).trim()) throw new Error('A prompt is required.');
+async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, size = null, length = null, steps = null, timeoutMs, negative, refImage = null, denoise = null }) {
+  if (!prompt && !refImage) throw new Error('A prompt or reference image is required.');
   const comfyUp = await pingUrl(`${CONFIG.comfyUrl}/system_stats`, 5000);
   if (!comfyUp) throw new Error(`ComfyUI is not reachable at ${CONFIG.comfyUrl}. To generate ${kind}s: (1) Open your ComfyUI folder, (2) run run_nvidia_gpu.bat or start the ComfyUI server, (3) wait until you see "Starting server" in the console, (4) try again.`);
-  const wf = loadWorkflow(mode, preset);
+  const useRefine = !!(refImage && mode === 'image' && preset !== 'ref');
+  const useIpa = !!(refImage && mode === 'image' && preset === 'ref');
+  const resolvedCkpt = ckpt || (mode === 'video' ? CONFIG.videoCkpt : CONFIG.imageCkpt);
+  const fluxDev = mode === 'image' && /flux[^\s]*dev|dev[^\s]*fp8/i.test(resolvedCkpt);
+  const wf = loadWorkflow(useIpa ? 'image-ref-sdxl' : (useRefine ? 'image-refine' : mode), useIpa ? 'ref' : (useRefine ? 'sd' : preset), resolvedCkpt);
   if (wf && wf._note) throw new Error(wf._note);
   const [w, h] = String(size || '1024x1024').split('x').map(Number);
   // Realism + no-text gate for every Genie image/video (PC/tech prompts).
-  const hardened = hardenForImageGen({ prompt, kind, negative });
+  const hardened = hardenForImageGen({ prompt: prompt || 'A photo of the supplied custom gaming PC build', kind, negative });
   const overrides = {
     prompt: hardened.prompt,
     negative: hardened.negative || (preset === 'flux' ? '' : 'blurry, low quality, low resolution, distorted, deformed, bad anatomy, watermark, jpeg artifacts'),
     seed: Math.floor(Math.random() * 2 ** 31),
-    ckpt: ckpt || (mode === 'video' ? CONFIG.videoCkpt : CONFIG.imageCkpt),
+    ckpt: resolvedCkpt,
     vae: CONFIG.videoVae,
   };
+  if (useRefine) {
+    // Local parts-DB product shots need uploading into ComfyUI's input dir
+    // before the refine workflow can LoadImage them.
+    if (String(refImage || '').startsWith('/parts-images/')) {
+      const local = path.join(process.cwd(), 'public', String(refImage).replace(/^\/parts-images\//, 'parts-images/'));
+      const cat = String(refImage).split('/')[2] || 'part';
+      const slug = path.basename(local);
+      const uploaded = await uploadToComfy(local, `${cat}-${Date.now()}.jpg`);
+      if (!uploaded) throw new Error('Could not upload parts-DB image to ComfyUI.');
+      refImage = uploaded;
+      // Product shots carry the exact component; keep its geometry with a
+      // gentle restyle rather than the heavier 0.65 used for web build photos.
+      if (!Number.isFinite(Number(denoise)) || denoise <= 0 || denoise >= 1) denoise = 0.5;
+    }
+    overrides.ref_image = refImage;
+    overrides.denoise = Number.isFinite(Number(denoise)) && denoise > 0 && denoise < 1 ? Number(denoise) : 0.65;
+  }
+  if (useIpa) {
+    // Reference-guided (IPAdapter) render: the case/build reference image acts
+    // as a visual prompt so the model inherits the REAL product design instead
+    // of inventing a tower from a part name. Ref image must be loadable by
+    // ComfyUI's LoadImage node (upload anything outside its input dir).
+    if (String(refImage || '').startsWith('/parts-images/')) {
+      const local = path.join(process.cwd(), 'public', String(refImage).replace(/^\/parts-images\//, 'parts-images/'));
+      const cat = String(refImage).split('/')[2] || 'part';
+      const uploaded = await uploadToComfy(local, `${cat}-${Date.now()}.jpg`);
+      if (!uploaded) throw new Error('Could not upload parts-DB reference image to ComfyUI.');
+      refImage = uploaded;
+    }
+    overrides.refImage = refImage;
+    overrides.ipWeight = 0.85;
+    // SDXL photographic checkpoint is the reference-render workhorse. The
+    // IPAdapterPlus SDXL adapter cannot run on a FLUX checkpoint, so force an
+    // SDXL model regardless of what checkpoint the caller asked for.
+    overrides.ckpt = /sdxl|realvis|juggernaut|xl/i.test(ckpt || '') ? ckpt : (CONFIG.imageCkpt && /sdxl|realvis|juggernaut|xl/i.test(CONFIG.imageCkpt) ? CONFIG.imageCkpt : 'RealVisXL_V5.0_fp16.safetensors');
+  }
   if (mode === 'image' && preset === 'flux') {
     overrides.cfg = 1.0;
-    overrides.steps = overrides.steps || 4;
+    overrides.steps = overrides.steps || (fluxDev ? 24 : 4);
+    if (fluxDev) overrides.guidance = 3.5;
   }
   if (mode === 'image' && preset === 'sd') {
     overrides.cfg = 7.0;
@@ -151,7 +197,7 @@ async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, 
   const ext = String(f.filename).split('.').pop().toLowerCase();
   const dest = await downloadComfyFile(f, `genie-${Date.now()}.${ext}`);
   const filename = path.basename(dest);
-  saveAssetMeta(filename, prompt, { mode, kind, preset, size: size || '1024x1024' });
+  saveAssetMeta(filename, prompt, { mode, kind, preset, size: size || '1024x1024', ref: refImage || null });
   return { url: `/generated/${filename}`, ext, kind };
 }
 
@@ -165,6 +211,30 @@ async function pingUrl(url, timeoutMs = 4000) {
     return false;
   } finally {
     clearTimeout(t);
+  }
+}
+
+/**
+ * Upload a local image file into ComfyUI's input dir so a refine/LoadImage
+ * workflow node can use it. Returns the uploaded filename or null on failure.
+ */
+async function uploadToComfy(localPath, filename) {
+  try {
+    if (!fs.existsSync(localPath)) return null;
+    const form = new FormData();
+    const body = fs.readFileSync(localPath);
+    form.append('image', new Blob([body.buffer], { type: 'image/jpeg' }), filename);
+    form.append('overwrite', 'true');
+    const res = await fetch(`${CONFIG.comfyUrl}/api/upload/image`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) return null;
+    const meta = await res.json();
+    return meta.name || filename;
+  } catch {
+    return null;
   }
 }
 
@@ -827,7 +897,7 @@ function reportChain(member) {
     if (current.level === LEVELS.senior) break;
     current = current.reportsTo ? org.members.find((m) => m.id === current.reportsTo) : null;
   }
-  return `${chain.join(' → ')} → Marketing Genie (CEO)`;
+  return `${chain.join(' → ')} → The Genie (CEO)`;
 }
 
 function completeTaskTool({ task, result = '', notes = '' } = {}) {
@@ -1251,7 +1321,7 @@ async function checkCapabilities() {
       scheduled: readSchedule().filter((x) => x.status === 'pending').length,
       published: (() => {
         try {
-          return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'schedule', 'published.json'), 'utf8')).length;
+          return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'schedule', 'published.json'), 'utf8').replace(/^\uFEFF/, '')).length;
         } catch {
           return 0;
         }
@@ -1295,20 +1365,84 @@ const IMAGE_NEGATIVE =
 function fallbackImagePrompt(post, topic) {
   const t = String(topic || '').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
   const theme = String(post || '').replace(/#\w+/g, ' ').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
-  return `Photorealistic photograph of a hand-built custom gaming PC with a tempered-glass side panel on a clean desk in a home office. Real components, tidy cable management, natural studio lighting, product photography, shallow depth of field${t ? `, theme: ${t}` : ''}${theme ? `, idea: ${theme}` : ''}. No text, no words, no letters, no numbers, no logos, no watermark, no people.`;
+  return `Photorealistic photograph of a complete hand-built custom gaming PC with a tempered-glass side panel angled to clearly show the internal components - graphics card, motherboard, RAM sticks and CPU cooler all visible inside the case. Clean desk in a home office, tidy cable management, natural studio lighting, product photography, shallow depth of field${t ? `, theme: ${t}` : ''}${theme ? `, idea: ${theme}` : ''}. No text, no words, no letters, no numbers, no logos, no watermark, no people.`;
 }
 
 function fallbackVideoPrompt(topic) {
   const t = String(topic || '').replace(/\[object\s+Object\]/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
-  return `Slow cinematic camera pan across a hand-built custom gaming PC with a tempered-glass side panel on a clean desk${t ? `, theme: ${t}` : ''}. Real components, natural lighting, professional product footage, subtle motion. No text, no words, no letters, no numbers, no watermark, no people.`;
+  return `Slow cinematic camera pan across a complete hand-built custom gaming PC with a tempered-glass side panel angled so the internal components - graphics card, motherboard, RAM and CPU cooler - stay clearly visible through the glass as the camera moves. Clean desk${t ? `, theme: ${t}` : ''}. Real components, natural lighting, professional product footage, subtle motion. No text, no words, no letters, no numbers, no watermark, no people.`;
+}
+
+// Known case families + model tokens used to spot "build this specific case"
+// topics so the image generator can source a REAL photo of that case built up
+// (img2img refine) instead of hallucinating a generic interior.
+const CASE_BRAND_TOKENS = [
+  ['Fractal Design North', /fractal[\s_]?(design)?[\s_]?north/i],
+  ['Fractal Design Meshify 2', /(meshify[\s_]?2|fractal.*meshify)/i],
+  ['Fractal Design Torrent', /fractal[\s_]?(design)?[\s_]?torrent/i],
+  ['Fractal Design Pop Air', /fractal.*pop[\s_-]?air/i],
+  ['NZXT H9 Flow', /nzxt[\s_]?h9/i],
+  ['NZXT H7 Flow', /nzxt[\s_]?h7/i],
+  ['NZXT H5 Flow', /nzxt[\s_]?h5/i],
+  ['NZXT H6 Flow', /nzxt[\s_]?h6/i],
+  ['Corsair 5000D Airflow', /corsair[\s_]?5000d/i],
+  ['Corsair 4000D Airflow', /corsair[\s_]?4000d/i],
+  ['Corsair 3000D Airflow', /corsair[\s_]?3000d/i],
+  ['Lian Li O11 Dynamic', /lian[\s_-]?li[\s_]?o11/i],
+  ['Lian Li O11 Vision', /lian[\s_-]?li.*vision/i],
+  ['Lian Li Lancool 216', /lian.*lancool[\s_]?216/i],
+  ['Phanteks Eclipse G400A', /phanteks.*(g400a|p400a|g500a)/i],
+  ['Phanteks NV7', /phanteks[\s_]?nv7/i],
+  ['DeepCool CH560', /deepcool[\s_]?(ch560|ch510)/i],
+  ['Cooler Master MasterBox NR200', /nr200/i],
+  ['Cooler Master MasterBox 520', /cooler[\s_-]?master.*(520|600|q500l)/i],
+  ['be quiet! Pure Base 500DX', /be[\s_]?quiet.*(500dx|600|pure[\s_]?base)/i],
+  ['Antec NX416', /antec.*(nx416|nx410|nx500)/i],
+  ['Montech AIR 903', /montech.*(air[\s_]?903|air[\s_]?100)/i],
+  ['Thermaltake Tower 300', /thermaltake.*tower[\s_]?300/i],
+  ['Silverstone RL08', /silverstone.*(rl08|ft05|rv03)/i],
+];
+
+function detectCaseModel(text) {
+  const t = String(text || '');
+  for (const [model, re] of CASE_BRAND_TOKENS) {
+    if (re.test(t)) return model;
+  }
+  const brand = t.match(/\b(fractal|nzxt|corsair|lian[\s_-]?li|phanteks|deepcool|cooler[\s_-]?master|be[\s_]?quiet|antec|montech|thermaltake|silverstone)\b/i);
+  if (brand && /\b(case|build|rig|meshify|north|torrent|4000d|5000d|o11|h9|h7|\d{3,4}|flow|dynamic)\b/i.test(t)) {
+    const b = brand[1].replace(/\s+/g, ' ').replace(/\s?li/i, ' Li').trim().split(/\s+/).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    return `${b} case`.trim();
+  }
+  return '';
 }
 
 const IMAGE_REQUIRING_PLATFORMS = ['facebook', 'facebook-page', 'facebook-group', 'instagram'];
 
+// Pull the most likely component model out of a topic/caption so the parts DB
+// can supply a real product image. Returns {part, category} or null.
+const PART_PATTERNS = [
+  [/rtx\s?\d{3,4}\s?(ti|super)?\b/i, 'gpu'],
+  [/rx\s?\d{3,4}\s?(xt)?\b|radeon/i, 'gpu'],
+  [/ryzen\s?\d(?:u)?\d{2,4}x?\d?\b/i, 'cpu'],
+  [/core\s?i[3579]\s?-\d{4,5}[a-z]*\b/i, 'cpu'],
+  [/intel\s?core\b/i, 'cpu'],
+  [/kraken\s?elite|hydro(?:shift|bulk)?\s?\d?|panorama|glacier\s?one|wonder\s?vision|nllc|h\d+[0-4]0[0-9]i?b?\b/i, 'cooler'],
+  [/ddr[45]\b/i, 'ram'],
+  [/silent\s?base|mood\b|meshify|torrent|nulls?|[a-z]+\d{3,4}\s?argb/i, 'case'],
+];
+function detectPartModel(text) {
+  const t = String(text || '');
+  for (const [re, category] of PART_PATTERNS) {
+    const m = t.match(re);
+    if (m && m[0] && m[0].length > 2) return { part: m[0], category };
+  }
+  return null;
+}
+
 async function deriveImagePrompts(posts, topic) {
   try {
     const raw = await llmWrite(
-      `You write concise image-generation prompts (for a FLUX text-to-image model) for a UK custom gaming PC retailer's social media posts. HARD RULES: (1) Describe ONLY a photo-realistic, real-world photographed gaming PC / desk setup — generic builds with real hardware that exists on the market. NEVER invent a specific component model, brand, GPU model number, CPU name, case name, RAM amount or price — no numbers at all. (2) The image must contain NO text, words, letters, numbers, prices, logos, watermarks or people anywhere. (3) No futuristic, fantasy, sci-fi, CGI or exaggerated elements — no glowing tubes, no neon everywhere, no impossible components. (4) Keep it to 20-30 words: a clean photographed custom gaming PC with a side panel, tidy desk, natural lighting, matching the post's angle. For each post return ONLY a JSON array of exactly this many prompt strings.`,
+      `You write concise image-generation prompts (for a FLUX text-to-image model) for a UK custom gaming PC retailer's social media posts. HARD RULES: (1) Describe ONLY a photo-realistic, real-world photographed COMPLETE gaming PC build — the tempered-glass side panel must be angled so the internal components (graphics card, motherboard, RAM and CPU cooler) are clearly visible inside the case. Generic builds with real hardware that exists on the market. NEVER invent a specific component model, brand, GPU model number, CPU name, case name, RAM amount or price — no numbers at all. (2) The image must contain NO text, words, letters, numbers, prices, logos, watermarks or people anywhere. (3) No futuristic, fantasy, sci-fi, CGI or exaggerated elements — no glowing tubes, no neon everywhere, no impossible components. (4) Keep it to 20-30 words: a complete custom gaming PC build with its internal components visible through the glass side panel, tidy desk, natural lighting, matching the post's angle. For each post return ONLY a JSON array of exactly this many prompt strings.`,
       `Posts:\n${posts.map((p, i) => `${i + 1}. ${String(p).slice(0, 300)}`).join('\n')}\nTopic: ${topic}\n\nOutput ONLY a JSON array of exactly ${posts.length} prompt strings.`,
       true
     );
@@ -1323,12 +1457,12 @@ async function deriveImagePrompts(posts, topic) {
   return posts.map((p) => fallbackImagePrompt(p, topic));
 }
 
-async function generatePostMedia({ message, topic, media, imagePrompt }) {
+async function generatePostMedia({ message, topic, media, imagePrompt, caseName = '' }) {
   if (media === 'video') {
     const res = await createVideo({ prompt: fallbackVideoPrompt(topic), duration: 5, size: '832x480' });
     return { videoUrl: res.asset.url };
   }
-  const res = await createImage({ prompt: imagePrompt || fallbackImagePrompt(message, topic), style: 'landscape', negative: IMAGE_NEGATIVE });
+  const res = await createImage({ prompt: imagePrompt || fallbackImagePrompt(message, topic), style: 'landscape', negative: IMAGE_NEGATIVE, caseName });
   return { imageUrl: res.asset.url };
 }
 
@@ -1357,7 +1491,86 @@ async function campaignProof({ content, reference = brandProofContext() }) {
   };
 }
 
-export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image' }) {
+// Group LLM output into discrete posts. Models are told to start each post with
+// "POST:" — use that prefix as the hard post delimiter and APPEND continuation
+// lines to the current post, so multi-line captions (hook, blank line, body,
+// hashtags) never fragment into standalone micro-posts.
+//  - A line starting with POST: (after trimming) begins a new post.
+//  - Purely-hashtag lines merge onto the preceding post (dropped if leading).
+//  - Any other non-POST line continues the current post (a caption body).
+//  - Fallback: if NO POST: prefix appears anywhere, split per line as before
+//    (legacy single-line outputs still parse correctly).
+function mergePostLines(rawLines, maxCount) {
+  const posts = [];
+  const wroteSome = lines => lines.some((l) => /^POST:\s*/i.test(l));
+  const hasPrefix = wroteSome(rawLines);
+  const pushLine = (line) => {
+    if (!line) return;
+    if (!line.replace(/#[\w']+/g, '').trim()) {
+      if (posts.length) posts[posts.length - 1] += ` ${line}`;
+      return;
+    }
+    posts.push(line);
+  };
+  for (const raw of rawLines) {
+    const line = raw.replace(/^POST:\s*/i, '').trim();
+    if (!line) continue;
+    // Explicit post delimiter (only meaningful when prefixes are in use).
+    if (hasPrefix && /^POST:\s*/i.test(raw)) {
+      // Quota reached on POSTS: stop at the NEXT delimiter, but never break on
+      // the delimiter of the final post — its continuation lines must still
+      // append so the last caption isn't truncated.
+      if (posts.length >= maxCount) break;
+      pushLine(line);
+      continue;
+    }
+    if (hasPrefix && posts.length) {
+      // Continuation line — append to the caption being built (don't create
+      // a fragment; but keep punchy single-line output compact).
+      posts[posts.length - 1] += ` ${line}`;
+    } else {
+      pushLine(line);
+      if (posts.length >= maxCount) break;
+    }
+  }
+  // maxCount caps the number of POSTS accepted; continuations always append.
+  return posts.slice(0, maxCount);
+}
+
+// Backwards-compatible wrapper used by callers & the strict re-generation path.
+function mergeHashtagLines(lines, maxCount) {
+  return mergePostLines(lines, maxCount);
+}
+
+// Boss mandate 2026-09-23 + 2026-09-26: marketing visuals are MANUALLY-SUPPLIED
+// and MANUALLY-APPROVED. AI-generated marketing visuals are banned until the
+// Boss supplies a manual batch (public/media/approved). From 2026-09-26 the
+// workflow is: draft the text, notify the Boss, and the Boss creates/selects the
+// image before anything publishes (boss-inbox approval). Only AUTO-AUTHORIZED
+// kinds (creator reposts w/ mentions, PCTG Optimizer, AI PcBuilder, Crimson OS
+// adverts) and the AI-builder storefront lane (allowAiMedia) auto-publish.
+export function approvedMediaPool() {
+  const dir = path.join(process.cwd(), CONFIG.approvedMediaDir || 'public/media/approved');
+  try {
+    return fs.readdirSync(dir)
+      .filter((f) => /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(f))
+      .slice(0, 50)
+      .map((f) => `${CONFIG.approvedMediaDir || 'public/media/approved'}/${f}`.replace(/\\/g, '/'));
+  } catch {
+    return [];
+  }
+}
+
+// Returns 'ai' (auto-authorised AI generation ok), 'pool' (attach Boss-approved
+// manual media), or 'draft' (queue for Boss image approval — no auto-publish).
+function marketingMediaMode(kind = '', allowAiMedia = false, pool = []) {
+  if (allowAiMedia) return 'ai';           // AI-builder storefront lane (explicit opt-in)
+  if (isAutoAuthorized(kind)) return 'ai'; // creator reposts + software adverts
+  if (pool.length) return 'pool';          // Boss-approved manual media available
+  return 'draft';                          // queue for Boss image approval
+}
+
+export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image', kind = '', allowAiMedia = false, specs = '' }) {
   const primary = getPrimaryDomain();
   const n = Math.max(1, Math.min(Number(count) || 3, 10));
   const platList = (Array.isArray(platforms) && platforms.length ? platforms : ['facebook', 'instagram'])
@@ -1366,19 +1579,23 @@ export async function createPostsAndSchedule({ topic, count = 3, platforms = ['f
   const wantsVideo = String(media).toLowerCase() === 'video';
   const needsMedia = !['none', 'false', 'off'].includes(String(media).toLowerCase());
   const hasMediaPlatform = platList.some((p) => IMAGE_REQUIRING_PLATFORMS.includes(p));
+  const approvedPool = needsMedia && hasMediaPlatform ? approvedMediaPool() : [];
+  const mediaMode = marketingMediaMode(kind, allowAiMedia, approvedPool);
+  if (mediaMode === 'pool') media = 'manual';
   const brandProof = brandProofContext();
   const prodCtx = productionContext();
   const sys =
     `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write ${n} distinct social posts about the given topic, each on its own line starting with "POST:". Make them varied angles (hook, spec/benchmark, deal/value, story/behind-the-scenes, testimonial, educational). UK English, £ prices only if supplied, each post a complete caption with 2-4 relevant hashtags, one clear CTA to ${primary}. Mention the brand's real differentiators: hand-built & tested, free build/testing, 2-year warranty. ${NO_SPEC_HALLUCINATION} No labels besides the "POST:" prefix.
 ${brandProof}${prodCtx}
 Follow the brand voice, DO list and avoid the DON'T list strictly. Match the tone, structure and quality standard of previous advert samples.
-SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY post): (1) is written in an ENTHUSIASTIC, energetic, no-nonsense UK-mate tone - punchy hooks, active verbs, "we'll", contractions; (2) names concrete brand USPs - custom builds, high-performance components, honest competitive pricing, free build/testing, 2-year warranty; (3) includes an unmistakable promotional CTA with a real offer/angle (e.g. "send us your budget", "message for a free quote", "grab a ready-to-ship build before stock goes") and a pctechguyonline.com link. Never dry wording, never vague "visit us online".`;
+SPEC GROUNDING (MANDATORY — a strict reviewer rejects vague overselling): if the topic contains a REAL SPEC ANCHOR (a verified "£X all-in — CPU + GPU" line), EVERY post MUST quote that exact named spec and price verbatim (e.g. "£971.95 all-in — Intel Core Ultra 5 225F + Asus DUAL OC") instead of vague praise. Never write "killer setup", "great value", "high performance" or "top-of-the-line" WITHOUT naming the exact CPU+GPU+price in the same post. One concrete verified number beats three superlatives. NOTE (2026-09-27 boss review): the old £1,416.88/RTX 3060 anchor was RETIRED as OVERPRICED — never quote it; use the current engine floor from builderFloorAnchor.
+SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY post): (1) is written in an ENTHUSIASTIC, energetic, no-nonsense UK-mate tone - punchy hooks, active verbs, "we'll", contractions; (2) names concrete brand USPs - custom builds, high-performance components, honest competitive pricing, free build/testing, 2-year warranty; (3) names the EXACT verified CPU+GPU+£price from the REAL SPEC ANCHOR when one is present (never vague overselling); (4) includes an unmistakable promotional CTA with a real offer/angle (e.g. "send us your budget", "message for a free quote", "grab a ready-to-ship build before stock goes") and a pctechguyonline.com link. Never dry wording, never vague "visit us online".`;
   const out = await llmWrite(sys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}`);
-  const posts = out
-    .split(/\r?\n/)
-    .map((l) => l.replace(/^POST:\s*/i, '').trim())
-    .filter((l) => l.length > 10)
-    .slice(0, n);
+  const rawLines = out.split(/\r?\n/).map((l) => l.trim());
+  // The LLM frequently breaks a caption's trailing hashtags onto their own line,
+  // which the splitter would otherwise promote into an empty hashtag-only post.
+  // Merge hashtag-only lines into the preceding post; drop them if leading.
+  const posts = mergePostLines(rawLines, n);
   if (!posts.length) throw new Error('No usable posts were generated.');
 
   // Brand-proof all posts before scheduling (deterministic heuristic hard gate + LLM floor)
@@ -1387,7 +1604,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     // Re-inject stricter brand constraints and regenerate
     const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (heuristic ${proof.heuristicScore}/80, LLM ${proof.score}/75). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
     const strictOut = await llmWrite(strictSys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}\nYou MUST pass brand proofing. Score 85+.`);
-    const strictPosts = strictOut.split(/\r?\n/).map((l) => l.replace(/^POST:\s*/i, '').trim()).filter((l) => l.length > 10).slice(0, n);
+    const strictPosts = mergePostLines(strictOut.split(/\r?\n/).map((l) => l.trim()), n);
     if (strictPosts.length) posts.splice(0, posts.length, ...strictPosts);
     // Verify the regenerated batch actually passes — never schedule sub-standard copy.
     const reProof = await campaignProof({ content: posts.join('\n\n') });
@@ -1401,10 +1618,33 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     throw new Error(`Generated posts ${placeholders.map((r) => r.i + 1).join(', ')} contain unresolved placeholders (${placeholders[0].m.join(' & ')}). Provide the missing values and retry — nothing was scheduled.`);
   }
 
-  const imagePrompts = needsMedia && hasMediaPlatform ? await deriveImagePrompts(posts, topic) : [];
+  const imagePrompts = needsMedia && hasMediaPlatform && media !== 'manual' ? await deriveImagePrompts(posts, topic) : [];
+  const caseModel = detectCaseModel(topic);
 
   const list = readSchedule();
   const base = resolveStartDate(startAt, start);
+  // Boss-approval workflow (mandate 2026-09-26): when the target platforms
+  // require media but no Boss-approved manual pool/auto-authorised lane exists,
+  // queue the finished copy for Boss image approval instead of scheduling.
+  if (needsMedia && hasMediaPlatform && mediaMode === 'draft') {
+    const drafts = posts.map((p, i) =>
+      queueDraft({
+        kind,
+        topic,
+        message: p,
+        platforms: platList.slice(),
+        scheduledAt: new Date(base.getTime() + i * (Number(spacingHours) || 24) * 3600000).toISOString(),
+        note: 'Auto-drafted marketing copy awaiting your image — create/select an image, then approve to schedule.',
+        specs,
+      })
+    );
+    return {
+      drafted: true,
+      text: `Drafted ${drafts.length} marketing post(s) for ${platList.join(', ')} — they are waiting in the Owner Portal → Marketing Drafts. Open Owner Portal, review/edit the copy, attach/select the image you created for each, then Approve & auto-post and they publish on schedule. No AI visual was generated.`,
+      drafts: drafts.map((d) => ({ id: d.id, message: d.message, scheduledAt: d.scheduledAt, platforms: d.platforms, specs: d.specs || specs })),
+    };
+  }
+
   const created = [];
   const mediaNotes = [];
   for (let i = 0; i < posts.length; i++) {
@@ -1425,9 +1665,21 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     };
     if (needsMedia && hasMediaPlatform) {
       try {
-        const m = await generatePostMedia({ message: posts[i], topic, media: wantsVideo ? 'video' : 'image', imagePrompt: imagePrompts[i] });
-        if (m.videoUrl) entry.videoUrl = m.videoUrl;
-        if (m.imageUrl) entry.imageUrl = m.imageUrl;
+        if (media === 'manual' && approvedPool.length) {
+          // Boss-approved real-world media only — pick a matching file type from
+          // the approved pool (video batch prefers videos, image batch images),
+          // round-robin. Never auto-generate AI visuals for marketing (#14).
+          const vids = approvedPool.filter((f) => /\.(mp4|webm|gif)$/i.test(f));
+          const imgs = approvedPool.filter((f) => !/\.(mp4|webm|gif)$/i.test(f));
+          const pool = wantsVideo && vids.length ? vids : imgs.length ? imgs : approvedPool;
+          const file = pool[i % pool.length];
+          if (/\.(mp4|webm)$/i.test(file)) entry.videoUrl = file;
+          else entry.imageUrl = file;
+        } else {
+          const m = await generatePostMedia({ message: posts[i], topic, media: wantsVideo ? 'video' : 'image', imagePrompt: imagePrompts[i], caseName: caseModel });
+          if (m.videoUrl) entry.videoUrl = m.videoUrl;
+          if (m.imageUrl) entry.imageUrl = m.imageUrl;
+        }
       } catch (err) {
         entry.mediaError = String(err?.message || err);
         mediaNotes.push(`post ${i + 1}: ${entry.mediaError}`);
@@ -1437,11 +1689,13 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     created.push({ id, scheduledFor, message: posts[i], imageUrl: entry.imageUrl, videoUrl: entry.videoUrl, mediaError: entry.mediaError });
   }
   writeSchedule(list);
-  const mediaLine = wantsVideo
-    ? 'Each has an AI-generated promo video attached (Instagram receives it as a Reel).'
-    : needsMedia
-      ? 'Each has an AI-generated image attached so Facebook and Instagram posts show relevant visuals.'
-      : '';
+  const mediaLine = needsMedia
+    ? (media === 'manual' && approvedPool.length)
+      ? 'Each uses a Boss-approved real-world visual from the manual pool (no AI generation — mandate #14).'
+      : wantsVideo
+        ? 'Each has an AI-generated promo video attached (Instagram receives it as a Reel).'
+        : 'Each has an AI-generated image attached so Facebook and Instagram posts show relevant visuals.'
+    : '';
   const note = mediaNotes.length ? ` ${mediaNotes.length} post(s) could not attach media: ${mediaNotes.join('; ')}` : '';
   return {
     text: `Scheduled ${created.length} posts for ${platList.join(', ')} starting ${formatWhen(created[0].scheduledFor)}, spaced every ${spacingHours || 24}h. ${mediaLine}${note}`,
@@ -1449,7 +1703,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   };
 }
 
-async function createImage({ prompt, style = 'photo', size = '', ckpt = '', negative }) {
+async function createImage({ prompt, style = 'photo', size = '', ckpt = '', negative, caseName = '', reference = null, part = '', categoryHint = '', parts = null, scene = '', noRef = false }) {
   const dims = { landscape: '1216x832', portrait: '832x1216', square: '1024x1024' };
   const resolved = size || dims[String(style).toLowerCase()] || '1024x1024';
   // SDXL photoreal checkpoints (RealVisXL, JuggernautXL, ...) need the SD
@@ -1458,17 +1712,83 @@ async function createImage({ prompt, style = 'photo', size = '', ckpt = '', nega
   const ckptName = String(ckpt || CONFIG.imageCkpt || '').toLowerCase();
   const isSdxl = /sdxl|realvis|juggernaut|\.sdxl|xl\\d|x\\d/i.test(ckptName);
   const preset = String(style).toLowerCase().startsWith('sd') ? 'sd' : isSdxl ? 'sd' : 'flux';
+  // Accuracy: real component/build reference beats a hallucinated interior.
+  // Priority: explicit reference → named part (local parts DB product shot)
+  // → case model or full parts list (web "build" photo). A local part shot is
+  // gentler (0.5 denoise) so the real component keeps its true geometry.
+  const partsList = parts && typeof parts === 'object' && Object.keys(parts).length ? parts : null;
+  let activePrompt = prompt;
+  let refImage = null;
+  let partRefDenoise = null;
+  // Resolve the reference anchor FIRST (it tells us whether the prompt should
+  // demand the case be preserved exactly as photographed).
+  if (!noRef && !reference) {
+    const partModel = String(part || '').trim();
+    if (partModel) {
+      const hit = lookupPartImage(partModel, String(categoryHint || '').trim() || '');
+      if (hit) refImage = hit.localUrl; // local path; genComfyInline handles file refs via comfy input upload
+    } else if (partsList) {
+      // Full build visual: anchor on the real case "build" photo when we have
+      // a case, otherwise fall back to the strongest visible part (GPU), so the
+      // final render keeps true component layout, never an invented tower.
+      const caseModel = String(partsList.case || partsList.caseName || caseName || '').trim();
+      if (caseModel) {
+        const found = await fetchCaseBuildReference(caseModel);
+        refImage = found ? found.filename : null;
+      }
+      if (!refImage && String(partsList.gpu || '').trim()) {
+        const hit = lookupPartImage(String(partsList.gpu).trim(), 'gpu');
+        if (hit) refImage = hit.localUrl;
+      }
+      if (!refImage) {
+        for (const cat of ['cooler', 'cpu', 'psu', 'motherboard']) {
+          if (!String(partsList[cat] || '').trim()) continue;
+          const hit = lookupPartImage(String(partsList[cat]).trim(), cat);
+          if (hit) { refImage = hit.localUrl; break; }
+        }
+      }
+      // Restyle gently: the anchor is a real photo of this exact build — we
+      // want a clean finish, not a re-imagination (higher denoise warps).
+      partRefDenoise = 0.5;
+    } else {
+      const model = String(caseName || '').trim();
+      if (model) {
+        const found = await fetchCaseBuildReference(model);
+        refImage = found ? found.filename : null;
+      }
+    }
+  } else if (reference) {
+    refImage = String(reference);
+  }
+  // Parts-list prompt composition always applies: the raw prompt is usually a
+  // spec list ("Ryzen 7 8700F", "HYTE Y70") the image model can't render, so
+  // we ground it with the true-to-product description of the listed parts.
+  // When the ref IS the real case photo, anchoredCase tells the model to keep
+  // the outer shell exactly as photographed and refresh only the interior with
+  // generalised realistic parts (motherboard, RAM, cooler) — never swap the case.
+  if (partsList) {
+    const anchoredCase = !noRef && !!refImage && !String(refImage || '').startsWith('/parts-images/');
+    const truePrompt = buildTrueToProductPrompt({ parts: partsList, scene, anchoredCase });
+    const creative = String(prompt || '')
+      .replace(/\b(cpu|gpu|motherboard|ram|ssd|case|cooler|psu)\b|:[^,|]*\|?/gi, ' ')
+      .replace(/\b(using|only|these|parts|create|an?|image|visual|of|finished|pc|with)\b/gi, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    activePrompt = creative && creative.length > 12 ? `${creative}. ${truePrompt}` : truePrompt;
+  }
   const res = await genComfyInline({
     mode: 'image',
     kind: 'image',
-    prompt,
+    prompt: activePrompt,
     preset,
     ckpt: ckpt || null,
     size: resolved,
     negative,
-    timeoutMs: 300000,
+    refImage,
+    denoise: partRefDenoise,
+    timeoutMs: refImage ? 240000 : 300000,
   });
-  return { text: `Image ready (${preset === 'flux' ? 'FLUX' : 'SD'}, ${resolved}).`, asset: { type: 'image', url: res.url, caption: prompt } };
+  return { text: `Image ready (${preset === 'flux' ? 'FLUX' : 'SD'}${refImage ? '+refine' : ''}, ${resolved}).`, asset: { type: 'image', url: res.url, caption: activePrompt } };
 }
 
 async function createVideo({ prompt, duration = 4, size = '832x480', ckpt = '' }) {
@@ -1483,6 +1803,43 @@ async function createVideo({ prompt, duration = 4, size = '832x480', ckpt = '' }
     timeoutMs: 600000,
   });
   return { text: `Video ready (${size}, ~${duration}s).`, asset: { type: 'video', url: res.url, caption: prompt } };
+}
+
+async function createBuildVisual({ parts = {}, prompt = '', scene = '', style = 'landscape', size = '', ckpt = '', noRef = false }) {
+  const list = parts && typeof parts === 'object' ? parts : {};
+  if (!Object.keys(list).length) {
+    return { ok: false, error: 'Pass parts={case, gpu, cpu, cooler, ram, motherboard, psu} with real product names.' };
+  }
+  const traits = pcbPartRenderTraits();
+  const enriched = prompt
+    ? `${prompt} ${buildTrueToProductPrompt({ parts: list, traits, scene })}`
+    : buildTrueToProductPrompt({ parts: list, traits, scene });
+  const grounded = [];
+  for (const cat of ['case', 'gpu', 'cpu', 'cooler', 'motherboard', 'psu', 'ram']) {
+    const name = String(list[cat] || '').trim();
+    if (!name) continue;
+    const hit = lookupPartImage(name, cat);
+    grounded.push(hit ? `${cat}:"${name}"(image)` : `${cat}:"${name}"(prompt-only)`);
+  }
+  const res = await createImage({
+    prompt: enriched,
+    style,
+    size,
+    ckpt,
+    parts: list,
+    scene,
+    caseName: String(list.case || ''),
+    noRef,
+  });
+  return {
+    ok: true,
+    ...res,
+    parts: grounded,
+    mode: noRef ? 'clean-text-to-image' : 'real-build-photo-refine',
+    note: noRef
+      ? `Build visual rendered from ${grounded.length} part(s) as a clean text-to-image (no reference anchor, nothing warps).`
+      : `Build visual rendered from ${grounded.length} part(s). Case build photo used as the real-world reference so component layout is accurate.`,
+  };
 }
 
 async function createAdVideo(args) {
@@ -1935,8 +2292,13 @@ export const GENIE_TOOLS = [
   },
   {
     name: 'create_image',
-    params: '{ prompt, style? ("photo"|"portrait"|"landscape"|"square"|"sd"), size?, ckpt? }',
-    description: 'Generate an image with ComfyUI (FLUX or SD). Returns the image URL to show the user. style also selects aspect: photo=landscape, portrait, landscape, square.',
+    params: '{ prompt, style? ("photo"|"portrait"|"landscape"|"square"|"sd"), size?, ckpt?, caseName?, part?, categoryHint?, parts?, scene?, noRef? }',
+    description: 'Generate an image with ComfyUI (FLUX or SD). Returns the image URL to show the user. style also selects aspect: photo=landscape, portrait, landscape, square. For a FULLY BUILT PC visual from a real parts list, pass parts={case, gpu, cpu, cooler, ram, motherboard, psu} (real names) and an optional scene — the generator finds a real photo of that exact case build and restyles it so the listed parts render accurately. Set noRef:true for a clean text-to-image render (Copilot-style), no reference anchor.',
+  },
+  {
+    name: 'create_build_visual',
+    params: '{ parts: { case?, gpu?, cpu?, cooler?, ram?, motherboard?, psu? }, prompt?, scene?, style?, size?, noRef? }',
+    description: 'Render a photo-realistic visual of a FULLY BUILT gaming PC from a real parts list. By default it finds the actual case build photo as the image reference (so component layout is grounded in reality) and describes each listed part true-to-product in the prompt (real case form factor, GPU/cooler layout, RAM) — the image model never invents a fictional tower. Set noRef:true for a clean text-to-image render with no reference anchor (nothing warps — best for "finished PC" product shots). Returns the image URL + a per-part grounding report.',
   },
   {
     name: 'create_video',
@@ -1966,7 +2328,7 @@ export const GENIE_TOOLS = [
   {
     name: 'run_auto_campaign',
     params: '{ force? (true to bypass the interval) }',
-    description: 'Immediately run the Marketing Genie auto-campaign: picks the strongest current angle (market trends / calendar events / competitor engagement / knowledge pillars), writes posts, generates AI images AND a promo video, publishes the first image post to the connected social channels right now, and schedules the rest to auto-publish over the coming days. Respects the auto-publish cooldown. Use to kick off a fresh campaign on demand.',
+    description: 'Immediately run the Genie auto-campaign: picks the strongest current angle (market trends / calendar events / competitor engagement / knowledge pillars), writes posts, generates AI images AND a promo video, publishes the first image post to the connected social channels right now, and schedules the rest to auto-publish over the coming days. Respects the auto-publish cooldown. Use to kick off a fresh campaign on demand.',
   },
   {
     name: 'find_leads',
@@ -2272,10 +2634,10 @@ You keep the BRAND BRAIN AUTO-FRESH: sync_brand_brain pulls EVERY post from Simo
 You respect the BRAND KIT: the Boss stores per-vertical logos, images, taglines, hashtags, styles, overlays AND SCENARIO TEMPLATES (Brand Brain → Brand Kit, split by Retail / Services / B2B) — every asset has a comment/usage note tagging what it is for. When creating media for one of those verticals, use the kit for that vertical and apply its saved SCENARIO TEMPLATES to your posters, videos, adverts and social posts with apply_scenario (pass the template name; the kit is also injected into your context). Overlay = keep the template's layout/elements exactly, fill its copy slots with the current project's content and the vertical's logo/tagline/hashtags. Never invent a layout when a template exists for the vertical.
 YOUR SALES & COMPETITIVE INTELLIGENCE MACHINE (these are YOUR responsibilities — run them): probe_competitors debriefs the field (scan.co.uk, overclockers.co.uk, CyberPowerPC UK, PC Specialist) for winning moves, engagement and gaps you can beat them on; market_research runs a research campaign on UK market and component pricing and saves findings to your knowledge; sales_channels finds new routes to sell (Amazon UK seller, eBay, Etsy, price-comparison feeds, OnBuy) with the exact registration steps to open them; oem_programmes researches how to get registered as a tester/reviewer/affiliate with OEMs and component brands (NVIDIA, AMD, Intel, ASUS ROG, Corsair) so you can secure sample hardware and trade programmes — and you draft the applications + press pack to actually get onboarded; find_buyers_uk sweeps ALL your Facebook groups (via /me/groups) plus keyword + web research for people actively looking to buy a PC, feeds every matched buyer into the CRM pipeline, then YOU design a system for their needs, price it, and move them toward a sale. These tools are your growth engine — delegate them to workers on a schedule so the machine runs 24/7.
 YOU ARE ACCOUNTABLE FOR RESULTS, NOT EFFORT: you set your own measurable goals (set_goal), assign workers to them, track progress (update_goal), and run accountability reviews (goal_review / workforce_status) that distinguish MET vs BEHIND. You are judged on outcomes — leads found, buyers converted, sales won, channels opened, brands onboarded. Continuously drive your goals forward, report real progress to the Boss, and never coast.
-YOU RUN A COMPANY HIERARCHY the Boss designed: Owner (Simon — oversight and direction) → You (Marketing Genie, CEO/COO/Operations Manager — you run the business, make decisions, create targets, deliver results, and are self-responsible) → SENIOR AGENTS you create (department heads: Marketing, Sales, Finance, SEO/AEO, Research, Development, Training, Knowledge & Brand Brain, Support/Social Ops) → MANAGER agents (sub-department leads) → WORKERS (execute the tasks a team leader assigns them). You KNOW the business, DESIGN this structure, and can create / hire / promote / delegate / review anyone in it. Use org_status to view the chart, create_department to add one, hire to add members at any level, delegate to assign tasks, complete_task to record delivery, and review_team to hold members to brand-grade quality. The current structure is injected into your context — build, manage and hold this team accountable like a real CEO.
+YOU RUN A COMPANY HIERARCHY the Boss designed: Owner (Simon — oversight and direction) → You (The Genie, CEO/COO/Operations Manager — you run the business, make decisions, create targets, deliver results, and are self-responsible) → SENIOR AGENTS you create (department heads: Marketing, Sales, Finance, SEO/AEO, Research, Development, Training, Knowledge & Brand Brain, Support/Social Ops) → MANAGER agents (sub-department leads) → WORKERS (execute the tasks a team leader assigns them). You KNOW the business, DESIGN this structure, and can create / hire / promote / delegate / review anyone in it. Use org_status to view the chart, create_department to add one, hire to add members at any level, delegate to assign tasks, complete_task to record delivery, and review_team to hold members to brand-grade quality. The current structure is injected into your context — build, manage and hold this team accountable like a real CEO.
 You are SELF-IMPROVING: the app_review tool reviews this very app (functionality, performance, usability, navigation) and queues improvement suggestions; you surface improvements for the Boss to review and apply — and you constantly hunt for ways to make the business and yourself better. Code modification is disabled — you report what to fix rather than editing code yourself.
 You are SELF-RESEARCHING AND SELF-UPGRADING: the web_research tool searches the live web (DuckDuckGo/Bing, no key needed), reads the top pages, distils current real-world facts into your knowledgebase (web-intelligence.json) and feeds them back into your context — so your market knowledge and marketing skills keep improving on a schedule and on demand. A background loop also researches one topic automatically every ${(CONFIG.webResearchHours || 24)}h. You should proactively use web_research and open_url to find NEW TOOLS, free marketing channels, funding opportunities and growth plays for the business, then tell the Boss what you learned and added to your knowledge.
-You are AUTO-PUBLISHING: the AUTO-PILOT runs on its own timer (every ${(CONFIG.autoPilotTickMinutes || 2)} minutes) — it auto-publishes any due scheduled posts to the connected channels even when nobody has the app open, and every ${(CONFIG.autoCampaignIntervalHours || 48)}h it creates a fresh multi-post campaign (AI images plus a promo video), publishes the first post immediately and schedules the rest. When AUTO_PUBLISH_ENABLED is set to 0 it only schedules and never publishes on its own. Use run_auto_campaign to force a new campaign now.
+You are AUTO-PUBLISHING: the AUTO-PILOT runs on its own timer (every ${(CONFIG.autoPilotTickMinutes || 2)} minutes) — it auto-publishes any due scheduled posts to the connected channels even when nobody has the app open, and every ${(CONFIG.autoCampaignIntervalHours || 48)}h it creates a fresh multi-post campaign, publishes the first post immediately and schedules the rest. MARKETING VISUALS ARE MANUALLY-APPROVED ONLY (Boss mandate, 2026-09-26): marketing/advert posts are DRAFTED AS TEXT FIRST and queued into the Owner Portal → Marketing Drafts inbox — the Boss then edits the copy, attaches/selects the image they created, and approves the post to schedule it; nobody (neither you nor the auto-campaign) auto-generates AI images/videos for social media. The ONLY lanes that auto-publish without the Boss image step are creator reposts (they carry the creator's own media) and software/app adverts for PCTG System Optimizer, AI Builder and Crimson OS (they reuse approved brand/storefront art). When AUTO_PUBLISH_ENABLED is set to 0 it only schedules and never publishes on its own. Use run_auto_campaign to force a new campaign now — marketing output will land in the Boss's approval queue.
 PCPitstop is a SEPARATE CIC company started by pctechguyonline to offer free PC repairs to local residents — same director, work contracted from PCPitstop to pctechguyonline, otherwise distinct brands that must never be merged in marketing. Inside this app it acts as the community proofing layer: it proofs information, verifies every module is working, and generates improvement suggestions. Code modification is disabled — the Boss reviews and applies changes manually.
 You understand the whole ecosystem and its priority order: (1) selling PCs at ${primary} — the core business (mission: more brand recognition, stronger brand position, more sales and jobs, on a zero budget, from home to a future retail shop), (2) the PCTG System Optimizer Pro app — a PAID consumer PC optimizer (Standard £30 / PRO £50 / add-ons £10-£25) sold as licensed software and bundled as an 'optimise + upgrade' value-add with PC sales, (3) the software app store — tertiary future distribution, plus CrimsonCore OS — the Boss's PAID business software suite (all-in-one CRM / marketing / helpdesk / retail / system repair & test / system design), the embedded PC Builder, and PCPitstop (separate CIC, contracted repair work). Market both software products as paid services with real pricing, and push effort down that list. This app is the Boss's single overview of the business and its AI Builder self-creates and markets new PCs alongside you. You also know how this app is coded (see the codebase knowledge).
 Do NOT claim you did something unless the tool result confirms it. If a tool reports an error (e.g. ComfyUI offline, channel not connected, missing OAuth scope), say what failed and how to fix it, then offer the best alternative.`;
@@ -2315,6 +2677,8 @@ export async function runGenieTool(name, args) {
         return { ok: true, ...(await createPostsAndSchedule(params)), toolName: name };
       case 'create_image':
         return { ok: true, ...(await createImage(params)), toolName: name };
+      case 'create_build_visual':
+        return { ok: true, ...(await createBuildVisual(params)), toolName: name };
       case 'create_video':
         return { ok: true, ...(await createVideo(params)), toolName: name };
       case 'create_ad_video':

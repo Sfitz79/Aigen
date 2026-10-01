@@ -6,28 +6,46 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const st = readWorkforceState();
-  const outreach = readOutreachState();
-  const stagedCount = (outreach.items || []).filter((it) => it.status === 'ready').length;
-  const sentCount = (outreach.items || []).filter((it) => it.status === 'sent').length;
-  return NextResponse.json({
-    ok: true,
-    busy: isWorkforceBusy(),
-    mode: st.mode || 'idle',
-    modeReason: st.modeReason || 'Not measured yet.',
-    modeStreak: st.modeStreak || 0,
-    modeChangedAt: st.modeChangedAt || null,
-    lastTickAt: st.lastTickAt || null,
-    tickCount: st.tickCount || 0,
-    probe: st.probe || null,
-    jobs: workforceJobsWithMeta(st),
-    nextRuns: workforceNextRuns(st),
-    outreach: {
-      ready: stagedCount,
-      sent: sentCount,
-      lastSendAt: outreach.lastSendAt || null,
-    },
-  });
+  // GET previously had no try/catch, so any throw in a state reader became an
+  // opaque empty 500 that the panels could not explain. Degrade to a readable
+  // payload instead: the UI shows "unavailable", never a blank crash.
+  try {
+    const st = readWorkforceState();
+    const outreach = readOutreachState();
+    const items = Array.isArray(outreach?.items) ? outreach.items : [];
+    const stagedCount = items.filter((it) => it?.status === 'ready').length;
+    const sentCount = items.filter((it) => it?.status === 'sent').length;
+    return NextResponse.json({
+      ok: true,
+      busy: isWorkforceBusy(),
+      mode: st?.mode || 'idle',
+      modeReason: st?.modeReason || 'Not measured yet.',
+      modeStreak: st?.modeStreak || 0,
+      modeChangedAt: st?.modeChangedAt || null,
+      lastTickAt: st?.lastTickAt || null,
+      tickCount: st?.tickCount || 0,
+      probe: st?.probe || null,
+      jobs: workforceJobsWithMeta(st || {}),
+      nextRuns: workforceNextRuns(st || {}),
+      outreach: {
+        ready: stagedCount,
+        sent: sentCount,
+        lastSendAt: outreach?.lastSendAt || null,
+      },
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        available: false,
+        error: String(err?.message || err).slice(0, 300),
+        jobs: {},
+        nextRuns: {},
+        outreach: { ready: 0, sent: 0, lastSendAt: null },
+      },
+      { status: 200 }
+    );
+  }
 }
 
 export async function POST(request) {

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Loader2, Sparkles, Trash2, Globe, Share2, Check, Copy } from 'lucide-react';
@@ -99,7 +99,7 @@ export default function TrendsPanel() {
           <div className="flex flex-wrap gap-1.5">
             {sources.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-full pl-3 pr-1.5 py-1 text-xs text-slate-300">
-                {s.name} <span className="text-slate-600">({({ facebook: 'Facebook', rss: 'RSS', web: 'Website' }[s.type] || s.type)})</span>
+                {s.name} <span className="text-slate-400">({({ facebook: 'Facebook', rss: 'RSS', web: 'Website' }[s.type] || s.type)})</span>
                 {s.ref && /^https?:/i.test(s.ref) && <a href={s.ref} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-[var(--pctg-primary)]"><Globe className="w-3 h-3" /></a>}
                 <button onClick={() => removeSource(s.id)} className="text-slate-500 hover:text-rose-400"><Trash2 className="w-3 h-3" /></button>
               </span>

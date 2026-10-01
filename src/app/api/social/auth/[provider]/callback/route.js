@@ -3,7 +3,8 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { facebookExchange, xExchange, linkedinExchange, tiktokExchange, threadsExchange, redditExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
 import { makeToken, SESSION_COOKIE, SESSION_TTL_MS } from '@/lib/auth';
-import { CONFIG } from '@/lib/config';
+import { CONFIG, dataDir } from '@/lib/config';
+import { TIKTOK_HANDSHAKE_COOKIE } from '../route';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,20 @@ function resolveBase(request, fallbackUrl) {
   }
 }
 
+// Read the PKCE verifier cookie set by the social auth start route so a
+// TikTok consent -> callback exchange survives a serverless cold hop where
+// the /tmp store (per-instance) no longer holds ttPkce.
+function readTikTokHandshake(request) {
+  try {
+    const raw = request.cookies.get(TIKTOK_HANDSHAKE_COOKIE)?.value;
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw);
+    return parsed.pkceVerifier || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function GET(request, { params }) {
   const { provider } = await params;
   const url = new URL(request.url);
@@ -39,9 +54,9 @@ export async function GET(request, { params }) {
   const errorDescription = url.searchParams.get('error_description');
 
   try {
-    fs.mkdirSync(path.join(process.cwd(), '.local'), { recursive: true });
+    const debugFile = path.join(dataDir(), 'oauth-debug.log');
     fs.appendFileSync(
-      path.join(process.cwd(), '.local', 'oauth-debug.log'),
+      debugFile,
       `${new Date().toISOString()} provider=${provider} search=${url.search}${errorDescription ? ` error_description=${errorDescription}` : ''}\n`,
       'utf8',
     );
@@ -56,7 +71,10 @@ export async function GET(request, { params }) {
   if (!code) return NextResponse.redirect(`${home}?social=error&provider=${encodeURIComponent(provider)}&detail=missing_code`);
 
   try {
-    const identity = await EXCHANGERS[provider](code, { redirectUri: `${base}/api/social/auth/${provider}/callback` });
+    const identity = await EXCHANGERS[provider](code, {
+      redirectUri: `${base}/api/social/auth/${provider}/callback`,
+      pkceVerifier: provider === 'tiktok' ? readTikTokHandshake(request) : undefined,
+    });
     const loginReq = consumeLoginRequest(state);
 
     if (loginReq && loginReq.provider === provider) {
@@ -88,7 +106,7 @@ export async function GET(request, { params }) {
   } catch (err) {
     try {
       fs.appendFileSync(
-        path.join(process.cwd(), '.local', 'oauth-debug.log'),
+        path.join(dataDir(), 'oauth-debug.log'),
         `${new Date().toISOString()} provider=${provider} exchange_error=${err?.message || String(err)}\n`,
         'utf8',
       );

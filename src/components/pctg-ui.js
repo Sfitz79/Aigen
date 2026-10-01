@@ -29,10 +29,10 @@ export const PButton = styled.button`
 `;
 
 export const PCard = styled.div`
-  background: var(--pctg-surface, #E5E7EB);
-  border: 1px solid var(--pctg-border, #D1D5DB);
+  background: var(--pctg-surface, #141A24);
+  border: 1px solid var(--pctg-border, #283243);
   border-radius: ${({ theme }) => theme.components.card.borderRadius};
-  box-shadow: 6px 6px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 `;
 
 export const PInput = styled.input`

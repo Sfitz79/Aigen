@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateText } from './llm.js';
+import { readModelIntel } from './modelIntel.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AGENTS_DIR = path.resolve(__dirname, '../../.agents');
@@ -67,19 +68,22 @@ function getPlatformRules(platform) {
 function loadAgentKnowledge() {
   const parts = [];
   try {
-    const brief = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json'), 'utf8'));
+    const brief = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (brief) {
       parts.push(`=== BRAND KNOWLEDGE ===\nBrand: pctechguyonline.com (UK custom gaming PC builder)\nVoice: ${brief.voice || 'Enthusiast, knowledgeable, authentic'}\nAudience: ${brief.audience || 'UK gamers and PC buyers'}\nKey USPs: 2-year warranty, hand-built in the UK, thermal tested, free build & testing.`);
     }
   } catch {}
   try {
-    const webIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'web-intelligence.json'), 'utf8'));
+    const webIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'web-intelligence.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (webIntel && Array.isArray(webIntel.findings) && webIntel.findings.length) {
       parts.push(`=== LIVE WEB & MARKET INTELLIGENCE ===\n${webIntel.findings.slice(0, 5).map((f) => `- ${f.topic || f.title}: ${f.insight || f.summary || ''}`).join('\n')}`);
     }
   } catch {}
   try {
-    const modelIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'model-intel.json'), 'utf8'));
+    // readModelIntel(), not a direct bundle read: it prefers the value this
+    // instance wrote, so the social run and the Models panel cannot disagree
+    // about which model list is current. Falls back to the bundled seed.
+    const modelIntel = readModelIntel();
     if (modelIntel && Array.isArray(modelIntel.models)) {
       parts.push(`=== AI MODEL & CAPABILITY DATA ===\nAvailable Models: ${modelIntel.models.slice(0, 6).map((m) => m.name || m.id).join(', ')}`);
     }

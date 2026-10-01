@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG } from './config';
+import { CONFIG, generatedDir, ensureDir } from './config';
 import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
 import { muxAdvert } from './mux';
 import { synthText, ttsProvider } from './tts';
@@ -9,12 +9,12 @@ import { generateText } from './llm';
 import { brandProofContext } from './brandProof';
 import { composePcAdvertVisual } from './advertVisual';
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
+const OUT_DIR = generatedDir();
 const HISTORY_FILE = path.join(process.cwd(), 'public', 'adverts', 'history.json');
-fs.mkdirSync(OUT_DIR, { recursive: true });
+ensureDir(OUT_DIR);
 
 const META_FILE = path.join(OUT_DIR, 'metadata.json');
-function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; } }
+function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8').replace(/^\uFEFF/, '')); } catch { return {}; } }
 function writeMeta(meta) { try { fs.writeFileSync(META_FILE, JSON.stringify(meta, null, 2)); } catch {} }
 function saveAssetMeta(filename, prompt, extra = {}) {
   const meta = readMeta();
@@ -26,7 +26,7 @@ function recordHistory(job) {
   try {
     fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
     let hist = [];
-    try { hist = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8')); if (!Array.isArray(hist)) hist = []; } catch {}
+    try { hist = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8').replace(/^\uFEFF/, '')); if (!Array.isArray(hist)) hist = []; } catch {}
     hist = hist.filter((h) => h.id !== job.id);
     hist.unshift({
       id: job.id,
@@ -59,7 +59,7 @@ function persistJobs() {
 
 function loadPersistedJobs() {
   try {
-    const data = JSON.parse(fs.readFileSync(JOBS_FILE, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(JOBS_FILE, 'utf8').replace(/^\uFEFF/, ''));
     for (const [id, job] of Object.entries(data)) {
       if (job.stageStatus === 'running') {
         job.stageStatus = 'error';

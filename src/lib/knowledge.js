@@ -28,7 +28,7 @@ export const SITE_PAGES = [
 
 export function readRaw() {
   try {
-    const d = JSON.parse(fs.readFileSync(RAW_FILE, 'utf8'));
+    const d = JSON.parse(fs.readFileSync(RAW_FILE, 'utf8').replace(/^\uFEFF/, ''));
     return Array.isArray(d) ? d : [];
   } catch {
     return [];
@@ -42,7 +42,7 @@ export function writeRaw(entries) {
 
 export function readBrief() {
   try {
-    return JSON.parse(fs.readFileSync(BRIEF_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(BRIEF_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -55,7 +55,7 @@ export function writeBrief(brief) {
 
 export function readCapabilities() {
   try {
-    return JSON.parse(fs.readFileSync(CAPABILITIES_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(CAPABILITIES_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -74,7 +74,7 @@ export function capabilitiesContext() {
 
 export function readProjects() {
   try {
-    return JSON.parse(fs.readFileSync(PROJECTS_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(PROJECTS_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -96,6 +96,7 @@ export function projectsContext() {
         line += `\n  PAID-SERVICE PRICING:\n${priceLine}`;
       }
       if (pr.marketingAngle) line += `\n  MARKET: ${pr.marketingAngle}`;
+      if (pr.knowledgeSource) line += `\n  CODE: ${pr.knowledgeSource}`;
       return line;
     });
   return `\n\n=== THE BOSS'S PROJECTS / PAID-SERVICE PORTFOLIO (priority order — push effort down this list) ===${mission}\n${lines.join('\n')}`;
@@ -103,7 +104,7 @@ export function projectsContext() {
 
 export function readCodebase() {
   try {
-    return JSON.parse(fs.readFileSync(CODEBASE_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(CODEBASE_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -124,7 +125,7 @@ export function codebaseContext() {
 
 export function readPcpitstop() {
   try {
-    return JSON.parse(fs.readFileSync(PCPITSTOP_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(PCPITSTOP_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -139,7 +140,7 @@ export function pcpitstopContext() {
 
 export function readMarketingBrain() {
   try {
-    return JSON.parse(fs.readFileSync(MARKETING_BRAIN_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(MARKETING_BRAIN_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -540,7 +541,7 @@ export function pullLocalAds() {
 export function pullLocalHistory() {
   const entries = [];
   try {
-    const hist = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'adverts', 'history.json'), 'utf8'));
+    const hist = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'adverts', 'history.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(hist)) {
       for (const h of hist) {
         const parts = [h.script, h.inputs?.prompt, h.inputs?.script, h.videoPrompt].filter(Boolean).map((s) => String(s).trim()).filter((s) => s.length > 5);
@@ -564,7 +565,13 @@ export function brandContext() {
   const manual = manualBrainContext();
   const kit = brandKitContext();
   const scenarios = scenarioContext();
-  if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}`;
+  const liveFacts =
+    b && Array.isArray(b.liveFactsOverride?.facts) && b.liveFactsOverride.facts.length
+      ? `\n\n=== LIVE-FACTS OVERRIDE (AUTHORITATIVE — Boss-corrected, verified ${b.liveFactsOverride.updatedAt || 'recently'}) ===\nWhere these conflict with training data, earlier turns or other context, THESE WIN. Quote accurately; never re-assert the opposite; never recycle the Boss's credentials as the Genie's own work.\n${b.liveFactsOverride.facts
+          .map((f, i) => `${i + 1}. ${f}`)
+          .join('\n')}\n${(Array.isArray(b.liveFactsOverride.alwaysReflect) ? b.liveFactsOverride.alwaysReflect : []).map((r, i) => `${i + 1}. ${r}`).join('\n')}\n`
+      : '';
+  if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}${liveFacts}`;
   return `\n\n=== BRAND VOICE — learned from your past marketing (website, Facebook, Instagram, advert studio runs, published posts, and your local ad files) ===
 Brand: ${primary} (UK custom gaming PC builder)
 All domains: ${domains.join(', ')}
@@ -578,14 +585,14 @@ Post formats that recur: ${(b.formats || []).join('; ')}
 CTA style: ${b.cta}
 Do: ${(b.doList || []).join('; ')}
 Avoid: ${(b.dontList || []).join('; ')}
-Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}`;
+Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}${liveFacts}`;
 }
 
 // ── Manual Brain ──────────────────────────────────────────────────────────────
 
 export function readManualBrain() {
   try {
-    const d = JSON.parse(fs.readFileSync(MANUAL_BRAIN_FILE, 'utf8'));
+    const d = JSON.parse(fs.readFileSync(MANUAL_BRAIN_FILE, 'utf8').replace(/^\uFEFF/, ''));
     return Array.isArray(d) ? d : [];
   } catch {
     return [];

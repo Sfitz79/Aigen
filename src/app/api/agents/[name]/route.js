@@ -48,12 +48,17 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ ok: false, error: 'Invalid agent name.' }, { status: 400 });
     }
 
-    const deleted = deleteAgent(name);
-    if (!deleted) {
-      return NextResponse.json({ ok: false, error: `Agent "${name}" does not exist.` }, { status: 404 });
+    // deleteAgent now returns { deleted, seeded, message }. Testing the object
+    // for truthiness would ALWAYS pass, because every object is truthy - so a
+    // delete that removed nothing used to report success. Branch on .deleted.
+    const result = deleteAgent(name);
+
+    if (!result.deleted) {
+      const status = result.seeded ? 409 : 404;
+      return NextResponse.json({ ok: false, error: result.message, seeded: result.seeded }, { status });
     }
 
-    return NextResponse.json({ ok: true, deleted: name });
+    return NextResponse.json({ ok: true, deleted: name, message: result.message });
   } catch (error) {
     return NextResponse.json({ ok: false, error: String(error?.message || error) }, { status: 500 });
   }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Loader2, RefreshCw, Brain, Upload, Link2, FileText, Trash2, ChevronDown, ChevronRight, FolderOpen, Image as ImageIcon, Video, File, Plus } from 'lucide-react';
@@ -32,9 +32,9 @@ function ManualEntry({ entry, onRemove }) {
       <div className="flex items-center gap-2">
         <TypeIcon className={`w-3.5 h-3.5 ${typeColors[entry.type] || 'text-slate-400'}`} />
         <span className="font-medium text-slate-200 truncate flex-1">{entry.title || entry.name || entry.url}</span>
-        <span className="text-[10px] text-slate-600 uppercase">{entry.type}</span>
+        <span className="text-[10px] text-slate-400 uppercase">{entry.type}</span>
         {entry.url && entry.type !== 'url' && entry.url.startsWith('/uploads/') && (
-          <a href={entry.url} target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-slate-400 text-[10px]">view</a>
+          <a href={entry.url} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-slate-400 text-[10px]">view</a>
         )}
         <button onClick={() => onRemove(entry.id)} className="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 transition-opacity ml-1">
           <Trash2 className="w-3 h-3" />
@@ -283,7 +283,7 @@ export default function BrainPanel() {
             <Upload className="w-4 h-4 text-[var(--pctg-primary)]" />
             <div className="text-left">
               <PanelLabel>Manual brand knowledge</PanelLabel>
-              <p className="text-[11px] text-slate-500 mt-0.5">Add files, images, videos, web pages and notes to increase Marketing Genie&apos;s knowledge of your brand</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Add files, images, videos, web pages and notes to increase the Genie&apos;s knowledge of your brand</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -324,9 +324,9 @@ export default function BrainPanel() {
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+                    <Upload className="w-8 h-8 text-slate-400 mx-auto mb-3" />
                     <p className="text-sm text-slate-400">Drop files here or click to browse</p>
-                    <p className="text-[11px] text-slate-600 mt-1">Images, videos, text files, code — up to 50MB each</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Images, videos, text files, code — up to 50MB each</p>
                   </>
                 )}
               </div>
@@ -342,7 +342,7 @@ export default function BrainPanel() {
                     {fetchingUrl ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add URL
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-600">The page content will be extracted and added to your brand knowledge.</p>
+                <p className="text-[11px] text-slate-400">The page content will be extracted and added to your brand knowledge.</p>
               </div>
             )}
 
@@ -350,7 +350,7 @@ export default function BrainPanel() {
             {manualTab === 'text' && (
               <div className="space-y-3">
                 <input value={textTitle} onChange={(e) => setTextTitle(e.target.value)} placeholder="Title (optional)" className="w-full text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-slate-700" />
-                <textarea value={textInput} onChange={(e) => setTextInput(e.target.value)} rows={5} placeholder="Add notes about your brand, products, competitors, target audience, tone guidelines, anything that helps Marketing Genie understand your business better…" className="w-full text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-slate-700 resize-y" />
+                <textarea value={textInput} onChange={(e) => setTextInput(e.target.value)} rows={5} placeholder="Add notes about your brand, products, competitors, target audience, tone guidelines, anything that helps the Genie understand your business better…" className="w-full text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-slate-700 resize-y" />
                 <button onClick={addText} disabled={!textInput.trim()} className="text-xs px-4 py-2 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg flex items-center gap-1.5 disabled:opacity-50">
                   <Plus className="w-3.5 h-3.5" /> Add note
                 </button>
@@ -380,7 +380,7 @@ export default function BrainPanel() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider">Added to brain ({manualEntries.length})</span>
-                  <span className="text-[10px] text-slate-600">These are injected into every AI generator</span>
+                  <span className="text-[10px] text-slate-400">These are injected into every AI generator</span>
                 </div>
                 <div className="space-y-1.5 max-h-64 overflow-y-auto">
                   {manualEntries.slice().reverse().map((e) => (

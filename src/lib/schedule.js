@@ -10,7 +10,7 @@ const IMAGE_REQUIRED = new Set(['facebook', 'facebook-page', 'facebook-group', '
 
 function readBackup() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(BACKUP_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(BACKUP_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed)) return parsed;
   } catch {}
   return [];
@@ -18,7 +18,7 @@ function readBackup() {
 
 export function readSchedule() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(SCHEDULE_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(SCHEDULE_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed)) return parsed;
   } catch {}
   const backup = readBackup();
@@ -93,10 +93,14 @@ export async function runDue() {
         s.mediaError = `Media file missing at publish time — ${missing.join('; ')}. Posting without media.`;
       }
       const results = await publishPost({ message: s.message, imageUrl: absolutizeMedia(s.imageUrl), videoUrl: absolutizeMedia(s.videoUrl), platforms: s.platforms, kind: s.kind });
-      s.status = results.some((r) => r.ok) ? 'published' : 'error';
+      // Honest status: 'published' only when EVERY targeted platform took the
+      // post; 'partial' when at least one succeeded but others failed (so a
+      // Facebook win no longer masks a silent X/IG failure); 'error' when none.
+      const okCount = results.filter((r) => r.ok).length;
+      s.status = okCount >= results.length && results.length > 0 ? 'published' : (okCount > 0 ? 'partial' : 'error');
       s.publishedAt = new Date().toISOString();
       s.platformResults = results;
-      s.error = results.some((r) => r.ok) ? '' : (results.map((r) => r.error).filter(Boolean).join('; ') || 'Publish failed.');
+      s.error = okCount >= results.length && results.length > 0 ? '' : (results.map((r) => r.error).filter(Boolean).join('; ') || 'Publish failed.');
     } catch (err) {
       s.status = 'error';
       s.error = err.message;

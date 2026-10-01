@@ -8,7 +8,7 @@ const SUP_DIR = path.join(process.cwd(), 'public', 'suppliers');
 
 export function readSuppliers() {
   try {
-    const p = JSON.parse(fs.readFileSync(path.join(SUP_DIR, 'suppliers.json'), 'utf8'));
+    const p = JSON.parse(fs.readFileSync(path.join(SUP_DIR, 'suppliers.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(p)) return p;
   } catch {}
   return [];
@@ -21,7 +21,7 @@ export function writeSuppliers(s) {
 
 export function readPrices() {
   try {
-    const p = JSON.parse(fs.readFileSync(path.join(SUP_DIR, 'prices.json'), 'utf8'));
+    const p = JSON.parse(fs.readFileSync(path.join(SUP_DIR, 'prices.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(p)) return p;
   } catch {}
   return [];
@@ -161,7 +161,7 @@ export function readPcppCatalog() {
   candidates.push(path.join(process.cwd(), 'public', 'builder', 'prices.json'));
   for (const c of candidates) {
     try {
-      const arr = JSON.parse(fs.readFileSync(c, 'utf8'));
+      const arr = JSON.parse(fs.readFileSync(c, 'utf8').replace(/^\uFEFF/, ''));
       if (!Array.isArray(arr)) continue;
       return arr
         .filter((r) => r && r.name && typeof r.price === 'number' && r.price > 0)

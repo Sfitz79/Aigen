@@ -125,7 +125,7 @@ export default function CreatorPanel() {
               )}
               {!it.image && (
                 <div className="aspect-video bg-slate-900 flex items-center justify-center">
-                  <MonitorPlay className="w-8 h-8 text-slate-700" />
+                  <MonitorPlay className="w-8 h-8 text-slate-500" />
                 </div>
               )}
               <div className="p-3 space-y-2 flex-1 flex flex-col">

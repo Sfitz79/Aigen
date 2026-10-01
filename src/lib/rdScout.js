@@ -212,7 +212,17 @@ async function collectFindings(agendaKey, query) {
       product: agendaKey.startsWith('app:') ? agendaKey.replace('app:', '') : null,
     }))
     .filter((f) => f.title && f.why && f.action);
-  return { findings, searched: Array.isArray(results) ? results.length : 0 };
+
+  // "0 new findings" has three genuinely different causes and the operator
+  // cannot tell them apart from the outside, so each is reported explicitly:
+  //   parseFailed  the model replied but not as parseable JSON
+  //   modelFindings how many it proposed BEFORE the completeness filter
+  //   droppedByFilter how many it proposed that were missing title/why/action
+  const parseFailed = !parsed || !Array.isArray(parsed.findings);
+  if (findings.length !== arr.length) {
+    console.warn(`[rd-scout] dropped ${arr.length - findings.length}/${arr.length} finding(s) missing title/why/action`);
+  }
+  return { findings, searched: Array.isArray(results) ? results.length : 0, modelFindings: arr.length, droppedByFilter: arr.length - findings.length, parseFailed };
 }
 
 function queryFor(agendaKey, runCount) {
@@ -453,12 +463,18 @@ export async function runRdScout() {
   // findings from an empty prompt" - two very different outcomes reported with
   // the same reassuring sentence.
   let searched = 0;
+  let modelFindings = 0;
+  let droppedByFilter = 0;
+  let parseFailed = false;
   let findings = [];
   let collectError = null;
   try {
     const collected = await collectFindings(agendaKey, query);
     findings = collected.findings;
     searched = collected.searched;
+    modelFindings = collected.modelFindings;
+    droppedByFilter = collected.droppedByFilter;
+    parseFailed = collected.parseFailed;
   } catch (err) {
     collectError = String(err?.message || err).slice(0, 300);
   }
@@ -503,9 +519,11 @@ export async function runRdScout() {
   // and it must not claim success when the run could not be recorded.
   const parts = [`R&D scout: ${label}`];
   if (collectError) parts.push(`FAILED to research - ${collectError}`);
+  else if (parseFailed) parts.push('the model did not return parseable JSON, so nothing could be read');
   else if (!searched) parts.push('no search results came back, so there was nothing to analyse');
+  else if (droppedByFilter) parts.push(`model proposed ${modelFindings}, ${droppedByFilter} discarded for missing title/why/action, ${fresh.length} new`);
   else if (fresh.length) parts.push(`${fresh.length} new finding(s), ${merged.length} on file`);
-  else parts.push(`${searched} source(s) read, no new findings, ${merged.length} on file`);
+  else parts.push(`model proposed 0 findings from ${searched} source(s) - it judged nothing solid enough to ship, ${merged.length} on file`);
 
   if (!saved.ok) parts.push(`WARNING: this run was NOT saved (${saved.error}) - it will be lost`);
 
@@ -513,10 +531,13 @@ export async function runRdScout() {
     // A failed save is a failure. Reporting status:'ok' for a run whose result
     // has evaporated is the exact silent-degradation pattern that made this
     // button look inert.
-    status: collectError || !saved.ok ? 'error' : fresh.length ? 'ok' : 'done',
+    status: collectError || !saved.ok || parseFailed ? 'error' : fresh.length ? 'ok' : 'done',
     agenda: agendaKey,
     query,
     searched,
+    modelFindings,
+    droppedByFilter,
+    parseFailed,
     generated: fresh.length,
     total: merged.length,
     persisted: saved.ok,
