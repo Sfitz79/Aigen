@@ -29,6 +29,14 @@
 
 $ErrorActionPreference = 'Continue'
 
+# The Vercel CLI is an npm shim that spawns its own shell and invokes bare
+# `node`. On this machine node is not on that shell's PATH, so the shim dies
+# with '"node" is not recognized as an internal or external command' - and the
+# env var silently never gets set. Prepending node to PATH here is what makes
+# the CLI work from a PowerShell script at all.
+$NodeDir = 'C:\Program Files\nodejs'
+if (Test-Path $NodeDir) { $env:PATH = "$NodeDir;$env:PATH" }
+
 $Repo    = 'C:\Users\simon\WebStormProjects\aigen'
 $NeonEnv = 'C:\Users\simon\WebstormProjects\pc-builder\.env.production.neon'
 $Node    = 'C:\Program Files\nodejs\node.exe'

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { storageDiagnostics, writeState, readState } from '@/lib/store.js';
+import { storageDiagnostics, writeState, readState, deleteState } from '@/lib/store.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -37,18 +37,33 @@ export async function POST() {
   try {
     await writeState(key, payload);
     const back = await readState(key);
-    const survived = back && back.nonce === key;
-    // Clean up so repeated probes do not accumulate rows.
-    await writeState(key, null).catch(() => {});
+    // Reported explicitly rather than collapsed into ok:true. "wrote but did not
+    // read back" is the exact shape of a half-working store, and reporting it as
+    // a pass is how this lane stayed broken while looking fine.
+    const survived = !!(back && back.nonce === key);
+    const readBackShape = back === null ? 'null' : typeof back;
+    // Actually DELETE, not write null. Writing null left the row in place holding
+    // JSON null, which then counted as a phantom state document and made the next
+    // read look like it had missed.
+    const cleanup = await deleteState(key).then(() => 'deleted').catch((e) => `delete failed: ${String(e?.message || e).slice(0, 80)}`);
     return NextResponse.json({
       ok: survived,
       wrote: true,
-      readBack: survived,
+      survived,
+      readBackShape,
       backend: 'neon',
-      note: survived
-        ? 'Value written to Neon and read back in a separate query. This survives a cold start, unlike /tmp.'
-        : 'Value was written but did not read back - the store is not behaving durably.',
+      cleanup,
+      ...(survived
+        ? { note: 'Value written to Neon and read back in a separate query. This survives a cold start, unlike /tmp.' }
+        : {
+            note:
+              `Value was written but did not read back (read returned ${readBackShape}). The row may exist with a null value - ` +
+              'treat durable storage as NOT yet trustworthy and check /api/health/storage GET output before relying on it.',
+          }),
+      // before-diagnostics are spread first so the post-write values win; the
+      // earlier version spread them last and reported a stale stateDocuments.
       ...before,
+      ...(await storageDiagnostics()),
     });
   } catch (err) {
     return NextResponse.json(
