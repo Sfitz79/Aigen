@@ -18,6 +18,16 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   try {
+    // Load durable state BEFORE reading. Without this, readPortal() falls back to
+    // the ephemeral per-instance file, which on Vercel is empty - so the Boss
+    // would see the outreach queue silently empty again on a cold instance.
+    // Measured: this is the surface that reported ready=0 while 50 items sat in
+    // Neon. Warming a nearby route first is not a fix, only luck.
+    const [{ primeOutreach }, { primeOrg }] = await Promise.all([
+      import('@/lib/outreach'),
+      import('@/lib/orgHierarchy'),
+    ]);
+    await Promise.all([primeOutreach(), primeOrg()]);
     // Produce due briefs cheaply on read if their time has passed and they don't exist yet.
     generateDueBriefs();
     return apiOk(readPortal());
