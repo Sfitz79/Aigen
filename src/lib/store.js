@@ -207,6 +207,23 @@ export async function storageDiagnostics() {
   return out;
 }
 
+/**
+ * Remove a state document entirely.
+ *
+ * Added because the verification scripts "cleaned up" by writing null, which
+ * left the row in place holding JSON null - so a run that printed "cleaned up"
+ * was a lie, and storageDiagnostics then reported a phantom state document.
+ * Cleaning up has to actually delete.
+ */
+export async function deleteState(key) {
+  if (!isDurable()) {
+    try { fs.unlinkSync(localPath(key)); return { ok: true, backend: 'file' }; } catch { return { ok: true, backend: 'file', alreadyGone: true }; }
+  }
+  const client = await sql();
+  await client`DELETE FROM app_state WHERE key = ${key}`;
+  return { ok: true, backend: 'neon' };
+}
+
 /** All keys currently stored. Used by the migration and the diagnostics. */
 export async function listKeys() {
   if (!isDurable()) return [];

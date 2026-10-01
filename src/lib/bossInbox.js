@@ -3,6 +3,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { readSchedule, writeSchedule } from './schedule';
 import { dataFile } from './config.js';
+import { makeDurable } from './durable.js';
+// The draft queue as it stood on the Boss's machine, bundled read-only.
+// 3 drafts are still awaiting the Boss's image (newest 2026-09-27) and they
+// existed ONLY in .local/boss-inbox.json, which .vercelignore excludes from the
+// deployment. So https://aigen.pctechguy.app showed an empty Marketing Drafts
+// queue and mandate 15 - draft-first, the Boss attaches an image and approves -
+// could not be performed at all on the deployed app.
+import inboxSeed from './boss-inbox-seed.json' with { type: 'json' };
 
 const INBOX_FILE = dataFile('boss-inbox.json');
 
@@ -23,21 +31,51 @@ export function isAutoAuthorized(kind = '') {
   return AUTO_AUTH_KINDS.has(kind);
 }
 
-export function readInbox() {
+/* ------------------------------------------------------------------ */
+/* Durable draft queue.                                                  */
+/*                                                                       */
+/* Same shape as the org and the R&D scout: the synchronous signatures are  */
+/* unchanged (16 readInbox call sites), and the value now also lands in     */
+/* Neon so it survives a cold start. primeInbox() at the top of a handler,   */
+/* flushInbox() after a mutation. Both are no-ops without DATABASE_URL.      */
+/*                                                                       */
+/* The bundled seed matters as much as the database here: it is what makes  */
+/* the Boss's existing awaiting-image drafts visible on the deployed app    */
+/* at all, because .local/ never ships.                                     */
+/* ------------------------------------------------------------------ */
+
+function readInboxLocal() {
   try {
     const raw = JSON.parse(fs.readFileSync(INBOX_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    return Array.isArray(raw) ? raw : [];
+    if (Array.isArray(raw) && raw.length) return raw;
   } catch {
-    return [];
+    /* no runtime state yet - expected on a cold instance */
   }
+  return Array.isArray(inboxSeed) ? inboxSeed.map((d) => ({ ...d })) : [];
 }
 
-export function writeInbox(list) {
+function writeInboxLocal(list) {
   fs.mkdirSync(path.dirname(INBOX_FILE), { recursive: true });
   try {
     fs.copyFileSync(INBOX_FILE, `${INBOX_FILE}.backup.json`);
-  } catch {}
+  } catch { /* no previous file to back up on a cold instance - not an error */ }
   fs.writeFileSync(INBOX_FILE, JSON.stringify(list, null, 2), 'utf8');
+}
+
+const durableInbox = makeDurable({ key: 'boss-inbox', readLocal: readInboxLocal, writeLocal: writeInboxLocal });
+
+/** Load the durable draft queue into memory. Await at the top of a handler. */
+export const primeInbox = () => durableInbox.prime();
+/** Await queued durable writes. Await after a mutation. */
+export const flushInbox = () => durableInbox.flush();
+
+export function readInbox() {
+  const list = durableInbox.read();
+  return Array.isArray(list) ? list : [];
+}
+
+export function writeInbox(list) {
+  durableInbox.write(Array.isArray(list) ? list : []);
 }
 
 export function openDrafts() {

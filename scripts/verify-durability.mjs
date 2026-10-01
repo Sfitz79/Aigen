@@ -66,12 +66,16 @@ console.log('   read back:', JSON.stringify(back));
 console.log(`\nRESULT: ${ok ? 'DURABLE - the value survived with no local file and no cache' : 'NOT DURABLE'}`);
 
 console.log('\n5. clean up');
-const { writeState } = await import('../src/lib/store.js');
-await writeState(key, null).catch(() => {});
+const { writeState, deleteState } = await import('../src/lib/store.js');
+void writeState;
+// Actually delete, not write null. Writing null left the row in place holding
+// JSON null, so a run that printed "cleaned up" had not cleaned up.
+await deleteState(key);
 const { neon } = await import('@neondatabase/serverless');
 const sql = neon(url);
-await sql`DELETE FROM app_state WHERE key = ${key}`;
 const left = await sql`SELECT count(*)::int n FROM app_state WHERE key LIKE 'verify__%' OR key LIKE '__storage_probe__%'`;
+const allKeys = await sql`SELECT key FROM app_state ORDER BY key`;
 console.log(`   leftover probe rows: ${left[0].n} (expected 0)`);
+console.log(`   keys remaining in app_state: ${allKeys.length ? allKeys.map((r) => r.key).join(', ') : 'none'}`);
 
 process.exit(ok && left[0].n === 0 ? 0 : 1);
