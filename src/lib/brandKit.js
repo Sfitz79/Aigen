@@ -1,5 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { readState, writeState, makeDurable } from './store';
+import { dataFile, ensureDir } from './config';
 
 // ── Brand Kit ────────────────────────────────────────────────────────────────
 // A structured store of brand assets (logos, images, taglines, hashtags,
@@ -16,7 +16,34 @@ import path from 'node:path';
 // media projects. Every asset carries a `note` — the Boss's comment on what
 // the item is to be used for.
 
-const BRAND_KIT_FILE = path.join(process.cwd(), 'public', 'content', 'brand-kit.json');
+const BRAND_KIT_KEY = 'brand-kit';
+const BRAND_KIT_FILE_FALLBACK = dataFile('brand-kit.json');
+ensureDir(path.dirname(BRAND_KIT_FILE_FALLBACK));
+
+const brandKitStore = makeDurable({
+  key: BRAND_KIT_KEY,
+  initial: brandKitDefaults,
+  read: readState,
+  write: writeState,
+  prime: async () => {},
+  flush: async () => ({ ok: true }),
+});
+
+export async function primeBrandKit() {
+  try {
+    await brandKitStore.prime();
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function flushBrandKit() {
+  try {
+    return await brandKitStore.flush();
+  } catch {
+    return { ok: false };
+  }
+}
 
 export const BRAND_KIT_CATEGORIES = ['logos', 'images', 'taglines', 'hashtags', 'styles', 'overlays', 'scenarios'];
 
@@ -39,7 +66,8 @@ export function brandKitDefaults() {
 
 export function readBrandKit() {
   try {
-    const d = JSON.parse(fs.readFileSync(BRAND_KIT_FILE, 'utf8').replace(/^\uFEFF/, ''));
+    brandKitStore.primeSync();
+    const d = brandKitStore.get() || brandKitDefaults();
     if (!d || typeof d !== 'object' || !d.verticals) return brandKitDefaults();
     // Guarantee every vertical + category exists so older files don't break the UI
     const base = brandKitDefaults();
@@ -66,9 +94,9 @@ export function readBrandKit() {
 }
 
 export function writeBrandKit(kit) {
-  fs.mkdirSync(path.dirname(BRAND_KIT_FILE), { recursive: true });
   const out = { ...kit, updatedAt: new Date().toISOString() };
-  fs.writeFileSync(BRAND_KIT_FILE, JSON.stringify(out, null, 2), 'utf8');
+  brandKitStore.set(out);
+  brandKitStore.flushSync();
   return out;
 }
 
