@@ -14,19 +14,41 @@ deployment/self-hosted/activepieces.env
 deployment/self-hosted/mixpost.env
 deployment/self-hosted/stack-secrets.env
 
-# Version business data but never credentials/token stores
+# Runtime state. NEVER tracked, and the whitelist that used to sit here is gone.
+#
+# It whitelisted 14 files (outreach.json, crm.json, workforce.json, mail-state.json
+# and friends) with the reasoning "version business data but never credentials".
+# In practice it cost real data twice over:
+#
+#   1. `git checkout -- .local/outreach.json` silently replaced 120 live outreach
+#      items with a 71-item snapshot from an older commit. Any git operation that
+#      touches this directory - checkout, restore, reset -- destroys pipeline
+#      state that only exists here. That happened during this session and was
+#      recovered only because a backup had been taken first.
+#   2. It put customer PII in repository history permanently: outreach items carry
+#      lead_name, phone and message_snippet, and that history is not "untracked"
+#      by editing .gitignore afterwards.
+#
+# Production state lives in Neon, not in this directory, so tracking these files
+# bought nothing. They stay on disk; git just stops being able to destroy them.
 .local/*
-!.local/outreach.json
-!.local/partnerships.json
-!.local/org.json
-!.local/workforce.json
-!.local/workers.json
-!.local/owner-portal.json
-!.local/crm.json
-!.local/ideas.json
-!.local/ideas.md
-!.local/auto-pilot.json
-!.local/self-improve.json
-!.local/workforce-plan.md
-!.local/org-standup.md
-!.local/mail-state.json
+
+
+.vercel
+
+# NEVER commit API keys. Boss dropped one at the repo root; git add . would
+# have published a live Groq key. Keep keys outside the repo or in .local/.
+*key*.txt
+*.env.bak*
+
+# Studio credential. Never commit. Boss holds it in %TEMP%\aigen-auth-password.txt
+auth-password.txt
+*.pem
+*.key
+
+
+# Customer PII. Was served publicly from public/leads/leads.csv via the Vercel
+# CDN, which bypasses proxy() entirely. Never commit.
+src/data/leads.csv
+public/leads/
+

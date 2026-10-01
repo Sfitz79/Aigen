@@ -98,11 +98,83 @@ function extractPurpose(message) {
 }
 
 /**
+ * Inbound SOLICITATIONS: people who replied to our own prospecting and are
+ * selling TO us rather than buying from us.
+ *
+ * This was a real blind spot, found by reading the three items the quality gate
+ * was refusing to clear rather than by a failing test. classifyLeadIntent only
+ * ever asked "does this message want a PC?", so a vendor pitch was scored by
+ * whichever generic word it happened to contain. One real pitch was tagged
+ * `kind: buyer` because the sender opened with "I came across Best in Gaming
+ * business in the Uk" and "best" is a buyer signal. All three had a staged
+ * auto-reply whose opening line was "Hey Sophia, thanks for reaching out!" -
+ * which would have gone to a spammer selling review management, a supplier
+ * asking for a target city, and a B2B growth agency, in one batch.
+ *
+ * Matching is deliberately narrow. A false positive costs a real buyer an
+ * instant reply and leaves them in the inbox for a human, which is survivable. A
+ * false negative auto-replies to a spammer, which is the thing the 100% 5-star
+ * reputation cannot survive - so this fails closed, but only on phrases no
+ * genuine PC buyer writes.
+ *
+ * Shared by classifyLeadIntent (so it is never staged) and classifyJunk (so
+ * anything already staged is skipped with this reason rather than the vaguer
+ * "MIME boundary"), because two gates with separate word lists drift apart and
+ * that drift is how these three got through in the first place.
+ */
+const SOLICITATIONS = [
+  [
+    /(negative|bad|poor|fake)\s+(google\s+)?reviews?|review\s+(removal|takedown|management|cleanup)|manage\s+(your\s+)?(negative\s+)?(google\s+)?reviews|online\s+reputation|reputation\s+management|boost\s+(your\s+)?(online\s+)?(perception|reputation)|no\s+win,?\s*no\s+fee/i,
+    'review/reputation management vendor — selling to us, not a PC buyer',
+  ],
+  [
+    /\b(wholesale|wholesaler|supplier|suppliers|distributor|manufacturer|manufacturing|minimum\s+order|\bmoq\b|price\s*list|send\s+me\s+(your|the|my)\s+target\s+city)\b/i,
+    'supplier/price-list solicitation — selling to us, not a PC buyer',
+  ],
+  [
+    /(we\s+(could|can|will|would)\s+help\s+(your|our)\s+business|we\s+help\s+(businesses|companies|brands|organisations|organizations)|grow\s+your\s+(business|revenue|brand)|increase\s+your\s+(revenue|sales|leads)|double\s+your\s+(revenue|sales))/i,
+    'B2B growth solicitation — selling to us, not a PC buyer',
+  ],
+  [
+    /\b(seo|serp|pay\s?per\s?click|ppc|google\s+ads|facebook\s+ads|web\s?site\s+design|web\s?design|web\s?development|lead\s+generation|marketing\s+agency|digital\s+marketing)\b/i,
+    'marketing/web vendor solicitation — selling to us, not a PC buyer',
+  ],
+];
+
+/**
+ * @returns {{ solicitation: boolean, reason?: string }}
+ */
+export function classifySolicitation(message) {
+  const m = String(message || '');
+  if (!m.trim()) return { solicitation: false };
+  for (const [pattern, reason] of SOLICITATIONS) {
+    if (pattern.test(m)) return { solicitation: true, reason };
+  }
+  return { solicitation: false };
+}
+
+/**
  * Classify a lead message.
- * @returns {{ intent: 'build'|'perf'|'buyer'|null, budget: number, purpose: string, resolution: string, perfHint: string|null }}
+ * @returns {{ intent: 'build'|'perf'|'buyer'|null, budget: number, purpose: string, resolution: string, perfHint: string|null, solicitation?: string }}
  */
 export function classifyLeadIntent(message) {
   const m = String(message || '');
+
+  // Before every other signal. A vendor pitch can contain "best", "price" or
+  // "budget" without being a buyer, so asking the buyer questions first is what
+  // produced the three mis-tagged items.
+  const solicitation = classifySolicitation(m);
+  if (solicitation.solicitation) {
+    return {
+      intent: null,
+      budget: 0,
+      purpose: 'gaming',
+      resolution: '1440P',
+      perfHint: null,
+      solicitation: solicitation.reason,
+    };
+  }
+
 
   const buildSignal =
     /(looking for|want(?:ing)? to (buy|build|get|upgrade)|need(?: a| new)? (?:complete |custom |gaming )?pc|build (me|a pc|us)|pc for (my son|my child|gaming|my nephew)|first (gaming )?pc|new (gaming )?pc|rig for|budget|price|under \u00a3|under \$|recommend|best (gaming )?pc|put together|buying a pc|good deal|worth it)/i.test(

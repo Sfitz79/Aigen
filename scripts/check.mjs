@@ -557,5 +557,110 @@ console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
   }
 }
 
+console.log('\n=== 6. Inbound solicitations are not leads ===');
+{
+  // The three real pitches that were staged as buyer-intent replies. Verbatim
+  // bodies, because the words are the test: the "Best in Gaming" one was tagged
+  // `kind: buyer` purely because the sender used the word "best", and its staged
+  // reply opened "Hey there! Thanks for getting in touch" - addressed to a B2B
+  // agency pitching us, not to a buyer.
+  const solicitations = [
+    {
+      label: 'B2B growth agency ("best" in the opening line)',
+      body: "I came across Best in Gaming business in the Uk and was really impressed by what you're building. I'm reaching out because I believe we could help your Business Growth.",
+    },
+    {
+      label: 'supplier asking for a target city',
+      body: 'Hi,\nPlease send me your target city and I will send a price.\nThanks!',
+    },
+    {
+      label: 'review/reputation management vendor',
+      body: 'Hello,\nI wanted to see if you\'re interested in managing negative Google reviews and improving your online reputation.\nThank you!',
+    },
+  ];
+
+  const readSrc = (rel) => {
+    const p = path.join(root, rel);
+    return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  };
+  const replies = readSrc('src/lib/leadReplies.js');
+  const outreach = readSrc('src/lib/outreach.js');
+
+  if (!replies || !/export function classifySolicitation/.test(replies)) {
+    fail('leadReplies.js has no exported classifySolicitation - vendors keep being scored as buyer intent');
+  } else if (!/if \(solicitation\.solicitation\)/.test(replies)) {
+    fail('classifyLeadIntent does not act on classifySolicitation');
+  } else if (!outreach.includes('classifySolicitation(snippet)')) {
+    // Keyed on the snippet, never on `message` - our own drafted reply mirrors
+    // the lead's wording, so matching it would flag genuine buyers.
+    fail('classifyJunk does not run classifySolicitation against the lead snippet');
+  } else {
+    passOk('classifySolicitation exists, classifyLeadIntent acts on it, classifyJunk gates on the snippet');
+
+    /*
+     * Functional check on the SHIPPED patterns, not on a copy of them. The regex
+     * literals are read out of leadReplies.js and executed here, because a rule
+     * that exists but does not match real spam is indistinguishable from no rule
+     * at all - which is precisely the state this section was written to end.
+     */
+    const blockStart = replies.indexOf('const SOLICITATIONS');
+    const blockEnd = replies.indexOf('export function classifySolicitation');
+    const block = blockStart >= 0 && blockEnd > blockStart ? replies.slice(blockStart, blockEnd) : '';
+    const patterns = [];
+    for (const line of block.split('\n')) {
+      const m = line.match(/^\s*(\/.*\/[gimsuy]*),\s*$/);
+      if (m) {
+        const lastSlash = m[1].lastIndexOf('/');
+        patterns.push(new RegExp(m[1].slice(1, lastSlash), m[1].slice(lastSlash + 1)));
+      }
+    }
+    if (patterns.length < 4) {
+      fail(`expected the 4 solicitation rule groups in leadReplies.js, parsed ${patterns.length}`);
+    }
+
+    const missed = solicitations.filter((s) => !patterns.some((re) => re.test(s.body)));
+    if (missed.length) {
+      fail(`solicitation rule(s) do not match real vendor pitches: ${missed.map((m) => m.label).join('; ')}`);
+    } else if (patterns.length) {
+      passOk(`all ${solicitations.length} real vendor pitches are matched by the ${patterns.length} shipped rule groups`);
+    }
+
+    /*
+     * The other direction, which matters just as much: a rule broad enough to
+     * catch a spammer that also catches a real buyer is a worse bug than the one
+     * being fixed, because it silently stops us replying to people who want to
+     * spend money. These three are actual inbound leads from leads.csv.
+     */
+    const buyers = [
+      { label: 'build request under a budget', body: "Hi, I'm looking for a gaming PC under £1500, mainly for 1440p gaming. What would you recommend?" },
+      { label: 'performance problem', body: 'My PC is running slow and I get low fps in games, especially in Warzone. Can you help?' },
+      { label: 'build for a child', body: 'Need a new PC for my son, budget around £1200. He mostly plays Minecraft and Roblox.' },
+      { label: 'prebuilt vs custom', body: 'Is it worth buying a prebuilt or spending more on a custom build? Advice please.' },
+    ];
+    const wrongly = buyers.filter((b) => patterns.some((re) => re.test(b.body)));
+    if (wrongly.length) {
+      fail(`solicitation rule(s) would suppress real buyer enquiries: ${wrongly.map((b) => b.label).join('; ')}`);
+    } else if (patterns.length) {
+      passOk(`no solicitation rule matches any of the ${buyers.length} real buyer enquiries`);
+    }
+  }
+}
+
+console.log('\n=== 7. Runtime state is not tracked by git ===');
+{
+  // .gitignore once whitelisted 14 files from .local/, which put lead_name,
+  // phone and message_snippet into permanent repository history and let a plain
+  // `git checkout -- .local/outreach.json` destroy 120 live outreach items.
+  const gitignore = fs.existsSync(path.join(root, '.gitignore'))
+    ? fs.readFileSync(path.join(root, '.gitignore'), 'utf8')
+    : '';
+  const whitelist = gitignore.split('\n').filter((l) => /^\s*!\.local\//.test(l));
+  if (whitelist.length) {
+    fail(`.gitignore re-admits runtime state: ${whitelist.map((l) => l.trim()).join(', ')} - git checkout can destroy it and PII enters history`);
+  } else {
+    passOk('.gitignore keeps all of .local/ ignored (no runtime state tracked)');
+  }
+}
+
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 process.exit(failures === 0 ? 0 : 1);

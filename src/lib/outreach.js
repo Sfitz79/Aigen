@@ -27,7 +27,7 @@ import { brandProofContext } from './brandProof';
 import { whatsappSend, messengerSend, redditComment } from './social';
 import { getSocialToken } from './socialAuth';
 import { asciiSafe } from './text';
-import { createSmartReply, createIntroComment } from './leadReplies';
+import { createSmartReply, createIntroComment, classifySolicitation } from './leadReplies';
 import { sendEmail, mailConfig } from './mail';
 import { matchesJunkRule } from './junkRules';
 import { isUkLead } from './pcIntent';
@@ -402,6 +402,20 @@ export function classifyJunk(item = {}) {
   const message = String(item.message || '');
   const to = String(item.to || '');
   const hay = `${snippet}\n${message}\n${to}`;
+
+  // Solicitation FIRST, and on `snippet` alone - never on `hay`.
+  //
+  // `message` is our own drafted reply, not the lead's words, and our replies
+  // mirror whatever the lead said: one staged draft reads "I noticed you're
+  // looking to address some reviews and boost perceptions" because that is what
+  // the lead asked about. Matching our own copy would flag genuine buyers with
+  // whatever phrase they happened to use.
+  //
+  // It runs before the MIME rules so the skip note says WHY ("review/reputation
+  // management vendor") instead of "MIME boundary — raw email envelope", which
+  // is true but tells the Boss nothing about the three real items in the queue.
+  const solicitation = classifySolicitation(snippet);
+  if (solicitation.solicitation) return { junk: true, reason: solicitation.reason };
 
   const newsletterDomain = /(beehiiv|therundown|substack|sendinblue|mailchimp|klaviyo|constantcontact|mailer?lite|activecampaign|getresponse|aweber|convertkit|emma)/i.test(to);
   const noReply = /(^|\b)(no-?reply|donotreply|newsletter|news|weekly|daily|info|support)@/i.test(to);

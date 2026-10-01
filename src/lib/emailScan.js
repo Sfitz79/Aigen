@@ -92,6 +92,10 @@ export async function runEmailScan({ force = false } = {}) {
   let skippedDupes = 0;
   let clean = 0;
   let marketing = 0;
+// Inbound vendors replying to our own prospecting. Tracked with their reasons so
+// the skip is visible in the scan note instead of being indistinguishable from
+// "no intent".
+const solicitingReasons = new Set();
   const handledKeys = [];
 
   for (const msg of msgs) {
@@ -116,6 +120,14 @@ export async function runEmailScan({ force = false } = {}) {
     }
 
     const hasIntent = classifyLeadIntent(msg.text);
+    if (hasIntent.solicitation) {
+      // Counted, not silently dropped: a vendor pitch is a legitimate thing to
+      // receive and the Boss should be able to see that it arrived and was
+      // recognised as one.
+      soliciting++;
+      solicitingReasons.add(hasIntent.solicitation);
+      continue;
+    }
     if (!hasIntent || !hasIntent.intent) {
       clean++;
       continue;
@@ -193,6 +205,9 @@ export async function runEmailScan({ force = false } = {}) {
   if (replied) parts.push(`auto-replied ${replied}`);
   if (staged) parts.push(`staged ${staged} for review`);
   if (marketing) parts.push(`${marketing} marketing/newsletter skipped`);
+  if (solicitingReasons.size) {
+    parts.push(`${solicitingReasons.size} solicitation(s) skipped (${[...solicitingReasons].slice(0, 2).join('; ')})`);
+  }
   if (clean) parts.push(`${clean} non-PC/no-intent skipped`);
   if (skippedDupes) parts.push(`${skippedDupes} already seen`);
   return {
@@ -205,6 +220,7 @@ export async function runEmailScan({ force = false } = {}) {
     skippedDupes,
     clean,
     marketing,
+    soliciting: solicitingReasons.size,
     note: parts.length ? `Email scan: ${parts.join('; ')}.` : 'Email scan: no new buyer-intent mail found.',
   };
 }
