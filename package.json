@@ -15,6 +15,7 @@
     "check": "node scripts/check.mjs",
     "check:live": "node scripts/e2e-check.mjs",
     "audit": "node scripts/audit-e2e.mjs",
+    "audit:methods": "node scripts/audit-methods.mjs",
     "audit:tabs": "node scripts/audit-tabs.mjs"
   },
   "dependencies": {
