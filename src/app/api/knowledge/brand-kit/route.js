@@ -8,6 +8,8 @@ import {
   removeBrandAsset,
   updateBrandAsset,
   updateBrandVertical,
+  primeBrandKit,
+  flushBrandKit,
   BRAND_KIT_CATEGORIES,
   BRAND_KIT_VERTICALS,
 } from '@/lib/brandKit';
@@ -46,6 +48,9 @@ function markMissingFiles(kit) {
 }
 
 export async function GET(request) {
+  // Prime before the synchronous read, or this serves an empty default kit from
+  // a warm /tmp while Neon holds the real one - which looks like a wiped kit.
+  await primeBrandKit();
   const { searchParams } = new URL(request.url);
   const vertical = searchParams.get('vertical') || null;
   const validV = BRAND_KIT_VERTICALS.some((v) => v.id === vertical);
@@ -60,6 +65,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  // Same reason as the GET: a mutation on an unprimed cache writes a default
+  // kit over the real one.
+  await primeBrandKit();
   try {
     const contentType = request.headers.get('content-type') || '';
 
@@ -108,7 +116,15 @@ export async function POST(request) {
         });
         added.push(item);
       }
-      return NextResponse.json({ ok: true, entries: added });
+      // Awaited before responding. A fire-and-forget write on Vercel can be
+      // killed the moment the response returns, and the brand kit is the QC gate
+      // for all customer-facing output - losing it silently is unacceptable.
+      const persisted = await flushBrandKit();
+      return NextResponse.json({
+        ok: persisted.ok !== false,
+        entries: added,
+        ...(persisted.ok === false ? { persistenceError: persisted.error } : {}),
+      });
     }
 
     // ── JSON: text asset (tagline / hashtag / style / scenario) ───────────
@@ -128,13 +144,19 @@ export async function POST(request) {
       return NextResponse.json({ error: 'text is required for taglines, hashtags, styles and scenarios.' }, { status: 400 });
     }
     const item = addBrandAsset({ vertical, kind, name, text: String(text).trim(), note, format: kind === 'scenarios' ? format : '' });
-    return NextResponse.json({ ok: true, entry: item });
+    const persisted = await flushBrandKit();
+    return NextResponse.json({
+      ok: persisted.ok !== false,
+      entry: item,
+      ...(persisted.ok === false ? { persistenceError: persisted.error } : {}),
+    });
   } catch (error) {
     return NextResponse.json({ error: `Brand kit add failed: ${error.message}` }, { status: 500 });
   }
 }
 
 export async function PATCH(request) {
+  await primeBrandKit();
   try {
     const body = await request.json();
     const { vertical, id, kind, name, description, note, text, format } = body || {};
@@ -155,18 +177,29 @@ export async function PATCH(request) {
       }
       const res = updateBrandAsset(vertical, kind, id, { name, note, text, format });
       if (!res.ok) return NextResponse.json({ error: res.error || 'Asset not found.' }, { status: 404 });
-      return NextResponse.json({ ok: true, entry: res.item });
+      const persisted = await flushBrandKit();
+      return NextResponse.json({
+        ok: persisted.ok !== false,
+        entry: res.item,
+        ...(persisted.ok === false ? { persistenceError: persisted.error } : {}),
+      });
     }
 
     // Vertical meta update (name / description)
     const updated = updateBrandVertical(vertical, { name, description });
-    return NextResponse.json({ ok: true, vertical: updated });
+    const persisted = await flushBrandKit();
+    return NextResponse.json({
+      ok: persisted.ok !== false,
+      vertical: updated,
+      ...(persisted.ok === false ? { persistenceError: persisted.error } : {}),
+    });
   } catch (error) {
     return NextResponse.json({ error: `Brand kit update failed: ${error.message}` }, { status: 500 });
   }
 }
 
 export async function DELETE(request) {
+  await primeBrandKit();
   try {
     const { searchParams } = new URL(request.url);
     const vertical = searchParams.get('vertical') || '';
@@ -192,7 +225,11 @@ export async function DELETE(request) {
 
     const res = removeBrandAsset(vertical, kind, id);
     if (!res.ok) return NextResponse.json({ error: 'Asset not found.' }, { status: 404 });
-    return NextResponse.json({ ok: true });
+    const persisted = await flushBrandKit();
+    return NextResponse.json({
+      ok: persisted.ok !== false,
+      ...(persisted.ok === false ? { persistenceError: persisted.error } : {}),
+    });
   } catch (error) {
     return NextResponse.json({ error: `Brand kit delete failed: ${error.message}` }, { status: 500 });
   }

@@ -1,4 +1,6 @@
-import { readState, writeState, makeDurable } from './store';
+import fs from 'node:fs';
+import path from 'node:path';
+import { makeDurable } from './durable';
 import { dataFile, ensureDir } from './config';
 
 // ── Brand Kit ────────────────────────────────────────────────────────────────
@@ -16,33 +18,34 @@ import { dataFile, ensureDir } from './config';
 // media projects. Every asset carries a `note` — the Boss's comment on what
 // the item is to be used for.
 
-const BRAND_KIT_KEY = 'brand-kit';
-const BRAND_KIT_FILE_FALLBACK = dataFile('brand-kit.json');
-ensureDir(path.dirname(BRAND_KIT_FILE_FALLBACK));
+const BRAND_KIT_FILE = dataFile('brand-kit.json');
+ensureDir(path.dirname(BRAND_KIT_FILE));
 
 const brandKitStore = makeDurable({
-  key: BRAND_KIT_KEY,
-  initial: brandKitDefaults,
-  read: readState,
-  write: writeState,
-  prime: async () => {},
-  flush: async () => ({ ok: true }),
+  key: 'brand-kit',
+  readLocal: () => {
+    try {
+      return JSON.parse(fs.readFileSync(BRAND_KIT_FILE, 'utf8').replace(/^\uFEFF/, ''));
+    } catch {
+      return null;
+    }
+  },
+  writeLocal: (value) => {
+    try {
+      fs.writeFileSync(BRAND_KIT_FILE, JSON.stringify(value, null, 2), 'utf8');
+    } catch {
+      /* surfaced by flush() via /api/health/storage */
+    }
+  },
+  seed: brandKitDefaults,
 });
 
 export async function primeBrandKit() {
-  try {
-    await brandKitStore.prime();
-  } catch {
-    /* ignore */
-  }
+  return brandKitStore.prime();
 }
 
 export async function flushBrandKit() {
-  try {
-    return await brandKitStore.flush();
-  } catch {
-    return { ok: false };
-  }
+  return brandKitStore.flush();
 }
 
 export const BRAND_KIT_CATEGORIES = ['logos', 'images', 'taglines', 'hashtags', 'styles', 'overlays', 'scenarios'];
@@ -66,8 +69,7 @@ export function brandKitDefaults() {
 
 export function readBrandKit() {
   try {
-    brandKitStore.primeSync();
-    const d = brandKitStore.get() || brandKitDefaults();
+    const d = brandKitStore.read();
     if (!d || typeof d !== 'object' || !d.verticals) return brandKitDefaults();
     // Guarantee every vertical + category exists so older files don't break the UI
     const base = brandKitDefaults();
@@ -95,8 +97,9 @@ export function readBrandKit() {
 
 export function writeBrandKit(kit) {
   const out = { ...kit, updatedAt: new Date().toISOString() };
-  brandKitStore.set(out);
-  brandKitStore.flushSync();
+  // Sync write, durable write queued. Callers that mutate must await
+  // flushBrandKit() before responding or the kit can be lost on a cold start.
+  brandKitStore.write(out);
   return out;
 }
 

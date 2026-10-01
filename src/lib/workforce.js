@@ -20,6 +20,7 @@ import { isPcLead, isUkLead } from './pcIntent';
 import { runCitationMonitor } from './citationMonitor';
 import { runEmailScan } from './emailScan';
 import { runIgSweep } from './igSweep';
+import { flushOutreach } from './outreach';
 import { logLedger, readGoals } from './workers';
 import { orgChart, readOrg } from './orgHierarchy.js';
 import { resourceGovernorTick } from './resourceGovernor';
@@ -919,9 +920,20 @@ const jobs = st.jobs || {};
       if (force) rec.forcedAt = new Date().toISOString();
       writeState({ ...st, mode, modeStreak: mode === prevMode ? streak + 1 : 0, jobs });
 
+      // Symmetric with the flush below: the jobs' synchronous outbox reads must
+      // see the durable copy, not the empty local seed, or they decide against
+      // an empty queue and stage duplicates.
+      await primeOutreach();
+
       let result;
       try {
         result = await job.run();
+        // Jobs mutate the outbox (email-scan stages items and re-runs the quality
+        // gate, ig-sweep stages items). Their writes are queued durably, so the
+        // tick must await them - flushWorkforce() below only covers THIS file.
+        // Without this the job reports success and the sales pipeline is lost on
+        // the next cold start.
+        await flushOutreach();
         rec.status = 'done';
         rec.lastResult = result;
         rec.lastNote = result.note || '';
@@ -1024,9 +1036,13 @@ export async function runSingleJob(jobId) {
   rec.forcedAt = new Date().toISOString();
   writeState({ ...st, jobs });
 
+  await primeOutreach();
+
   let result;
   try {
     result = await job.run({ force: true });
+    // Same reason as the tick: the job's outbox writes must be awaited here.
+    await flushOutreach();
     rec.status = 'done';
     rec.lastResult = result;
     rec.lastNote = result?.note || '';

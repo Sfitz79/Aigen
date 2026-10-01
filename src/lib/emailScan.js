@@ -16,7 +16,7 @@
 
 import { mailConfig, isMailConfigured, readInbox, mailState, updateMailState } from './mail';
 import { appendLead } from './leads';
-import { stageOutreach } from './outreach';
+import { stageOutreach, applyQualityGate } from './outreach';
 import { classifyLeadIntent, createSmartReply } from './leadReplies';
 import { isPcLead } from './pcIntent';
 
@@ -92,10 +92,10 @@ export async function runEmailScan({ force = false } = {}) {
   let skippedDupes = 0;
   let clean = 0;
   let marketing = 0;
-// Inbound vendors replying to our own prospecting. Tracked with their reasons so
-// the skip is visible in the scan note instead of being indistinguishable from
-// "no intent".
-const solicitingReasons = new Set();
+  // Inbound vendors replying to our own prospecting. Tracked with their reasons so
+  // the skip is visible in the scan note instead of being indistinguishable from
+  // "no intent".
+  const solicitingReasons = new Set();
   const handledKeys = [];
 
   for (const msg of msgs) {
@@ -124,7 +124,6 @@ const solicitingReasons = new Set();
       // Counted, not silently dropped: a vendor pitch is a legitimate thing to
       // receive and the Boss should be able to see that it arrived and was
       // recognised as one.
-      soliciting++;
       solicitingReasons.add(hasIntent.solicitation);
       continue;
     }
@@ -200,6 +199,17 @@ const solicitingReasons = new Set();
     key: cfg.user,
   });
 
+  // Re-gate the queue after staging. Anything the junk classifier can prove is
+  // not a buyer is moved ready -> skipped WITH its reason kept on the item, so
+  // this is reversible and auditable rather than a silent discard. It closes the
+  // gap that let three vendor pitches sit in 'ready' and get an auto-reply.
+  let gate = null;
+  try {
+    gate = applyQualityGate();
+  } catch (error) {
+    console.error(`[email-scan] quality gate failed - ${error?.message || error}`);
+  }
+
   const parts = [];
   if (filed) parts.push(`filed ${filed} email lead(s)`);
   if (replied) parts.push(`auto-replied ${replied}`);
@@ -210,6 +220,9 @@ const solicitingReasons = new Set();
   }
   if (clean) parts.push(`${clean} non-PC/no-intent skipped`);
   if (skippedDupes) parts.push(`${skippedDupes} already seen`);
+  // Announce the gate either way. A silently skipped item is indistinguishable
+  // from a lost one.
+  if (gate) parts.push(`quality gate: ${gate.skipped} skipped, ${gate.remainingReady} still ready`);
   return {
     status: 'ok',
     configured: true,
@@ -221,6 +234,9 @@ const solicitingReasons = new Set();
     clean,
     marketing,
     soliciting: solicitingReasons.size,
+    gate: gate
+      ? { skipped: gate.skipped, kept: gate.kept, remainingReady: gate.remainingReady, skipNotes: gate.skipNotes.slice(0, 5) }
+      : null,
     note: parts.length ? `Email scan: ${parts.join('; ')}.` : 'Email scan: no new buyer-intent mail found.',
   };
 }

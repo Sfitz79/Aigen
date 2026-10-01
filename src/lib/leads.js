@@ -3,7 +3,21 @@ import path from 'node:path';
 import { csvEscape } from './catalog';
 import { isUkLead, isPcLead } from './pcIntent';
 
-const LEAD_FILE = path.join(process.cwd(), 'public', 'leads', 'leads.csv');
+/*
+ * Customer PII. Was at public/leads/leads.csv.
+ *
+ * Measured 2026-10-01: proxy() was written specifically to gate this file (it
+ * is deliberately excluded from ASSET_PATH), yet /leads/leads.csv still served
+ * 200 unauthenticated. Cause: files under public/ are served by Vercel's CDN
+ * BEFORE the compute layer runs, so x-vercel-cache:HIT and proxy never sees the
+ * request. No proxy matcher can fix that - the file has to leave public/.
+ *
+ * It now lives outside public/, so it is served through the function like any
+ * other data file and the auth gate applies. Kept in git (only the working
+ * history is PII-bearing) so it is bundled into the deployment - an ignored
+ * file would not be traced into the function and this would read as empty again.
+ */
+const LEAD_FILE = path.join(process.cwd(), 'src', 'data', 'leads.csv');
 export const LEAD_HEADER = ['date', 'platform', 'source', 'lead_name', 'url', 'group_id', 'group_name', 'message_snippet', 'status', 'phone', 'followup', 'score'];
 
 const OLD_HEADER = ['date', 'platform', 'source', 'lead_name', 'url', 'group_id', 'group_name', 'message_snippet', 'status'];
