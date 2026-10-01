@@ -4,12 +4,18 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { CONFIG } from '@/lib/config';
+import { CONFIG, dataDir, generatedDir } from '@/lib/config';
 import { getFfmpegPath } from '@/lib/utils';
 
 const execFileAsync = promisify(execFile);
-const OUT_DIR = path.join(process.cwd(), 'public', 'generated');
-const META_FILE = path.join(process.cwd(), 'public', 'generated', 'metadata.json');
+// public/ is part of the read-only bundle on Vercel, so writing here threw
+// EROFS and this route could never finalise a video in production. generatedDir()
+// already resolves the writable equivalent. NOTE: /tmp is not statically served,
+// so the finished file is not addressable at /generated/* on Vercel - that needs
+// durable object storage and is a separate open item, but the write no longer
+// 500s.
+const OUT_DIR = generatedDir();
+const META_FILE = path.join(OUT_DIR, 'metadata.json');
 
 function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; } }
 function writeMeta(meta) { try { fs.writeFileSync(META_FILE, JSON.stringify(meta, null, 2)); } catch {} }
@@ -37,7 +43,9 @@ export async function POST(request) {
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 1024) return NextResponse.json({ error: `ComfyUI returned a suspiciously small file (${buf.length} bytes).` }, { status: 400 });
 
-    const workDir = path.join(process.cwd(), '.local', 'tmp');
+    // .local is vercelignored and /var/task is read-only, so this mkdirSync
+    // threw EROFS and 500'd the route on every call in production.
+    const workDir = path.join(dataDir(), 'tmp');
     fs.mkdirSync(workDir, { recursive: true });
     const srcPath = path.join(workDir, `vid-${Date.now()}-${path.basename(filename)}`);
     fs.writeFileSync(srcPath, buf);

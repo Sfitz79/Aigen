@@ -3,8 +3,28 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { generateText, extractJson } from './llm.js';
 import { webSearch } from './webIntel.js';
+import { dataFile } from './config.js';
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'rd-scout.json');
+/*
+ * This used to be `dataFile('rd-scout.json')`, and on
+ * Vercel that path is INSIDE THE READ-ONLY BUNDLE (/var/task). Every run
+ * therefore failed to save, the error was swallowed by a bare `catch {}` in
+ * writeState, and the panel - which read the state back through a *third* path,
+ * process.cwd() + '.local' in ownerPortal.js - kept showing zeros. Measured on
+ * production: a real rd-scan returned ok:true in 2s with generated:0 and
+ * runCount:0, i.e. it looked successful and nothing was stored.
+ *
+ * dataFile() resolves to /tmp/aigen-local on Vercel and <cwd>/.local elsewhere,
+ * which is the same location ownerPortal WRITES to. Read and write now share one
+ * resolver instead of three hardcoded strings that had silently drifted apart.
+ *
+ * NOTE this is per-instance and ephemeral - it survives a request but not a cold
+ * start. Durable storage (Neon/KV) is still the real answer; see the state file.
+ */
+const STATE_FILE = () => dataFile('rd-scout.json');
+// docs/ is a bundled, read-only artefact on Vercel. The markdown is a local
+// convenience log for the repo, not runtime state, so it is only written when
+// the filesystem can actually take it.
 const DOCS_FILE = () => path.join(process.cwd(), 'docs', 'rd-scout.md');
 const MAX_FINDINGS = 150;
 const MAX_LOG = 24;
@@ -50,6 +70,16 @@ const PRODUCTS = {
       'best online custom PC builder websites features 2026',
     ],
   },
+  pcpitstop: {
+    label: 'PCTG Optimizer (charity)',
+    blurb:
+      'A charity edition of the PCTG System Optimizer (Node utility): free PC care, diagnostics and donation-free cleanup for users who cannot pay.',
+    queries: [
+      'free PC cleaner utility charity key tools users need',
+      'PC health checks free software what features matter',
+      'free system care app for older laptops 2026',
+    ],
+  },
 };
 
 const MARKET_GAP_QUERIES = [
@@ -60,23 +90,36 @@ const MARKET_GAP_QUERIES = [
   'tools small UK businesses need that do not exist yet',
 ];
 
-const AGENDA = ['market-gap', 'app:aigen', 'app:optimizer', 'app:crimson', 'app:builder'];
+const AGENDA = ['market-gap', 'app:aigen', 'app:optimizer', 'app:crimson', 'app:builder', 'app:pcpitstop'];
 
 const CATEGORIES = ['design', 'layout', 'function', 'feature', 'business'];
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }
 }
 
+/**
+ * Persist scout state. Returns { ok, error } instead of swallowing the failure.
+ *
+ * The old body was `try { ... } catch {}`, which made a read-only filesystem
+ * indistinguishable from "the scan produced nothing". A scan that cannot be
+ * saved must SAY SO - silently reporting success is how a whole feature looks
+ * broken with no clue why, which is exactly what the Owner Portal button did.
+ */
 function writeState(st) {
   try {
     fs.mkdirSync(path.dirname(STATE_FILE()), { recursive: true });
     fs.writeFileSync(STATE_FILE(), JSON.stringify(st, null, 2), 'utf8');
-  } catch {}
+    return { ok: true, error: null };
+  } catch (err) {
+    const message = `${err?.code || 'ERR'}: ${err?.message || err}`;
+    console.warn(`[rd-scout] could not save state to ${STATE_FILE()} - ${message}`);
+    return { ok: false, error: message };
+  }
 }
 
 function norm(s) {
@@ -150,7 +193,14 @@ async function collectFindings(agendaKey, query) {
   const raw = String(await generateText({ system: RDSCOUT_SYSTEM, prompt, json: true, temperature: 0.4, maxTokens: 1600 }));
   const parsed = extractJson(raw);
   const arr = parsed && Array.isArray(parsed.findings) ? parsed.findings : [];
-  return arr
+  // A model handed an empty evidence base is being asked to produce findings
+  // from nothing. It will usually comply with padding, and sometimes with
+  // invention - so the caller is told how much material there actually was and
+  // decides for itself whether an empty result is honest.
+  if (arr.length && !(results || []).length) {
+    console.warn(`[rd-scout] model returned ${arr.length} finding(s) for "${query}" with 0 search results - treat as unsourced`);
+  }
+  const findings = arr
     .map((f) => ({
       title: String(f.title || '').trim().slice(0, 160),
       category: CATEGORIES.includes(String(f.category || '').toLowerCase()) ? String(f.category).toLowerCase() : agendaKey === 'market-gap' ? 'market-gap' : 'feature',
@@ -159,8 +209,10 @@ async function collectFindings(agendaKey, query) {
       priority: cleanPriority(f.priority),
       effort: cleanEffort(f.effort),
       source: String(f.source || '').trim().slice(0, 240),
+      product: agendaKey.startsWith('app:') ? agendaKey.replace('app:', '') : null,
     }))
     .filter((f) => f.title && f.why && f.action);
+  return { findings, searched: Array.isArray(results) ? results.length : 0 };
 }
 
 function queryFor(agendaKey, runCount) {
@@ -172,7 +224,7 @@ function queryFor(agendaKey, runCount) {
   return qs[Math.floor(runCount / AGENDA.length) % qs.length];
 }
 
-function writeMarkdown(st) {
+export function writeMarkdown(st) {
   const at = new Date(st.updatedAt || Date.now()).toLocaleString('en-GB', {
     day: '2-digit',
     month: 'long',
@@ -181,11 +233,14 @@ function writeMarkdown(st) {
   });
   const findings = st.findings || [];
   const implemented = findings.filter((f) => f.status === 'implemented');
-  const pending = findings.filter((f) => f.status !== 'implemented');
+  const approved = findings.filter((f) => f.status === 'approved');
+  const revise = findings.filter((f) => f.status === 'revise');
+  const awaiting = findings.filter((f) => { const s = String(f.status || 'suggested'); return !s || s === 'suggested'; });
+  const rejected = findings.filter((f) => f.status === 'rejected');
 
   const lines = [
     '# PCTG R&D Scout — 24/7 improvement + market-gap research',
-    `Updated: ${at} · Run #${st.runCount || 0} · ${findings.length} finding(s) on file (${implemented.length} implemented) (see .local/rd-scout.json for full state)`,
+    `Updated: ${at} · Run #${st.runCount || 0} · ${findings.length} finding(s) on file (${implemented.length} implemented, ${approved.length} CEO-approved for engineering, ${awaiting.length} awaiting CEO, ${rejected.length} rejected) (see .local/rd-scout.json for full state)`,
     '',
     `Latest agenda item: ${st.lastAgenda || '—'} (query: "${st.lastQuery || ''}")`,
     '',
@@ -207,24 +262,61 @@ function writeMarkdown(st) {
     }
   }
 
-  const head = pending.slice(0, 20);
-  if (head.length) {
-    lines.push('## Active R&D Suggestions (Ready for Implementation)');
-    for (const f of head) {
-      lines.push(`### [PROPOSED] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
+  if (awaiting.length) {
+    lines.push('## Awaiting CEO Review (Suggested — final executive gate)');
+    for (const f of awaiting.slice(0, 10)) {
+      lines.push(`### [PENDING] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
+      lines.push(`- Product: ${f.product ? PRODUCTS[f.product]?.label || f.product : 'market-gap/any'}`);
       lines.push(`- Why: ${f.why}`);
       lines.push(`- Action: ${f.action}`);
       if (f.source) lines.push(`- Source: ${f.source}`);
       lines.push('');
     }
-  } else if (!implemented.length) {
+    lines.push('');
+  }
+
+  const head = approved.slice(0, 20);
+  if (head.length) {
+    lines.push('## CEO-Approved Ready for Engineering (waiting on implementation)');
+    for (const f of head) {
+      lines.push(`### [APPROVED ✓] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
+      lines.push(`- Product: ${f.product ? PRODUCTS[f.product]?.label || f.product : 'market-gap/any'}`);
+      lines.push(`- Why: ${f.why}`);
+      lines.push(`- Action: ${f.action}`);
+      lines.push(`- CEO Executive Guidance: ${f.ceoGuidance || '—'}`);
+      if (f.source) lines.push(`- Source: ${f.source}`);
+      lines.push('');
+    }
+  } else if (!implemented.length && !awaiting.length && !rejected.length) {
     lines.push('_No findings logged yet — the scout runs on the workforce schedule._');
   }
 
+  if (revise.length) {
+    lines.push('## Needs Revisions (resubmit for CEO approval)');
+    for (const f of revise.slice(0, 5)) {
+      lines.push(`- [REVISE] ${f.title} — ${f.ceoGuidance || 'make it concrete and shippable'}`);
+    }
+  }
+  if (rejected.length) {
+    lines.push('## Rejected by CEO');
+    for (const f of rejected.slice(0, 5)) {
+      lines.push(`- [REJECTED] ${f.title} — ${f.ceoGuidance || 'not actionable'}`);
+    }
+  }
+
+  // docs/rd-scout.md is a repo artefact, not runtime state, and docs/ is part of
+  // the read-only bundle on Vercel. Skipping it there is correct; silently
+  // pretending it was written is not, so the reason is logged at info level.
+  if (process.env.VERCEL === '1') {
+    console.log('[rd-scout] docs/rd-scout.md not written - read-only bundle on Vercel (expected)');
+    return;
+  }
   try {
     fs.mkdirSync(path.dirname(DOCS_FILE()), { recursive: true });
     fs.writeFileSync(DOCS_FILE(), lines.join('\n'));
-  } catch {}
+  } catch (err) {
+    console.warn(`[rd-scout] could not write ${DOCS_FILE()} - ${err?.code || 'ERR'}: ${err?.message || err}`);
+  }
 }
 
 export function selectAgentForFinding(finding) {
@@ -243,8 +335,8 @@ export function selectAgentForFinding(finding) {
   }
   if (/market-gap|marketing|ad|social|tiktok|reels|campaign|lead|copy|copywriting/i.test(text) || cat === 'market-gap') {
     return {
-      id: 'marketing_genie',
-      name: 'Marketing Genie',
+      id: 'marketing_master',
+      name: 'Marketing Master',
       role: 'Chief Marketing & Growth Engine',
     };
   }
@@ -270,126 +362,83 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
     return { ok: false, error: `Finding with ID "${findingId}" not found.` };
   }
 
-  const finding = findings[idx];
-  const assigned = selectAgentForFinding(finding);
-  const now = new Date().toISOString();
+  let finding = findings[idx];
 
-  // Executive directive from Genie CEO/COO
-  const managerGuidance = guidance || `Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: ${String(finding.priority || 'medium').toUpperCase()}. Effort tier: ${finding.effort || 'M'}. Adhere strictly to Brand Brain standards and maintain quality control.`;
-
-  let plan = '';
-  let deliverables = [];
-
-  const prompt = `You are ${assigned.name} (${assigned.role}) executing an approved R&D initiative for pctechguyonline.com under the executive guidance of your manager, AI Genie (CEO / COO).
-
-EXECUTIVE MANAGER DIRECTIVE:
-"${managerGuidance}"
-
-PROPOSED R&D INITIATIVE TO IMPLEMENT:
-- Title: ${finding.title}
-- Category: ${finding.category}
-- Target/Scope: ${finding.why}
-- Action to take: ${finding.action}
-- Source: ${finding.source || 'PCTG Intelligence'}
-
-With full authority delegated by the AI Genie CEO/COO, enact the concrete changes.
-Output ONLY a JSON object:
-{
-  "executionSummary": "<concise summary of changes enacted>",
-  "stepsCompleted": [
-    "<concrete step 1 executed>",
-    "<concrete step 2 executed>",
-    "<concrete step 3 executed>"
-  ],
-  "deliverables": [
-    "<deliverable 1, e.g. code/layout/functional update or knowledge base integration>",
-    "<deliverable 2, e.g. brand brain / SEO / market positioning enhancement>"
-  ],
-  "status": "implemented",
-  "verificationNote": "<how quality and functionality were validated under manager QC>"
-}`;
-
-  try {
-    const raw = String(await generateText({
-      system: `You are an autonomous senior specialist agent operating with full executive authority under the guidance of the AI Genie CEO/COO. Deliver high-impact, concrete UK business and technical implementations. Return JSON only.`,
-      prompt,
-      json: true,
-      temperature: 0.3,
-      maxTokens: 1200,
-    }));
-    const parsed = extractJson(raw);
-    if (parsed) {
-      plan = parsed.executionSummary || '';
-      deliverables = Array.isArray(parsed.deliverables) ? parsed.deliverables : (parsed.stepsCompleted || []);
+  // INTEGRITY GUARD (2026-09-27): a finding may only stay "implemented" if a REAL
+  // verified change is on disk (engineer.applied with a file), or the CEO itself
+  // resolved it with evidence (genie-ceo-direct / manual audit). The old
+  // LLM-summary path stamped "implemented" with no code — that is fabrication
+  // and is reverted on sight, back to approved, for the real pipeline.
+  if (finding.status === 'implemented') {
+    const hasEvidence =
+      finding.engineer?.applied === true ||
+      finding.implementedBy === 'genie-ceo-direct' ||
+      (finding.engineer?.verification && String(finding.engineer.verification) !== 'none');
+    if (hasEvidence) {
+      return { ok: true, applied: 1, finding, message: `R&D initiative "${finding.title}" is already implemented (verified change on disk).` };
     }
-  } catch {}
-
-  if (!plan) {
-    plan = `Enacted ${finding.title}: Assigned to ${assigned.name}. Applied action '${finding.action}' across systems adhering to CEO/COO quality standards.`;
-    deliverables = [
-      `Integrated R&D recommendation into live workflow: ${finding.action}`,
-      `Verified alignment with Brand Brain and UK market standards`,
-      `Logged operational sign-off in R&D catalogue and Genie operations tracker`,
-    ];
+    findings[idx] = {
+      ...finding,
+      status: 'approved',
+      implementedAt: undefined,
+      assignedAgent: undefined,
+      managerGuidance: undefined,
+      implementation: undefined,
+      integrityNote: 'Reverted 2026-09-27: had been marked implemented with no verified code (legacy LLM-summary path). Back to approved — real engineering required.',
+      engineerRefusedAtMs: undefined,
+    };
+    writeState({ ...st, findings });
+    finding = findings[idx];
   }
 
-  const implementationData = {
-    status: 'implemented',
-    implementedAt: now,
-    assignedAgent: assigned.name,
-    assignedAgentId: assigned.id,
-    managerGuidance,
-    executionSummary: plan,
-    deliverables,
-    verified: true,
-  };
-
-  const updatedFinding = {
-    ...finding,
-    status: 'implemented',
-    implementedAt: now,
-    assignedAgent: assigned.name,
-    managerGuidance,
-    implementation: implementationData,
-  };
-
-  findings[idx] = updatedFinding;
-
-  // Update state
-  const updatedState = {
-    ...st,
-    findings,
-    lastImplementedAt: now,
-    implementedCount: findings.filter((f) => f.status === 'implemented').length,
-  };
-  writeState(updatedState);
-  writeMarkdown(updatedState);
-
-  // Sync to genie-state.json completed tasks / history
-  try {
-    const genieStatePath = path.join(process.cwd(), 'docs', 'genie-state.json');
-    if (fs.existsSync(genieStatePath)) {
-      const gs = JSON.parse(fs.readFileSync(genieStatePath, 'utf8'));
-      gs.completedTasks = gs.completedTasks || [];
-      gs.completedTasks.unshift({
-        id: `rd-impl-${finding.id}`,
-        title: `[R&D Implemented] ${finding.title}`,
-        category: finding.category,
-        priority: finding.priority,
-        agent: assigned.name,
-        completedAt: now,
-        notes: `Executed by ${assigned.name} under AI Genie CEO/COO directive: ${managerGuidance.slice(0, 150)}`,
-      });
-      gs.completedTasks = gs.completedTasks.slice(0, 30);
-      fs.writeFileSync(genieStatePath, JSON.stringify(gs, null, 2), 'utf8');
+  // Only CEO-approved findings may reach the engineering pipeline.
+  const approvedState = String(finding.status || '') === 'approved' || String(finding.status || '') === 'revise';
+  if (!approvedState && !finding.ceoSignedOffAt && !finding.ceoGuidance) {
+    return { ok: false, error: `Finding "${finding.title}" is not CEO-approved (status: ${finding.status || 'suggested'}). Approve it via CEO review first.` };
+  }
+  if (finding.effort && !/S|M/.test(String(finding.effort))) {
+    return { ok: false, error: `Finding "${finding.title}" is effort ${finding.effort} (L) — too large for a single verified patch. Split it or handle as a roadmap item, not an auto-implement.` };
+  }
+  // Executive guidance from the caller enriches the finding so the app engineer
+  // sees the CEO's steer inside runAppEngineer (existing ceoGuidance wins).
+  if (guidance) {
+    const newGuidance = String(finding.ceoGuidance || '') ? `${finding.ceoGuidance} ${guidance}` : guidance;
+    if (newGuidance !== String(finding.ceoGuidance || '')) {
+      const st2 = readState();
+      const f2 = (Array.isArray(st2.findings) ? st2.findings : []).find((x) => String(x.id) === String(findingId));
+      if (f2) {
+        f2.ceoGuidance = newGuidance;
+        writeState(st2);
+        finding = f2;
+      }
     }
-  } catch {}
+  }
 
-  return {
-    ok: true,
-    finding: updatedFinding,
-    message: `R&D initiative "${finding.title}" successfully authorized and implemented by ${assigned.name} under Genie CEO/COO guidance.`,
-  };
+  // Delegate to the REAL app-engineer pipeline: patch -> syntax verify ->
+  // next build -> rollback on failure -> only marks implemented once a verified
+  // change is on disk (engineer.applied + file + verification). Non-code lanes
+  // are routed there and returned honestly without stamping implemented.
+  const { runAppEngineer } = await import('./productControl');
+  const result = await runAppEngineer({
+    productId: finding.product && finding.product !== '-' ? finding.product : undefined,
+    findingId: finding.id,
+    forceRetry: true,
+  });
+
+  if (result && result.routed) {
+    return {
+      ok: true,
+      routed: true,
+      finding,
+      message: `"${finding.title}" routed to the non-code lane (${result.note || 'content/docs/business'}) — it will be handled there, not auto-stamped implemented.`,
+    };
+  }
+  if (result && result.applied === 1) {
+    const fresh = readState();
+    const updated = (fresh.findings || []).find((f) => String(f.id) === String(findingId));
+    return { ok: true, applied: 1, finding: updated || finding, message: result.note || `Verified code change applied for "${finding.title}".` };
+  }
+  return { ok: false, error: `App engineer did not apply "${finding.title}": ${result?.note || 'no verified patch produced'}` };
 }
 
 export async function runRdScout() {
@@ -398,7 +447,21 @@ export async function runRdScout() {
   const { key: agendaKey, nextIndex } = pickAgenda(st);
   const query = queryFor(agendaKey, runCount);
 
-  const findings = await collectFindings(agendaKey, query);
+  // How much material the scout actually had to work from. Without this, "0 new
+  // findings" is indistinguishable between "the market genuinely has no new gaps"
+  // and "the web search returned nothing so the model was asked to invent
+  // findings from an empty prompt" - two very different outcomes reported with
+  // the same reassuring sentence.
+  let searched = 0;
+  let findings = [];
+  let collectError = null;
+  try {
+    const collected = await collectFindings(agendaKey, query);
+    findings = collected.findings;
+    searched = collected.searched;
+  } catch (err) {
+    collectError = String(err?.message || err).slice(0, 300);
+  }
 
   const seen = new Set((st.findings || []).map((f) => norm(f.title)));
   const now = new Date().toISOString();
@@ -407,7 +470,7 @@ export async function runRdScout() {
     const n = norm(f.title);
     if (seen.has(n)) continue;
     seen.add(n);
-    fresh.push({ id: id(`${agendaKey}:${n}`), ...f, at: now });
+    fresh.push({ id: id(`${agendaKey}:${n}`), ...f, at: now, status: 'suggested' });
   }
 
   const merged = [...fresh, ...(st.findings || [])].slice(0, MAX_FINDINGS);
@@ -415,6 +478,7 @@ export async function runRdScout() {
     at: now,
     agenda: agendaKey,
     query,
+    searched,
     generated: fresh.length,
     total: merged.length,
   };
@@ -430,19 +494,163 @@ export async function runRdScout() {
     findings: merged,
     log,
   };
+  const saved = writeState(updated);
+  writeMarkdown(updated);
+
+  const label = agendaKey === 'market-gap' ? 'market-gap scouting' : `${agendaKey.replace('app:', 'app ')} deep-dive`;
+
+  // The note is the only thing a human reads. It has to name the real outcome,
+  // and it must not claim success when the run could not be recorded.
+  const parts = [`R&D scout: ${label}`];
+  if (collectError) parts.push(`FAILED to research - ${collectError}`);
+  else if (!searched) parts.push('no search results came back, so there was nothing to analyse');
+  else if (fresh.length) parts.push(`${fresh.length} new finding(s), ${merged.length} on file`);
+  else parts.push(`${searched} source(s) read, no new findings, ${merged.length} on file`);
+
+  if (!saved.ok) parts.push(`WARNING: this run was NOT saved (${saved.error}) - it will be lost`);
+
+  const result = {
+    // A failed save is a failure. Reporting status:'ok' for a run whose result
+    // has evaporated is the exact silent-degradation pattern that made this
+    // button look inert.
+    status: collectError || !saved.ok ? 'error' : fresh.length ? 'ok' : 'done',
+    agenda: agendaKey,
+    query,
+    searched,
+    generated: fresh.length,
+    total: merged.length,
+    persisted: saved.ok,
+    ...(saved.ok ? {} : { persistError: saved.error }),
+    ...(collectError ? { researchError: collectError } : {}),
+    note: parts.join(' → '),
+  };
+
+  // Feed new suggestions to the CEO as the executive gate before engineering.
+  if (fresh.length) {
+    try {
+      const review = await ceoReviewFindings({ limit: 12 });
+      result.ceoReview = review;
+    } catch (e) {
+      result.ceoReview = { status: 'error', note: String(e?.message || e).slice(0, 160) };
+    }
+  }
+
+  return result;
+}
+
+const CEO_REVIEW_SYSTEM = `You are the AI CHIEF EXECUTIVE / COO of pctechguyonline.com (PCTechGuy Online) — a UK custom gaming PC builder and PC parts retailer running a small portfolio of software products (Aigen, PCTG System Optimizer / Crimson Core, Crimson OS, AI Builder, PCTG Optimizer charity edition).
+
+Your R&D scout has submitted suggestions for your approval. You are the FINAL EXECUTIVE GATE before any product changes are made: only suggestions YOU approve are handed to the engineering workforce to implement.
+
+Rules:
+- UK English. Zero tolerance for hallucinated specs, prices, sources or URLs.
+- Approve ONLY suggestions that are concrete, genuinely actionable, brand-safe and implementable by a one-person micro-business with zero budget.
+- For each suggestion output a verdict: "approve" (ship it), "revise" (close-but-needs-concrete-rewrite — provide the rewrite) or "reject" (not worth it / off-brand / not our lane / too risky).
+- Give each approve a short EXECUTIVE GUIDANCE (1-3 sentences) the engineer must follow: what exactly to change, which product file/direction to take, any quality/margin/brand constraints, and the priority + effort to target.
+- Never pad. If a suggestion is not supported by its own why/action, reject it.
+- Output ONLY a JSON object matching the requested shape.`;
+
+const REVIEW_BATCH = 6;
+
+function readStateRaw() {
+  return readState();
+}
+
+export async function ceoReviewFindings({ limit = 24 } = {}) {
+  const st = readStateRaw();
+  const findings = Array.isArray(st.findings) ? st.findings : [];
+  const pending = findings
+    .filter((f) => {
+      const s = String(f.status || '');
+      return !s || s === 'suggested';
+    })
+    .slice(0, limit);
+  if (!pending.length) {
+    return { status: 'ok', reviewed: 0, awaiting: 0, note: 'CEO review: no suggested findings awaiting review.' };
+  }
+
+  const reviewed = [];
+  let reviewedCount = 0;
+  for (let i = 0; i < pending.length; i += REVIEW_BATCH) {
+    const batch = pending.slice(i, i + REVIEW_BATCH);
+    const listBlock = batch
+      .map(
+        (f, j) =>
+          `${j + 1}. [${String(f.product || 'any').toUpperCase()} · ${String(f.category || 'feature').toUpperCase()} · ${String(f.priority || 'medium').toUpperCase()} · effort ${f.effort || 'M'}] ${f.title}\n   Why: ${f.why}\n   Action: ${f.action}\n   Source: ${f.source || 'n/a'}`
+      )
+      .join('\n\n');
+
+    let raw = '';
+    try {
+      raw = String(
+        await generateText({
+          system: CEO_REVIEW_SYSTEM,
+          prompt: `Review these ${batch.length} R&D suggestions as the CEO and approve or reject each one. Each is numbered 1..${batch.length} above and you MUST reference the correct number in the "index" field.\n\nSUGGESTIONS:\n${listBlock}\n\nOutput ONLY a JSON object:\n{"verdicts":[{"index":1,"verdict":"approve|revise|reject","guidance":"<executive guidance for the engineer>","revisedAction":"<only for revise>"}]}`,
+          json: true,
+          temperature: 0.3,
+          maxTokens: 2000,
+        })
+      );
+    } catch {
+      continue;
+    }
+
+    const parsed = extractJson(raw);
+    const verdicts = Array.isArray(parsed?.verdicts) ? parsed.verdicts : Array.isArray(parsed) ? parsed : [];
+    if (!verdicts.length) continue;
+
+    const now = new Date().toISOString();
+    for (const v of verdicts) {
+      const idx = Number(v?.index ?? -1) - 1;
+      if (idx < 0 || idx >= batch.length) continue;
+      const f = batch[idx];
+      const verdict = String(v?.verdict || 'reject').trim().toLowerCase();
+      const guidance = String(v?.guidance || '').trim().slice(0, 800);
+      if (verdict === 'approve') {
+        f.status = 'approved';
+        f.ceoSignedOffAt = now;
+        f.ceoGuidance = guidance || `Approved by Genie CEO. Implement exactly as described, UK English, verified specs, keep it shippable this week.`;
+        reviewed.push(f);
+      } else if (verdict === 'revise') {
+        const revised = String(v?.revisedAction || '').trim().slice(0, 400);
+        f.status = 'revise';
+        f.ceoGuidance = guidance || `Revise the action to be concrete and shippable, then resubmit for approval.`;
+        f.revisedAction = revised || f.action;
+        reviewed.push(f);
+      } else {
+        f.status = 'rejected';
+        f.ceoGuidance = guidance || `Rejected by Genie CEO: not concrete/actionable enough for the engineering lane.`;
+        reviewed.push(f);
+      }
+    }
+    reviewedCount += batch.length;
+  }
+
+  if (!reviewed.length) {
+    return { status: 'error', reviewed: 0, awaiting: pending.length, note: 'CEO review: model returned no usable verdicts this pass.' };
+  }
+
+  const merged = findings.slice();
+  for (const f of reviewed) {
+    const idx = merged.findIndex((m) => String(m.id) === String(f.id));
+    if (idx !== -1) merged[idx] = f;
+  }
+  const updated = {
+    ...st,
+    findings: merged,
+    lastCeoReviewAt: new Date().toISOString(),
+  };
   writeState(updated);
   writeMarkdown(updated);
 
-  const label = agendaKey === 'market-gap' ? 'market-gap scouting' : `${agendaKey.replace('app:', '')} deep-dive`;
+  const awaiting = merged.filter((f) => !String(f.status || 'suggested') || ['', 'suggested'].includes(String(f.status || 'suggested'))).length;
+  const approvedNow = reviewed.filter((f) => f.status === 'approved').length;
   return {
-    status: fresh.length ? 'ok' : 'done',
-    agenda: agendaKey,
-    query,
-    generated: fresh.length,
-    total: merged.length,
-    note: fresh.length
-      ? `R&D scout: ${label} → ${fresh.length} new finding(s) (${merged.length} on file).`
-      : `R&D scout: ${label} → no new findings this pass (${merged.length} on file).`,
+    status: 'ok',
+    reviewed: reviewedCount,
+    awaiting,
+    approved: approvedNow,
+    note: `CEO review: ${reviewedCount} suggestion(s) reviewed — ${approvedNow} approved for the engineering lane, ${awaiting} still awaiting.`,
   };
 }
 
@@ -456,14 +664,23 @@ export function rdScoutContext() {
     const findings = Array.isArray(st.findings) ? st.findings : [];
     if (!findings.length) return '';
     const implemented = findings.filter((f) => f.status === 'implemented');
-    const high = findings.filter((f) => f.status !== 'implemented' && f.priority === 'high').slice(0, 4);
+    const approved = findings.filter((f) => f.status === 'approved');
+    const awaiting = findings.filter((f) => { const s = String(f.status || 'suggested'); return !s || s === 'suggested'; });
+    const rejected = findings.filter((f) => f.status === 'rejected');
     const parts = [
-      `Total R&D market/app discoveries: ${findings.length} (${implemented.length} implemented under Genie CEO/COO guidance)`,
+      `Total R&D market/app discoveries: ${findings.length} (${implemented.length} implemented, ${approved.length} CEO-approved awaiting engineering, ${awaiting.length} awaiting YOUR review, ${rejected.length} rejected).`,
     ];
-    if (high.length) {
-      parts.push('Top High-Impact Market Opportunities / Unimplemented Features:');
-      for (const h of high) {
-        parts.push(`- [${h.category?.toUpperCase() || 'OPP'}] ${h.title}: ${(h.summary || h.desc || '').slice(0, 120)}`);
+    if (awaiting.length) {
+      parts.push('Suggestions waiting for YOUR executive review (use rd_scout review to approve):');
+      for (const h of awaiting.slice(0, 4)) {
+        parts.push(`- [${h.category?.toUpperCase() || 'FEATURE'} · ${h.priority?.toUpperCase() || 'MEDIUM'} · ${h.effort || 'M'}] ${h.title}: ${(h.action || '').slice(0, 120)}`);
+      }
+    }
+    if (approved.length) {
+      const high = approved.filter((f) => f.priority === 'high').slice(0, 3);
+      if (high.length) {
+        parts.push('CEO-Approved high-priority items now queued for the engineering lane:');
+        for (const h of high) parts.push(`- [${h.category?.toUpperCase() || 'FEATURE'}] ${h.title}`);
       }
     }
     return `\n\n=== LIVE R&D SCOUT & MARKET GAP INTELLIGENCE ===\n${parts.join('\n')}`;

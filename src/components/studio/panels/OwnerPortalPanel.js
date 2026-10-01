@@ -1,21 +1,21 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity, Archive, Bot, Boxes, Brain, Briefcase, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Copy, Crown, Download,
-  FlaskConical, Gauge, HeartPulse, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquare, MessageSquareReply, Mic,
-  Moon, Play, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, StopCircle, Sunrise, Target, Trash2, TrendingUp,
-  UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink, Shell, ShellIcon,
+  Eye, EyeOff, FlaskConical, Gauge, HeartPulse, ImagePlus, Lightbulb, ListChecks, Loader2, Megaphone, MessageSquare, MessageSquareReply, Mic,
+  Moon, Pencil, Play, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, StopCircle, Sunrise, Target, Trash2, TrendingUp,
+  Upload, UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink, Shell, ShellIcon, CalendarClock, Cpu,
 } from 'lucide-react';
 import { PanelLabel } from '../StudioUi';
 import { useStudio } from '../StudioContext';
 import Markdown from './Markdown';
 
 const HEALTH_STYLES = {
-  'all-up': { label: 'All apps up', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
-  partial: { label: 'Partial outage', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
-  down: { label: 'All down', cls: 'border-rose-500/40 bg-rose-500/10 text-rose-300' },
-  unknown: { label: 'Not checked yet', cls: 'border-slate-600/50 bg-slate-800/40 text-slate-400' },
+  'all-up': { label: 'All apps up', shortLabel: 'Apps up', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
+  partial: { label: 'Partial outage', shortLabel: 'Partial', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
+  down: { label: 'All down', shortLabel: 'Apps down', cls: 'border-rose-500/40 bg-rose-500/10 text-rose-300' },
+  unknown: { label: 'Not checked yet', shortLabel: 'Apps', cls: 'border-slate-600/50 bg-slate-800/40 text-slate-400' },
 };
 
 const PRIORITY_STYLES = {
@@ -31,6 +31,28 @@ function relativeTime(iso) {
   if (diff < 3600 * 1000) return `${Math.floor(diff / 60000)}m ago`;
   if (diff < 86400 * 1000) return `${Math.floor(diff / 3600000)}h ago`;
   return `${Math.floor(diff / 86400000)}d ago`;
+}
+
+function leadsByStatusText(byStatus) {
+  // Default params only fire for `undefined`, NOT `null` - the API returns
+  // null for absent sections, which made Object.entries(null) throw.
+  const src = byStatus && typeof byStatus === 'object' ? byStatus : {};
+  const entries = Object.entries(src)
+    .filter(([, n]) => Number(n) > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return 'none';
+  return entries
+    .slice(0, 2)
+    .map(([k, n]) => `${n} ${String(k).replace(/[_-]/g, ' ')}`)
+    .join(' · ');
+}
+
+function appHealthCounts(apps) {
+  // Same null-vs-undefined trap: health.apps is null in production.
+  const src = apps && typeof apps === 'object' ? apps : {};
+  const list = Object.values(src).filter(Boolean);
+  if (!list.length) return { ok: 0, total: 0 };
+  return { ok: list.filter((a) => a?.ok).length, total: list.length };
 }
 
 function Stat({ icon: Icon, label, value, sub, tone = 'text-white' }) {
@@ -166,6 +188,7 @@ function CounterRow({ counters }) {
 function CeoDirectPromptBox({ onRefresh }) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
   const [messages, setMessages] = useState([]);
   const [listening, setListening] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
@@ -196,7 +219,7 @@ function CeoDirectPromptBox({ onRefresh }) {
   const executivePresets = [
     { label: '📋 CEO Brief & Priorities', prompt: "Give me today's CEO brief — top priorities, performance health, and our next 3 moves." },
     { label: '🎯 Hot Leads & Pipeline', prompt: 'Review our hot leads and tell me who needs immediate follow-up today to close a sale.' },
-    { label: '🔍 Audit Marketing Genie & QC', prompt: 'Audit the Marketing Genie agent workload and review our active marketing campaigns for brand quality control.' },
+    { label: '🔍 Audit the Genie & QC', prompt: 'Audit the Genie agent workload and review our active marketing campaigns for brand quality control.' },
     { label: '🌐 Web Research & R&D Scout', prompt: 'Search the web for current UK GPU pricing, competitor moves, and scout high-demand product/feature gaps.' },
     { label: '🧠 Self-Improvement & Intel', prompt: 'Run a self-improvement cycle: refresh model intelligence, update web research findings, and check app health.' },
     { label: '💰 Finance & Margin Strategy', prompt: 'Model our current build margins, cashflow outlook, and zero-cost funding/partnership opportunities.' },
@@ -277,6 +300,7 @@ function CeoDirectPromptBox({ onRefresh }) {
     const nextMsgs = [...messages, userMsg];
     setMessages(nextMsgs);
     setBusy(true);
+    setStatus('Connecting to AI Genie…');
 
     const ctrl = new AbortController();
     abortCtrlRef.current = ctrl;
@@ -317,8 +341,11 @@ function CeoDirectPromptBox({ onRefresh }) {
           if (!line) continue;
           let obj;
           try { obj = JSON.parse(line); } catch { continue; }
-          if (typeof obj.t === 'string') {
+          if (typeof obj.s === 'string') {
+            setStatus(obj.s);
+          } else if (typeof obj.t === 'string') {
             acc += obj.t;
+            setStatus('');
             setMessages((prev) => prev.map((m, i) => (i === assistantIdx ? { ...m, content: acc } : m)));
           } else if (obj.done) {
             const finalMsg = {
@@ -334,6 +361,7 @@ function CeoDirectPromptBox({ onRefresh }) {
               return updated;
             });
             if (onRefresh) onRefresh();
+            setStatus('');
             return;
           }
         }
@@ -354,6 +382,7 @@ function CeoDirectPromptBox({ onRefresh }) {
       }
     } finally {
       setBusy(false);
+      setStatus('');
       abortCtrlRef.current = null;
     }
   };
@@ -499,7 +528,7 @@ function CeoDirectPromptBox({ onRefresh }) {
             <div className="flex justify-start">
               <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs text-slate-400">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />
-                <span>AI Genie is analyzing business state and formulating executive response…</span>
+                <span>{status || 'AI Genie is analyzing business state and formulating executive response…'}</span>
               </div>
             </div>
           )}
@@ -542,7 +571,7 @@ function CeoDirectPromptBox({ onRefresh }) {
             <button
               type="submit"
               disabled={!input.trim() || busy}
-              className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+              className="inline-flex items-center gap-1 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-3 py-1.5 text-xs font-semibold text-white shadow-md disabled:opacity-50 transition-all"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               <span>Direct</span>
@@ -565,6 +594,28 @@ export default function OwnerPortalPanel() {
   const [expandedTasks, setExpandedTasks] = useState({});
   const [showArchive, setShowArchive] = useState(false);
   const [rdFilter, setRdFilter] = useState('all');
+  // Outcome of the last R&D scan, shown ON the R&D card. runAction() reports
+  // failures into `error`, which renders at the very bottom of a ~2,000 line
+  // panel - so pressing "Run R&D scan now" on a card near the top gave no
+  // feedback anywhere near the button, which is most of why it looked inert.
+  const [rdStatus, setRdStatus] = useState(null);
+  // Customisable KPI strip — which stat cards show (persisted per browser)
+  const [kpiHidden, setKpiHidden] = useState(() => {
+    try {
+      const stored = localStorage.getItem('pctg.ownerPortal.kpiHidden');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+  // Marketing drafts — Boss review + image attach + approve
+  const [draftEdits, setDraftEdits] = useState({});
+  const [draftImages, setDraftImages] = useState({});
+  const [draftPicker, setDraftPicker] = useState('');
+  const [gallery, setGallery] = useState([]);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [uploading, setUploading] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -616,9 +667,101 @@ export default function OwnerPortalPanel() {
       if (opts.after) opts.after(json);
       await load({ silent: true });
     } catch (err) {
-      setError(String(err?.message || err));
+      const message = String(err?.message || err);
+      setError(message);
+      // opts.onError exists because `error` renders at the very bottom of this
+      // ~2,000 line panel: a card near the top that fails gives no feedback
+      // anywhere near the button that was pressed.
+      if (opts.onError) opts.onError(message);
     } finally {
       setBusy('');
+    }
+  };
+
+  // ---- Marketing draft helpers (Boss review -> add image -> approve) ----
+  const drafts = data?.marketingDrafts?.drafts || [];
+
+  const patchDraft = async (id, payload) => {
+    setBusy(`draft:${id}`);
+    try {
+      const res = await fetch('/api/boss-inbox', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...payload }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) throw new Error(json?.error || 'Draft update failed');
+      await load({ silent: true });
+      return json;
+    } catch (err) {
+      setErrorMsg(String(err?.message || err));
+      return null;
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const deleteDraft = async (id) => {
+    setBusy(`draft-del:${id}`);
+    try {
+      const res = await fetch(`/api/boss-inbox?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || 'Draft delete failed');
+      await load({ silent: true });
+    } catch (err) {
+      setErrorMsg(String(err?.message || err));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const openPicker = async (id) => {
+    setDraftPicker(id);
+    if (!gallery.length && !galleryLoading) {
+      setGalleryLoading(true);
+      try {
+        const res = await fetch('/api/generated');
+        const json = await res.json();
+        const items = Array.isArray(json?.items) ? json.items.filter((i) => i.kind === 'image') : [];
+        setGallery(items.slice(0, 60));
+      } catch {
+        setGallery([]);
+      } finally {
+        setGalleryLoading(false);
+      }
+    }
+  };
+
+  const uploadDraftImage = async (id, file) => {
+    if (!file) return;
+    setUploading(id);
+    try {
+      const fd = new FormData();
+      fd.append('files', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const json = await res.json();
+      if (!res.ok || !json?.files?.[0]?.url) throw new Error(json?.error || 'Upload failed');
+      const url = json.files[0].url;
+      setDraftImages((prev) => ({ ...prev, [id]: url }));
+      setErrorMsg('');
+    } catch (err) {
+      setErrorMsg(String(err?.message || err));
+    } finally {
+      setUploading('');
+    }
+  };
+
+  const approveDraftNow = async (draft) => {
+    const imageUrl = draftImages[draft.id] || draft.imageUrl || '';
+    if (!imageUrl) {
+      setErrorMsg('Attach or pick an image first — approve needs the visual you created/selected.');
+      return;
+    }
+    const res = await patchDraft(draft.id, { imageUrl });
+    if (res?.scheduled) {
+      setDraftImages((prev) => ({ ...prev, [draft.id]: '' }));
+      setDraftPicker('');
+      setErrorMsg('');
     }
   };
 
@@ -644,6 +787,51 @@ export default function OwnerPortalPanel() {
   const counters = data?.counters || {};
   const b2bInits = data?.b2bInitiatives || [];
   const jobList = workforce.jobs ? Object.values(workforce.jobs) : [];
+
+  const KPI_CARDS = [
+    {
+      key: 'leads',
+      icon: Users,
+      label: 'Leads on file',
+      value: () => data?.leads?.count ?? '—',
+      sub: () => `${data?.leads?.hotLeads || 0} hot · ${leadsByStatusText(data?.leads?.byStatus)}`,
+    },
+    {
+      key: 'outreach',
+      icon: Send,
+      label: 'Outreach ready',
+      value: () => data?.outreach?.ready ?? '—',
+      sub: () => `${data?.outreach?.sent || 0} sent · ${data?.outreach?.errored || 0} errored`,
+    },
+    {
+      key: 'drafts',
+      icon: ImagePlus,
+      label: 'Drafts awaiting you',
+      value: () => data?.marketingDrafts?.open ?? '—',
+      sub: () => 'need your image + approve',
+    },
+    {
+      key: 'campaigns',
+      icon: CalendarClock,
+      label: 'Campaigns run',
+      value: () => data?.autopilot?.campaigns ?? '—',
+      sub: () => `${data?.autopilot?.publishes || 0} posts published`,
+    },
+    {
+      key: 'rd',
+      icon: FlaskConical,
+      label: 'R&D implemented',
+      value: () => data?.rdScout?.implementedCount ?? '—',
+      sub: () => `${(data?.rdScout?.total || 0) - (data?.rdScout?.implementedCount || 0)} open findings`,
+    },
+    {
+      key: 'health',
+      icon: Bot,
+      label: healthStyle.shortLabel || 'Apps',
+      value: () => (() => { const h = appHealthCounts(data?.health?.apps); return h.total ? `${h.ok}/${h.total}` : '—'; })(),
+      sub: () => <span className="capitalize">{data?.health?.summary || 'not checked yet'}</span>,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -684,6 +872,45 @@ export default function OwnerPortalPanel() {
       {/* Direct Line to AI Genie (CEO / COO) */}
       <CeoDirectPromptBox onRefresh={() => load({ silent: true })} />
 
+      {/* Unified KPI strip — single source of truth across leads, outreach, social, workforce, drafts */}
+      <section className="rounded-2xl border border-slate-800/70 bg-slate-900/40 p-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-slate-400">
+            <Gauge className="h-3.5 w-3.5 text-cyan-300" /> Your dashboard — pin the stats you want at a glance
+          </p>
+          <div className="flex flex-wrap items-center gap-1">
+            {KPI_CARDS.map((c) => {
+              const hidden = kpiHidden.includes(c.key);
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => {
+                    setKpiHidden((prev) => {
+                      const next = hidden ? prev.filter((k) => k !== c.key) : [...prev, c.key];
+                      try { localStorage.setItem('pctg.ownerPortal.kpiHidden', JSON.stringify(next)); } catch {}
+                      return next;
+                    });
+                  }}
+                  title={hidden ? `Show ${c.label} card` : `Hide ${c.label} card`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] transition-colors ${hidden ? 'border-slate-700/70 bg-slate-800/40 text-slate-500 hover:text-slate-300' : 'border-[var(--pctg-primary)]/40 bg-[var(--pctg-primary)]/10 text-cyan-200 hover:border-[var(--pctg-primary)]'}`}
+                >
+                  <c.icon className="h-3 w-3" /> {c.label}
+                  {hidden ? <EyeOff className="h-3 w-3 opacity-60" /> : <Eye className="h-3 w-3 opacity-60" />}
+                </button>
+              );
+            })}
+            <span className="ml-1 text-[10px] text-slate-500">{kpiHidden.length ? `${KPI_CARDS.length - kpiHidden.length}/${KPI_CARDS.length} shown` : 'all shown'}</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {KPI_CARDS.filter((c) => !kpiHidden.includes(c.key)).map((c) => {
+            const tone = c.key === 'drafts' ? 'text-amber-300' : c.key === 'health' ? (healthStyle.cls.includes('emerald') ? 'text-emerald-300' : healthStyle.cls.includes('amber') ? 'text-amber-300' : healthStyle.cls.includes('rose') ? 'text-rose-300' : 'text-slate-400') : 'text-cyan-300';
+            return <Stat key={c.key} icon={c.icon} label={c.label} value={c.value()} sub={c.sub()} tone={tone} />;
+          })}
+        </div>
+      </section>
+
       {/* Daily briefs */}
       <section className="grid gap-4 lg:grid-cols-2">
         <BriefCard
@@ -710,6 +937,7 @@ export default function OwnerPortalPanel() {
             const priStyle = PRIORITY_STYLES[String(ik.priority || 'LOW').toUpperCase()] || PRIORITY_STYLES.LOW;
             const InIcon = ik.type === 'alert' ? ShieldAlert : ik.type === 'opportunity' ? Target : ik.type === 'recommendation' ? Lightbulb : Activity;
             const isRdPending = ik.id === 'rd-top' && ik.findingId && ik.findingStatus !== 'implemented';
+            const isOwnerOnly = ik.id === 'partners-ready' || ik.id === 'owner-blocker';
             return (
               <div key={ik.id} className="rounded-xl border border-slate-800 bg-slate-900/50 px-3 py-2.5">
                 <div className="flex items-center gap-2">
@@ -723,22 +951,39 @@ export default function OwnerPortalPanel() {
                   {ik.action && <span className="text-[11px] leading-relaxed text-cyan-200/90"><span className="font-semibold text-cyan-300">Do:</span> {ik.action}</span>}
                   {ik.source && <span className="ml-auto truncate font-mono text-[10px] text-slate-500" title={ik.source}>{ik.source}</span>}
                 </div>
-                {isRdPending && (
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
-                    <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                      <Crown className="h-3 w-3 text-amber-400" /> Delegated execution under Genie CEO/COO manager guidance
-                    </span>
+                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
+                  <span className="text-[10px] text-slate-400 flex items-center gap-1 min-w-0">
+                    {isRdPending ? (
+                      <><Crown className="h-3 w-3 shrink-0 text-amber-400" /> Delegated execution under Genie CEO/COO manager guidance</>
+                    ) : isOwnerOnly ? (
+                      <><AlertTriangle className="h-3 w-3 shrink-0 text-amber-400/80" /> Owner decision — leave open or decline</>
+                    ) : (
+                      <><Zap className="h-3 w-3 shrink-0 text-cyan-400" /> Genie can run this now</>
+                    )}
+                  </span>
+                  <div className="ml-auto flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => runAction('rd-implement', { id: ik.findingId }, {})}
+                      onClick={() => runAction('insight-implement', { id: ik.id }, {})}
                       disabled={!!busy}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+                      title={isRdPending ? 'Delegate to the Genie/app engineer to implement now' : isOwnerOnly ? 'This item needs the owner — auto-implement opens Manual actions' : 'Tell the Genie to run this next step now'}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-md disabled:opacity-50 transition-all"
                     >
-                      {busy === 'rd-implement' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
-                      <span>Go / Implement</span>
+                      {busy === 'insight-implement' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
+                      <span>Auto-implement</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.confirm('Remove this suggestion from the Agent insights card?') && runAction('insight-decline', { id: ik.id }, {})}
+                      disabled={!!busy}
+                      title="Decline — remove this suggestion from the card"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-red-500/40 hover:text-red-300 disabled:opacity-50 transition-all"
+                    >
+                      {busy === 'insight-decline' ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
+                      <span>Decline</span>
                     </button>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -779,6 +1024,15 @@ export default function OwnerPortalPanel() {
                       </button>
                       <button
                         type="button"
+                        onClick={() => runAction('manual-action', { id: a.id, resolution: 'junk', title: a.title }, {})}
+                        disabled={!!busy}
+                        title="Junk this — noise/mis-targeted. Marks the lead junk and sets an 'ignore similar' rule so posts like this are never filed or staged again."
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-500/50 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                      >
+                        {busy === 'manual-action' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} Junk
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => runAction('manual-action', { id: a.id, resolution: 'skip', title: a.title }, {})}
                         disabled={!!busy}
                         title="Skip this — not needed. Archived out of the list."
@@ -786,6 +1040,17 @@ export default function OwnerPortalPanel() {
                       >
                         <XCircle className="h-3 w-3" /> Skip
                       </button>
+                      {a.postUrl ? (
+                        <a
+                          href={a.postUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open the original feed post to respond / reply directly"
+                          className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" /> View feed post
+                        </a>
+                      ) : null}
                       {a.url ? (
                         <a
                           href={a.url}
@@ -840,8 +1105,8 @@ export default function OwnerPortalPanel() {
                 <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto pr-1">
                   {data.manualArchive.map((e) => (
                     <div key={`${e.id}-${e.at}`} className="flex items-center gap-2 rounded-md border border-slate-800/70 bg-slate-900/40 px-2 py-1.5 text-[11px]">
-                      <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${e.resolution === 'done' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-600/60 bg-slate-800/60 text-slate-400'}`}>
-                        {e.resolution === 'done' ? 'done' : 'skipped'}
+                      <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${e.resolution === 'done' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : e.resolution === 'junk' ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : 'border-slate-600/60 bg-slate-800/60 text-slate-400'}`}>
+                        {e.resolution === 'done' ? 'done' : e.resolution === 'junk' ? 'junked' : 'skipped'}
                       </span>
                       <span className="truncate text-slate-300">{e.title || e.id}</span>
                       {e.note && <span className="truncate text-slate-500" title={e.note}>· {e.note}</span>}
@@ -852,6 +1117,175 @@ export default function OwnerPortalPanel() {
               )}
             </div>
           )}
+        </Card>
+      )}
+
+      {/* Marketing drafts — Boss reviews, edits, attaches image, approves */}
+      {(drafts.length > 0 || data?.marketingDrafts?.open > 0) && (
+        <Card id="owner-marketing-drafts">
+          <SectionHeader icon={ImagePlus} title="Marketing drafts — awaiting your image & approval" info="Every marketing post is drafted as text first. Add the image you created/selected, edit the copy if you want, then Approve & auto-post — it goes straight into the publish schedule. Only creator reposts and software/app adverts publish without this step." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">{data?.marketingDrafts?.open || 0} open</span>} />
+          {errorMsg && (
+            <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{errorMsg}</div>
+          )}
+          <div className="mt-3 space-y-3">
+            {drafts.map((d) => {
+              const editing = draftEdits[d.id] !== undefined;
+              const chosen = draftImages[d.id] || d.imageUrl || '';
+              const hasImage = Boolean(chosen);
+              return (
+                <div key={d.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${d.kind === 'marketing' ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300' : 'border-purple-500/40 bg-purple-500/10 text-purple-300'}`}>{d.kind}</span>
+                    <span className="truncate text-xs font-medium text-slate-200">{d.topic || 'Marketing post'}</span>
+                    <span className="ml-auto flex items-center gap-1 text-[10px] text-slate-500"><CalendarClock className="h-3 w-3" /> due {relativeTime(d.scheduledAt)}</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-wider text-slate-500">
+                    {(d.platforms || []).map((p) => <span key={p} className="rounded border border-slate-700 bg-slate-900/70 px-1.5 py-0.5">{p}</span>)}
+                    {d.note && <span className="normal-case tracking-normal text-slate-400">{d.note}</span>}
+                  </div>
+                  <div className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-800/80 bg-slate-900/50 p-2 text-[11px] leading-relaxed text-slate-300">
+                    {d.message}
+                  </div>
+                  {d.specs && (
+                    <div className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-2">
+                      <div className="mb-1 flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-amber-300/80">
+                        <Cpu className="h-3 w-3" /> Real build spec — match your image to these exact components
+                      </div>
+                      <div className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-amber-100/90">
+                        {d.specs}
+                      </div>
+                    </div>
+                  )}
+                  {/* Edit text */}
+                  <details className="mt-2" open={draftEdits[d.id] !== undefined} onToggle={(e) => { if (e.currentTarget.open && draftEdits[d.id] === undefined) setDraftEdits((prev) => ({ ...prev, [d.id]: d.message })); }}>
+                    <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-[var(--pctg-primary)]/50">
+                      <Pencil className="h-3 w-3" /> Edit text
+                    </summary>
+                    <div className="mt-2">
+                      <textarea
+                        value={draftEdits[d.id] ?? d.message}
+                        onChange={(e) => setDraftEdits((prev) => ({ ...prev, [d.id]: e.target.value }))}
+                        rows={6}
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950/80 p-2 font-mono text-[11px] text-slate-200 focus:border-[var(--pctg-primary)] focus:outline-none"
+                      />
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => { const r = await patchDraft(d.id, { message: draftEdits[d.id] }); if (r?.ok) setDraftEdits((prev) => { const n = { ...prev }; delete n[d.id]; return n; }); }}
+                          disabled={!!busy}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0] disabled:opacity-50"
+                        >
+                          {busy === `draft:${d.id}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} Save text
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDraftEdits((prev) => { const n = { ...prev }; delete n[d.id]; return n; })}
+                          className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] text-slate-300 hover:text-rose-300"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </details>
+                  {/* Image picker */}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openPicker(d.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${hasImage ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'}`}
+                    >
+                      <ImagePlus className="h-3 w-3" /> {hasImage ? 'Change image' : 'Add image'}
+                    </button>
+                    {hasImage && (
+                      <>
+                        {chosen.startsWith('/uploads/') || chosen.includes('generated') ? (
+                          <img src={chosen} alt="selected" className="h-12 w-20 rounded-md border border-emerald-500/30 object-cover" />
+                        ) : (
+                          <a href={chosen} target="_blank" rel="noreferrer" className="max-w-[180px] truncate rounded border border-emerald-500/30 px-2 py-1 text-[10px] text-emerald-300">{chosen}</a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDraftImages((prev) => ({ ...prev, [d.id]: '' }))}
+                          className="rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1 text-[11px] text-slate-400 hover:text-rose-300"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </>
+                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => deleteDraft(d.id)}
+                        disabled={!!busy}
+                        title="Dismiss this draft"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
+                      >
+                        {busy === `draft-del:${d.id}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} Dismiss
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => approveDraftNow(d)}
+                        disabled={!!busy || !hasImage}
+                        title={hasImage ? 'Approve & auto-post — schedules with your image' : 'Add an image first (you create/select the visual)'}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0] disabled:opacity-40"
+                      >
+                        {busy === `draft:${d.id}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Approve & auto-post
+                      </button>
+                    </div>
+                  </div>
+                  {draftPicker === d.id && (
+                    <div className="mt-2 rounded-lg border border-slate-700 bg-slate-900/70 p-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{galleryLoading ? 'Loading images…' : 'Choose an image from your library'}</span>
+                        <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-[var(--pctg-primary)]/50">
+                          {uploading === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />} Upload…
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDraftImage(d.id, f); e.target.value = ''; }}
+                          />
+                        </label>
+                        <button type="button" onClick={() => setDraftPicker('')} className="rounded-lg border border-slate-700 px-2 py-1 text-[11px] text-slate-400 hover:text-rose-300"><X className="h-3 w-3" /></button>
+                      </div>
+                      <div className="mt-2 grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+                        {gallery.map((g) => (
+                          <button
+                            key={g.name}
+                            type="button"
+                            onClick={() => { setDraftImages((prev) => ({ ...prev, [d.id]: g.url })); setDraftPicker(''); }}
+                            className={`group relative aspect-square overflow-hidden rounded-md border ${chosen === g.url ? 'border-emerald-500/60 ring-1 ring-emerald-500/40' : 'border-slate-700 hover:border-[var(--pctg-primary)]/60'}`}
+                          >
+                            <img src={g.url} alt={g.name} className="h-full w-full object-cover" loading="lazy" />
+                            {chosen === g.url && <span className="absolute right-1 top-1 rounded-full bg-emerald-500/90 p-0.5"><Check className="h-2.5 w-2.5 text-white" /></span>}
+                          </button>
+                        ))}
+                        {!galleryLoading && gallery.length === 0 && (
+                          <div className="col-span-full py-3 text-center text-[11px] text-slate-500">No generated images yet — upload one from your folder or use the URL below.</div>
+                        )}
+                      </div>
+                      <div className="mt-2 flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="…or paste an image URL (/generated/…, /media/approved/…, https://…)"
+                          defaultValue=""
+                          onKeyDown={(e) => { if (e.key === 'Enter') { const v = e.currentTarget.value.trim(); if (v) { setDraftImages((prev) => ({ ...prev, [d.id]: v })); setDraftPicker(''); } } }}
+                          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-[11px] text-slate-200 focus:border-[var(--pctg-primary)] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => { const input = e.currentTarget.previousElementSibling; const v = input?.value?.trim?.(); if (v) { setDraftImages((prev) => ({ ...prev, [d.id]: v })); setDraftPicker(''); } }}
+                          className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"
+                        >
+                          Use URL
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </Card>
       )}
 
@@ -1007,7 +1441,20 @@ export default function OwnerPortalPanel() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => runAction('rd-scan', {}, {})}
+                onClick={() =>
+                  runAction(
+                    'rd-scan',
+                    {},
+                    {
+                      after: (json) =>
+                        setRdStatus({
+                          ok: json?.status !== 'error' && json?.persisted !== false,
+                          note: json?.note || 'Scan finished with no detail returned.',
+                        }),
+                      onError: (message) => setRdStatus({ ok: false, note: `Scan could not run: ${message}` }),
+                    }
+                  )
+                }
                 disabled={!!busy}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:border-[var(--pctg-primary)]/50 disabled:opacity-50"
               >
@@ -1016,6 +1463,17 @@ export default function OwnerPortalPanel() {
             </div>
           }
         />
+        {rdStatus && (
+          <p
+            className={`mt-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
+              rdStatus.ok
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+            }`}
+          >
+            {rdStatus.note}
+          </p>
+        )}
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           <Stat icon={FlaskConical} label="Findings logged" value={data?.rdScout?.total || 0} tone="text-violet-300" />
           <Stat icon={CheckCircle2} label="Implemented" value={data?.rdScout?.implementedCount || 0} tone="text-emerald-300" />
@@ -1106,7 +1564,7 @@ export default function OwnerPortalPanel() {
                           onClick={() => runAction('rd-implement', { id: f.id }, {})}
                           disabled={!!busy}
                           title="Authorize the agent to implement this change with full authority under Genie CEO/COO manager guidance"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-50 transition-all"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-3 py-1.5 text-xs font-semibold text-white shadow-md disabled:opacity-50 transition-all"
                         >
                           {busy === 'rd-implement' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
                           <span>Go / Implement</span>
@@ -1187,7 +1645,7 @@ export default function OwnerPortalPanel() {
                     <video src={a.url} className="h-14 w-24 shrink-0 rounded-md border border-slate-700 bg-slate-950 object-cover" preload="metadata" muted playsInline />
                   ) : (
                     <div title={a.fileMissing ? 'Video file no longer on disk' : ''} className="flex h-14 w-24 shrink-0 items-center justify-center rounded-md border border-slate-800 bg-slate-950">
-                      <VideoOff className="h-4 w-4 text-slate-600" />
+                      <VideoOff className="h-4 w-4 text-slate-400" />
                     </div>
                   )}
                   <div className="min-w-0">
@@ -1314,7 +1772,7 @@ export default function OwnerPortalPanel() {
               type="button"
               onClick={() => runAction('outreach-send', {}, {})}
               disabled={!!busy || !(outreach.readyItems?.some((i) => i.sendable && !i.junk?.junk))}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[var(--pctg-primary)] to-cyan-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-md hover:from-[#5448D0] hover:to-cyan-400 disabled:opacity-40 disabled:saturate-50 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-3 py-1.5 text-[11px] font-semibold text-white shadow-md disabled:opacity-40 disabled:saturate-50 transition-all"
             >
               {busy === 'outreach-send' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Send approved queue
             </button>
@@ -1346,7 +1804,7 @@ export default function OwnerPortalPanel() {
                     </span>
                     <span className="text-slate-400">{it.channel}</span>
                     {it.score > 0 && <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] text-cyan-300">{it.score}</span>}
-                    <span className="ml-auto shrink-0 text-slate-600">{relativeTime(it.createdAt)}</span>
+                    <span className="ml-auto shrink-0 text-slate-400">{relativeTime(it.createdAt)}</span>
                   </div>
                   {isJunk && it.junk?.reason && <div className="mt-1 text-[10px] text-rose-300/90"><span className="font-semibold">Blocked:</span> {it.junk.reason}</div>}
                   <div className="mt-1 truncate text-slate-400" title={it.to}>{String(it.to || '').replace(/^mailto:/i, '')}</div>
@@ -1428,7 +1886,7 @@ export default function OwnerPortalPanel() {
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${it.status === 'sent' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : it.status === 'error' ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-slate-700 bg-slate-800/60 text-slate-400'}`}>{it.status}</span>
                   <span className="text-slate-400">{it.channel}</span>
-                  <span className="ml-auto text-slate-600">{relativeTime(it.createdAt)}</span>
+                  <span className="ml-auto text-slate-400">{relativeTime(it.createdAt)}</span>
                 </div>
                 <div className="mt-1 truncate text-slate-400">{String(it.message || '').slice(0, 100)}</div>
               </div>
@@ -1460,7 +1918,7 @@ export default function OwnerPortalPanel() {
                   {s.imageUrl ? (
                     <img src={s.imageUrl} alt="" className="h-12 w-20 shrink-0 rounded-md border border-slate-700 bg-slate-950 object-cover" />
                   ) : (
-                    <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-md border border-dashed border-slate-700 bg-slate-950 text-slate-600"><Wrench className="h-4 w-4" /></div>
+                    <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-md border border-dashed border-slate-700 bg-slate-950 text-slate-400"><Wrench className="h-4 w-4" /></div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-medium text-slate-200">{s.name}</div>
@@ -1476,8 +1934,25 @@ export default function OwnerPortalPanel() {
             </div>
             {data?.lastCsvExport && (
               <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Last export: {data.lastCsvExport.file} ({data.lastCsvExport.rows} rows)
-                <a href={data.lastCsvExport.file} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/60 px-2 py-1 text-[11px] text-white hover:border-[var(--pctg-primary)]/50">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                Last export:{' '}
+                {(() => {
+                  // Show when it ran, not the URL. `file` is now a working
+                  // /api/owner-portal/csv link because the artefact lives in a
+                  // temp dir Next does not serve, so printing it as though it
+                  // were a filename was misleading.
+                  const at = data.lastCsvExport.at;
+                  return at && !Number.isNaN(Date.parse(at))
+                    ? new Date(at).toLocaleString('en-GB')
+                    : 'recently';
+                })()}{' '}
+                ({data.lastCsvExport.rows} rows)
+                <a
+                  href={data.lastCsvExport.file}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/60 px-2 py-1 text-[11px] text-white hover:border-[var(--pctg-primary)]/50"
+                >
                   <Download className="h-3 w-3" /> Download
                 </a>
               </div>

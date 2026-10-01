@@ -1,15 +1,15 @@
 import fs from 'node:fs';
+import { CONFIG, dataFile } from './config';
 import path from 'node:path';
-import { CONFIG } from './config';
 import { refreshModelIntel } from './modelIntel';
 import { reviewApp } from './appReview';
 import { researchTopic, configuredWebTopics } from './webIntel';
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'self-improve.json');
+const STATE_FILE = () => dataFile('self-improve.json');
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }

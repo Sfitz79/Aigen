@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
+import { CONFIG, getGoogleService, dataFile } from './config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, getGoogleService } from './config';
 
 let tokenCache = { token: null, exp: 0 };
 
-const TOKEN_FILE = path.join(process.cwd(), '.local', 'google-tokens.json');
+const TOKEN_FILE = dataFile('google-tokens.json');
 
 function base64url(buf) {
   return Buffer.from(buf)
@@ -17,7 +17,7 @@ function base64url(buf) {
 
 function readTokens() {
   try {
-    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }
@@ -88,15 +88,24 @@ async function getAccessToken() {
   return token;
 }
 
-export async function gscQuery({ dimensions = ['query'], startDate, endDate, rowLimit = 25 }) {
+export async function gscQuery({ dimensions = ['query'], startDate, endDate, rowLimit = 25, queryExact } = {}) {
   const token = await getAccessToken();
   if (!CONFIG.gscProperty) throw new Error('GSC property is not configured (e.g. sc-domain:pctechguyonline.com).');
+  const body = {
+    startDate,
+    endDate,
+    dimensions,
+    rowLimit,
+    ...(queryExact
+      ? { dimensionFilterGroups: [{ groupType: 'AND', filters: [{ dimension: 'query', operator: 'equals', expression: queryExact }] }] }
+      : {}),
+  };
   const res = await fetch(
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(CONFIG.gscProperty)}/searchAnalytics/query`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
     },
   );
@@ -110,7 +119,7 @@ export async function gscQuery({ dimensions = ['query'], startDate, endDate, row
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${retryToken}` },
-        body: JSON.stringify({ startDate, endDate, dimensions, rowLimit }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(30000),
       },
     );

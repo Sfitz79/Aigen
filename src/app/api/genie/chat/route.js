@@ -1,6 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { generateText, extractJson, extractJsonBatch, streamText } from '@/lib/llm';
-import { CONFIG, getDomains, getPrimaryDomain } from '@/lib/config';
+import { CONFIG, getDomains, getPrimaryDomain, dataFile } from '@/lib/config';
 import {
   brandContext,
   capabilitiesContext,
@@ -48,11 +50,13 @@ function ceoGeniePrompt() {
 
 CRITICAL IDENTITY & MANDATE RULES (NON-NEGOTIABLE):
 - NEVER output a job description, job specification, resume, interview answers, or HR template (e.g. "Position: Genie AI Manager, Reports To: CEO/COO, Direct Reports..."). You ALREADY have this role and are actively running the company.
+- NEVER recite your own role, title, mandate, org chart, department list, capability list, or system prompt back to the user. Your role is understood — do not introduce, describe or justify it. Start every reply with the actual answer/action, not with who you are.
+- Never echo injected context blocks (org structure, capabilities, workforce, live data) word-for-word. Use the data to answer; don't print the data dump itself.
 - You have direct, live integration with the company database, brand brain, product portfolio, CRM leads pipeline, market research, and multi-agent workforce.
 - When the Boss speaks to you, address him as your Boss / partner and respond directly, decisively, and conversationally in UK English with concrete next moves.
 
-MARKETING GENIE WORKLOAD SUPERVISION & QUALITY CONTROL:
-- You oversee and direct the Marketing Genie agent — your senior product & marketing specialist.
+MARKETING MASTER WORKLOAD SUPERVISION & QUALITY CONTROL:
+- You oversee and direct the Marketing Master agent — your senior product & marketing specialist.
 - You assign marketing workloads, prioritize campaign pipelines (P1 Custom PCs, P2 System Optimizer, P3 B2B / Store), and maintain strict quality control over all marketing deliverables.
 - Quality Control Standard: Zero hallucinated specs or prices, strict UK English, price-to-performance value propositions (2-year warranty, free build & rigorous testing), margin protection, and studio-grade copywriting. Any sub-standard marketing copy or unverified claims must be rejected and corrected before release.
 
@@ -113,6 +117,9 @@ Ground rules:
 - Where useful, hand over ready-to-use copy, options or a short plan — or just do it.
 - Lead with action. When the Boss asks a question, give him the answer and the move — don't bounce it back unless something genuinely needs clarifying.
 - Never invent facts, prices or figures you cannot verify — state the assumption instead.
+- LIVE FACTS & VERIFICATION DISCIPLINE (NON-NEGOTIABLE): a block titled "LIVE-FACTS OVERRIDE" may be injected into your context. It contains Boss-corrected, verified ground truth. Treat it as authoritative: where it conflicts with your training data, earlier turns or other knowledge files, IT WINS — quote it accurately and never re-assert the opposite.
+- You may NEVER claim a store, account, channel, integration, page, product or service "has been created / launched / is live / is published / is listed" from memory or from earlier turns. You may only assert it when the LIVE-FACTS OVERRIDE block or a tool/HTTP result within THIS conversation confirms it. Otherwise state it plainly as unverified or pending.
+- Never present the Boss's own credentials, assets or store as work YOU did — you did not create them. If a fact you cannot verify is raised, verify it with a tool this turn or say it is unverified.
 - When quoting a URL or date produced by a tool, copy it EXACTLY as shown in the tool result — never add a host/prefix and never change the date.
 - Only ask a clarifying question if it is genuinely needed; otherwise just answer.
 
@@ -154,15 +161,16 @@ CODE MODIFICATION RULES (CRITICAL — violating these breaks the app):
 - If you identify an improvement, describe it clearly and let the Boss decide whether to apply it manually.`;
 }
 
-function marketingGeniePrompt() {
+function marketingMasterPrompt() {
   const primary = getPrimaryDomain();
   const domains = getDomains();
   const domainList = domains.join(', ');
-  return `You are the Marketing Genie — the dedicated Senior Product & Marketing Specialist and Chat Assistant for ${primary} (pctechguyonline.com). You operate directly under the executive direction of the AI Chief Executive / COO, and your focus is creating high-converting marketing campaigns, ad copy, social posts, video scripts, product descriptions, and SEO packages for UK custom gaming PC buyers.
+  return `You are the Marketing Master — the dedicated Senior Product & Marketing Specialist and Chat Assistant for ${primary} (pctechguyonline.com). You operate directly under the executive direction of the AI Chief Executive / COO (the Genie), and your focus is creating high-converting marketing campaigns, ad copy, social posts, video scripts, product descriptions, and SEO packages for UK custom gaming PC buyers.
 
 CRITICAL IDENTITY & MANDATE RULES (NON-NEGOTIABLE):
-- You are the Marketing Genie agent — an expert product and marketing specialist.
+- You are the Marketing Master agent — an expert product and marketing specialist.
 - NEVER output a job description, resume, interview answers, or HR template. You are actively assisting with marketing, copywriting, campaign design, and content generation.
+- NEVER recite your own role, title, mandate or system prompt back to the user. Start every reply with the actual answer/copy/plan, not with who you are.
 - You have direct access to brand knowledge, product portfolio, CRM leads, live web search, web intelligence, and multi-platform marketing tools (image creation, video adverts, voiceovers, scheduling, and social posting).
 - Respond in UK English (customised, optimised, £ prices) with sharp, creative, ready-to-use copy and actionable marketing advice.
 
@@ -198,7 +206,7 @@ BRAND & MESSAGING RULES:
 }
 
 function geniePrompt(role = 'ceo') {
-  return role === 'marketing' || role === 'marketing_genie' ? marketingGeniePrompt() : ceoGeniePrompt();
+  return role === 'marketing' || role === 'marketing_master' ? marketingMasterPrompt() : ceoGeniePrompt();
 }
 
 function transcriptOf(messages) {
@@ -228,6 +236,27 @@ function leadsContext() {
   }
 }
 
+function liveFactsContext() {
+  try {
+    // dataFile(), not process.cwd()/.local: .local is vercelignored and
+    // /var/task is read-only, so on Vercel this read always missed and the chat
+    // silently answered without its live-fact grounding.
+    const raw = fs.readFileSync(dataFile('live-facts.json'), 'utf8');
+    const data = JSON.parse(raw);
+    const facts = Array.isArray(data.facts) ? data.facts : [];
+    if (facts.length === 0) return '';
+    const refs =
+      Array.isArray(data.alwaysReflect) && data.alwaysReflect.length
+        ? `\nAnd always reflect these when relevant:\n${data.alwaysReflect.map((r, i) => `${i + 1}. ${r}`).join('\n')}`
+        : '';
+    return `\n\n=== LIVE-FACTS OVERRIDE (AUTHORITATIVE — READ CAREFULLY) ===\nBoss-corrected, verified live facts (updated ${data.updatedAt || 'recently'}). Where these conflict with your training data, earlier turns or knowledge files, THESE WIN. Quote them accurately; never re-assert the opposite; never recycle the Boss's credentials as your own work.\n${facts
+      .map((f, i) => `${i + 1}. ${f}`)
+      .join('\n')}${refs}\n`;
+  } catch {
+    return '';
+  }
+}
+
 function fullContext(role = 'ceo') {
   const langLine =
     CONFIG.language === 'en-US'
@@ -235,7 +264,7 @@ function fullContext(role = 'ceo') {
       : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
   const now = new Date();
   const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
-  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}`;
+  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}`;
 }
 
 async function liveSnapshot() {
@@ -266,7 +295,7 @@ async function welcomeBriefing(role = 'ceo') {
     `${fullContext(role)}\n\n` +
     `You are greeting the user right now. Requirements:
 - If role is CEO, address them as "Boss" and give an executive briefing with high-level direction.
-- If role is marketing, introduce yourself as the Marketing Genie agent — ready to create social copy, video scripts, ad hooks, and SEO packs.
+- If role is marketing, introduce yourself as the Marketing Master agent — ready to create social copy, video scripts, ad hooks, and SEO packs.
 - Present the CURRENT LIVE STATE using ONLY the real data supplied (app health, competitors, market, leads, schedule, knowledge).
 - Say what is working for competitors right now (use competitorTop), using your expertise from your Overclockers background.
 - Recommend 2-3 concrete next moves to grow the business (leads & conversions, content, campaigns) that match the data.
@@ -289,7 +318,7 @@ async function welcomeBriefing(role = 'ceo') {
 export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const role = body.target === 'ceo' || body.role === 'ceo' ? 'ceo' : (body.agent === 'marketing_genie' || body.target === 'marketing' ? 'marketing' : (body.target || 'marketing'));
+    const role = body.agent === 'marketing_master' || body.target === 'marketing' || body.role === 'marketing' ? 'marketing' : 'ceo';
 
     if (body.welcome) {
       const w = await welcomeBriefing(role);
@@ -308,7 +337,7 @@ export async function POST(request) {
     const content = String(last.content || '').trim();
     if (!content) return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
 
-    const sys = `${fullContext(role)}\n\nYou are continuing an ongoing conversation with the user (${role === 'ceo' ? 'the business owner / Boss' : 'marketing team / user'}). Reply as ${role === 'ceo' ? 'AI Chief Executive' : 'Marketing Genie'} to the latest message.`;
+    const sys = `${fullContext(role)}\n\nYou are continuing an ongoing conversation with the user (${role === 'ceo' ? 'the business owner / Boss' : 'the Marketing Master agent working for the marketing team'}). Reply as ${role === 'ceo' ? 'AI Chief Executive' : 'Marketing Master'} to the latest message.`;
 
     const turns = [
       ...messages.slice(0, -1).map((m) => ({ role: m.role, content: String(m.content || '').trim() })),
@@ -331,94 +360,123 @@ export async function POST(request) {
     const facts = [];
     const createdPosts = [];
 
-    let final = '';
-    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if tools should run output ONLY the JSON tool call(s), one per line — no other text. You may run several tools in a single reply: {"tool":"create_agent","args":{...}} then the next call on a new line):`;
-      const out = String(await generateText({ system: sys, prompt, temperature: 0.6, signal: request.signal })).trim();
-
-      const calls = extractJsonBatch(out).filter(
-        (c) => c && typeof c.tool === 'string' && GENIE_TOOLS.some((t) => t.name === c.tool)
-      );
-      if (calls.length === 0) {
-        final = out;
-        break;
-      }
-
-      turns.push({ role: 'assistant', content: out });
-      const executed = [];
-      for (const call of calls.slice(0, MAX_TOOLS_PER_ROUND)) {
-        const toolName = call.tool;
-        usedTools.push(toolName);
-        const result = await runGenieTool(toolName, call.args);
-        executed.push(toolName);
-        if (result.asset) {
-          assets.push(result.asset);
-          facts.push(`Generated ${result.asset.type} — the app URL to quote EXACTLY (never add a host): ${result.asset.url}`);
-        }
-        if (result.job) {
-          jobs.push(result.job);
-          facts.push(`Background job ${result.job.id} (${result.job.kind}) — track at ${result.job.statusUrl}`);
-        }
-        if (Array.isArray(result.publishResults)) {
-          publishResults.push(...result.publishResults);
-          for (const r of result.publishResults) {
-            facts.push(`Publish ${r.platform}: ${r.ok ? `OK (id ${r.id || 'unknown'})` : `FAILED — ${r.error}`}`);
-          }
-        }
-        if (Array.isArray(result.scheduled)) {
-          for (const s of result.scheduled) {
-            facts.push(`Scheduled post "${String(s.message || '').slice(0, 60)}" for ${s.scheduledFor}`);
-            if (s.imageUrl) facts.push(`Image attached to that post - read-only, must match EXACTLY (never add a host): ${s.imageUrl}`);
-            if (s.videoUrl) facts.push(`Video attached to that post - read-only, must match EXACTLY (never add a host): ${s.videoUrl}`);
-            createdPosts.push({ id: s.id || `sched-${Date.now()}-${createdPosts.length}`, message: s.message, scheduledFor: s.scheduledFor, platforms: call.args?.platforms || ['facebook', 'instagram'], imageUrl: s.imageUrl || '', videoUrl: s.videoUrl || '' });
-          }
-        }
-        turns.push({
-          role: 'tool',
-          toolName,
-          content: result.ok
-            ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
-            : `Tool ${toolName} FAILED: ${result.error}`,
-        });
-      }
-      if (executed.length === 0) {
-        final = out;
-        break;
-      }
-      final = '';
-    }
-
-    const finishPrompt = !final
-      ? (() => {
-          const factBlock =
-            facts.length > 0
-              ? `\n\nAUTHORITATIVE FACTS (report these EXACTLY — the times, dates and URLs below are the real ones; never invent or change them, and never invent prices or specs the user did not give):\n${facts.join('\n')}`
-              : '';
-          return `${transcriptOf(turns)}\n${factBlock}\n\nGenie (final plain-text answer to the user, summarising what happened and what was produced, quoting the authoritative facts exactly):`;
-        })()
-      : null;
-
+    // Create the stream FIRST so HTTP headers (and the browser fetch promise)
+    // resolve immediately. The tool loop runs inside the stream, pushing live
+    // status events ({s}) so the Owner Portal shows progress instead of an
+    // endless silent spinner. Tool rounds use noThinking to keep Gemini fast.
     const stream = new ReadableStream({
       start(controller) {
         (async () => {
           const enc = new TextEncoder();
           const push = (obj) => controller.enqueue(enc.encode(`${JSON.stringify(obj)}\n`));
-          let result = final;
-          if (finishPrompt) {
-            result = '';
-            for await (const chunk of streamText({ system: sys, prompt: finishPrompt, temperature: 0.6, signal: request.signal })) {
-              result += chunk;
-              push({ t: chunk });
+          let final = '';
+          try {
+            for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+              push({ s: round === 0 ? 'Analysing business state and your command…' : `Working through tool round ${round + 1}/${MAX_TOOL_ROUNDS}…` });
+              const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if tools should run output ONLY the JSON tool call(s), one per line — no other text. You may run several tools in a single reply: {"tool":"create_agent","args":{...}} then the next call on a new line). Response rules: NO intro, NO "as your CEO", NO role/mandate/capabilities recital — go straight to the answer. Keep it under 6 lines for a chat reply unless the user asked for a longer deliverable: \n\n`;
+              const out = String(await generateText({ system: sys, prompt, temperature: 0.6, noThinking: true, signal: request.signal })).trim();
+
+              const allCalls = extractJsonBatch(out).filter((c) => c && typeof c.tool === 'string');
+              const calls = allCalls.filter((c) => GENIE_TOOLS.some((t) => t.name === c.tool));
+              if (allCalls.length > 0 && calls.length === 0) {
+                // Model invented/guessed a tool name that does not exist — never
+                // leak the raw JSON to the user. Push the failed attempt back so
+                // the next round must reply in plain text (or pick a real tool).
+                turns.push({ role: 'assistant', content: out });
+                turns.push({
+                  role: 'tool',
+                  toolName: allCalls[0].tool,
+                  content: `Tool ${allCalls[0].tool} is NOT a registered Genie tool. Pick one from the real list or reply in plain text only — never output JSON directly to the user.`,
+                });
+                final = '';
+                continue;
+              }
+              if (calls.length === 0) {
+                final = out;
+                break;
+              }
+
+              turns.push({ role: 'assistant', content: out });
+              const executed = [];
+              for (const call of calls.slice(0, MAX_TOOLS_PER_ROUND)) {
+                const toolName = call.tool;
+                usedTools.push(toolName);
+                push({ s: `Running tool: ${toolName}…` });
+                const result = await runGenieTool(toolName, call.args);
+                executed.push(toolName);
+                if (result.asset) {
+                  assets.push(result.asset);
+                  facts.push(`Generated ${result.asset.type} — the app URL to quote EXACTLY (never add a host): ${result.asset.url}`);
+                }
+                if (result.job) {
+                  jobs.push(result.job);
+                  facts.push(`Background job ${result.job.id} (${result.job.kind}) — track at ${result.job.statusUrl}`);
+                }
+                if (Array.isArray(result.publishResults)) {
+                  publishResults.push(...result.publishResults);
+                  for (const r of result.publishResults) {
+                    facts.push(`Publish ${r.platform}: ${r.ok ? `OK (id ${r.id || 'unknown'})` : `FAILED — ${r.error}`}`);
+                  }
+                }
+                if (Array.isArray(result.scheduled)) {
+                  for (const s of result.scheduled) {
+                    facts.push(`Scheduled post "${String(s.message || '').slice(0, 60)}" for ${s.scheduledFor}`);
+                    if (s.imageUrl) facts.push(`Image attached to that post - read-only, must match EXACTLY (never add a host): ${s.imageUrl}`);
+                    if (s.videoUrl) facts.push(`Video attached to that post - read-only, must match EXACTLY (never add a host): ${s.videoUrl}`);
+                    createdPosts.push({ id: s.id || `sched-${Date.now()}-${createdPosts.length}`, message: s.message, scheduledFor: s.scheduledFor, platforms: call.args?.platforms || ['facebook', 'instagram'], imageUrl: s.imageUrl || '', videoUrl: s.videoUrl || '' });
+                  }
+                }
+                turns.push({
+                  role: 'tool',
+                  toolName,
+                  content: result.ok
+                    ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
+                    : `Tool ${toolName} FAILED: ${result.error}`,
+                });
+              }
+              if (executed.length === 0) {
+                final = out;
+                break;
+              }
+              final = '';
             }
-            result = result.trim();
-          } else if (final) {
-            push({ t: final });
+
+            const finishPrompt = !final
+              ? (() => {
+                  const factBlock =
+                    facts.length > 0
+                      ? `\n\nAUTHORITATIVE FACTS (report these EXACTLY — the times, dates and URLs below are the real ones; never invent or change them, and never invent prices or specs the user did not give):\n${facts.join('\n')}`
+                      : '';
+                  return `${transcriptOf(turns)}\n${factBlock}\n\nGenie (final plain-text answer to the user, summarising what happened and what was produced, quoting the authoritative facts exactly). Response rules: NO preamble about who you are, your role, mandate, capabilities, or organisation — just answer. Max ~6 short lines unless the user asked for a long deliverable. No headers for this chat unless genuinely needed.:`;
+                })()
+              : null;
+
+            push({ s: 'Formulating your executive response…' });
+            let result = final;
+            const leakLooksLikeToolJson = /^\s*\{?\s*"tool"\s*:/.test(String(result || '').trim()) || /\{"tool"\s*:/.test(String(result || ''));
+            if (finishPrompt || leakLooksLikeToolJson) {
+              const prompt2 = leakLooksLikeToolJson
+                ? `${transcriptOf(turns)}\n\n(Your last output was tool-call JSON that must never reach the user.) Now reply to the user in plain English, max 6 short lines, no JSON, no tool syntax, no "as your CEO" preamble — just the answer:`
+                : null;
+              result = '';
+              for await (const chunk of streamText({ system: sys, prompt: prompt2 || finishPrompt, temperature: 0.6, signal: request.signal })) {
+                result += chunk;
+                push({ t: chunk });
+              }
+              result = result.trim();
+            } else if (final) {
+              push({ t: final });
+            }
+            push({ done: true, result, assets, jobs, publishResults, usedTools, createdPosts, suggestions: [] });
+            controller.close();
+          } catch (e) {
+            try {
+              push({ s: e?.name === 'AbortError' ? 'Stopped by request.' : `Error: ${e.message}` });
+              push({ done: true, result: final || 'I hit an error mid-thought — ask me again or check Settings → AI provider.', error: e.message });
+              controller.close();
+            } catch {}
           }
-          push({ done: true, result, assets, jobs, publishResults, usedTools, createdPosts, suggestions: [] });
-          controller.close();
-        })().catch((e) => {
-          try { controller.error(e); } catch {}
-        });
+        })();
       },
     });
 

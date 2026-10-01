@@ -10,22 +10,28 @@ import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts }
 import { generateDueBriefs } from './ownerPortal';
 import { runIdeation } from './ideation';
 import { autoMaintain } from './genieSelf';
-import { runRdScout } from './rdScout';
+import { runRdScout, ceoReviewFindings } from './rdScout';
+import { runAllProductQc, runAppEngineer, productOverview } from './productControl';
 import { runPcbHardwareScout } from './pcbHardwareScout';
 import { runPcbGamerScout } from './pcbGamerScout';
 import { runPcbCompetitorScout } from './pcbCompetitorScout';
 import { runPcbPartsIntelScout } from './pcbPartsIntelScout';
 import { isPcLead, isUkLead } from './pcIntent';
+import { runCitationMonitor } from './citationMonitor';
 import { runEmailScan } from './emailScan';
 import { runIgSweep } from './igSweep';
 import { logLedger, readGoals } from './workers';
 import { orgChart, readOrg } from './orgHierarchy.js';
 import { resourceGovernorTick } from './resourceGovernor';
+import { dataFile } from './config';
 
 const execFileAsync = promisify(execFile);
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'workforce.json');
-const PLAN_FILE = () => path.join(process.cwd(), '.local', 'workforce-plan.md');
+// These are MUTABLE runtime state. process.cwd() (/var/task) is READ-ONLY on
+// Vercel serverless, so writing here threw EROFS and made /api/workforce 500.
+// dataFile() routes to /tmp/aigen-local on Vercel and .local locally.
+const STATE_FILE = () => dataFile('workforce.json');
+const PLAN_FILE = () => dataFile('workforce-plan.md');
 
 // Any job still marked "running" for longer than this is assumed to be a stale
 // lock left by a process that died mid-run, and is retried on the next tick.
@@ -187,7 +193,7 @@ async function runMarketPulse() {
 async function runSelfPlan() {
   let plan = [];
   try {
-    const genieState = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8'));
+    const genieState = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8').replace(/^\uFEFF/, ''));
     const focus = genieState.currentFocus || {};
     const queued = Array.isArray(genieState.queuedTasks) ? genieState.queuedTasks : [];
     const active = Array.isArray(genieState.activeTasks) ? genieState.activeTasks : [];
@@ -197,7 +203,7 @@ async function runSelfPlan() {
   } catch {}
   const autopilot = (() => {
     try {
-      return JSON.parse(fs.readFileSync(path.join(process.cwd(), '.local', 'auto-pilot.json'), 'utf8'));
+      return JSON.parse(fs.readFileSync(dataFile('auto-pilot.json'), 'utf8').replace(/^\uFEFF/, ''));
     } catch {
       return {};
     }
@@ -333,7 +339,7 @@ async function runPartnershipPrep() {
   };
 }
 
-const STANDUP_FILE = () => path.join(process.cwd(), '.local', 'org-standup.md');
+const STANDUP_FILE = () => dataFile('org-standup.md');
 
 /**
  * Company-wide per-department standup. Reads the org (orgHierarchy), the live
@@ -476,12 +482,57 @@ const JOB_DEFS = [
   {
     id: 'rd-scout',
     name: 'R&D scout',
-    desc: '24/7 research & development: rotate deep-dives (Aigen, PCTG Optimizer, Crimson OS, AI Builder) for design/layout/function/feature improvements, plus market-gap scouting for apps people are looking for.',
+    desc: '24/7 research & development: rotate deep-dives (Aigen, PCTG Optimizer, Crimson OS, AI Builder, charity Optimizer) for design/layout/function/feature improvements, plus market-gap scouting. Every run feeds new suggestions to the Genie CEO as the executive gate before engineering approval.',
     icon: 'FlaskConical',
     dept: 'Research & Intelligence',
     allowedModes: ['idle', 'active', 'gaming'],
     intervals: { idle: 240, active: 360, gaming: 180 },
-    run: runRdScout,
+    run: async () => {
+      const r = await runRdScout();
+      const review = await ceoReviewFindings({ limit: 12 });
+      return { status: r.status, ...r, ceoReview: review, note: `${r.note} ${review.note}` };
+    },
+  },
+  {
+    id: 'product-qc',
+    name: 'Product QC & health sweep',
+    desc: 'Runs real e2e/QC checks across every product (Aigen, AI Builder, Optimizer Pro/Crimson Core, Crimson OS landing, charity Optimizer): entry files, JSON validity, node --check / php -l syntax, Laravel artisan boot, structure/navigation & feature inventory, git state. Verifies code, navigation and feature sets edition-over-edition.',
+    icon: 'ShieldCheck',
+    dept: 'Engineering',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 360, active: 480, gaming: 240 },
+    run: async () => {
+      const r = await runAllProductQc();
+      return { status: r.status, ...r, note: r.note };
+    },
+  },
+  {
+    id: 'citation-monitor',
+    name: 'AI citation monitor',
+    desc: 'Probes the AI engines (Gemini web-grounded + model knowledge, ChatGPT when keyed) with buyer-intent UK searches and logs every time PCTechGuy is recommended/cited — the only real measure of AI visibility (GSC has no AI Overviews API). Rotates queries to respect free-tier quota.',
+    icon: 'Sparkles',
+    dept: 'SEO / AEO',
+    allowedModes: ['idle', 'active', 'gaming'],
+    intervals: { idle: 360, active: 480, gaming: 240 },
+    run: async () => {
+      const r = await runCitationMonitor();
+      return { status: r.status, ...r, note: r.note };
+    },
+  },
+  {
+    id: 'app-engineer',
+    name: 'App Engineer (R&D → code)',
+    desc: 'Autonomously implements CEO-approved R&D findings as verified code changes across all products: generates a patch guided by the CEO executive directive, applies it to a real product file, verifies syntax (node --check / php -l), backs up + rolls back on any failure. Only findings with explicit CEO sign-off are implemented.',
+    icon: 'Wrench',
+    dept: 'Engineering',
+    allowedModes: ['idle', 'active'],
+    intervals: { idle: 240, active: 360 },
+    run: async () => {
+      const r = await runAppEngineer();
+      const overview = productOverview();
+      const healthy = overview.filter((p) => p.ok).length;
+      return { status: r.status, ...r, note: `${r.note} Products now QC-verified: ${healthy}/${overview.length}.` };
+    },
   },
   {
     id: 'pcb-hardware-scout',
@@ -668,7 +719,7 @@ export function workforceNextRuns(st = readState()) {
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }

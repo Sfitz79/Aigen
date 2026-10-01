@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readMarket } from './market';
+import { dataFile } from './config.js';
 import { readCompetitorItems } from './competitor';
 import { upcomingEvents } from './calendar';
 import { readRaw } from './knowledge';
@@ -8,14 +9,14 @@ import { readAutoPilotState } from './autoPilot';
 import { configuredWebTopics } from './webIntel';
 import { readSchedule } from './schedule';
 
-const IDEAS_FILE = () => path.join(process.cwd(), '.local', 'ideas.json');
-const IDEAS_MD = () => path.join(process.cwd(), '.local', 'ideas.md');
+const IDEAS_FILE = () => dataFile('ideas.json');
+const IDEAS_MD = () => dataFile('ideas.md');
 
 const MAX_IDEAS = 300;
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(IDEAS_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(IDEAS_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return { ideas: [] };
   }
@@ -172,7 +173,7 @@ function improveIdeas() {
 
   // Read the queued business tasks so improvements map to the real roadmap.
   try {
-    const st = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8'));
+    const st = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8').replace(/^\uFEFF/, ''));
     const open = (st.queuedTasks || []).filter((t) => !/DONE|FIXED|VERIFIED/i.test(String(t.notes || '')));
     if (open.length) {
       const t = open[0];
@@ -269,7 +270,7 @@ export async function runIdeation() {
   // Human-readable brief, newest first, so the Boss can read the machine's plan.
   try {
     const lines = [
-      '# Marketing Genie — 24/7 idea stream',
+      '# Genie — 24/7 idea stream',
       `Updated: ${now} · Run #${Number(st.runCount || 0) + 1} · ${merged.length} idea(s) on file`,
       '',
     ];

@@ -1,12 +1,13 @@
+import { dataFile } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const STATE_FILE = path.join(process.cwd(), '.local', 'workers.json');
+const STATE_FILE = dataFile('workers.json');
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) || {};
+    return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, '')) || {};
   } catch {
     return {};
   }

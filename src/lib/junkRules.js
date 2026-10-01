@@ -1,3 +1,4 @@
+import { dataFile } from './config.js';
 /**
  * junkRules.js - "Ignore similar" rules set from the Owner Portal.
  *
@@ -11,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const RULE_FILE = () => path.join(process.cwd(), '.local', 'junk-rules.json');
+const RULE_FILE = () => dataFile('junk-rules.json');
 
 export function readJunkRules() {
   try {

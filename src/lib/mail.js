@@ -11,15 +11,15 @@
  *
  * This module is pure mail I/O — lead detection/replies live in emailScan.js
  * and the workforce job so there are no import cycles.
+import { CONFIG, dataFile } from './config';
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImapFlow } from 'imapflow';
 import nodemailer from 'nodemailer';
-import { CONFIG } from './config';
 
-const MAIL_STATE_FILE = () => path.join(process.cwd(), '.local', 'mail-state.json');
+const MAIL_STATE_FILE = () => dataFile('mail-state.json');
 
 export function mailConfig() {
   const cfg = {
@@ -58,7 +58,7 @@ function imapClient(cfg) {
 
 export function mailState() {
   try {
-    const data = JSON.parse(fs.readFileSync(MAIL_STATE_FILE(), 'utf8'));
+    const data = JSON.parse(fs.readFileSync(MAIL_STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
     return {
       seen: Array.isArray(data.seen) ? data.seen : [],
       lastScanAt: data.lastScanAt || null,

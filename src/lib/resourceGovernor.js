@@ -1,3 +1,4 @@
+import { dataFile } from './config.js';
 // Resource Governor — gaming-aware throttling for the aigen worker + the
 // background inference stack (Ollama / ComfyUI), so a fullscreen game never
 // has to compete with us.
@@ -21,7 +22,7 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'resource-governor.json');
+const STATE_FILE = () => dataFile('resource-governor.json');
 
 const BACKGROUND = [
   { re: /^aigen/i, prio: 'BelowNormal' },
@@ -35,7 +36,7 @@ const BACKGROUND = [
 export function readGovernorState() {
   let st = { active: false, engagedAt: null, releasedAt: null, note: '', snapshot: null };
   try {
-    st = JSON.parse(fs.readFileSync(STATE_FILE(), 'utf-8'));
+    st = JSON.parse(fs.readFileSync(STATE_FILE(), 'utf-8').replace(/^\uFEFF/, ''));
   } catch {}
   return st;
 }

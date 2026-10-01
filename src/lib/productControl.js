@@ -1,0 +1,895 @@
+import fs from 'node:fs';
+import { dataFile, CONFIG } from './config.js';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { generateText, extractJson } from './llm.js';
+
+const execFileAsync = promisify(execFile);
+
+const QC_STATE = () => dataFile('product-qc.json');
+const QC_DOCS = () => path.join(process.cwd(), 'docs', 'product-qc.md');
+const ENGINEER_STATE = () => dataFile('app-engineer.json');
+const BACKUP_ROOT = () => dataFile('product-patch-backups');
+
+const IGNORE_DIRS = new Set([
+  'node_modules', '.git', '.next', 'dist', 'out', 'build', 'vendor', '.vite', 'storage',
+  'bootstrap', '.vs', '.vscode', 'coverage', '.cache', 'public/vendor', '.turbo', '.idea',
+]);
+
+const PRODUCTS = {
+  aigen: {
+    label: 'Aigen Studio',
+    root: process.cwd(),
+    stack: 'nextjs',
+    entries: ['package.json', 'next.config.mjs', 'server.js'],
+    srcRoots: ['src', 'scripts', 'public/content'],
+    safeRoots: ['src', 'scripts', 'public/content', 'README.md'],
+    blurb: 'AI marketing-operations suite for pctechguyonline.com (Next.js): lead sweeps, social pipeline, workforce, owner portal, advert pipeline.',
+  },
+  builder: {
+    label: 'AI Builder (pctechguy.app)',
+    root: 'C:/Users/simon/WebstormProjects/pc-builder',
+    stack: 'laravel',
+    entries: ['composer.json', 'artisan', 'routes/web.php'],
+    srcRoots: ['app', 'routes', 'resources/views', 'config'],
+    safeRoots: ['app', 'routes', 'resources/views', 'database/seeders'],
+    blurb: 'Laravel + Blade custom PC configurator on pctechguy.app with Filament admin.',
+  },
+  optimizer: {
+    label: 'PCTG System Optimizer Pro / Crimson Core',
+    root: 'C:/Users/simon/WebstormProjects/untitled1',
+    stack: 'electron-react',
+    entries: ['package.json', 'index.html', 'src/main.jsx'],
+    srcRoots: ['src', 'server', 'tools'],
+    safeRoots: ['src', 'server', 'tools'],
+    blurb: 'React+Vite+Express desktop/web optimisation suite: Optimizer, gaming presets, diagnostics, InsightSphere, OEM build wizard, MSP fleet management, Crimson Core shell.',
+  },
+  crimson: {
+    label: 'Crimson OS (landing/advert)',
+    root: 'C:/Users/simon/WebstormProjects/crimsoncore-os-advert',
+    stack: 'static',
+    entries: ['public/index.html'],
+    srcRoots: ['public'],
+    safeRoots: ['public'],
+    blurb: 'Static landing/advert page promoting Crimson OS to UK SMBs and IT providers. Crimson OS feature depth lives in the Optimizer Pro suite.',
+  },
+  pcpitstop: {
+    label: 'PCTG Optimizer (charity)',
+    root: 'C:/Users/simon/WebstormProjects/pcpitstop-system optimizer',
+    stack: 'node-stub',
+    entries: ['package.json', 'index.js'],
+    srcRoots: ['.'],
+    safeRoots: ['.'],
+    blurb: 'Charity PCTG Optimizer utility shell (Node). Known stub pending real build-out.',
+  },
+};
+
+const SYNTAX_CAP = {
+  nextjs: 80,
+  laravel: 60,
+  'electron-react': 120,
+  static: 10,
+  'node-stub': 5,
+};
+
+function readJson(file, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(file, data) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+  } catch {}
+}
+
+function fileList(root, subPaths, exts) {
+  const out = [];
+  const walk = (dir) => {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.name === '.git' || IGNORE_DIRS.has(e.name)) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (exts.some((x) => e.name.endsWith(x))) out.push(p);
+    }
+  };
+  for (const sub of subPaths) {
+    const base = sub === '.' ? root : path.join(root, sub);
+    if (fs.existsSync(base)) walk(base);
+  }
+  return out.sort();
+}
+
+function jsonFiles(root, srcRoots, sample = 250) {
+  const all = fileList(root, srcRoots, ['.json']);
+  const bad = [];
+  let scanned = 0;
+  for (const f of all) {
+    if (scanned >= sample) break;
+    scanned += 1;
+    try {
+      JSON.parse(fs.readFileSync(f, 'utf8'));
+    } catch {
+      bad.push(path.relative(root, f).replace(/\\/g, '/'));
+      if (bad.length >= 8) break;
+    }
+  }
+  return { total: all.length, scanned, bad };
+}
+
+async function syntaxCheckFiles(files, ext, cap) {
+  const fails = [];
+  let checked = 0;
+  let skippedJsx = 0;
+  for (const f of files) {
+    if (checked >= cap || (ext === '.js' && f.endsWith('.jsx'))) continue;
+    if (!f.endsWith(ext)) continue;
+    if (ext === '.php' && !/\.php$/.test(f)) continue;
+    checked += 1;
+    try {
+      const args = ext === '.php' ? ['-l', f] : ['--check', f];
+      await execFileAsync(ext === '.php' ? 'php' : 'node', args, { timeout: 30000, windowsHide: true });
+    } catch (e) {
+      let body = '';
+      try {
+        body = fs.readFileSync(f, 'utf8');
+      } catch {}
+      if (ext === '.js' && /className=|<[A-Za-z_$][\w$-]*[\s/]/.test(body)) {
+        skippedJsx += 1;
+        continue;
+      }
+      fails.push(`${path.relative(process.cwd(), f).replace(/\\/g, '/')}: ${String(e?.stderr || e?.message || '').split('\n')[0].slice(0, 160)}`);
+      if (fails.length >= 8) break;
+    }
+  }
+  return { checked, fails, skippedJsx };
+}
+
+async function artisanVersion(root) {
+  try {
+    const { stdout } = await execFileAsync('php', ['artisan', '--version'], { cwd: root, timeout: 60000, windowsHide: true });
+    return String(stdout || '').trim().slice(0, 120);
+  } catch (e) {
+    return null;
+  }
+}
+
+function structureInventory(product, root) {
+  const mods = [];
+  for (const s of product.srcRoots) {
+    const base = s === '.' ? root : path.join(root, s);
+    let entries = [];
+    try {
+      entries = fs.readdirSync(base, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      if (IGNORE_DIRS.has(e.name) || (e.isDirectory() && /^\./.test(e.name))) continue;
+      const p = path.join(base, e.name);
+      let count = 0;
+      if (e.isDirectory()) count = fileList(p, ['.'], ['.js', '.jsx', '.ts', '.tsx', '.php', '.css']).length;
+      else count = 1;
+      mods.push({ dir: `${s}/${e.name}`.replace(/\\/g, '/'), isDir: e.isDirectory(), files: count });
+    }
+  }
+  return mods;
+}
+
+function featureInventory(product, root) {
+  if (product.stack === 'electron-react') {
+    return fileList(path.join(root, 'src', 'pages'), ['.'], ['.jsx', '.js', '.tsx']).map((f) => path.basename(f).replace(/\.(jsx|js|tsx)$/, ''));
+  }
+  if (product.stack === 'nextjs') {
+    const apiRoot = path.join(root, 'src', 'app', 'api');
+    if (fs.existsSync(apiRoot)) {
+      return fileList(apiRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx', '.mjs']).map((f) => path.relative(apiRoot, f).replace(/\\/g, '/').replace(/\.(js|jsx|ts|tsx|mjs)$/, ''));
+    }
+    const pagesRoot = path.join(root, 'src', 'pages');
+    if (fs.existsSync(pagesRoot)) {
+      return fileList(pagesRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx']).map((f) => path.relative(pagesRoot, f).replace(/\\/g, '/').replace(/\.(js|jsx|ts|tsx)$/, ''));
+    }
+    return [];
+  }
+  if (product.stack === 'laravel') {
+    const routeFile = path.join(root, 'routes', 'web.php');
+    try {
+      return fs.readFileSync(routeFile, 'utf8').split('\n').filter((l) => /Route::/.test(l)).map((l) => l.trim().slice(0, 90));
+    } catch {
+      return [];
+    }
+  }
+  if (product.stack === 'static') {
+    const html = path.join(root, 'public', 'index.html');
+    try {
+      const text = fs.readFileSync(html, 'utf8');
+      return (text.match(/href=/g) || []).length ? ['sections/home'] : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function gitStatus(root) {
+  return new Promise((resolve) => {
+    execFileAsync('git', ['status', '--porcelain', '--short', '.'], { cwd: root, timeout: 15000, windowsHide: true })
+      .then(({ stdout }) => {
+        const lines = String(stdout || '').split('\n').filter((l) => l.trim());
+        resolve(lines.length ? `${lines.length} changed file(s)` : 'clean');
+      })
+      .catch(() => resolve('not a git repo'));
+  });
+}
+
+export async function runProductQc(productId) {
+  const product = PRODUCTS[productId];
+  if (!product) return { ok: false, error: `Unknown product "${productId}"` };
+  const root = product.root;
+  const at = new Date().toISOString();
+  const checks = [];
+
+  const rootOk = fs.existsSync(root);
+  checks.push({ name: 'root-exists', ok: rootOk, detail: rootOk ? root : 'missing on disk' });
+
+  const missingEntries = product.entries.filter((e) => !fs.existsSync(path.join(root, e)));
+  checks.push({ name: 'entry-files', ok: missingEntries.length === 0, detail: missingEntries.length ? `missing: ${missingEntries.join(', ')}` : product.entries.join(', ') });
+
+  const json = jsonFiles(root, product.srcRoots);
+  checks.push({ name: 'json-valid', ok: json.bad.length === 0, detail: `${json.scanned}/${json.total} scanned, ${json.bad.length} broken${json.bad.length ? `: ${json.bad.slice(0, 4).join('; ')}` : ''}` });
+
+  let syntax = { checked: 0, fails: [] };
+  const cap = SYNTAX_CAP[product.stack] || 40;
+  if (product.stack === 'laravel') {
+    const php = fileList(root, product.srcRoots, ['.php']);
+    syntax = await syntaxCheckFiles(php, '.php', cap);
+  } else if (product.stack === 'static') {
+    syntax = await syntaxCheckFiles(fileList(root, product.srcRoots, ['.js', '.mjs']), '.js', cap);
+  } else {
+    syntax = await syntaxCheckFiles(fileList(root, product.srcRoots, ['.js', '.mjs']), '.js', cap);
+  }
+  checks.push({ name: 'syntax', ok: syntax.fails.length === 0, detail: `${syntax.checked} file(s) checked, ${syntax.fails.length} failed${syntax.skippedJsx ? `, ${syntax.skippedJsx} JSX skip(s)` : ''}${syntax.fails.length ? `: ${syntax.fails.slice(0, 3).join(' | ')}` : ''}` });
+
+  let boot = null;
+  if (product.stack === 'laravel') {
+    boot = await artisanVersion(root);
+    checks.push({ name: 'artisan-boot', ok: Boolean(boot), detail: boot ? `app boots: ${boot}` : 'artisan --version failed' });
+  }
+
+  const mods = structureInventory(product, root);
+  checks.push({ name: 'structure', ok: mods.length > 0, detail: `${mods.length} top-level module(s)` });
+
+  const features = featureInventory(product, root);
+  checks.push({ name: 'features', ok: true, detail: `${features.length} feature(s) inventoried` });
+
+  checks.push({ name: 'git', ok: true, detail: await gitStatus(root) });
+
+  const failed = checks.filter((c) => !c.ok);
+  const result = {
+    productId,
+    label: product.label,
+    stack: product.stack,
+    root,
+    ok: failed.length === 0,
+    at,
+    checks,
+    issues: failed.map((c) => `${c.name}: ${c.detail}`),
+    structure: { modules: mods.slice(0, 40), featureCount: features.length, features: features.slice(0, 60) },
+  };
+
+  const st = readJson(QC_STATE(), {});
+  st.entries = st.entries || {};
+  const prev = st.entries[productId]?.history || [];
+  st.entries[productId] = { last: result, history: [result, ...prev].slice(0, 12) };
+  st.lastRunAt = at;
+  writeJson(QC_STATE(), st);
+  writeQcDocs(st);
+
+  return result;
+}
+
+export async function runAllProductQc() {
+  const out = await Promise.all(Object.keys(PRODUCTS).map((id) => runProductQc(id)));
+  const ok = out.filter((r) => r.ok).length;
+  return {
+    status: ok === out.length ? 'ok' : 'degraded',
+    products: out.length,
+    passing: ok,
+    note: `QC sweep: ${ok}/${out.length} products fully healthy (${out.filter((r) => !r.ok).map((r) => r.productId).join(', ') || 'all green'}). Reports in docs/product-qc.md + .local/product-qc.json.`,
+    results: out.map((r) => ({ productId: r.productId, ok: r.ok, at: r.at })),
+  };
+}
+
+function writeQcDocs(st) {
+  const entries = st.entries || {};
+  const lines = [
+    '# Product Control — QC & Engineering Dashboard',
+    `Updated: ${new Date(st.lastRunAt || Date.now()).toLocaleString('en-GB')}`,
+    '',
+    '| Product | Stack | Status | Structure | Features |',
+    '|---|---|---|---|---|',
+  ];
+  for (const id of Object.keys(PRODUCTS)) {
+    const r = entries[id]?.last;
+    if (!r) continue;
+    lines.push(`| ${r.label} | ${r.stack} | ${r.ok ? 'PASS' : 'ISSUES'} | ${r.structure.modules.length} modules | ${r.structure.featureCount} |`);
+  }
+  lines.push('', '## Detail');
+  for (const id of Object.keys(PRODUCTS)) {
+    const r = entries[id]?.last;
+    if (!r) continue;
+    lines.push(`### ${r.label} — ${r.ok ? 'PASS' : 'ISSUES'}`);
+    for (const c of r.checks) {
+      lines.push(`- ${c.ok ? 'ok' : 'FAIL'} ${c.name}: ${c.detail}`);
+    }
+    for (const m of r.structure.modules.slice(0, 20)) {
+      lines.push(`  - ${m.dir} (${m.files})`);
+    }
+    lines.push('');
+  }
+  lines.push('## Engineer log', '');
+  const eng = readJson(ENGINEER_STATE(), {});
+  const history = eng.history || [];
+  if (history.length) {
+    for (const h of history) {
+      lines.push(`- ${h.at} · ${h.productId} · ${h.findingId} · ${h.applied ? 'APPLIED' : 'skipped'}: ${h.title}${h.detail ? ` — ${h.detail}` : ''}`);
+    }
+  } else {
+    lines.push('_No implementation cycles recorded yet._');
+  }
+  try {
+    fs.mkdirSync(path.dirname(QC_DOCS()), { recursive: true });
+    fs.writeFileSync(QC_DOCS(), lines.join('\n'), 'utf8');
+  } catch {}
+}
+
+function safeFilesFor(product) {
+  const { root, safeRoots } = product;
+  const exts = ['.js', '.mjs', '.jsx', '.tsx', '.ts', '.css', '.php', '.md', '.html'];
+  const files = fileList(root, safeRoots, exts).map((f) => path.relative(root, f).replace(/\\/g, '/'));
+  return files.filter((f) => !f.startsWith('node_modules/') && !f.startsWith('.next/') && !f.startsWith('dist/') && !f.startsWith('vendor/'));
+}
+
+function resolveSafeTarget(product, relPath) {
+  if (!relPath || typeof relPath !== 'string') return null;
+  const root = product.root;
+  const allowedDirs = (product.safeRoots || []).filter((s) => s !== 'README.md');
+  const file = path.resolve(root, relPath);
+  // Windows-safe containment: path.relative normalises mixed / vs \ separators
+  // so root strings written with forward slashes ('C:/...') still work.
+  const insideRoot = (() => {
+    const relCheck = path.relative(root, file);
+    return relCheck === '' || (!relCheck.startsWith('..') && !path.isAbsolute(relCheck));
+  })();
+  const rel = path.relative(root, file).replace(/\\/g, '/');
+  if (!insideRoot && file !== path.join(root, 'README.md')) return null;
+  const base = path.basename(file);
+  if (base.startsWith('.env')) return null;
+  if (rel.includes('node_modules') || rel.includes('.next') || rel.includes('dist') || rel.includes('vendor') || rel.includes('.local')) return null;
+  // safeRoots of ["."] = "anything under root (minus the blocked dirs above)".
+  const wildcardRoot = allowedDirs.length === 1 && allowedDirs[0] === '.';
+  const inAllowed = wildcardRoot
+    ? true
+    : allowedDirs.some((d) => rel === d || rel.startsWith(d + '/')) || rel === 'README.md';
+  if (!inAllowed) return null;
+  return { file, rel };
+}
+
+async function verifyTouchedFile(product, file) {
+  const ext = path.extname(file);
+  if (ext === '.php') {
+    try {
+      await execFileAsync('php', ['-l', file], { timeout: 30000, windowsHide: true });
+      return { ok: true, via: 'php -l' };
+    } catch (e) {
+      return { ok: false, via: 'php -l', error: String(e?.stderr || e?.message || '').split('\n')[0].slice(0, 200) };
+    }
+  }
+  if (ext === '.js' || ext === '.mjs') {
+    try {
+      await execFileAsync('node', ['--check', file], { timeout: 30000, windowsHide: true });
+      return { ok: true, via: 'node --check' };
+    } catch (e) {
+      return { ok: false, via: 'node --check', error: String(e?.stderr || e?.message || '').split('\n')[0].slice(0, 200) };
+    }
+  }
+  if (ext === '.json') {
+    try {
+      JSON.parse(fs.readFileSync(file, 'utf8'));
+      return { ok: true, via: 'JSON.parse' };
+    } catch (e) {
+      return { ok: false, via: 'JSON.parse', error: String(e?.message || '').slice(0, 200) };
+    }
+  }
+  if (ext === '.html' || ext === '.htm') {
+    const c = fs.readFileSync(file, 'utf8');
+    const afterHtml = c.indexOf('</html>');
+    const trimmed = c.trimEnd();
+    if (afterHtml === -1) return { ok: false, via: 'html-structure', error: 'no </html> closing tag' };
+    if (!trimmed.endsWith('</html>')) return { ok: false, via: 'html-structure', error: 'content exists after </html> (patch likely appended outside the document)' };
+    const htmlOpen = (c.match(/<html[\s>]/gi) || []).length;
+    const bodyOpen = (c.match(/<body[\s>]/gi) || []).length;
+    const bodyClose = (c.match(/<\/body>/gi) || []).length;
+    if (!htmlOpen || !bodyOpen || bodyClose !== 1) return { ok: false, via: 'html-structure', error: 'missing <html>/<body> or unbalanced </body>' };
+    return { ok: true, via: 'html-structure' };
+  }
+  return { ok: true, via: 'extension-list (no static checker)', note: 'requires app restart to activate' };
+}
+
+function applyVerifiedPatch(product, patch) {
+  const resolved = resolveSafeTarget(product, patch.file);
+  if (!resolved) {
+    return { ok: false, error: `Refused: "${patch.file}" is outside the product's safe paths.` };
+  }
+  const { file, rel } = resolved;
+  if (path.extname(file) === '.json' && patch.action === 'append') {
+    return { ok: false, error: 'Refused: cannot append to a .json file (would break JSON).' };
+  }
+  if (!fs.existsSync(file)) {
+    return { ok: false, error: `Refused: "${rel}" does not exist — pick a REAL file from the supplied list, never invent a path.` };
+  }
+  const content = fs.readFileSync(file, 'utf8');
+  const sanity = patchSanityCheck(product, patch, content);
+  if (!sanity.ok) {
+    return { ok: false, error: `Refused: ${sanity.reason}` };
+  }
+  if (patch.action === 'append' && content.includes(patch.text)) {
+    return { ok: false, error: 'No-op: the exact block already exists.' };
+  }
+  let backupPath = null;
+  try {
+    fs.mkdirSync(path.join(BACKUP_ROOT(), product.pid || 'generic'), { recursive: true });
+    backupPath = path.join(BACKUP_ROOT(), product.pid || 'generic', `${Date.now()}-${path.basename(file)}`);
+    fs.copyFileSync(file, backupPath);
+  } catch (e) {
+    return { ok: false, error: `Backup failed: ${String(e?.message || e).slice(0, 160)}` };
+  }
+  let next = content;
+  if (patch.action === 'append') {
+    next = content.endsWith('\n') ? content + patch.text + '\n' : content + '\n' + patch.text + '\n';
+  } else {
+    if (!patch.find) return { ok: false, error: 'Replace patch missing find text.', backupPath };
+    const idx = content.indexOf(patch.find);
+    if (idx === -1) return { ok: false, error: `Find text not present in ${rel}. No change made.`, backupPath };
+    next = content.slice(0, idx) + patch.replace + content.slice(idx + patch.find.length);
+  }
+  try {
+    fs.writeFileSync(file, next, 'utf8');
+  } catch (e) {
+    return { ok: false, error: `Write failed: ${String(e?.message || e).slice(0, 160)}`, backupPath };
+  }
+  return { ok: true, backupPath, action: patch.action, rel };
+}
+
+function rollback(backupPath, file) {
+  try {
+    fs.copyFileSync(backupPath, file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function patchSanityCheck(product, patch, fileContent) {
+  const block = patch.action === 'append' ? String(patch.text || '') : String(patch.replace || '');
+  if (block.length > 2500) {
+    return { ok: false, reason: 'patch block too large for safe auto-apply' };
+  }
+  if (patch.action === 'append' && !patch.text) return { ok: false, reason: 'append patch missing text' };
+  if (patch.action === 'replace' && (!patch.find || !patch.replace)) return { ok: false, reason: 'replace patch missing find/replace' };
+  const needsFind = patch.action === 'replace';
+  if (needsFind && !fileContent.includes(patch.find)) return { ok: false, reason: `find text "${String(patch.find).slice(0, 40)}..." not present in file` };
+  const ext = path.extname(patch.file);
+  if (ext === '.js' || ext === '.mjs') {
+    const isCjs = /(^|\n)\s*(const|let|var)\s+[\w$]+\s*=\s*require\(/.test(fileContent) || /(^|\n)\s*module\.exports\s*=/.test(fileContent);
+    if (!isCjs && /(require\(|module\.exports)/.test(block)) {
+      return { ok: false, reason: 'block uses require()/module.exports in an ESM file' };
+    }
+    const importRefs = [...block.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    for (const spec of importRefs) {
+      if (!fileContent.includes(`from '${spec}'`) && !fileContent.includes(`from "${spec}"`)) {
+        return { ok: false, reason: `new import '${spec}' not already used in the file` };
+      }
+    }
+// Semantic guard: for weak-stack products (node-stub etc.) the only
+    // verification is `node --check`, which misses undeclared identifiers.
+    // Refuse blocks that reference variables never declared anywhere in the
+    // file — that is a runtime ReferenceError waiting to happen. Property
+    // accesses (obj.prop) and known globals are ignored; bare identifiers
+    // that are neither declared in the block nor present in the file are
+    // flagged.
+    const knownGlobals = new Set(
+      `window document navigator history location screen localStorage sessionStorage console global process Buffer setTimeout setInterval clearTimeout clearInterval requestAnimationFrame cancelAnimationFrame fetch XMLHttpRequest WebSocket Event Image Math JSON Date Promise Array Object String Number Symbol Boolean BigInt Map Set WeakMap WeakSet RegExp Error TypeError RangeError ReferenceError SyntaxError EvalError URIError Intl Atomics SharedArrayBuffer Proxy Reflect Uint8Array Uint16Array Uint32Array Int8Array Int16Array Int32Array Float32Array Float64Array Uint8ClampedArray ArrayBuffer DataView performance crypto queueMicrotask structuredClone alert confirm prompt top self parent frames opener`.split(' ')
+    );
+    // JS reserved words / syntax keywords are never variable references.
+    // Without this set the scanner would refuse `async`, `return`, `of`, etc.
+    // whenever the target file happens not to contain those words already.
+    const keywords = new Set(
+      `async await return of in new typeof instanceof void delete throw yield this super null undefined true false class function const let var if else for while do switch case default break continue try catch finally with import export from as extends static get set constructor typeof void debugger`.split(' ').filter(Boolean)
+    );
+    const declaredInFile = new Set(
+      [
+        ...fileContent.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g),
+        ...fileContent.matchAll(/\bfunction\s*\**\s*([A-Za-z_$][\w$]*)/g),
+        ...fileContent.matchAll(/\bclass\s+([A-Za-z_$][\w$]*)/g),
+        ...fileContent.matchAll(/\b(?:import)\s+[*{]\s*([A-Za-z_$][\w$]*)/g),
+        ...fileContent.matchAll(/\be\.target\s*=\s*([A-Za-z_$][\w$]*)/g),
+      ].map((m) => m[1]).filter(Boolean)
+    );
+    // Strip string literals and template literals so their content can't
+    // masquerade as identifiers ("Junk" inside 'Junk File Cleaning').
+    const codeText = block
+      .replace(/'[^'\n]*'/g, '')
+      .replace(/"[^"\n]*"/g, '')
+      .replace(/`[^`]*`/g, '');
+    // Inner declaration set from the block itself: const/let/var/function/class
+    // PLUS destructured names (const { a, b } = ... / const [a, b] = ...),
+    // function/callback parameters (multi-param parens AND bare arrows) and
+    // catch-clause params that the plain const-name regex would miss and then
+    // falsely flag as undeclared.
+    const paramNames = (s) => [...s.matchAll(/[A-Za-z_$][\w$]*/g)].map((x) => x[0]);
+    const inBlock = [
+      ...[...codeText.matchAll(/\b(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]),
+      ...[...codeText.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}/g)].flatMap((m) => paramNames(m[1])),
+      ...[...codeText.matchAll(/\b(?:const|let|var)\s*\[([^\]]*)\]/g)].flatMap((m) => paramNames(m[1])),
+      // function name(...) params, anonymous function(...) params, arrow (a, b) => params
+      ...[...codeText.matchAll(/\bfunction\b[^\{]*?\(([^)]*)\)/g)].flatMap((m) => paramNames(m[1])),
+      ...[...codeText.matchAll(/\b\(([^)]*)\)\s*=>/g)].flatMap((m) => paramNames(m[1])),
+      // bare arrow params: `item =>`
+      ...[...codeText.matchAll(/\b([A-Za-z_$][\w$]*)\s*=>/g)].map((m) => m[1]),
+      ...[...codeText.matchAll(/\bcatch\s*\(([^)]*)\)/g)].flatMap((m) => paramNames(m[1])),
+    ].filter(Boolean);
+    for (const m of codeText.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)) {
+      const name = m[1];
+      if (knownGlobals.has(name)) continue;
+      if (keywords.has(name)) continue;
+      const before = codeText.slice(Math.max(0, m.index - 1), m.index);
+      if (before === '.') continue; // property access
+      // Object-literal KEY position: key word preceded by `{` or `,` (ignoring
+      // whitespace) and followed by `:` or `(` (method shorthand). A property
+      // KEY is not a variable reference — `{ withFileTypes: true }` is valid JS
+      // and must NOT be refused (2026-09-27 guard false-positive fix).
+      const leading = codeText.slice(0, m.index).replace(/\s+$/, '').slice(-1);
+      const after = codeText.slice(m.index + name.length, m.index + name.length + 1);
+      if ((after === ':' || after === '(') && (leading === '{' || leading === ',')) continue;
+      if (declaredInFile.has(name) || fileContent.includes(name)) continue;
+      if (inBlock.includes(name)) continue;
+      return { ok: false, reason: `block references undeclared identifier "${name}" (would throw at runtime). Declare it inside the block or use an existing symbol.` };
+    }
+  }
+  if (ext === '.php' && /(eval\s*\(|shell_exec\s*\(|passthru\s*\(|exec\s*\()/.test(block)) {
+    return { ok: false, reason: 'block contains an unsafe PHP execution call' };
+  }
+  // Comment ban is for CODE appends (JS/TS/PHP style noise). Markup
+  // (.html/.css/.md) legitimately uses comments and pseudo-selectors, so
+  // only strip protocol strings there (a link is not a code comment).
+  const scriptExts = ['.js', '.mjs', '.jsx', '.ts', '.tsx', '.php', '.vue', '.py', '.rb'];
+  if (scriptExts.includes(ext)) {
+    const commentCheck = block
+      .replace(/https?:\/\/[^\s"'<>]+/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+    if (/\/\/|\/\*|\*\//.test(commentCheck)) {
+      return { ok: false, reason: 'block contains comments (auto-append comments are not allowed)' };
+    }
+  }
+  return { ok: true };
+}
+
+async function verifyAigenBuild() {
+  const nextBin = path.join(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
+  const args = ['build'];
+  return new Promise((resolve) => {
+    execFileAsync(process.execPath, [nextBin, ...args], { cwd: process.cwd(), timeout: 240000, windowsHide: true, maxBuffer: 1024 * 1024 })
+      .then(() => resolve({ ok: true }))
+      .catch((e) => resolve({ ok: false, error: String(e?.stdout || e?.stderr || e?.message || 'build failed').slice(-1200) }));
+  });
+}
+
+function stampRefusal(finding) {
+  try {
+    const rdsPath = dataFile('rd-scout.json');
+    const rds = readJson(rdsPath, { findings: [] });
+    const idx = (rds.findings || []).findIndex((f) => String(f.id) === String(finding.id));
+    if (idx === -1) return;
+    rds.findings[idx].engineerRefusedAt = new Date().toISOString();
+    rds.findings[idx].engineerRefusedAtMs = Date.now();
+    writeJson(rdsPath, rds);
+  } catch {}
+}
+
+async function buildImplementation(product, finding) {
+  const files = safeFilesFor(product);
+  const sample = files.slice(0, 60);
+  // Give the model REAL content excerpts so its replace/'find' strings are
+  // exact. Only show the most relevant files (those matching the finding's
+  // keywords + the smallest top files) to stay within token budget.
+  const findKeywords = String(`${finding.title} ${finding.action} ${finding.category || ''}`).toLowerCase();
+  const scored = files.map((f) => {
+    let score = 0;
+    const base = f.split('/').pop().toLowerCase();
+    if (findKeywords.includes(base) || base.includes('main') || base.includes('app') || base.includes('index')) score += 3;
+    if (f.includes('renderer') || f.includes('ui') || f.includes('view')) score += 2;
+    return { f, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const excerptFiles = scored.slice(0, 3).map((s) => s.f);
+  const excerpts = [];
+  for (const f of excerptFiles) {
+    try {
+      const p = path.join(product.root, f);
+      const content = fs.readFileSync(p, 'utf8');
+      const lines = content.split('\n').slice(0, 40).join('\n');
+      excerpts.push(`--- FILE: ${f} (first 40 lines, ${content.length} chars total) ---\n${lines}`);
+    } catch {}
+  }
+  const excerptBlock = excerpts.length
+    ? `\n\nREAL CURRENT FILE CONTENT (use these for exact find/replace or to pick the right append location):\n${excerpts.join('\n\n')}\n`
+    : '';
+  const sys =
+    `You are the Aigen App Engineer — an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
+    `Rules:\n` +
+    `1. Edit a REAL existing file by choosing from the supplied file list ONLY. Never invent paths.\n` +
+    `2. PREFER 'append' — appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
+    `3. For replace, 'find' MUST be copied character-for-character from the REAL CURRENT FILE CONTENT below; keep it short but unique. Never guess find text, never invent placeholder comments like "// Add ...".\n` +
+    `4. Never touch config files, secrets, lockfiles, package.json, .env* or next.config. Never delete data.\n` +
+    `5. The added block MUST NOT contain comments (no // or /* */). No require() or module.exports in files. No new 'import' lines unless an identical import already exists in that file. Keep code self-contained.\n` +
+    `6. Keep the block under 2500 characters and centred on ONE concrete change.\n` +
+    `7. UK English. If the improvement is a GUI/feature/navigation/code-structure change, translate it into the concrete code edit; if it is not safely automatable, return {"skipReason":"..."}.\n` +
+    `8. Respond ONLY with JSON: {"title":"<short>","file":"<relative path from this list>","action":"append|replace","text":"<append text>","find":"<replace find>","replace":"<replace text>","verification":"<how you verified it is safe>"}.\n` +
+    `9. If you cannot safely produce a complete, valid JSON patch, respond with {"skipReason":"exactly why"}. NEVER emit partial JSON.\n` +
+    `Available files (relative to product root, first ${sample.length} of ${files.length}):\n${sample.join('\n')}${excerptBlock}`;
+  const prompt = `R&D improvement (CEO-approved) to implement:\n- Title: ${finding.title}\n- Category: ${finding.category}\n- Why: ${finding.why}\n- Action requested: ${finding.action}\n- CEO EXECUTIVE GUIDANCE: ${finding.ceoGuidance || 'Implement exactly as described; keep it shippable, verified and on-brand.'}\n\nEmit the implementation patch now.`;
+  let raw = String(await generateText({ system: sys, prompt, json: true, temperature: 0.2, maxTokens: 2200 }));
+  let parsed = extractJson(raw);
+  // One automatic retry: the long system prompt occasionally makes the local
+  // model truncate its JSON or guess a replace-find that isn't in the file.
+  // A terse retry prompt usually yields a clean patch.
+  const patchLooksBad = (p) =>
+    !p ||
+    !p.file ||
+    (p.action === 'replace' && (!p.find || !p.replace)) ||
+    (p.action === 'append' && !p.text) ||
+    (p.action === 'replace' && (() => {
+      // Local pre-check: refuse to even attempt a replace whose find doesn't
+      // exist — saves an apply cycle and reduces 24h refusal noise.
+      const root = product.root;
+      const targetPath = path.join(root, p.file);
+      try {
+        if (!fs.existsSync(targetPath)) return true;
+        return !fs.readFileSync(targetPath, 'utf8').includes(p.find);
+      } catch { return false; }
+    })());
+  if (patchLooksBad(parsed)) {
+    raw = String(
+      await generateText({
+        system:
+          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY — never replace. ` +
+          `Reply with ONLY JSON: ` +
+          `{"file":"<real relative path from the list>","action":"append","text":"<exact self-contained block to append at file end>","verification":"<check performed>"}. ` +
+          `Rules: pick a real existing file, never invent paths, NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code — plain code/markup only), ` +
+          `no require/import unless already used, keep under 2500 chars, ` +
+          `${parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${String(parsed.find || '').slice(0, 60)}" was NOT found in ${parsed.file} — hence append ONLY. ` : ''}` +
+          `do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
+          `Available files:\n${sample.join('\n')}\n` +
+          `Finding: ${finding.title} — ${finding.action}`,
+        prompt: 'Emit the append-only JSON patch now.',
+        json: true,
+        temperature: 0.2,
+        maxTokens: 1600,
+      })
+    );
+    parsed = extractJson(raw);
+  }
+  if (!parsed || !parsed.file) {
+    // Keep a trace of the model's raw reply so the next iteration can improve.
+    try {
+      const tracePath = dataFile('app-engineer-raw.txt');
+      const prev = fs.existsSync(tracePath) ? fs.readFileSync(tracePath, 'utf8').slice(0, 4000) + '\n---\n' : '';
+      fs.writeFileSync(tracePath, `${new Date().toISOString()} ${finding.id}\n${String(raw).slice(0, 2000)}\n${prev}`, 'utf8');
+    } catch {}
+  }
+  return parsed;
+}
+
+function allowedApplyLevel() {
+  return String(CONFIG.productEngineAutoApply ?? 'medium').toLowerCase();
+}
+
+export async function runAppEngineer({ productId = null, findingId = null, forceRetry = false } = {}) {
+  const level = allowedApplyLevel();
+  if (level === 'off') {
+    return { status: 'ok', applied: 0, note: 'App engineer is OFF (PCTG_ENGINEER_AUTO_APPLY=off). No patches applied.' };
+  }
+  const rds = readJson(dataFile('rd-scout.json'), { findings: [] });
+  const findings = Array.isArray(rds.findings) ? rds.findings : [];
+  const candidateIds = productId ? [productId] : Object.keys(PRODUCTS);
+  let target = null;
+  const nowMs = Date.now();
+  for (const pid of candidateIds) {
+    const pool = findings.filter((f) => {
+      if (findingId && String(f.id) !== String(findingId)) return false;
+      const fp = String(f.product || 'aigen');
+      if (fp !== pid) return false;
+      if (f.status === 'implemented') return false;
+      if (f.engineer?.applied) return false;
+      if (String(f.status || '') !== 'approved') return false;
+      if (!f.ceoSignedOffAt && !f.ceoGuidance) return false;
+      if (!/S|M/.test(String(f.effort || 'M'))) return false;
+      // The 24h refusal cooldown protects recurring automatic cycles from
+      // hammering a patch that just failed. An explicit command
+      // (forceRetry by id, e.g. the Agent-insights Auto-implement button)
+      // bypasses the cooldown: it is a deliberate, supervised retry.
+      const refusedRecently = Number(f.engineerRefusedAtMs || 0) && nowMs - Number(f.engineerRefusedAtMs) < 24 * 60 * 60 * 1000;
+      if (refusedRecently && !(forceRetry && findingId && String(f.id) === String(findingId))) return false;
+      return true;
+    });
+    const ordered = pool.sort((a, b) => {
+      const pr = { high: 0, medium: 1, low: 2 };
+      return (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1) || (a.effort === 'S' ? -1 : 1);
+    });
+    if (ordered.length) {
+      target = { pid, finding: ordered[0] };
+      break;
+    }
+  }
+  if (!target) {
+    return { status: 'ok', applied: 0, note: `App engineer cycle: no CEO-approved S/M R&D findings across ${candidateIds.join(', ')}. Nothing to apply (awaiting CEO sign-off).` };
+  }
+  const { pid, finding } = target;
+  const product = { ...PRODUCTS[pid], pid };
+  const eng = readJson(ENGINEER_STATE(), { history: [] });
+  const log = (entry) => {
+    eng.history = [entry, ...(eng.history || [])].slice(0, 10);
+    eng.lastRunAt = new Date().toISOString();
+    writeJson(ENGINEER_STATE(), eng);
+  };
+
+  // DETERMINISTIC ROUTING GATE (2026-09-26): findings explicitly routed to a
+  // NON-CODE lane (documentation/copy/content/marketing — never a code append)
+  // must never reach the model or burn a patch/build cycle. The Boss-mandated
+  // gate is: if the finding carries a routingNote saying a non-code team owns
+  // it (or the CEO guidance explicitly forbids code, OR the category/action is
+  // inherently non-code), we hand it off there and return — no model call, no
+  // refusal stamp (it's not a failure, it's routing).
+  const route = finding.routingNote && String(finding.routingNote.route || '').toLowerCase();
+  const guidance = String(finding.ceoGuidance || '').toLowerCase();
+  const category = String(finding.category || '').toLowerCase();
+  const action = String(finding.action || '').toLowerCase();
+  const guided =
+    /(not a code[- ]?patch|not a code task|business\/content deliverable|requires marketing\/brand copywriting|do not add code|route to the content team|content lane)/.test(guidance);
+  const nonCodeCategory = /(business|documentation|marketing|sales|support|community|content|legal|training)/.test(category);
+  const nonCodeAction =
+    /(writ(e|ing)|create (detailed )?(documentation|faqs?|tutorials?|guides?|a community forum|marketing|content|copy)|draft|publish|website copy|brochure|sales (page|landing)|pricing|free trial|licens(e|ing)|business plan|strategy)/.test(action);
+  const nonCodeRoute =
+    (route && !/(code|engineer|pipeline|app-engineer)/.test(route)) ||
+    guided ||
+    (nonCodeCategory && nonCodeAction);
+  if (nonCodeRoute) {
+    const routedTo = String(finding.routingNote?.route || 'content/team').replace(/[:—]/g, ' > ').slice(0, 120);
+    const note = finding.routingNote?.note || finding.ceoGuidance || 'non-code deliverable';
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `routed (no code attempt): ${routedTo} — ${String(note).slice(0, 120)}` });
+    return {
+      status: 'ok',
+      applied: 0,
+      productId: pid,
+      findingId: finding.id,
+      routed: true,
+      note: `${product.label}: "${finding.title}" ROUTED (no code) → ${routedTo}. ${String(note).slice(0, 160)}`,
+    };
+  }
+
+  let patch = null;
+  let skipReason = '';
+  try {
+    const parsed = await buildImplementation(product, finding);
+    if (parsed && parsed.skipReason) {
+      skipReason = String(parsed.skipReason).slice(0, 240);
+    } else if (parsed && parsed.file) {
+      patch = parsed;
+    } else {
+      skipReason = 'model returned no usable patch';
+    }
+  } catch (e) {
+    skipReason = String(e?.message || e).slice(0, 200);
+  }
+
+  if (!patch) {
+    stampRefusal(finding);
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: skipReason || 'no patch' });
+    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped — ${skipReason || 'no safe patch (already satisfied?)'}.` };
+  }
+
+  const applied = applyVerifiedPatch(product, patch);
+  if (!applied.ok) {
+    if (applied.backupPath) rollback(applied.backupPath, path.join(product.root, applied.rel ? applied.rel : patch.file));
+    stampRefusal(finding);
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: applied.error });
+    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `Patch refused for ${product.label}: ${applied.error}` };
+  }
+
+  const filePath = path.join(product.root, applied.rel);
+  const proof = await verifyTouchedFile(product, filePath);
+  if (!proof.ok) {
+    rollback(applied.backupPath, filePath);
+    stampRefusal(finding);
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: ${proof.error}` });
+    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (${proof.via} failed: ${proof.error}).` };
+  }
+
+  let buildProof = null;
+  if (product.stack === 'nextjs') {
+    buildProof = await verifyAigenBuild();
+    if (!buildProof.ok) {
+      rollback(applied.backupPath, filePath);
+      stampRefusal(finding);
+      log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed — ${buildProof.error.slice(0, 160)}` });
+      return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (next build failed: ${buildProof.error.slice(0, 200)}).` };
+    }
+  }
+
+  const idx = findings.findIndex((f) => String(f.id) === String(finding.id));
+  if (idx !== -1) {
+    findings[idx] = {
+      ...findings[idx],
+      status: 'implemented',
+      implementedAt: new Date().toISOString(),
+      assignee: 'App Engineer (auto)',
+      engineerRefusedAtMs: undefined,
+      engineer: {
+        applied: true,
+        file: applied.rel,
+        action: applied.action,
+        verification: proof.via,
+        backupPath: applied.backupPath,
+        at: new Date().toISOString(),
+      },
+    };
+    rds.findings = findings;
+    rds.implementedCount = findings.filter((f) => f.status === 'implemented').length;
+    rds.lastImplementedAt = new Date().toISOString();
+    writeJson(dataFile('rd-scout.json'), rds);
+    try {
+      const { writeMarkdown } = await import('./rdScout.js');
+      writeMarkdown(rds);
+    } catch {}
+  }
+
+  log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: true, title: finding.title, detail: `${applied.action} added to ${applied.rel} (${proof.via}).` });
+  writeQcDocs(readJson(QC_STATE(), {}));
+  return {
+    status: 'ok',
+    applied: 1,
+    productId: pid,
+    findingId: finding.id,
+    note: `${product.label}: "${finding.title}" IMPLEMENTED — ${applied.action} in ${applied.rel}, verified ${proof.via}. Backup: ${applied.backupPath}.`,
+  };
+}
+
+export function productOverview() {
+  const st = readJson(QC_STATE(), {});
+  const entries = st.entries || {};
+  return Object.keys(PRODUCTS).map((id) => {
+    const r = entries[id]?.last;
+    return {
+      productId: id,
+      label: PRODUCTS[id].label,
+      stack: PRODUCTS[id].stack,
+      ok: r ? r.ok : null,
+      at: r?.at || null,
+      features: r?.structure?.featureCount ?? 0,
+    };
+  });
+}
+
+export { PRODUCTS };

@@ -14,14 +14,17 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { generateText, extractJson } from './llm.js';
 import { webSearch } from './webIntel.js';
+import { dataFile } from './config.js';
 
+// dataFile() = <cwd>/.local locally, /tmp/aigen-local on Vercel. .local is in
+// .vercelignore, so the old hardcoded path never existed in production at all.
 export function stateFile(name) {
-  return () => path.join(process.cwd(), '.local', name);
+  return () => dataFile(name);
 }
 
 export function readState(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }

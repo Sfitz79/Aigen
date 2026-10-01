@@ -23,8 +23,8 @@
  */
 
 import fs from 'node:fs';
+import { dataDir, dataFile } from './config';
 import path from 'node:path';
-import { dataDir } from './config';
 import { writePath } from './runtimeStore';
 import { readLeads, parseLeadRow, updateLead } from './leads';
 import { readOutreachState, classifyJunk } from './outreach';
@@ -97,11 +97,39 @@ export function writeOwnerState(st) {
 /* Live app health checks                                              */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The app estate, as it actually exists.
+ *
+ * Corrected 2026-09-30 after the Boss reported App Health was not working, and
+ * after measuring every URL rather than trusting the list:
+ *
+ *  - "AI Builder" pointed at https://pctechguy.app/up, which is a 1.8 KB shell
+ *    (title "PCTG Builder"). The real configurator is /builder at ~65 KB. A
+ *    1.8 KB page returning 200 is close to meaningless as a health signal - it
+ *    would have stayed green while the actual product was down.
+ *  - PCTG Optimizer and Crimson OS were probed on their LEGACY .vercel.app
+ *    hosts. The canonical, branded lanes are the pctechguy.app subdomains
+ *    (boss directive 2026-09-29), so the check was reporting on hosts that are
+ *    no longer the ones in use.
+ *  - Nothing monitored the studio itself, the image generator, PC Pitstop, or
+ *    either interactive demo - i.e. most of the estate had no health signal.
+ *
+ * Every URL below was fetched and its status and byte size confirmed.
+ */
 export const APP_HEALTH_TARGETS = [
-  // Core products
-  { id: 'aiBuilder', name: 'AI Builder', url: 'https://pctechguy.app/up', hint: 'Custom PC configurator (pctechguy.app)' },
-  { id: 'pctgOptimizer', name: 'PCTG System Optimizer', url: 'https://pctg-system-optimizer.vercel.app/', hint: 'Consumer PC optimizer (Vercel)' },
-  { id: 'crimsonOs', name: 'Crimson OS', url: 'https://crimsoncore-os.vercel.app/', hint: 'B2B business suite (Vercel)' },
+  // The studio this portal lives in - if this is down, nothing else matters.
+  { id: 'aigen', name: 'Aigen Studio', url: 'https://aigen.pctechguy.app/', hint: 'Marketing & Operations Suite (this portal)' },
+  // Core products, on the canonical branded subdomains
+  { id: 'aiBuilder', name: 'AI Builder', url: 'https://pctechguy.app/builder', hint: 'Custom PC configurator (pctechguy.app/builder)' },
+  { id: 'pctgOptimizer', name: 'PCTG System Optimizer', url: 'https://pctgoptimizer.pctechguy.app/', hint: 'Consumer PC optimizer' },
+  { id: 'crimsonOs', name: 'Crimson OS', url: 'https://crimsonos.pctechguy.app/', hint: 'B2B business suite' },
+  { id: 'pcpitstop', name: 'PC Pitstop', url: 'https://pcpitstop.pctechguy.app/', hint: 'PC Pitstop Optimizer' },
+  { id: 'imggen', name: 'AI Image Generator', url: 'https://imggen.pctechguy.app/', hint: 'Image generation app' },
+  // Interactive demos
+  { id: 'optimizerDemo', name: 'PCTG Optimizer - Demo', url: 'https://optimizerdemo.pctechguy.app/', hint: 'Interactive demo' },
+  { id: 'crimsonOsDemo', name: 'Crimson OS - Demo', url: 'https://crimsondemo.pctechguy.app/', hint: 'Interactive demo' },
+  // Social OAuth callback lane - every provider's redirect_uri points here
+  { id: 'socialLane', name: 'Social callback lane', url: 'https://social.pctechguy.app/api/social/status', hint: 'OAuth callback host (canonical redirect_uri)' },
   // PCTG Optimizer delivery (GitHub Releases + Pages, stable URLs - built 2026-09-08)
   { id: 'pctgOptimizerInstaller', name: 'PCTG Optimizer - Installer', url: 'https://github.com/Sfitz79/pctg-system-optimizer/releases/latest/download/PCTG-Optimizer-Setup.exe', hint: 'Windows installer (GitHub release, stable URL)', redirect: 'manual' },
   { id: 'pctgOptimizerPortable', name: 'PCTG Optimizer - Portable', url: 'https://github.com/Sfitz79/pctg-system-optimizer/releases/latest/download/pctg-optimizer-portable.zip', hint: 'Portable ZIP incl runtime (GitHub release, stable URL)', redirect: 'manual' },
@@ -152,7 +180,7 @@ export async function refreshAppHealth({ force = false } = {}) {
 /* ------------------------------------------------------------------ */
 
 export function computeEfficiency() {
-  const workforce = readJson(path.join(process.cwd(), '.local', 'workforce.json'), {});
+  const workforce = readJson(dataFile('workforce.json'), {});
   const jobs = workforce.jobs || {};
   const jobList = Object.values(jobs);
   const outcomes = jobList.flatMap((j) =>
@@ -165,10 +193,10 @@ export function computeEfficiency() {
   const leads = readLeads();
   const outreach = readOutreachState();
   const sentCount = (outreach.items || []).filter((it) => it.status === 'sent').length;
-  const autopilot = readJson(path.join(process.cwd(), '.local', 'auto-pilot.json'), {});
+  const autopilot = readJson(dataFile('auto-pilot.json'), {});
   const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {});
   const completed = Array.isArray(genieState.completedTasks) ? genieState.completedTasks.length : 0;
-  const gates = readJson(path.join(process.cwd(), '.local', 'outreach.json'), {});
+  const gates = readJson(dataFile('outreach.json'), {});
   void gates;
 
   // Weighted score: job reliability 40, lead pipeline 15, outreach sent 15,
@@ -210,12 +238,12 @@ function briefComposers() {
   const queued = Array.isArray(genieState.queuedTasks) ? genieState.queuedTasks : [];
   const completed = Array.isArray(genieState.completedTasks) ? genieState.completedTasks : [];
   const active = Array.isArray(genieState.activeTasks) ? genieState.activeTasks : [];
-  const workforce = readJson(path.join(process.cwd(), '.local', 'workforce.json'), {});
+  const workforce = readJson(dataFile('workforce.json'), {});
   const leads = readLeads();
   const outreach = readOutreachState();
   const partnerships = readPartnerships();
-  const autopilot = readJson(path.join(process.cwd(), '.local', 'auto-pilot.json'), {});
-  const selfImprove = readJson(path.join(process.cwd(), '.local', 'self-improve.json'), {});
+  const autopilot = readJson(dataFile('auto-pilot.json'), {});
+  const selfImprove = readJson(dataFile('self-improve.json'), {});
   const today = todayLocal();
 
   const sentOutreach = (outreach.items || []).filter((it) => it.status === 'sent');
@@ -416,15 +444,22 @@ export function builderSystemsCsv({ date = todayLocal() } = {}) {
   // writePath() keeps the original public/portal path locally and redirects to a
   // writable temp dir on Vercel, where writing into /var/task/public threw EROFS
   // and 500'd this export.
+  //
+  // But that alone is a SILENT failure: the file lands in /tmp, which Next does
+  // not serve, so returning '/portal/<name>.csv' handed the Boss a link that
+  // 404'd while the action itself reported success. The download therefore goes
+  // through the /api/owner-portal/csv route, which reads back from the SAME
+  // writable path and streams the bytes. `file` is kept for the local artefact.
   const dir = writePath('public', 'portal');
   fs.mkdirSync(dir, { recursive: true });
   const fileName = `builder-systems-${date}.csv`;
   const filePath = path.join(dir, fileName);
   fs.writeFileSync(filePath, rows.join('\r\n') + '\r\n', 'utf8');
   fs.writeFileSync(path.join(dir, 'builder-systems-latest.csv'), rows.join('\r\n') + '\r\n', 'utf8');
-  st.lastCsvExport = { at: isoNow(), file: `/portal/${fileName}`, rows: list.length };
+  const url = `/api/owner-portal/csv?date=${encodeURIComponent(date)}`;
+  st.lastCsvExport = { at: isoNow(), file: url, rows: list.length };
   writeOwnerState(st);
-  return { ok: true, file: `/portal/${fileName}`, rows: list.length, path: filePath };
+  return { ok: true, file: url, url, rows: list.length, path: filePath };
 }
 
 /* ------------------------------------------------------------------ */
@@ -572,7 +607,7 @@ export function resolveManualAction(id, { resolution = 'done', title = '', note 
   try {
     if (id.startsWith('outreach:')) {
       const rawId = id.slice('outreach:'.length);
-      const file = path.join(process.cwd(), '.local', 'outreach.json');
+      const file = dataFile('outreach.json');
       const outbox = readJson(file, {});
       const item = (outbox.items || []).find((i) => i.id === rawId);
       if (item) {
@@ -629,10 +664,17 @@ export function resolveManualAction(id, { resolution = 'done', title = '', note 
 export function readPortal() {
   const st = readOwnerState();
   const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {}) || {};
-  const workforce = readJson(path.join(process.cwd(), '.local', 'workforce.json'), {});
-  const autopilot = readJson(path.join(process.cwd(), '.local', 'auto-pilot.json'), {});
-  const selfImprove = readJson(path.join(process.cwd(), '.local', 'self-improve.json'), {});
-  const rdScout = readJson(path.join(process.cwd(), '.local', 'rd-scout.json'), {});
+  const workforce = readJson(dataFile('workforce.json'), {});
+  // These three are WRITTEN through dataDir() (ownerPortal.js:37 and the autoPilot
+  // / selfImprove writers), which on Vercel is /tmp/aigen-local, NOT
+  // process.cwd()/.local - that path is inside the read-only bundle and can never
+  // contain anything a run just wrote. Reading the hardcoded cwd path here meant
+  // the Owner Portal showed empty data for four subsystems in production while
+  // local dev looked perfect, because locally both paths are the same directory.
+  // Same resolver for read and write is the only way that stops recurring.
+  const autopilot = readJson(path.join(dataDir(), 'auto-pilot.json'), {});
+  const selfImprove = readJson(path.join(dataDir(), 'self-improve.json'), {});
+  const rdScout = readJson(path.join(dataDir(), 'rd-scout.json'), {});
   const leads = readLeads();
   const outreach = readOutreachState();
   const partnerships = readPartnerships();

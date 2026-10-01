@@ -1,3 +1,4 @@
+import { dataFile } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -23,7 +24,7 @@ const ON_VERCEL = process.env.VERCEL === '1';
  * in the same instance, and a cold start still sees the shipped seed.
  */
 function runtimeRoot() {
-  return ON_VERCEL ? '/tmp/aigen-local/runtime' : path.join(process.cwd(), '.local', 'runtime');
+  return ON_VERCEL ? '/tmp/aigen-local/runtime' : dataFile('runtime');
 }
 
 function bundlePath(parts) {

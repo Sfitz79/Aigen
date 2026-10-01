@@ -18,9 +18,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { brandProofContext } from './brandProof';
+import { dataFile } from './config.js';
 import { asciiSafe } from './text';
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'partnerships.json');
+const STATE_FILE = () => dataFile('partnerships.json');
 
 /**
  * Curated, current (2026) partnership / funding targets for a UK sole trader
@@ -185,7 +186,7 @@ export const PARTNERSHIP_TARGETS = [
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }

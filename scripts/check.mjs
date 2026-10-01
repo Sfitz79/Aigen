@@ -200,5 +200,116 @@ console.log('\n=== 4. Studio tab id consistency ===');
   }
 }
 
+// ---------------------------------------------------------------------------
+// 5. Read-only-bundle guards (the EROFS class of bug).
+// ---------------------------------------------------------------------------
+// Two production defects today were the same mistake: writing to a
+// process.cwd()-relative path, which is /var/task and READ-ONLY on Vercel.
+//
+//   /api/agents POST  -> EROFS: read-only file system, open
+//                         '/var/task/.agents/<name>.md'   (HTTP 500)
+//   /api/owner-portal/csv -> read from the bundle while the writer had written
+//                         to /tmp, so it ALWAYS returned a bare header line:
+//                         HTTP 200, text/csv, correct Content-Disposition,
+//                         ZERO rows. Silent, and worse than an error.
+//
+// Both are asserted here. Comments are stripped first, because both files quote
+// the old buggy lines in their explanatory comments.
+console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
+{
+  const stripComments = (src) => src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => line.replace(/(^|[^:'"`])\/\/.*$/, '$1'))
+    .join('\n');
+  const read = (rel) => {
+    const p = path.join(root, rel);
+    return fs.existsSync(p) ? stripComments(fs.readFileSync(p, 'utf8')) : '';
+  };
+
+  // a) agent writes must not target the bundled directory.
+  const agents = read('src/lib/agents.js');
+  if (!agents) {
+    fail('src/lib/agents.js not found');
+  } else if (/writeFileSync\(\s*path\.join\(bundleAgentsDir/.test(agents)) {
+    fail('agents.js writes into the bundled .agents dir - EROFS on Vercel');
+  } else if (/writableAgentsDir/.test(agents) && /ON_VERCEL/.test(agents)) {
+    passOk('agents.js routes writes through a Vercel-aware writable dir');
+  } else {
+    fail('agents.js has no Vercel-aware writable agents dir');
+  }
+
+  // b) the CSV route must read from the same writable path it writes to.
+  const csv = read('src/app/api/owner-portal/csv/route.js');
+  if (!csv) {
+    fail('src/app/api/owner-portal/csv/route.js not found');
+  } else if (/path\.join\(\s*process\.cwd\(\),\s*'public',\s*result\.file/.test(csv)) {
+    fail('owner-portal csv reads from process.cwd() while the writer uses writePath() - it can only ever return an empty header');
+  } else if (/writePath\(/.test(csv)) {
+    passOk('owner-portal csv reads through writePath(), matching its writer');
+  } else {
+    fail('owner-portal csv route does not use writePath()');
+  }
+
+  // c) the export must hand back a URL that actually resolves.
+  const portal = read('src/lib/ownerPortal.js');
+  if (!portal) {
+    fail('src/lib/ownerPortal.js not found');
+  } else if (/lastCsvExport\s*=\s*\{[^}]*file:\s*`\/portal\//.test(portal)) {
+    fail("ownerPortal records a /portal/... link - those files live in /tmp and are never served, so the Download button is a dead link");
+  } else if (/\/api\/owner-portal\/csv/.test(portal)) {
+    passOk('ownerPortal points the export at a route that serves the bytes');
+  } else {
+    fail('ownerPortal export does not point at /api/owner-portal/csv');
+  }
+
+  // d) No module may address runtime state through the bundled .local path.
+  //    .local is in .vercelignore and /var/task is read-only, so a hardcoded
+  //    process.cwd()/.local makes every READ return {} and every WRITE throw
+  //    EROFS in production while local dev looks perfect, because locally the
+  //    two paths are the same directory. Measured 2026-09-30: 50 such sites
+  //    across 22 files, which is why the Owner Portal showed empty R&D scout,
+  //    workforce, autopilot, self-improve and outreach data on Vercel.
+  //    config.js is the single legitimate definition of that path.
+  {
+    const offenders = [];
+    const walk = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (e.name.endsWith('.js') && path.basename(full) !== 'config.js') {
+          const body = stripComments(fs.readFileSync(full, 'utf8'));
+          if (/process\.cwd\(\)\s*,\s*['"]\.local/.test(body)) {
+            offenders.push(path.relative(root, full).split(path.sep).join('/'));
+          }
+        }
+      }
+    };
+    walk(path.join(root, 'src'));
+    if (offenders.length) {
+      fail(`${offenders.length} file(s) address runtime state via process.cwd()/.local, which is read-only on Vercel - use dataDir()/dataFile() from src/lib/config.js: ${offenders.join(', ')}`);
+    } else {
+      passOk('no module addresses runtime state through the bundled .local path (dataDir()/dataFile() everywhere)');
+    }
+  }
+
+  // e) A silent `catch {}` around a state write turns a read-only filesystem
+  //    into "the feature did nothing" with no clue why. writeState() in
+  //    rdScout.js swallowed exactly this, so the Owner Portal R&D button looked
+  //    inert. Assert the scout reports its outcome instead.
+  {
+    const scout = read('src/lib/rdScout.js');
+    if (!scout) {
+      fail('src/lib/rdScout.js not found');
+    } else if (/function writeState\(st\)\s*\{\s*try\s*\{[\s\S]*?\}\s*catch\s*\{\s*\}\s*\}/.test(scout)) {
+      fail('rdScout writeState swallows write failures in a bare catch - a failed save must be reported, not hidden');
+    } else if (/function writeState/.test(scout) && /persisted:\s*saved\.ok/.test(scout)) {
+      passOk('rdScout reports whether the run was actually persisted');
+    } else {
+      fail('rdScout does not surface its persistence outcome');
+    }
+  }
+}
+
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 process.exit(failures === 0 ? 0 : 1);

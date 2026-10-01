@@ -18,9 +18,9 @@
  */
 
 import fs from 'node:fs';
+import { CONFIG, dataFile } from './config';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CONFIG } from './config';
 import { generateText } from './llm';
 import { brandProofContext } from './brandProof';
 import { whatsappSend, messengerSend, redditComment } from './social';
@@ -28,13 +28,14 @@ import { getSocialToken } from './socialAuth';
 import { asciiSafe } from './text';
 import { createSmartReply, createIntroComment } from './leadReplies';
 import { sendEmail, mailConfig } from './mail';
+import { matchesJunkRule } from './junkRules';
 import { isUkLead } from './pcIntent';
 
-const OUTBOX_FILE = () => path.join(process.cwd(), '.local', 'outreach.json');
+const OUTBOX_FILE = () => dataFile('outreach.json');
 
 function readOutbox() {
   try {
-    const data = JSON.parse(fs.readFileSync(OUTBOX_FILE(), 'utf8'));
+    const data = JSON.parse(fs.readFileSync(OUTBOX_FILE(), 'utf8').replace(/^\uFEFF/, ''));
     return { items: Array.isArray(data.items) ? data.items : [], lastSendAt: data.lastSendAt || null };
   } catch {
     return { items: [], lastSendAt: null };
@@ -131,6 +132,9 @@ ${budgetSignalNoPrice ? '- Never quote a specific price figure in the message.\n
  * Pass `message` to use a pre-computed reply instead of the LLM pitch.
  */
 export async function stageOutreach({ lead = {}, channel = 'whatsapp', autoSend = true, prioritize = '', message = null, kind = 'generic', subject = null, extra = {} } = {}) {
+  const junk = matchesJunkRule({ url: lead.url || '', text: lead.messageSnippet || '' });
+  if (junk) return { ok: false, error: `Ignored — matches junk rule (${junk.id})`, junk: junk.id };
+
   const key = leadKey(lead);
   if (!key) return { ok: false, error: 'No reachable lead contact (phone/url/name) to stage outreach for.' };
 

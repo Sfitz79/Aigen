@@ -1,6 +1,6 @@
 import fs from 'node:fs';
+import { CONFIG, dataFile } from './config';
 import path from 'node:path';
-import { CONFIG } from './config';
 import { readSchedule, writeSchedule, runDue } from './schedule';
 import { publishPost, readPublished } from './publisher';
 import { socialAuthStatus } from './socialAuth';
@@ -13,11 +13,11 @@ import { fetchBuilderBuild } from './leadReplies';
 import { absolutizeMedia } from './mediaUrl';
 import { createPostsAndSchedule } from './genieTools';
 
-const STATE_FILE = () => path.join(process.cwd(), '.local', 'auto-pilot.json');
+const STATE_FILE = () => dataFile('auto-pilot.json');
 
 function readState() {
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }
@@ -109,23 +109,70 @@ if (events.length) return `Coming up: ${events[0].type}: ${events[0].name}${even
 
 // Real, verified cheapest-complete-rig facts used to anchor campaign copy so
 // ads quote honest, current numbers. Prefers the live AI Builder catalog and
-// falls back to the most recently verified floor (recorded 2026-09-21 from
-// three live budget probes: 1000->1,416.88 / 1100->1,499.12 / 1500->1,733.88).
-async function builderFloorAnchor() {
-  const fallback = 'the cheapest complete 1440p gaming rig today is £1,416.88 all-in (core spec: Intel Core Ultra 5 225F + RTX 3060 12GB), hand-built, no hidden extras and a 2-year warranty';
+// falls back to the most recently verified floor (engine re-tested 2026-09-27
+// after the pricing engine fix — case share raised 2%->5%, >=£25 case floor,
+// stale Asus RTX 3060 £319.99->£259.95; live engine now yields 800->£971.95 /
+// 1100->£1,155.06 / 1500->£1,551.04 all-in; the old £1,416.88 anchor was
+// OVERPRICED and RETIRED on the Boss's review).
+// NOTE 2026-09-26: pick='value' is NOT in the API's allowed set (auto/budget/
+// ideal) - it 422'd every request, so the anchor silently used the fallback.
+// fetchBuilderBuild already returns data.build, so read components off the
+// returned object directly (no second .build hop).
+async function builderFloorBuild() {
   try {
-    const build = await fetchBuilderBuild({ budget: 1000, purpose: 'gaming', resolution: '1440P', pick: 'value' });
-    const b = build?.build;
+    const b = await fetchBuilderBuild({ budget: 1000, purpose: 'gaming', resolution: '1440P', pick: 'auto' });
     const total = Number(b?.all_in_total);
-    if (!b || !total) return fallback;
-    const byCat = (re) => (b.components || []).find((c) => re.test(String(c.category || '')));
-    const gpu = byCat(/gpu/i)?.name || '';
-    const cpu = byCat(/cpu|processor/i)?.name || '';
-    const parts = [gpu, cpu].filter(Boolean).join(' + ');
-    return `the cheapest complete 1440p gaming rig today is ${total} all-in${parts ? `, built around a ${parts}` : ''}, hand-built, no hidden extras and a 2-year warranty`;
+    if (!b || !total) return null;
+    return b;
   } catch {
-    return fallback;
+    return null;
   }
+}
+
+// Full component list for the anchored build (Category: Part name per line).
+// The Boss uses this to match the IMAGE to the REAL build when approving a
+// marketing draft — never invent visuals for unseen components.
+// GPU lines add the chipset brand+model when it isn't already in the name
+// (2026-09-27 boss directive: "list gpu brand and model also"):
+//   "Asus DUAL OC (GeForce RTX 3050 6GB)" — brand + chipset + SKU.
+export async function builderFullSpec() {
+  const b = await builderFloorBuild();
+  if (!b) return '';
+  const names = new Set();
+  const lines = (b.components || [])
+    .filter((c) => c && c.name && !names.has(c.name) && names.add(c.name))
+    .map((c) => {
+      const label = String(c.category || '').toUpperCase();
+      let name = c.name;
+      const isGpu = /gpu/i.test(String(c.category || ''));
+      const chipset = c.chipset && String(c.chipset).trim();
+      if (isGpu && chipset && !name.toUpperCase().includes(chipset.toUpperCase())) {
+        name = `${name} (${chipset})`;
+      }
+      return label ? `${label}: ${name}` : name;
+    });
+  if (!lines.length) return '';
+  const total = Number(b.all_in_total || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+  return `FULL BUILD SPEC (£${total} all-in):\n${lines.join('\n')}`;
+}
+
+async function builderFloorAnchor() {
+  // Engine-verified post-fix floor: genuine 1440p-capable starting point.
+  // 2026-09-27 v3 (PSU-floor + future-proof engine): budget-1050 anchor now
+  // returns £1,222.57 with an MSI GeForce RTX 5060 VENTUS 2X OC + Ultra 5
+  // 250K Plus — 32GB DDR5, 850W PSU, AIO, shroud case, all directive-floors
+  // met. The RTX 5050 build (~£1,166) stays OUT of the 1440p claim — it is
+  // a 1080p card. v2's £1,163.12 (RTX 5060 + CX550) retired: CX550 550W
+  // fails the new 850W 1440p floor.
+  const fallback = 'the cheapest complete 1440p-capable gaming rig today is £1,222.57 all-in (core spec: Intel Core Ultra 5 250K Plus + MSI GeForce RTX 5060 VENTUS 2X OC, 32GB DDR5, 850W PSU, 240mm AIO), hand-built, no hidden extras and a 2-year warranty';
+  const b = await builderFloorBuild();
+  if (!b) return fallback;
+  const total = Number(b?.all_in_total);
+  const byCat = (re) => (b.components || []).find((c) => re.test(String(c.category || '')));
+  const gpu = byCat(/gpu/i)?.name || '';
+  const cpu = byCat(/cpu|processor/i)?.name || '';
+  const parts = [gpu, cpu].filter(Boolean).join(' + ');
+  return `the cheapest complete 1440p gaming rig today is ${total} all-in${parts ? `, built around a ${parts}` : ''}, hand-built, no hidden extras and a 2-year warranty`;
 }
 
 async function removeScheduled(id) {
@@ -191,6 +238,14 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
     return { ran: false, reason: `heavy content window closed (${CONFIG.contentWindowStart ?? 0}:00-${CONFIG.contentWindowEnd ?? 6}:00) — deferring GPU generation to ~${formatWhen(nextOpen)}` };
   }
 
+  // Boss mandate #14 (2026-09-23) + 2026-09-26: marketing visuals are
+  // MANUALLY-SUPPLIED + MANUALLY-APPROVED. Auto-AI image generation for social
+  // media stays OFF. The workflow is now: draft the copy, notify the Boss, and
+  // the Boss creates/selects an image before anything publishes. createPostsAndSchedule
+  // queues drafts into the Boss inbox automatically — so we run the campaign
+  // normally and it drafts rather than auto-publishing. Only auto-authorised
+  // lanes (creator reposts + software adverts) skip the inbox.
+
   // Slot cadence guard: already have posts queued for the next 4 days? Nothing to invent yet.
   if (!force && countPendingSoon(96) >= 8) {
     return { ran: false, reason: 'slots full — posts already queued for the next 4 days' };
@@ -215,18 +270,23 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
   const spacingHours = Math.max(4, Math.round((secondSlot.getTime() - slots[0].getTime()) / 3600000));
 
   const batches = [];
+  // FULL spec of the anchored build is attached to every draft so the Boss can
+  // match the image to the REAL components (Boss request 2026-09-26). One fetch,
+  // shared across batches; empty string when the live catalog is unreachable.
+  const specs = await builderFullSpec();
   try {
-    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours })) });
+    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours, specs })) });
   } catch (e) {
     batches.push({ kind: 'image', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
   try {
-    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 24 })) });
+    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 24, specs })) });
   } catch (e) {
     batches.push({ kind: 'video', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
 
   const scheduled = batches.flatMap((b) => b.scheduled || []);
+  const draftedPosts = batches.flatMap((b) => b.drafts || []);
   const errors = batches.filter((b) => b.error).map((b) => `${b.kind}: ${b.error}`);
   const scheduledIds = scheduled.map((s) => s.id);
 
@@ -261,7 +321,8 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
     topic,
     platforms,
     scheduledCount: scheduledIds.length,
-    scheduledIds,
+    scheduledIds: scheduledIds.concat(draftedPosts.map((d) => d.id)),
+    draftedCount: draftedPosts.length,
     published,
     batchErrors: errors,
   };
@@ -269,9 +330,11 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
 
   const anyOk = published.some((p) => p.ok);
   const scheduledNow = scheduledIds.length - (anyOk ? 1 : 0);
-  const leading = anyOk ? 'Published the first post now' : published.length
-    ? 'Publish attempt did not complete on any channel'
-    : 'Scheduled (nothing published)';
+  const leading = anyOk ? 'Published the first post now' : draftedPosts.length
+    ? `Drafted ${draftedPosts.length} post(s) into the Owner Portal → Marketing Drafts — awaiting YOUR image + approval before any publish (marketing mandate 2026-09-26)`
+    : published.length
+      ? 'Publish attempt did not complete on any channel'
+      : 'Scheduled (nothing published)';
   return {
     ran: true,
     topic,
@@ -281,6 +344,7 @@ export async function runAutoCampaign({ force = false, publishNow = true } = {})
     publishPending,
     reason: `${leading}; ${scheduledNow} post(s) going out on schedule. Campaign ${st.campaigns}: "${String(topic).slice(0, 120)}".`,
     retainedIds: anyOk ? scheduledIds.slice(1) : scheduledIds,
+    draftedPosts,
   };
 }
 
@@ -292,11 +356,11 @@ function formatWhen(iso) {
   }
 }
 
-const REPOSTED_FILE = () => path.join(process.cwd(), '.local', 'creator-reposted.json');
+const REPOSTED_FILE = () => dataFile('creator-reposted.json');
 
 function readReposted() {
   try {
-    return JSON.parse(fs.readFileSync(REPOSTED_FILE(), 'utf8'));
+    return JSON.parse(fs.readFileSync(REPOSTED_FILE(), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return {};
   }
@@ -365,6 +429,7 @@ export async function scheduleCreatorReposts({ limit = 2 } = {}) {
   }
   if (!fresh.length) return { ran: false, selected: 0, reason: 'no new creator items to repost' };
 
+  const slots = nextPostSlots();
   const pending = readSchedule().filter((s) => s.status === 'pending');
   // Slot-occupancy guard: never double-book a slot already holding ANOTHER
   // pending repost. Campaign/image/video posts are free to share a slot with a
