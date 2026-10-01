@@ -43,6 +43,14 @@ export async function POST(request) {
     };
 
     switch (action) {
+      case 'seed_full_workforce': {
+        // The full 12-department workforce definition. Separate from 'seed'
+        // because that one is the small default org, and overwriting it by
+        // accident would shrink a real 86-member org down to a stub.
+        const { seedFullWorkforce } = await import('@/lib/full-workforce-seed.js');
+        result = seedFullWorkforce();
+        break;
+      }
       case 'seed':
         result = seedDefaultOrg();
         break;
@@ -122,7 +130,7 @@ export async function POST(request) {
       }
       default:
         return NextResponse.json(
-          { ok: false, error: `Unknown action "${action}". Valid: reset, seed, create_department, hire, promote, delegate, complete_task, review_team.` },
+          { ok: false, error: `Unknown action "${action}". Valid: reset, seed, seed_full_workforce, create_department, hire, promote, delegate, complete_task, review_team.` },
           { status: 400 }
         );
     }

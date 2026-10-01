@@ -8,8 +8,16 @@ import path from 'node:path';
  * Every runtime state file (settings, social tokens, OAuth debug) must go
  * through this so the deployed copy can complete OAuth handshakes instead
  * of crashing with ENOENT mkdir '/var/task/.local'.
+ *
+ * AIGEN_DATA_DIR overrides everything, and exists so a test can exercise code
+ * that performs ~90 writes without touching the real state. The full-workforce
+ * seed writes 12 departments and 88 members; running that against the live
+ * .local/org.json to "see what happens" is a destructive test on real data, and
+ * a backup-and-restore wrapper is a weaker guarantee than simply not writing
+ * there in the first place.
  */
 export function dataDir() {
+  if (process.env.AIGEN_DATA_DIR) return process.env.AIGEN_DATA_DIR;
   return process.env.VERCEL === '1' ? '/tmp/aigen-local' : path.join(process.cwd(), '.local');
 }
 
