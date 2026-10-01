@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -12,10 +12,11 @@ const LEVEL_STYLES = {
   genie: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
   senior: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
   manager: 'border-violet-500/40 bg-violet-500/10 text-violet-300',
+  head: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
   worker: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
 };
 
-const LEVEL_ICONS = { owner: Crown, genie: Crown, senior: Briefcase, manager: GitBranch, worker: Zap };
+const LEVEL_ICONS = { owner: Crown, genie: Crown, senior: Crown, head: Briefcase, manager: GitBranch, worker: Zap };
 
 function Badge({ level }) {
   const Icon = LEVEL_ICONS[level] || Zap;
@@ -50,7 +51,7 @@ function PersonCard({ member, sub }) {
 }
 
 const ACTIONS = [
-  { id: 'hire', label: 'Hire', icon: UserPlus, fields: [['name', 'Name'], ['level', 'Level (senior/manager/worker)'], ['department', 'Department'], ['role', 'Role']] },
+  { id: 'hire', label: 'Hire', icon: UserPlus, fields: [['name', 'Name'], ['level', 'Level (senior=Senior Manager / head=Head / worker=Worker)'], ['department', 'Department'], ['role', 'Role']] },
   { id: 'delegate', label: 'Delegate', icon: Send, fields: [['task', 'Task'], ['to', 'Who (member name)'], ['priority', 'Priority']] },
   {
     id: 'complete', label: 'Complete task', icon: CheckCircle2, fields: [['task', 'Task id or title'], ['result', 'Result delivered']],
@@ -259,7 +260,7 @@ export default function OrgPanel() {
                       <Users className="h-3 w-3" /> Team
                     </div>
                     <div className="space-y-2">
-                      {d.head && <PersonCard member={d.head} sub="Department head (senior) — reports to you" />}
+                      {d.head && <PersonCard member={d.head} sub="Senior Manager - decides within policy, reports to the Genie" />}
                       {d.team.map((m) => <PersonCard key={m.id} member={m} />)}
                       {d.team.length === 0 && !d.head && <div className="text-xs text-slate-500">No members yet — hire some.</div>}
                     </div>

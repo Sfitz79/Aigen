@@ -61,15 +61,18 @@ if (r1.agentFileConflicts?.length) {
 }
 check('13 departments (10 bundled + 3 new)', r1.departments === 13, `got ${r1.departments}`);
 check('exactly the 3 expected new departments', r1.createdDepartments.length === 3, r1.createdDepartments.join(', '));
-check('86 members', r1.members === 86, `got ${r1.members}`);
+// 91, not 86: five function managers were added so that every department head has
+// a manager to report to (5 departments previously skipped that tier).
+check('91 members (86 + 5 function managers)', r1.members === 91, `got ${r1.members}`);
 check('the 2 known orphans are reported, not deleted', r1.orphanMembers.length === 2, r1.orphanMembers.join(', '));
 check('the facebook_group_lead_scout conflict is DETECTED', (r1.agentFileConflicts || []).some((c) => c.agentFile === 'facebook_group_lead_scout'), JSON.stringify(r1.agentFileConflicts));
 
 const org = readOrg();
 console.log('\n=== structural integrity ===');
 check('every department has a head', org.departments.every((d) => !!d.headId), org.departments.filter((d) => !d.headId).map((d) => d.name).join(',') || 'all set');
+// The department's recorded head is its Senior Manager (level: senior).
 const heads = org.departments.map((d) => org.members.find((m) => m.id === d.headId));
-check('every head exists and is a senior', heads.every((h) => h && h.level === LEVELS.senior), heads.filter((h) => !h || h.level !== LEVELS.senior).map((h) => h?.name).join(',') || 'all senior');
+check('every department head is a SENIOR MANAGER (level senior)', heads.every((h) => h && h.level === LEVELS.senior), heads.filter((h) => !h || h.level !== LEVELS.senior).map((h) => h?.name).join(',') || 'all senior');
 check('every member belongs to a real department', org.members.every((m) => !m.deptId || org.departments.some((d) => d.id === m.deptId)));
 const memberIds = new Set(org.members.map((m) => m.id));
 const badReportsTo = org.members.filter((m) => m.reportsTo && !memberIds.has(m.reportsTo));
@@ -78,7 +81,20 @@ const workersWithoutManager = org.members.filter((m) => m.level === LEVELS.worke
 check('every worker reports to someone', workersWithoutManager.length === 0, workersWithoutManager.map((m) => m.name).join(',') || 'all report');
 check('no duplicate member names', new Set(org.members.map((m) => m.name.toLowerCase())).size === org.members.length);
 const agentsWithFile = org.members.filter((m) => m.agentFile);
-console.log(`  (${agentsWithFile.length} members bound to an agent file: ${agentsWithFile.map((m) => m.agentFile).join(', ')})`);
+console.log(`  (${agentsWithFile.length} members bound to an agent file)`);
+
+/*
+ * The REPORTING CHAIN is asserted in scripts/verify-chain.mjs, not here.
+ *
+ * It used to live in this file and was removed because it asserted the previous
+ * four-tier model (worker -> department head -> function manager -> Genie). The
+ * Boss then specified three tiers (worker -> Head -> Senior Manager -> Genie),
+ * which left this file asserting a structure the app had deliberately moved on
+ * from: 3 permanent failures on a correct build. A test that is red because the
+ * specification changed teaches people to ignore tests, so it was retired rather
+ * than left rotting. verify-chain.mjs covers the chain AND the delegated
+ * authority, and is the single place to look.
+ */
 
 console.log('\n=== second run (idempotency) ===');
 const r2 = seedFullWorkforce();

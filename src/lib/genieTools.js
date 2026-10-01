@@ -32,9 +32,10 @@ import { runRdScout, readRdScout } from './rdScout';
 import { autoMaintain } from './genieSelf';
 import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers';
 import {
-  orgChart, addDepartment, addMember, promoteMember,
-  assignTask, setTaskStatus, reviewMember, LEVELS, readOrg,
-} from './orgHierarchy.js';
+    orgChart, addDepartment, addMember, promoteMember,
+    assignTask, setTaskStatus, reviewMember, LEVELS, readOrg,
+    primeOrg, flushOrg,
+  } from './orgHierarchy.js';
 
 const OUT_DIR = generatedDir();
 // Guarded: a bare mkdirSync at import threw on Vercel's read-only /var/task,
@@ -924,6 +925,269 @@ function reviewTeamTool({ member = '', rating = null, notes = '' } = {}) {
     ok: true,
     text: `Reviewed ${m.name}: ${review.rating != null ? `${review.rating}/5` : 'no rating'}${review.notes ? ` — ${review.notes}` : ''}. This feeds their performance record.`,
     review,
+  };
+}
+
+/* ---------------- Workforce orchestration tools ---------------- */
+/*
+ * These three close the loop the org chart only described: bootstrap the real
+ * workforce, route work to a credible owner, and execute it through that owner's
+ * own saved prompt-agent with a QA gate before anything is called done.
+ *
+ * Verified against the real signatures before being wired in, because the
+ * obvious way to get this wrong is invisible:
+ *   createGenieAgent -> { text, agent: { id, name, ... } }   (agent.id, not agent)
+ *   runGenieAgent    -> { text, results, proof, agent }
+ *   delegateTool     -> { ok, text, task }
+ *   completeTaskTool -> { ok, text, task }
+ *   reviewTeamTool   -> { ok, text, review }
+ *   addDepartment    -> { department, head }
+ *   addMember        -> the member
+ * Every one of those shapes is what the code below relies on.
+ */
+
+const wfNormalise = (v) => String(v || '').trim().toLowerCase();
+
+/**
+ * Words that must never count as evidence of a match.
+ *
+ * Found by testing the router, not by reading it. Task "qqqqwwww polish the
+ * onboarding email sequence for trial users" was routed to "Lead Scout" because
+ * his haystack contained the substring "the" and the scorer did naive substring
+ * matching on every word longer than two characters. A router that matches on
+ * "the" is not routing, it is guessing - and it guesses confidently.
+ */
+const WF_STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'our', 'are', 'was', 'were',
+  'has', 'have', 'not', 'but', 'all', 'any', 'can', 'will', 'should', 'their', 'them', 'they',
+  'its', 'his', 'her', 'one', 'two', 'new', 'old', 'get', 'set', 'add', 'use', 'make', 'need',
+  'also', 'more', 'than', 'then', 'when', 'what', 'which', 'who', 'how', 'why', 'out', 'off',
+  'over', 'under', 'about', 'after', 'before', 'between', 'during', 'above', 'below', 'very',
+  'just', 'only', 'some', 'such', 'each', 'both', 'few', 'most', 'other', 'same', 'own', 'too',
+  'per', 'via', 'own', 'onto', 'upon', 'them', 'does', 'doing', 'done', 'each', 'ever',
+]);
+
+/** Significant words in a task: long enough, and not filler. */
+function wfTaskWords(task) {
+  return wfNormalise(task)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 3 && !WF_STOPWORDS.has(w));
+}
+
+/** Await the durable org write and fail loudly if it did not land. */
+async function persistOrg() {
+  const storage = await flushOrg();
+  if (storage && storage.ok === false) throw new Error(storage.error || 'Organisation persistence failed.');
+  return storage;
+}
+
+/** TASK 1: apply the full workforce seed, then persist before returning. */
+async function bootstrapWorkforceTool() {
+  // primeOrg() is not optional. Without it the seed reads a cold cache and every
+  // addDepartment/addMember starts from a value that may not be what is stored,
+  // which is the difference between updating existing heads and creating a
+  // duplicate department.
+  await primeOrg();
+  const { seedFullWorkforce } = await import('./full-workforce-seed.js');
+  const seeded = seedFullWorkforce();
+  const storage = await persistOrg();
+  const bits = [`Full workforce bootstrapped: ${seeded.departments} departments, ${seeded.members} members persisted.`];
+  if (seeded.warning) bits.push(seeded.warning);
+  if (seeded.warning2) bits.push(seeded.warning2);
+  return { ok: true, text: bits.join(' '), seeded, storage };
+}
+
+/**
+ * Score how well a member fits a task.
+ *
+ * Keyword evidence is weighted ABOVE the structural bonuses on purpose. With a
+ * flat +2 for "is a worker with an agent file", the task "calculate margin on a
+ * 1440p gaming build" tied at 12 between the Pricing Agent (whose role literally
+ * says "Calculates prices and margins") and any Sales-department member with an
+ * agent file - and the tie broke by array order, so it handed a pricing question
+ * to a lead scout. Evidence has to outrank seniority-of-role.
+ */
+function scoreMember(member, task, department = '', org = null) {
+  if (member.status && member.status !== 'active') return { score: -1, keywordHits: 0 };
+  const hay = wfNormalise([member.name, member.role, member.focus, member.agentFile].filter(Boolean).join(' '));
+  const words = wfTaskWords(task);
+  const keywordHits = words.reduce((n, w) => (hay.includes(w) ? 1 : 0), 0);
+
+  let score = keywordHits * 3;
+  if (department && member.deptId && org) {
+    const d = org.departments.find((x) => x.id === member.deptId);
+    if (d && wfNormalise(d.name) === wfNormalise(department)) score += 8;
+  }
+  if (member.agentFile) score += 2;
+  if (member.level === LEVELS.worker) score += 1;
+  return { score, keywordHits };
+}
+
+/**
+ * Find the best active member for a task, or null when nobody credibly fits.
+ *
+ * "Credibly" means at least one significant task word appears in their name,
+ * role, focus or agent file, OR they are in an explicitly named department.
+ * Anything less and it refuses, so the caller can create a specialist rather
+ * than mis-delegating.
+ *
+ * Ties are broken deterministically - most keyword evidence, then most senior
+ * role, then alphabetically - so the same task always routes to the same person.
+ * An arbitrary tie-break is how "margin" work reached a lead scout.
+ */
+function findBestMember(task, department = '') {
+  const org = readOrg();
+  const words = wfTaskWords(task);
+  const scored = org.members
+    .map((member) => {
+      const { score, keywordHits } = scoreMember(member, task, department, org);
+      return { member, score, keywordHits };
+    })
+    .filter((x) => x.score >= 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.keywordHits - a.keywordHits ||
+        // senior(0) / manager(1) / worker(2) - prefer the more senior owner
+        // Prefer the more senior owner. 'head' was added to the ladder when the
+        // Boss specified Senior Manager -> Head -> Worker; omitting it here would
+        // make indexOf() return -1 and rank a Head as MORE senior than a
+        // Senior Manager, inverting the tie-break exactly where it matters.
+        (['senior', 'manager', 'head', 'worker'].indexOf(a.member.level) - ['senior', 'manager', 'head', 'worker'].indexOf(b.member.level)) ||
+        a.member.name.localeCompare(b.member.name)
+    );
+
+  const best = scored[0];
+  if (!best) return null;
+
+  const hay = wfNormalise([best.member.name, best.member.role, best.member.focus, best.member.agentFile].filter(Boolean).join(' '));
+  const hasKeyword = best.keywordHits > 0 && words.some((w) => hay.includes(w));
+  const deptMatch = !!(
+    department && best.member.deptId &&
+    wfNormalise((org.departments.find((d) => d.id === best.member.deptId) || {}).name) === wfNormalise(department)
+  );
+  if (!hasKeyword && !deptMatch) return null;
+  return { ...best, hasKeyword, deptMatch };
+}
+
+function findSavedAgentForMember(member) {
+  if (!member) return null;
+  const agents = listAgents();
+  const wanted = [member.agentFile, member.name].filter(Boolean).map(wfNormalise);
+  return agents.find((a) => wanted.includes(wfNormalise(a.id)) || wanted.includes(wfNormalise(a.name))) || null;
+}
+
+/** TASK 2: route and delegate work, creating ONE non-recursive specialist if nobody fits. */
+async function routeWorkforceTaskTool({ task, department = '', priority = 'medium', goalId = '', notes = '', createIfMissing = true } = {}) {
+  if (!task) throw new Error('A task is required.');
+  await primeOrg();
+
+  let match = findBestMember(task, department);
+  let createdMember = null;
+  let createdAgent = null;
+
+  if (!match && createIfMissing !== false) {
+    const org = readOrg();
+    let dept = department ? org.departments.find((d) => wfNormalise(d.name) === wfNormalise(department)) : null;
+    if (!dept) {
+      dept = addDepartment({ name: department || 'Special Projects', mandate: `Specialist work: ${task}` }).department;
+    }
+
+    const baseName = `${String(task).replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 5).join(' ')} Specialist` || 'Dynamic Specialist';
+    let name = baseName;
+    let suffix = 2;
+    while (readOrg().members.some((m) => wfNormalise(m.name) === wfNormalise(name))) name = `${baseName} ${suffix++}`;
+
+    createdAgent = await createGenieAgent({
+      name,
+      instructions: `Specialise in this business workload: ${task}. Work only on tasks explicitly delegated by Genie. Do not create other agents. Do not publish, spend money, contact customers, or change live systems unless the parent Genie workflow separately invokes an authorised tool for that action. Return evidence-based finished work and clearly flag missing facts.`,
+    });
+
+    const current = readOrg();
+    const freshDept = current.departments.find((d) => wfNormalise(d.name) === wfNormalise(department || 'Special Projects')) || dept;
+    const head = freshDept?.headId ? current.members.find((m) => m.id === freshDept.headId) : null;
+    createdMember = addMember({
+      name,
+      level: LEVELS.worker,
+      deptId: freshDept?.id || null,
+      role: `Dynamic specialist for ${task}`,
+      focus: task,
+      reportsTo: head?.id || null,
+      agentFile: createdAgent.agent?.id || createdAgent.agent?.name || name,
+    });
+    match = { member: createdMember, score: 1 };
+  }
+
+  if (!match?.member) throw new Error('No workforce member credibly matches this task, and creating a specialist is disabled.');
+
+  const delegated = delegateTool({ task, to: match.member.name, department, priority, goalId, notes });
+  const storage = await persistOrg();
+  return {
+    ok: true,
+    text: `${delegated.text}${createdMember ? ` Created specialist ${createdMember.name} because no existing member credibly matched the workload.` : ''}`,
+    member: match.member,
+    matchedBy: createdMember ? 'created-specialist' : 'existing-member',
+    task: delegated.task,
+    createdMember,
+    createdAgent: createdAgent?.agent || null,
+    storage,
+  };
+}
+
+/** TASK 3: execute delegated work through its saved prompt-agent, QA it, then complete/review. */
+async function executeWorkforceTaskTool({ task, member = '', topic = '', platforms = ['facebook'], proof = true, minQaScore = 60 } = {}) {
+  if (!task) throw new Error('A delegated task id or exact title is required.');
+  await primeOrg();
+  const org = readOrg();
+  const delegated = org.tasks.find((t) => t.id === task || wfNormalise(t.title) === wfNormalise(task));
+  if (!delegated) throw new Error(`Delegated task "${task}" not found.`);
+  const assignee = member
+    ? org.members.find((m) => wfNormalise(m.name) === wfNormalise(member))
+    : org.members.find((m) => m.id === delegated.assigneeId);
+  if (!assignee) throw new Error('The delegated task has no valid assignee.');
+
+  const savedAgent = findSavedAgentForMember(assignee);
+  if (!savedAgent) {
+    throw new Error(`${assignee.name} has no executable saved prompt-agent (agentFile "${assignee.agentFile || 'none'}"). Create or repair that agent file before execution - this tool will not invent one at execution time.`);
+  }
+
+  const run = await runGenieAgent({ agent: savedAgent.name, topic: topic || delegated.title, platforms, proof });
+
+  const generated = (run.results || []).filter((x) => x.ok);
+  const failed = (run.results || []).filter((x) => !x.ok);
+  const qaScore = Number(run.proof?.score ?? (failed.length ? 0 : 100));
+  const qaPassed = failed.length === 0 && (proof === false || (run.proof?.passed === true && qaScore >= Number(minQaScore || 60)));
+
+  if (!qaPassed) {
+    // QA rejected it, so the task stays OPEN and a poor review is recorded.
+    // Completing a rejected task and calling it done is the failure mode this
+    // gate exists to prevent.
+    const review = reviewTeamTool({ member: assignee.name, rating: 2, notes: `Task ${delegated.id} failed QA. Score ${qaScore}.` });
+    await persistOrg();
+    return {
+      ok: false,
+      text: `Execution ran but QA REJECTED the result (score ${qaScore}${run.proof?.passed === false ? ', proof failed' : ''}). Task ${delegated.id} remains open for revision.`,
+      run,
+      qa: run.proof,
+      qaScore,
+      taskLeftOpen: true,
+      review: review.review,
+    };
+  }
+
+  const resultText = generated.map((x) => `${x.platform}: ${String(x.content?.caption || '').slice(0, 500)}`).join('\n');
+  const completed = completeTaskTool({ task: delegated.id, result: resultText, notes: `QA passed at ${qaScore}.` });
+  const review = reviewTeamTool({ member: assignee.name, rating: 5, notes: `Completed ${delegated.id}; QA passed at ${qaScore}.` });
+  const storage = await persistOrg();
+  return {
+    ok: true,
+    text: `Executed by ${assignee.name}; QA passed (${qaScore}); task marked complete.`,
+    run,
+    qa: run.proof,
+    qaScore,
+    completed: completed.task,
+    review: review.review,
+    storage,
   };
 }
 
@@ -2269,7 +2533,25 @@ async function appReviewTool({ categories = [] } = {}) {
 }
 
 export const GENIE_TOOLS = [
-  {
+    {
+      name: 'bootstrap_workforce',
+      params: '{}',
+      description:
+        'Prime durable org state, idempotently apply the full 12-department workforce seed, then await durable persistence before returning. Safe to re-run: existing departments and members are updated, never duplicated. Reports any orphans and duplicate agent-file claims rather than deleting them.',
+    },
+    {
+      name: 'route_workforce_task',
+      params: '{ task, department?, priority?, goalId?, notes?, createIfMissing? }',
+      description:
+        'Find the active organisational member who credibly fits a task and delegate it to them. Credible means a real keyword match on their name/role/focus, or membership of the named department - it will NOT guess. If nobody fits and createIfMissing is true, create one non-recursive specialist prompt-agent plus org member, then delegate.',
+    },
+    {
+      name: 'execute_workforce_task',
+      params: '{ task, member?, topic?, platforms?, proof?, minQaScore? }',
+      description:
+        'Execute an already-delegated task through that member\'s own saved prompt-agent, run built-in proof/QA, then mark complete and review 5/5 ONLY if QA passes. If QA fails the task stays open and a poor review is recorded instead. Refuses to run if the member has no saved prompt-agent.',
+    },
+    {
     name: 'check_capabilities',
     params: '{}',
     description:
@@ -2667,6 +2949,15 @@ export async function runGenieTool(name, args) {
   const params = args && typeof args === 'object' ? args : {};
   try {
     switch (name) {
+      case 'bootstrap_workforce':
+        return { ok: true, ...(await bootstrapWorkforceTool()), toolName: name };
+      case 'route_workforce_task':
+        return { ok: true, ...(await routeWorkforceTaskTool(params)), toolName: name };
+      case 'execute_workforce_task':
+        // NOT wrapped in `ok: true`. executeWorkforceTaskTool returns ok:false when
+        // QA rejects the work, and forcing ok:true here would tell the Genie the
+        // task succeeded when the whole point of the QA gate is that it did not.
+        return { ...(await executeWorkforceTaskTool(params)), toolName: name };
       case 'check_capabilities':
         return { ok: true, ...(await checkCapabilities()), toolName: name };
       case 'generate_ideas':

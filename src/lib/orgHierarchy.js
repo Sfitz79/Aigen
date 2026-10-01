@@ -36,27 +36,91 @@ const STATE_FILE = path.join(dataDir(), 'org.json');
 
 export const LEVELS = {
   owner: 'owner',
-  genie: 'genie', // CEO/COO/Operations Manager
-  senior: 'senior', // department head — reports to the Genie
-  manager: 'manager', // sub-department lead — reports to a senior
-  worker: 'worker', // executor — reports to a manager/senior
+  genie: 'genie', // CEO — the Genie. Everyone below reports here eventually.
+  senior: 'senior', // SENIOR MANAGER — one per department. Reports to the Genie and decides within policy without asking.
+  manager: 'manager', // retained for existing org rows; the workforce model uses senior/head/worker
+  head: 'head', // HEAD — one per sub-department or function. Reports to the Senior Manager.
+  worker: 'worker', // WORKER — reports to their Head.
 };
 
 export const LEVEL_LABEL = {
   [LEVELS.owner]: 'Owner',
-  [LEVELS.genie]: 'CEO / COO / Operations Manager',
-  [LEVELS.senior]: 'Senior Agent — Department Head',
-  [LEVELS.manager]: 'Manager Agent — Sub-department Lead',
-  [LEVELS.worker]: 'Worker',
+  [LEVELS.genie]: 'CEO — The Genie',
+  [LEVELS.senior]: 'Senior Manager — owns a department',
+  [LEVELS.manager]: 'Manager (legacy level)',
+  [LEVELS.head]: 'Head — owns a sub-department',
+  [LEVELS.worker]: 'Worker — reports to a Head',
 };
 
 const RANK = {
-  [LEVELS.owner]: 5,
-  [LEVELS.genie]: 4,
-  [LEVELS.senior]: 3,
-  [LEVELS.manager]: 2,
+  [LEVELS.owner]: 6,
+  [LEVELS.genie]: 5,
+  [LEVELS.senior]: 4,
+  [LEVELS.manager]: 3,
+  [LEVELS.head]: 2,
   [LEVELS.worker]: 1,
 };
+
+/**
+ * Delegated authority, per level.
+ *
+ * Specified by the Boss:
+ *   - A Senior Manager "can make decisions without approval from [the Genie] in
+ *     line with company policy/rules"
+ *   - ...is "responsible for setting and distributing targets and goals to the
+ *     heads"
+ *   - ...has "authority for creating more workers if head needs more"
+ *   - A Head "formalizes plan to achieve goals", assigns workers, and asks for
+ *     more workers if the workload demands it
+ *   - Heads report results to the Senior Manager; the Senior Manager reports
+ *     results to the Genie
+ *
+ * This is DATA, not a comment, so a decision-making tool can read it instead of
+ * re-deriving the policy from prose. `decidesWithoutApproval` is deliberately
+ * scoped: it is authority WITHIN a department's remit and inside company policy,
+ * NOT blanket authority. Anything that spends money, contacts a customer,
+ * publishes externally, or changes a live system still routes to the Genie -
+ * see EXTERNAL_ACTIONS_REQUIRING_APPROVAL.
+ */
+export const AUTHORITY = {
+  [LEVELS.senior]: {
+    scope: 'department',
+    decidesWithoutApproval: true,
+    setsGoalsFor: [LEVELS.head],
+    canHireWorkers: true,
+    reportsResultsTo: LEVELS.genie,
+  },
+  [LEVELS.head]: {
+    scope: 'sub-department',
+    decidesWithoutApproval: false,
+    setsGoalsFor: [LEVELS.worker],
+    // A Head REQUESTS more workers; the Senior Manager decides. This is a real
+    // distinction, not cosmetic - it is why canHireWorkers is false here.
+    canHireWorkers: false,
+    requestsWorkersFrom: LEVELS.senior,
+    reportsResultsTo: LEVELS.senior,
+  },
+  [LEVELS.worker]: {
+    scope: 'task',
+    decidesWithoutApproval: false,
+    canHireWorkers: false,
+    reportsResultsTo: LEVELS.head,
+  },
+};
+
+/**
+ * Actions that NO ONE below the Genie may take unilaterally, regardless of
+ * decidesWithoutApproval. Enforced by the tools that perform them, not by this
+ * file alone.
+ */
+export const EXTERNAL_ACTIONS_REQUIRING_APPROVAL = [
+  'spend_money',
+  'contact_customer',
+  'publish_external',
+  'change_live_system',
+  'delete_data',
+  'commit_code',
+];
 
 function defaultOrg() {
   return {
@@ -324,7 +388,14 @@ export function setDepartmentHead(deptId, memberId) {
   const m = org.members.find((x) => x.id === memberId);
   if (!d) throw new Error('Department not found.');
   if (!m) throw new Error('Member not found.');
-  if (m.level !== LEVELS.senior) throw new Error(`Member "${m.name}" must be a senior (department head) to head "${d.name}". Promote them first.`);
+  // A department is headed by a `head`, and may also be headed by its `senior`
+  // (director). Accepting both keeps this working across the level change: the
+  // Boss's chain is Genie -> director (senior) -> function manager -> department
+  // head -> worker, so a director can legitimately be recorded as the head of
+  // their own department while the day-to-day `head` slot is also filled.
+  if (m.level !== LEVELS.head && m.level !== LEVELS.senior) {
+    throw new Error(`Member "${m.name}" must be a department head (or a director) to head "${d.name}". Promote them first.`);
+  }
   d.headId = memberId;
   // Move the head's deptId to this department.
   org.members = org.members.map((x) => (x.id === memberId ? { ...x, deptId } : x));
