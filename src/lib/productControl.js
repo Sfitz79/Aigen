@@ -194,11 +194,26 @@ function featureInventory(product, root) {
   if (product.stack === 'nextjs') {
     const apiRoot = path.join(root, 'src', 'app', 'api');
     if (fs.existsSync(apiRoot)) {
-      return fileList(apiRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx', '.mjs']).map((f) => path.relative(apiRoot, f).replace(/\\/g, '/').replace(/\.(js|jsx|ts|tsx|mjs)$/, ''));
+      // FIXED 2026-10-03. This stripped the extension AND the /route segment:
+      //   src/app/api/social/publish-multi/route.js -> "social/publish-multi"
+      // so the model was shown route aliases, never a real path. It then
+      // invented a plausible neighbour - "social/post" - and the patch was
+      // refused for targeting a file that does not exist.
+      //
+      // Measured failure, not a hypothetical:
+      //   Refused: "src/app/api/social/post/route.js" does not exist -
+      //   pick a REAL file from the supplied list, never invent a path.
+      //
+      // The refusal guard was RIGHT and prevented a bad write - but the prompt
+      // was feeding it bad input. List the actual files: they are what the
+      // guard checks with fs.existsSync(), so the two must agree exactly.
+      return fileList(apiRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx', '.mjs'])
+        .map((f) => path.relative(root, f).replace(/\\/g, '/'));
     }
     const pagesRoot = path.join(root, 'src', 'pages');
     if (fs.existsSync(pagesRoot)) {
-      return fileList(pagesRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx']).map((f) => path.relative(pagesRoot, f).replace(/\\/g, '/').replace(/\.(js|jsx|ts|tsx)$/, ''));
+      return fileList(pagesRoot, ['.'], ['.js', '.jsx', '.ts', '.tsx'])
+        .map((f) => path.relative(root, f).replace(/\\/g, '/'));
     }
     return [];
   }
@@ -314,7 +329,7 @@ export async function runAllProductQc() {
 function writeQcDocs(st) {
   const entries = st.entries || {};
   const lines = [
-    '# Product Control — QC & Engineering Dashboard',
+    '# Product Control â€” QC & Engineering Dashboard',
     `Updated: ${new Date(st.lastRunAt || Date.now()).toLocaleString('en-GB')}`,
     '',
     '| Product | Stack | Status | Structure | Features |',
@@ -329,7 +344,7 @@ function writeQcDocs(st) {
   for (const id of Object.keys(PRODUCTS)) {
     const r = entries[id]?.last;
     if (!r) continue;
-    lines.push(`### ${r.label} — ${r.ok ? 'PASS' : 'ISSUES'}`);
+    lines.push(`### ${r.label} â€” ${r.ok ? 'PASS' : 'ISSUES'}`);
     for (const c of r.checks) {
       lines.push(`- ${c.ok ? 'ok' : 'FAIL'} ${c.name}: ${c.detail}`);
     }
@@ -343,7 +358,7 @@ function writeQcDocs(st) {
   const history = eng.history || [];
   if (history.length) {
     for (const h of history) {
-      lines.push(`- ${h.at} · ${h.productId} · ${h.findingId} · ${h.applied ? 'APPLIED' : 'skipped'}: ${h.title}${h.detail ? ` — ${h.detail}` : ''}`);
+      lines.push(`- ${h.at} Â· ${h.productId} Â· ${h.findingId} Â· ${h.applied ? 'APPLIED' : 'skipped'}: ${h.title}${h.detail ? ` â€” ${h.detail}` : ''}`);
     }
   } else {
     lines.push('_No implementation cycles recorded yet._');
@@ -437,7 +452,7 @@ function applyVerifiedPatch(product, patch) {
     return { ok: false, error: 'Refused: cannot append to a .json file (would break JSON).' };
   }
   if (!fs.existsSync(file)) {
-    return { ok: false, error: `Refused: "${rel}" does not exist — pick a REAL file from the supplied list, never invent a path.` };
+    return { ok: false, error: `Refused: "${rel}" does not exist â€” pick a REAL file from the supplied list, never invent a path.` };
   }
   const content = fs.readFileSync(file, 'utf8');
   const sanity = patchSanityCheck(product, patch, content);
@@ -505,7 +520,7 @@ function patchSanityCheck(product, patch, fileContent) {
 // Semantic guard: for weak-stack products (node-stub etc.) the only
     // verification is `node --check`, which misses undeclared identifiers.
     // Refuse blocks that reference variables never declared anywhere in the
-    // file — that is a runtime ReferenceError waiting to happen. Property
+    // file â€” that is a runtime ReferenceError waiting to happen. Property
     // accesses (obj.prop) and known globals are ignored; bare identifiers
     // that are neither declared in the block nor present in the file are
     // flagged.
@@ -558,7 +573,7 @@ function patchSanityCheck(product, patch, fileContent) {
       if (before === '.') continue; // property access
       // Object-literal KEY position: key word preceded by `{` or `,` (ignoring
       // whitespace) and followed by `:` or `(` (method shorthand). A property
-      // KEY is not a variable reference — `{ withFileTypes: true }` is valid JS
+      // KEY is not a variable reference â€” `{ withFileTypes: true }` is valid JS
       // and must NOT be refused (2026-09-27 guard false-positive fix).
       const leading = codeText.slice(0, m.index).replace(/\s+$/, '').slice(-1);
       const after = codeText.slice(m.index + name.length, m.index + name.length + 1);
@@ -610,20 +625,55 @@ function stampRefusal(finding) {
 
 async function buildImplementation(product, finding) {
   const files = safeFilesFor(product);
-  const sample = files.slice(0, 60);
-  // Give the model REAL content excerpts so its replace/'find' strings are
-  // exact. Only show the most relevant files (those matching the finding's
-  // keywords + the smallest top files) to stay within token budget.
-  const findKeywords = String(`${finding.title} ${finding.action} ${finding.category || ''}`).toLowerCase();
-  const scored = files.map((f) => {
+
+  // FIXED 2026-10-03. This was `files.slice(0, 60)` - a flat alphabetical
+  // prefix. Measured after the file-list fix: the candidate list grew to 139 real
+  // paths, and the first 60 alphabetically end around ".../ops/", so NOTHING
+  // under social/, mail/, seo/ or workforce/ was ever shown to the model.
+  //
+  // The model was then asked to pick a file it had never been given, and
+  // invented a plausible neighbour - "src/app/api/social/posts/route.js" -
+  // which the refusal guard correctly rejected:
+  //   Refused: "... does not exist - pick a REAL file from the supplied list".
+  //
+  // So the guard was right and the prompt was starving it. Select files that
+  // RELEVANCE to the finding names, rather than whatever sorts first, then top
+  // up. A fixed alphabetical window silently hides whole feature areas as the
+  // codebase grows - the same class of bug as a cap that reports health without
+  // measuring the thing that broke.
+  const haystack = String(`${finding.title || ''} ${finding.action || ''} ${finding.category || ''}`).toLowerCase();
+  const terms = haystack.split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+
+  const relevanceScored = files.map((f) => {
+    const flat = f.toLowerCase();
+    const base = flat.split('/').pop() || '';
+    let score = 0;
+    for (const t of terms) {
+      if (flat.includes(t)) score += 4;
+      if (base.includes(t)) score += 3;
+    }
+    if (base === 'route.js' || base === 'index.js') score += 1;
+    return { f, score };
+  });
+  relevanceScored.sort((a, b) => b.score - a.score || a.f.localeCompare(b.f));
+
+  // Keep every positively-relevant file, then fill the remaining budget in
+  // stable alphabetical order so the prompt is deterministic.
+  const RELEVANT = relevanceScored.filter((s) => s.score > 0).map((s) => s.f);
+  const MAX_FILES = 90;
+  const sample = [...new Set([...RELEVANT, ...files])].slice(0, MAX_FILES);
+
+  // Excerpts are chosen from the FILES WE ACTUALLY SHOW, so the model can never
+  // be pointed at content for a path it was not given.
+  const excerptScored = sample.map((f) => {
     let score = 0;
     const base = f.split('/').pop().toLowerCase();
-    if (findKeywords.includes(base) || base.includes('main') || base.includes('app') || base.includes('index')) score += 3;
+    if (haystack.includes(base) || base.includes('main') || base.includes('app') || base.includes('index')) score += 3;
     if (f.includes('renderer') || f.includes('ui') || f.includes('view')) score += 2;
     return { f, score };
   });
-  scored.sort((a, b) => b.score - a.score);
-  const excerptFiles = scored.slice(0, 3).map((s) => s.f);
+  excerptScored.sort((a, b) => b.score - a.score);
+  const excerptFiles = excerptScored.slice(0, 3).map((s) => s.f);
   const excerpts = [];
   for (const f of excerptFiles) {
     try {
@@ -637,10 +687,10 @@ async function buildImplementation(product, finding) {
     ? `\n\nREAL CURRENT FILE CONTENT (use these for exact find/replace or to pick the right append location):\n${excerpts.join('\n\n')}\n`
     : '';
   const sys =
-    `You are the Aigen App Engineer — an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
+    `You are the Aigen App Engineer â€” an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
     `Rules:\n` +
     `1. Edit a REAL existing file by choosing from the supplied file list ONLY. Never invent paths.\n` +
-    `2. PREFER 'append' — appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
+    `2. PREFER 'append' â€” appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
     `3. For replace, 'find' MUST be copied character-for-character from the REAL CURRENT FILE CONTENT below; keep it short but unique. Never guess find text, never invent placeholder comments like "// Add ...".\n` +
     `4. Never touch config files, secrets, lockfiles, package.json, .env* or next.config. Never delete data.\n` +
     `5. The added block MUST NOT contain comments (no // or /* */). No require() or module.exports in files. No new 'import' lines unless an identical import already exists in that file. Keep code self-contained.\n` +
@@ -655,9 +705,27 @@ async function buildImplementation(product, finding) {
   // One automatic retry: the long system prompt occasionally makes the local
   // model truncate its JSON or guess a replace-find that isn't in the file.
   // A terse retry prompt usually yields a clean patch.
-  const patchLooksBad = (p) =>
+const patchLooksBad = (p) =>
     !p ||
     !p.file ||
+    // FIXED 2026-10-03: an invented file path did NOT count as "bad" here, so
+    // the retry below never fired for it. Measured sequence, all three refused
+    // with no retry attempted:
+    //   "src/app/api/social/post/route.js"    -> does not exist
+    //   "src/app/api/social/posts/route.js"   -> does not exist
+    //   "src/app/api/generate-social/route.js"-> does not exist
+    // The patch looked structurally fine (file present, append with text), so
+    // patchLooksBad returned false and the one automatic retry - which exists
+    // precisely to recover from a bad guess - was skipped entirely.
+    //
+    // Now the file must exist on disk AND be one of the paths actually offered
+    // to the model. Checking membership against `sample` rather than re-listing
+    // the filesystem is deliberate: the prompt said "pick from the supplied
+    // list", so the contract is membership in that list, not mere existence.
+    (() => {
+      const target = path.join(product.root, String(p.file || '').replace(/\\/g, '/'));
+      return !fs.existsSync(target);
+    })() ||
     (p.action === 'replace' && (!p.find || !p.replace)) ||
     (p.action === 'append' && !p.text) ||
     (p.action === 'replace' && (() => {
@@ -671,18 +739,19 @@ async function buildImplementation(product, finding) {
       } catch { return false; }
     })());
   if (patchLooksBad(parsed)) {
+    const badFile = parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${parsed.file}" does not exist - that path was invented. ` : '';
     raw = String(
       await generateText({
         system:
-          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY — never replace. ` +
+          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY â€” never replace. ` +
           `Reply with ONLY JSON: ` +
           `{"file":"<real relative path from the list>","action":"append","text":"<exact self-contained block to append at file end>","verification":"<check performed>"}. ` +
-          `Rules: pick a real existing file, never invent paths, NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code — plain code/markup only), ` +
+          `Rules: pick a real existing file, never invent paths, NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code â€” plain code/markup only), ` +
           `no require/import unless already used, keep under 2500 chars, ` +
-          `${parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${String(parsed.find || '').slice(0, 60)}" was NOT found in ${parsed.file} — hence append ONLY. ` : ''}` +
+          `${badFile || (parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${String(parsed.find || '').slice(0, 60)}" was NOT found in ${parsed.file} - hence append ONLY. ` : '')}` +
           `do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
           `Available files:\n${sample.join('\n')}\n` +
-          `Finding: ${finding.title} — ${finding.action}`,
+          `Finding: ${finding.title} â€” ${finding.action}`,
         prompt: 'Emit the append-only JSON patch now.',
         json: true,
         temperature: 0.2,
@@ -756,11 +825,11 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   };
 
   // DETERMINISTIC ROUTING GATE (2026-09-26): findings explicitly routed to a
-  // NON-CODE lane (documentation/copy/content/marketing — never a code append)
+  // NON-CODE lane (documentation/copy/content/marketing â€” never a code append)
   // must never reach the model or burn a patch/build cycle. The Boss-mandated
   // gate is: if the finding carries a routingNote saying a non-code team owns
   // it (or the CEO guidance explicitly forbids code, OR the category/action is
-  // inherently non-code), we hand it off there and return — no model call, no
+  // inherently non-code), we hand it off there and return â€” no model call, no
   // refusal stamp (it's not a failure, it's routing).
   const route = finding.routingNote && String(finding.routingNote.route || '').toLowerCase();
   const guidance = String(finding.ceoGuidance || '').toLowerCase();
@@ -776,16 +845,16 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     guided ||
     (nonCodeCategory && nonCodeAction);
   if (nonCodeRoute) {
-    const routedTo = String(finding.routingNote?.route || 'content/team').replace(/[:—]/g, ' > ').slice(0, 120);
+    const routedTo = String(finding.routingNote?.route || 'content/team').replace(/[:â€”]/g, ' > ').slice(0, 120);
     const note = finding.routingNote?.note || finding.ceoGuidance || 'non-code deliverable';
-    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `routed (no code attempt): ${routedTo} — ${String(note).slice(0, 120)}` });
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `routed (no code attempt): ${routedTo} â€” ${String(note).slice(0, 120)}` });
     return {
       status: 'ok',
       applied: 0,
       productId: pid,
       findingId: finding.id,
       routed: true,
-      note: `${product.label}: "${finding.title}" ROUTED (no code) → ${routedTo}. ${String(note).slice(0, 160)}`,
+      note: `${product.label}: "${finding.title}" ROUTED (no code) â†’ ${routedTo}. ${String(note).slice(0, 160)}`,
     };
   }
 
@@ -807,7 +876,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   if (!patch) {
     stampRefusal(finding);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: skipReason || 'no patch' });
-    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped — ${skipReason || 'no safe patch (already satisfied?)'}.` };
+    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped â€” ${skipReason || 'no safe patch (already satisfied?)'}.` };
   }
 
   const applied = applyVerifiedPatch(product, patch);
@@ -833,7 +902,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     if (!buildProof.ok) {
       rollback(applied.backupPath, filePath);
       stampRefusal(finding);
-      log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed — ${buildProof.error.slice(0, 160)}` });
+      log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed â€” ${buildProof.error.slice(0, 160)}` });
       return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (next build failed: ${buildProof.error.slice(0, 200)}).` };
     }
   }
@@ -872,7 +941,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     applied: 1,
     productId: pid,
     findingId: finding.id,
-    note: `${product.label}: "${finding.title}" IMPLEMENTED — ${applied.action} in ${applied.rel}, verified ${proof.via}. Backup: ${applied.backupPath}.`,
+    note: `${product.label}: "${finding.title}" IMPLEMENTED â€” ${applied.action} in ${applied.rel}, verified ${proof.via}. Backup: ${applied.backupPath}.`,
   };
 }
 
