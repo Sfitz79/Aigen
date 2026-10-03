@@ -58,6 +58,37 @@ COPY --from=builder /app/server.js ./
 COPY --from=builder /app/next.config.mjs ./
 COPY --from=builder /app/jsconfig.json ./
 
+# MEASURED 2026-10-03: the runtime image had NO application source. `src/`,
+# `scripts/` and `docs/` were never copied, so the container contained only the
+# build output, node_modules and server.js.
+#
+# That silently broke the R&D auto-implement lane. The app engineer applies a
+# patch to a source file and then calls verifyBuild(), which runs the real Next
+# build. Inside the container that build failed with:
+#
+#   Error: Couldn't find any `pages` or `app` directory.
+#
+# which verifyBuild() correctly reported as a failure, so every patch was rolled
+# back and each finding got a 24h refusal cooldown. The UI then showed them as
+# "approved and ready" while the engineer reported "awaiting CEO sign-off" -
+# because it was not awaiting sign-off, it was cooling down after two silent
+# rollbacks.
+#
+# PRODUCTS[].srcRoots and safeRoots in src/lib/productControl.js also reference
+# src/, scripts/ and public/content, none of which existed in the image.
+#
+# Copy the source in. This costs image size and buys the whole self-improvement
+# lane back. Do NOT exclude src/ to save space - it silently disables the
+# feature while every surface still looks configured.
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/docs ./docs
+COPY --from=builder /app/workflows ./workflows
+
+# The image must be able to verify a build, so fail the BUILD if the source
+# needed for that is absent - the same reasoning as the .next/static assertion.
+RUN test -d /app/src/app || (echo "FATAL: /app/src/app missing - the app engineer cannot verify patches."; exit 1)
+
 # Runtime config (fill from deployment/.env.example, never commit secrets)
 COPY --from=builder /app/.env.example /app/.env.example
 
