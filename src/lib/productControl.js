@@ -672,6 +672,23 @@ async function buildImplementation(product, finding) {
     if (f.includes('renderer') || f.includes('ui') || f.includes('view')) score += 2;
     return { f, score };
   });
+
+  // FIXED 2026-10-03. The retry prompt used to offer full PATHS and let the
+  // model pick one. Measured: a 14b model given 90 real paths still returned
+  // "src/app/api/generate-social/route.js" three times - it pattern-matches a
+  // plausible-looking path rather than reading the list, and the guesses sit
+  // beside real files (generate-media, generate-seo, generate-tts), so they look
+  // convincing in the prompt too.
+  //
+  // So the retry now offers short AREA names instead, and resolves the model's
+  // choice to a real path in code. The model loses the ability to name a file at
+  // all, which removes the failure mode rather than retrying against it.
+  const areaList = [...new Set(
+    sample.map((f) => {
+      const m = f.match(/src\/app\/api\/([^/]+)/);
+      return m ? m[1] : f;
+    }),
+  )].sort().join('\n');
   excerptScored.sort((a, b) => b.score - a.score);
   const excerptFiles = excerptScored.slice(0, 3).map((s) => s.f);
   const excerpts = [];
@@ -740,18 +757,19 @@ const patchLooksBad = (p) =>
     })());
   if (patchLooksBad(parsed)) {
     const badFile = parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${parsed.file}" does not exist - that path was invented. ` : '';
-    raw = String(
+raw = String(
       await generateText({
         system:
-          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY â€” never replace. ` +
+          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY - never replace. ` +
           `Reply with ONLY JSON: ` +
-          `{"file":"<real relative path from the list>","action":"append","text":"<exact self-contained block to append at file end>","verification":"<check performed>"}. ` +
-          `Rules: pick a real existing file, never invent paths, NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code â€” plain code/markup only), ` +
+          `{"area":"<pick one EXACT area from the list below>","action":"append","text":"<exact self-contained block to append at file end>","verification":"<check performed>"}. ` +
+          `CRITICAL: you may NOT write a "file" path. You pick an AREA from the list and the system resolves the real file for you. ` +
+          `Attempting to name a file path is what caused previous failures. ` +
+          `Rules: NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code - plain code/markup only), ` +
           `no require/import unless already used, keep under 2500 chars, ` +
-          `${badFile || (parsed && parsed.file ? `PREVIOUS ATTEMPT FAILED because "${String(parsed.find || '').slice(0, 60)}" was NOT found in ${parsed.file} - hence append ONLY. ` : '')}` +
-          `do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
-          `Available files:\n${sample.join('\n')}\n` +
-          `Finding: ${finding.title} â€” ${finding.action}`,
+          `${badFile}do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
+          `Available areas (pick exactly one string from this list):\n${areaList}\n` +
+          `Finding: ${finding.title} - ${finding.action}`,
         prompt: 'Emit the append-only JSON patch now.',
         json: true,
         temperature: 0.2,
@@ -759,6 +777,20 @@ const patchLooksBad = (p) =>
       })
     );
     parsed = extractJson(raw);
+
+    // Resolve the model's AREA choice into a real path ourselves. The model never
+    // gets to name a file, which is what made it invent paths in the first place.
+    if (parsed && !parsed.file && parsed.area) {
+      const chosen = String(parsed.area).trim();
+      const hit = sample.find((f) => f === chosen)
+        || sample.find((f) => f.includes(`/${chosen}/`) || f.includes(`/${chosen}`))
+        || sample.find((f) => f.toLowerCase().includes(chosen.toLowerCase()));
+      if (hit) {
+        parsed = { ...parsed, file: hit };
+      } else {
+        parsed = { ...parsed, skipReason: `area "${chosen}" is not one of the offered areas` };
+      }
+    }
   }
   if (!parsed || !parsed.file) {
     // Keep a trace of the model's raw reply so the next iteration can improve.

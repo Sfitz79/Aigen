@@ -85,9 +85,29 @@ COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/docs ./docs
 COPY --from=builder /app/workflows ./workflows
 
+# MEASURED 2026-10-03: .agents/ was also missing, and it is not cosmetic.
+# src/lib/agents.js resolves AGENTS_DIR to process.cwd()/.agents, and
+# /api/agents returns listAgents() from there. With the directory absent the
+# endpoint answered 200 with an EMPTY array - 25 bytes:
+#
+#   local      {"ok":true,"agents":[]}                      25 bytes
+#   production {"ok":true,"agents":[...27 definitions...]}  131,706 bytes
+#
+# So every agent panel reported "no agents" and every agent-backed action was
+# dead, while the endpoint stayed perfectly healthy - a 200 with nothing in it,
+# which is the same silent-zero shape as the Ops Centre panels.
+#
+# 27 agent definitions ship in .agents/ and are the seed the app runs on.
+COPY --from=builder /app/.agents ./.agents
+COPY --from=builder /app/opencode.json ./opencode.json
+
 # The image must be able to verify a build, so fail the BUILD if the source
 # needed for that is absent - the same reasoning as the .next/static assertion.
 RUN test -d /app/src/app || (echo "FATAL: /app/src/app missing - the app engineer cannot verify patches."; exit 1)
+# And fail if the agent seed is missing, rather than shipping an empty
+# /api/agents for someone to discover in the UI.
+RUN test -n "$(ls -A /app/.agents/*.md 2>/dev/null)" \
+  || (echo "FATAL: /app/.agents has no agent definitions - /api/agents would serve an empty list."; exit 1)
 
 # Runtime config (fill from deployment/.env.example, never commit secrets)
 COPY --from=builder /app/.env.example /app/.env.example
