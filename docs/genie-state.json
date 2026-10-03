@@ -1,83 +1,230 @@
-﻿{
-"sessionId":  "009u",
-    "lastWritten":  "2026-10-01T19:58:00Z",
-    "currentFocus":  {
-                         "project":  "aigen",
-                         "task":  "EROFS/DURABILITY PASS CONTINUED. brandKit moved onto makeDurable and, more importantly, made to READ THE BUNDLED KIT on a cold start - readLocal pointed only at dataFile(), which is empty in /tmp, so every read would have returned brandKitDefaults() and quietly blanked the Boss's 41 real assets while the QC gate still reported ok. Also fixed a real durability hole: email-scan and ig-sweep mutate the outbox but only workforce's own file was being flushed, so a job could report success while its staged leads died on the next cold start. Three vendor pitches sitting in the ready queue were gated.",
-                         "status":  "complete",
-                         "priority":  "high",
-                         "notes":  "FOUR THINGS WORTH CARRYING FORWARD. (1) RETRACTION: the blocker saying '/leads/leads.csv is still publicly readable (200)' is now WRONG. Measured live 2026-10-01T19:52Z against https://aigen.pctechguy.app/leads/leads.csv - it returns 200 text/html containing the LOGIN PAGE, not the CSV, and the body does not contain lead_name or group_name. I had briefly mis-read that same 200 as a leak until I dumped the body. A status code alone is not evidence of what was served. (2) The fix was made explicit in .vercelignore rather than left to rely on .gitignore, because 'gitignored' is not a deployment guarantee. (3) The brand-kit near-miss is the exact shape of the rule about silent fallbacks: the fallback changed the COMPLETENESS of a result (41 real assets became 3 empty taglines) and nothing failed. (4) Node cannot import these modules for a dry run - extensionless imports fail under raw ESM. I built a specifier-resolution loader in %TEMP%\\opencode (ext-loader.mjs + register.mjs) so a dry run can exercise the REAL classifyJunk instead of a regex copy of it. Use that rather than re-implementing the classifier in check.mjs."
-                     },
-    "activeTasks":  [
-                        {
-                            "text":  "AUTH_PASSWORD IS NOW SET AND THE GATE IS VERIFIED WORKING (2026-10-01). All /api/* except /api/health/*, /api/auth/* and /api/social/auth|webhook return 401 without a session cookie; public/leads/leads.csv is now protected by the proxy as well as requireAuth. Confirmed by probing production mid-session: /api/crm, /api/workforce, /api/org and /api/boss-inbox all 401 while / and /api/health/storage stay 200. RETRACTION of the standing note that said the studio was wide open - it is not. TWO CONSEQUENCES: (a) public/leads/leads.csv was committed to git in 2026-09-21 along with the rest of .local/*.json, so the 40 rows of real lead_name + phone + message_snippet are in REPOSITORY HISTORY and must be treated as already disclosed regardless of the auth gate - rotating that data is the only real remedy; (b) I can no longer drive authenticated routes myself, so any future live proof of a CRM/workforce/genie-chat change needs the Boss to click it, or a deliberate public probe route like the one added to /api/health/storage.",
-                            "project":  "aigen",
-                            "priority":  "high"
-                        },
-                        {
-                            "text":  "CRM IS DURABLE BUT EMPTY IN PRODUCTION: the crm document is {\"leads\":[]} while public/leads/leads.csv holds 40 real inbound leads. Making the pipeline durable stops it losing writes; it does not import the 40 leads that already arrived. The Boss decides whether inbound CSV leads should seed the pipeline (and therefore become mutable, deletable and visible to the AI tools) or stay read-only in leads.js. Not done unilaterally because it changes what the AI is allowed to edit.",
-                            "project":  "aigen",
-                            "priority":  "medium"
-                        },
-                        {
-                            "text":  "THE SOCIAL LANES HAVE NO DURABLE TOKEN STORE YET. platform.js, socialAuth.js and social.js keep OAuth tokens in /tmp, so they survive only while an instance is warm. Workforce and CRM were the easy cases because they are plain documents; the token files need an encrypted-at-rest column and a key, which is a credentials decision and therefore the Boss\u0027s, not mine. This is the same class of defect behind the question \u0027how do we fix this\u0027, still open for the social side.",
-                            "project":  "aigen",
-                            "priority":  "high"
-                        }
-                    ],
-    "queuedTasks":  [
-                        "RESOLVED 2026-09-30 - DO NOT TREAT THE SITE AS FROZEN. Measured against production Neon: components.price_checked_at EXISTS, 30 of 30 migrations are recorded, 0 pending. This item previously read \"owner-only gate ... until then nothing can ship\", which was stale - two production deploys (pc-builder-n94c3vxfj and pc-builder-bsv5jaad9) shipped on 2026-09-30 while it was still queued. REAL REMAINING ITEM, much smaller: price_checked_at is set on only 64 of 2,708 components, so merchant price evidence is still effectively absent (see the price-evidence blocker). Neon is reachable again, so anything needing production-DB access can now proceed without the old VPN wait.",
-                        "HIGH: Deactivate or replace the 21 placeholder components (ids 1-21, no source_url) that can never be evidenced.",
-                        "HIGH: Re-source PCPP product pages for the 3 rows damaged by the source_url regression (64 Ryzen 9 9900X3D, 108 Ryzen 9 7950X, 352 Corsair NAUTILUS 360 RS LCD). They are real, sellable parts currently held unpublishable.",
-                        "HIGH: Re-measure the AAA-high bands against production Neon once reachable.",
-                        "MEDIUM: Rebuild marketing tier copy and Reddit creative against the new bands, as DRAFTS in the Owner Portal queue only - never auto-publish. Old anchors to retire: 1,222.57 / 1,002.68 / 1,245.24 / 1,668.24 / \u00271080p from GBP 800\u0027.",
-                        "MEDIUM: Decide the Amazon stock-evidence policy (accept PCPP-derived vs merchant API), with the Boss.",
-                        "MEDIUM: Raise the Byparr networkidle type-bug fix upstream with the Boss rather than leaving it as a local patch.",
-                        "LOW: Remove pc-builder/scripts/genie-unevidenced-report.php, genie-unpublishable-list.php, genie-measure-entry-price.php and storage/framework/unpublishable.json once no longer needed as investigation scaffolding."
-                    ],
-    "blockers":  [
-                     "RESOLVED 2026-10-01, RETRACTED: the old blocker claiming /leads/leads.csv is still publicly readable is no longer true. Measured live after deploy aigen-jwpcfjkpp the path returns 200 text/html showing the LOGIN PAGE, with no lead_name or group_name in the body - I had briefly mis-read that 200 as a leak until I dumped the body. Two changes closed it: the CSV moved to src/data/leads.csv so leads.js reads it through the function and the auth gate applies, and .vercelignore now excludes public/leads explicitly instead of relying on .gitignore. What REMAINS true and no gate can undo: those 40 rows were committed to git on 2026-09-21 and are in repository history.",
-                     "GROQ KEY IS EXPOSED: it was pasted into chat. Rotating it is the Boss\u0027s action (console.groq.com/keys). Swap goes in %TEMP%\\groq_key.txt.",
-                     "No second hosted fallback: cloud is unavailable (CLOUD_API_URL/CLOUD_API_KEY not set), so Groq is the only alternate behind Gemini. One Groq quota would still degrade the AI lane. Cloudflare Workers AI recommended - same account as the pending tunnel work.",
-                     "Local Ollama unreachable from Vercel: 127.0.0.1 is the Function\u0027s own loopback. Needs a named Cloudflare tunnel plus a DNS record (Boss action, Cloudflare API token) and must be installed as a Windows service or it dies on reboot.",
-                     "AUTH_PASSWORD is a 24-char CSPRNG string in %TEMP%\\aigen-auth-password.txt. Secure but unmemorable; the Boss should change it to something he can retain.",
-                     "workforce state is still filesystem-backed, so /api/workforce reports tickCount=0 despite a successful heartbeat, and the busy lock remains process-local rather than a global database lock.",
-                     "Full workforce seed not applied to production. Unresolved: orphan department \u0027Rapid QA Completion\u0027, orphan members \u0027Rapid QA Completion Director\u0027 and \u0027Lead Scout\u0027, and a duplicate facebook_group_lead_scout id shared by Lead Scout and Facebook Lead Scout."
-                 ],
-    "environment":  {
-                        "vercelCli":  "54.18.6, authenticated as sfitz79. Works from PowerShell via the npm shim; the shim prints a node.exe usage line on stderr that is noise, not a failure. cmd /c cannot find it because node is not on that shell\u0027s PATH. Use: vercel deploy --prod --yes, vercel env add \u003cKEY\u003e production, vercel env ls production, vercel domains add \u003csub\u003e \u003cproject\u003e, vercel domains verify \u003csub\u003e, all with --cwd C:\\Users\\simon\\WebStormProjects\\aigen.",
-                        "vercelProject":  "pc-builder / prj_KPFvdtRdwrFMlQOz1Aj7GwilS4hs, linked at pc-builder\\.vercel",
-                        "aigenVercel":  "PROJECT aigen / prj_ISW25foYjtiL88kknndOfq3eIfMM (team pctg, org team_kAGE3xCaUNmqQN4YEih7kv8H), linked at aigen\\.vercel. Production deploy aigen-9oqd65wfu-pctg.vercel.app (Ready 2026-09-29). NEW DOMAIN LAYOUT ON VERGEL DNS (pctechguy.app NS=ns1/ns2.vercel-dns.com, auto-provisioned \u0027configuredBy A\u0027): aigen.pctechguy.app (studio UI), social.pctechguy.app (SOCIAL CALLBACK LANE - canonical for x/tiktok/fb/insta/threads/reddit/linkedin callbacks, pattern https://social.pctechguy.app/api/social/auth/{provider}/callback), crimsonos.pctechguy.app, crimsondemo.pctechguy.app, pcpitstop.pctechguy.app, pctgoptimizer.pctechguy.app, optimizerdemo.pctechguy.app, imggen.pctechguy.app - ALL configured-correctly and serving. Vercel prod envs: PUBLIC_BASE_URL=https://aigen.pctechguy.app, TIKTOK_REDIRECT_URI/FB_REDIRECT_URI/X_REDIRECT_URI/THREADS_REDIRECT_URI/REDDIT_REDIRECT_URI/LINKEDIN_REDIRECT_URI = https://social.pctechguy.app/.../callback, TIKTOK_CLIENT_KEY=awcqscb184ebcj9i + TIKTOK_CLIENT_SECRET. maxDuration capped at 300 (Hobby): api/pcpitstop/apply-all + api/review fixed 600-\u003e300. LOCAL .env.local still uses ngrok (carless-fade-neurology) - that is the LOCAL OPS ENGINE, separate from the deployed copy; do not change local PUBLIC_BASE_URL to the branded URL unless doing so deliberately.",
-                        "dataDirFix":  "Vercel serverless cwd is /var/task (READ-ONLY). src/lib/config.js now exports dataDir()/dataFile(): returns /tmp/aigen-local when process.env.VERCEL===\u00271\u0027 else \u003ccwd\u003e/.local. socialAuth.js TOKEN_FILE, [provider]/callback route debug log, config.js SETTINGS_FILE all use it. So the deployed copy can complete OAuth handshakes (was: ENOENT mkdir \u0027/var/task/.local\u0027). CAVEAT: /tmp is per-instance; a cold hop between consent and callback may drop ttState/ttPkce - move to signed cookie if the demo flakes.",
-                        "deployFlow":  "PROVEN END TO END, including a real production release. scripts\\deploy.ps1 has three modes: bare = preview only (explicit --target=preview, then verifies the deployment reports target=preview); -Promote \u003curl\u003e = alias an EXISTING production deployment after checking it is target=production and Ready; -Production = deploy, verify a gate across both domains, and re-alias the captured previous deployment automatically if the gate fails. It invokes node.exe directly (the npm shim needs bare \u0027node\u0027 on PATH) and drops ErrorActionPreference to Continue around native calls (the CLI\u0027s stderr banner otherwise raised a terminating error). There is still NO Git link on the project, so git push does not deploy. UPDATED 2026-09-30: the gate now includes one REAL component image sampled from the local cache (so it can never go stale) and requires 200 for it on every domain; the promote path reports each domain separately instead of collapsing to one boolean that printed \"nothing to change\" while only apex had moved; and the -Production path now detects domain drift, re-aliases anything stale and re-verifies, because \"vercel deploy --prod\" only assigns the apex alias. UPDATED 2026-09-30: the gate now includes one REAL component image sampled from the local cache (so it can never go stale) and requires 200 for it on every domain; the promote path reports each domain separately instead of collapsing to one boolean that printed \"nothing to change\" while only apex had moved; and the -Production path now detects domain drift, re-aliases anything stale and re-verifies, because \"vercel deploy --prod\" only assigns the apex alias.",
-                        "deployZip":  "aigen-vercel-deploy.zip at %TEMP%\\opencode (19.4 MB) audited clean; .vercelignore at aigen root blocks node_modules/.next/out/ffmpeg/voices/.git/.opencode/.local/deployment/*.log/.env.* (keeps .env.example)/public/generated/public/uploads/public/builder; keeps public/content, brand, parts-images, suppliers. Upload stays well under Vercel limits because the big dirs (node_modules 514MB, .next 1.1GB, ffmpeg 637MB, voices 337MB, public 220MB) are ignored.",
-                        "localDb":  "sqlite (.env), productionDb: Neon Postgres (encrypted, unreadable)",
-                        "byparr":  "running on 8191, /health 200, PIDs 48148/14604 started 15:10:44 after the networkidle fix",
-                        "liveSite":  "https://pctechguy.app AND https://www.pctechguy.app BOTH aliased to pc-builder-bsv5jaad9 (target=production, Ready, shipped 2026-09-30) - confirmed on the SAME deployment, and deploy.ps1 now detects and corrects this drift automatically after every production deploy. Verified 200 on both: /, /builder, /builder/bands, /img/placeholders/gpu.svg, /css/filament/filament/app.css, /js/filament/filament/app.js, /build/manifest.json and a sampled real component image. /builder/catalog returns 2,708 image fields, 0 null. /builder/part-image/{id} 302 -\u003e 200 image/jpeg. NOTE: /api/components/storage/pricing and /api/components/search/* are an EXTERNAL pricepergig/Amazon surface (USD, vendor image URLs) - not the internal catalogue, and the customer-facing pc-component-search view depends on them.",
-                        "imageCache":  "5,285 files / 102.7 MB in pc-builder/public/img/components, gitignored, DEPLOYED (excluded from the PHP lambda by vercel.json excludeFiles public/img/** and served by a separate @vercel/static build). 450px max box. 1,995 of the 1,995 name-matched production rows now cached, 0 failures, 0 .part leftovers. Verified serving on both pctechguy.app and www.pctechguy.app."
-                    },
-    "completed":  [
-                      "AUTH_PASSWORD enabled on Vercel production: /api/leads, /api/config and /api/workforce all return 401 unauthenticated. Verified the Boss can still log in and that 39 leads load. Password at %TEMP%\\aigen-auth-password.txt - 24 CSPRNG chars, never in the repo or git.",
-                      "AI fallback restored: Groq gpt-oss-120b wired as AI_GATEWAY_URL/AI_GATEWAY_API_KEY/AI_GATEWAY_MODEL. /api/health/llm healthy=true with a verified gateway 200. The Free-LLM directory\u0027s recommended model (llama-3.3-70b-versatile) is retired and 404s; listed live models instead.",
-                      "Durable outreach outbox: 120 items seeded to Neon (50 ready), outreach.js migrated onto makeDurable, and primed in the outreach GET, the owner-portal GET and two POST actions. First attempt primed POSTs only and deployed to ready=0 because GET is the read path.",
-                      "Cold-read durability verified the honest way: owner-portal was the FIRST request after a fresh deploy, so nothing could have been warmed by luck. ready=50, readyItems=40, sent=6.",
-                      "Cron lane unblocked: /api/cron/ added to the proxy public prefix list after AUTH_PASSWORD silently killed the 5-minute heartbeat. Verified real secret -\u003e ok, no secret -\u003e 401.",
-                      "Fixed the duplicate-outreach risk in runStageLeads: it primed the outbox so the already-pitched dedup works. Empty fallback had made it a pass-through.",
-                      "Hardened .gitignore against keys and PII (*key*.txt, auth-password.txt, public/leads/, src/data/leads.csv). Confirmed public/leads/leads.csv is no longer in the git index.",
-                      "R\u0026D scout works end to end for the first time: status=done, persisted=true, findings=1, error=none (was status:error, 0 findings, Gemini 429).",
-                      "CRM + workforce durable storage live and proven: prime before read, flush before response, `persisted` reported. Commits 5318980, 0435dc6. Deployed as aigen-86ibvcqt8.",
-                      "Audit trail made real: app_events was a documented table holding zero rows; CRM create/update/delete and workforce tick/job now append events, and /api/health/storage proves an event lands on every probe run.",
-                      "scripts/mutate-durable-guards.mjs added (npm run check:mutate): 10 mutations, all behaving as expected. It caught two guards that passed while testing the wrong line.",
-                      "scripts/inspect-neon-state.mjs added: independent read-only inspection of the production database - 6 documents, shapes only, no values printed, no credentials echoed.",
-                      "Neon read-path bundler mis-bind fixed and committed (5dfadef) - the deployed read path had been silently failing.",
-                      "Durable outreach outbox shipped earlier today (c9045dc) - 50 ready items had been invisible in production.",
-                      "Owner portal GET now primes durable state, not just the POST actions (66608fc).",
-                      "Brand kit is durable and survives a cold start. Moved to makeDurable('brand-kit'); all four brand-kit handlers prime before the synchronous read and await the flush on all five success paths, reporting a persistenceError instead of pretending. The near-miss worth remembering: readLocal pointed only at dataFile(), so a Vercel cold start would have returned brandKitDefaults() - 41 real assets silently reduced to empty ones. readLocal now falls back to public/content/brand-kit.json. Verified by loading the real module: 41 assets, 3 non-empty taglines per vertical.",
-                      "Three vendor solicitations gated out of the ready queue, measured with the real classifyJunk rather than a regex copy: supplier price-list, review/reputation vendor, B2B growth. appliedQualityGate now runs after every email scan and reports itself in the scan note (a silently skipped item is indistinguishable from a lost one). Local outbox 47 ready / 0 sendable / 63 skipped. check.mjs section 3 is green again.",
-                      "Durability hole closed in the job runner: email-scan and ig-sweep mutate the outbox, but only workforce's own document was being flushed, so a job could report success and lose its staged leads on the next cold start. Both runJob and runSingleJob now prime the outbox before the job and flush it after. /api/mail/scan does the same and returns persisted.",
-                      "Lead PII moved out of the CDN-served bundle: leads.js reads src/data/leads.csv and .vercelignore excludes public/leads explicitly. check.mjs section 8 pins both, because a status code alone does not prove what was served.",
-                      "check.mjs grew to 9 sections and passes clean; all 10 durable-guard mutations still behave as expected. check.mjs section 9 mutation-verified - removing the bundled-kit fallback turns it red.",
-                      "Live verified after deploy aigen-jwpcfjkpp: /api/health/storage ok=true mode=neon durable=true, /api/knowledge/brand-kit 401, /api/crm 401, /api/workforce 401, /api/mail/scan 401."
-                  ],
-    "nextStep":  "Boss rotates the Groq key. Add a second hosted fallback so one quota cannot degrade the AI lane. Continue the EROFS migration on the 11 modules check.mjs still lists as KNOWN DEBT - advertJobs, calendar, catalog, content, footage, knowledge, mux, run_social, schedule, suppliers, webIntel - one at a time, each with the same prime/flush discipline, and silence swallowed catches rather than letting a failure look like a no-op. Decide whether the 40 CSV leads seed the CRM (making them AI-editable) or stay read-only. Build an encrypted-at-rest token store for the social OAuth lanes, which are the remaining high/critical durability work. Decide the orphan/duplicate-agent cleanup, then run seed_full_workforce. Boss supplies a Cloudflare API token for the Ollama DNS record and service install."
+{
+  "sessionId": "036",
+  "lastWritten": "2026-10-03T16:37:29.388Z",
+  "currentFocus": {
+    "project": "aigen",
+    "priority": "high",
+    "task": "AIGEN MIGRATED TO LOCAL (option b). Studio serves from this PC via Cloudflare tunnel at studio.pctechguyonline.com; Vercel production kept as fallback. Fixed 5 bugs that shared one root cause (app written for a writable filesystem, Vercel has none): EROFS writes on leads-sweep + chat uploads, published.json writer/readers on different directories, dead analytics/overview.json reads, 32.5k-token chat prompt causing 413 on every tool call, and e2e-check reporting \"17/17 verified\" while all 7 APIs returned 401. Ollama reinstalled and generating; rebuilt Docker image after discovering it shipped no JS chunks.",
+    "notes": "THE CLASS, NOT THE INSTANCES. Every silent failure traced to the read-only serverless filesystem: leads-sweep failed 4 days straight with EROFS while reporting only a bare \"error\"; chat uploads 500d the same way; published.json was written to dataFile() but read from process.cwd()/public (different dirs on Vercel) so posts published and were invisible; /api/ops shipped funnel/retention/seo/support as literal [] and six overview fields as null, rendering a confident zero forever with no error. I also built a price metric that counted \"has a number\" instead of \"has a verified number\" and reported 100% coverage when 0 of 17628 prices carry a price_checked_at stamp - the codebase comment was right and my metric was the lie.",
+    "status": "local-first"
+  },
+  "activeTasks": [
+    {
+      "id": "copy-vercel-data",
+      "priority": "high",
+      "title": "Copy Vercel instance data into local /app/.local (39 leads, 22 job records)",
+      "status": "open"
+    },
+    {
+      "id": "cta-buttons",
+      "priority": "high",
+      "title": "Check manual CTA buttons on panels - reported not working",
+      "status": "open"
+    },
+    {
+      "id": "rd-implement",
+      "priority": "high",
+      "title": "Fix R&D implement action - Senior Manager auto-implementation auth path reported broken",
+      "status": "open"
+    },
+    {
+      "id": "workforce-seed",
+      "priority": "high",
+      "title": "Verify workforce seed is configured correctly for local",
+      "status": "open"
+    },
+    {
+      "id": "commit-or-hold",
+      "priority": "high",
+      "title": "Commit or deliberately hold 24 modified files across 3 repos",
+      "status": "open"
+    },
+    {
+      "id": "comfyui-decision",
+      "priority": "medium",
+      "title": "Decide ComfyUI: publish behind token proxy or accept local-only",
+      "status": "open"
+    },
+    {
+      "id": "pctg-deploy",
+      "priority": "medium",
+      "title": "pctg optimiser: deploy needs CLOUDFLARE_API_TOKEN (33 tests passing, DO licence store)",
+      "status": "blocked"
+    },
+    {
+      "id": "dns-records",
+      "priority": "medium",
+      "title": "Add pcbuilder + pctgop CNAME records at the registrar",
+      "status": "blocked"
+    },
+    {
+      "id": "state-back",
+      "priority": "medium",
+      "title": "Write session state back and rebuild the brief",
+      "status": "done"
+    }
+  ],
+  "queuedTasks": [
+    "HIGH: Fix the two allowlist security holes (narrow '/api/social/auth/' to the callback; verify the Meta signature on the webhook POST). These are the only findings in this session that are exploitable by a stranger today.",
+    "HIGH: Route the five EROFS routes through writePath()/writeRuntimeJson() or a durable store, and stop publish-multi reporting savedTo for a file that was never written.",
+    "HIGH: Add prime/flush to the five unprimed routes listed above, following the existing two-line discipline.",
+    "HIGH: Decide the eight duplicate tab->panel mappings with the Boss, then either give each its own view or collapse the URLs so the label matches what renders.",
+    "MEDIUM: Resolve the orphan/duplicate workforce seed data (orphan department 'Rapid QA Completion', orphan members 'Rapid QA Completion Director' and 'Lead Scout', duplicate facebook_group_lead_scout id) and then apply seed_full_workforce. The seed reports orphans rather than deleting them, by design.",
+    "MEDIUM: Continue the EROFS migration on the 9 remaining KNOWN DEBT lib modules - advertJobs, catalog, content, footage, knowledge, mux, run_social, suppliers, webIntel.",
+    "MEDIUM: The Boss rotates the Groq key; add a second hosted AI fallback; supply a Cloudflare API token for the Ollama DNS record.",
+    "LOW: audit-server.mjs treats referencing the SESSION_COOKIE constant as authentication. Clearing a cookie is not authenticating anyone, so /api/auth/logout passes for the wrong reason. Tighten the token list, or list the allowlisted routes explicitly with a stated reason for each.",
+    "LOW: 61 LOW findings in audit-server are 'nothing in src/ calls this route'. Most are genuinely called from outside the repo (webhooks, crons, the Boss's browser). Worth a deliberate pass so the list means something."
+  ],
+  "blockers": [
+    {
+      "id": "ollama-server",
+      "state": "RESOLVED",
+      "detail": "llama-server.exe was missing from the Ollama install - models listed fine via /api/tags but every generation died instantly. Reinstalled by Boss; verified generating (qwen2.5:14b-instruct replied \"OLLAMA OK\" in 39.6s cold). start-all.ps1 now checks for the binary explicitly and warns, because the healthy-looking model list fooled both of us."
+    },
+    {
+      "id": "docker-bin-path",
+      "state": "RESOLVED",
+      "detail": "docker compose failed with docker-credential-desktop not found because Docker resources\\bin is not on PATH in a child powershell. Fixed in start-all.ps1 by prepending it; no machine-level change."
+    },
+    {
+      "id": "local-seed-empty",
+      "state": "OPEN",
+      "detail": "Local /app/.local volume is EMPTY. 39 leads and 22 workforce job records exist only in the Vercel instance old /tmp. Copy across or let jobs repopulate. This is why local currently reports \"Leads: 0, workforce jobs: 0\"."
+    },
+    {
+      "id": "comfyui-unpublished",
+      "state": "DECISION NEEDED",
+      "detail": "ComfyUI on :8188 has no tunnel route, so live ComfyUI progress cannot work from studio. deliberately NOT published: it has no authentication, exactly like raw Ollama 11434. WebSocket now derives wss from the page scheme (was deriving ws from comfyUrl, which browsers refuse from HTTPS) and backs off after 3 attempts."
+    },
+    {
+      "id": "nothing-committed",
+      "state": "OPEN",
+      "detail": "24 files modified across aigen + pc-builder + pctg-system optimizer, ALL UNCOMMITTED. Production aigen on Vercel still runs every bug fixed today. pc-builder untouched and healthy."
+    },
+    {
+      "id": "pctg-license-store",
+      "state": "BLOCKED ON OWNER",
+      "detail": "pctg optimiser rebuild written and 33 tests passing (Durable Object licence store, fail-closed core, correct Orders v2). Cannot deploy: wrangler not installed, no CLOUDFLARE_API_TOKEN. pc-builder live PayPal verified end-to-end (order 9GP401119N6072034, mode live, nothing captured)."
+    },
+    {
+      "id": "dns-records",
+      "state": "PARTIAL",
+      "detail": "studio.pctechguyonline.com + ollama resolve. pcbuilder.pctechguyonline.com and pctgop.pctechguyonline.com still have NO record - both need CNAME cname.vercel-dns.com at the registrar. Vercel holds the pcbuilder alias already; pctechguyonline.com is on Cloudflare nameservers so records can be made in the dashboard."
+    },
+    {
+      "id": "local-dns-resolver",
+      "state": "OPEN",
+      "detail": "This machine DNS resolver intermittently fails - Invoke-WebRequest and curl both failed to resolve studio.pctechguyonline.com while curl --resolve returned 200. Unrelated to the apps; likely router/ISP. Affects other tooling unpredictably."
+    },
+    {
+      "id": "state-write",
+      "state": "DONE",
+      "detail": "Session state written back and brief rebuilt."
+    }
+  ],
+  "environment": {
+    "hosting": "aigen local via Cloudflare tunnel (studio.pctechguyonline.com); pc-builder on Vercel",
+    "ollama": "local qwen2.5:14b-instruct via tunnel with bearer token",
+    "deployGuard": "deploy.ps1 gates on resolvable domains only",
+    "verifiers": [
+      "verify-published-store",
+      "verify-erofs-routes",
+      "verify-context-budget",
+      "verify-ops-panels",
+      "audit-dead-features"
+    ]
+  },
+  "completed": [
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Migrated aigen to LOCAL hosting (option b) via Cloudflare tunnel; Vercel kept as fallback"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Verified studio.pctechguyonline.com serves end-to-end through the tunnel (HTTP 200, 17/17 pages, 7/7 APIs)"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Fixed the Docker image shipping zero JS chunks - every script 500d, so no panel could render"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Mounted /app/.local as a named volume; it was in the container layer, so every rebuild silently deleted the CRM and workforce history"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Closed the published.json writer/reader split via a single publishedStore module (posts had been publishing invisibly)"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Trimmed the chat prompt 28,363 -> 14,894 tokens (-47.5%) by compacting the tool index and dropping tool-fetchable model/web reference dumps"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Wired Ollama through the Cloudflare tunnel with a bearer token; all 4 call sites + both health probes now authenticate"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Fixed price coverage: it counted \"has a number\" not \"has a verified number\" - 100% became 0%, with 0 of 17628 rows carrying price_checked_at"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Built Ops funnel + backlog from real stores (was hardcoded [] and null); unavailable fields now carry a reason instead of a fake zero"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "pc-builder live PayPal verified: real order 9GP401119N6072034, mode live, GBP, nothing captured"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Rebuilt start-all.ps1 local-first: boots the aigen container + cloudflared, gates health on localhost, warns when llama-server.exe is missing"
+    },
+    {
+      "at": "2026-10-03T16:37:59.802Z",
+      "done": "2026-10-03",
+      "what": "Fixed e2e-check.mjs reporting \"17/17 verified\" while all 7 APIs 401d - APIs now tallied separately and exit non-zero"
+    },
+    "check.mjs section 11 pins the Brand Brain: three literal keys, three bundled fallbacks, both exports present, all seventeen readers priming, all three mutating routes flushing, and the knowledge/manual helper intact. mutate-queue-guards is now 12/12.",
+    "FOUR WAYS THE AUDIT WAS BLIND, all found by the mutation harness and all now closed. (1) It found stores by matching a literal key, so a factory passing key as a variable hid them - I had just done exactly that in knowledge.js and the audit reported 0 HIGH while 42 real findings existed. (2) It only recognised prime/flush as export const, so every store using export async function was invisible: brand-kit and all three knowledge stores, four of twelve. (3) Its writer-verb list lacked merge, so /api/knowledge/pull - the route that pulls live content into the Brand Brain - was treated as read-only and its unflushed write went unreported. (4) A covering helper could be a SIBLING HANDLER, because POST( matched its own definition, so a route whose GET lost its prime was excused by its POST having one. The new self-checks - literal makeDurable keys, and every @/lib import must actually be exported - turn two of those blind spots into red lines instead of silence. mutate-server-audit is now 10/10 and detects LOST findings as well as new ones, because a mutation that neuters the audit makes it go quieter and an added-findings-only harness scored that as a pass.",
+    "Brand Brain on durable storage. knowledge.js holds three makeDurable stores - knowledge-raw, knowledge-brief, knowledge-brief-manual - each with a literal key and a readLocal that falls back to its BUNDLED copy, which is the half that actually matters: an unprimed cold start would otherwise return an empty archive and the first write would PERSIST that emptiness. Seventeen reader routes now await primeKnowledge(); knowledge/analyze, knowledge/pull and knowledge/manual await flushKnowledge(). knowledge/manual routes six mutating returns through one persisted() helper rather than six separate flush calls, because six call sites is six chances to forget the seventh. /api/knowledge/pull was the one that mattered: it pulls live website, Facebook, Instagram and TikTok content, mergeRaw() ends in writeRaw() which QUEUES the write, and the route answered merged: added 47 while every entry died on the next cold start.",
+    "ALL 13 HIGH FINDINGS FROM BOTH AUDITS ARE CLOSED - audit:server now reports zero HIGH. That is 15 -> 13 (the two security holes) -> 7 (the five unprimed routes) -> 2 -> 0 (the five EROFS routes).",
+    "THE FIVE UNPRIMED ROUTES FIXED. /api/schedule/tick was the worst of them, and the reason is worth keeping: it did not merely misreport, it DESTROYED. runDue() reads the queue with readSchedule() and writes it back, so unprimed the read returned the bundled public/ copy - a real file, so nothing threw - and the write persisted that copy to the database, overwriting the Boss's real queue with whatever was in git, then answered processed:N. /api/mail/status and /api/mail/send now prime the outbox (status was reporting emailItems: [] while staged mail sat in Neon); /api/outreach POST primes and flushes (sendStaged calls writeOutbox() and returns without flushing, so 'Send approved queue' was reporting sent:N for status changes that died on the next cold start); /api/social/webhook primes and flushes because autoReplyWhatsApp stages into the outbox.",
+    "runRdScout now awaits primeScout() itself rather than at each of its three call sites. It reads AND writes the same store, so unprimed it was incrementing runCount on an empty document, picking an agenda from nothing, and flushing that emptiness back over the real scout history. Fixing it in the function was the right layer - three call sites would have meant three chances to forget.",
+    "THE FIVE EROFS ROUTES FIXED via runtimeStore, which keeps the bundled path as the local write target so self-hosted behaviour and every existing script are unchanged, and mirrors to a writable dir on Vercel. /api/alerts, /api/seo/overview (cache + history) and /api/generated/save now read and write through readRuntimeJson/writeRuntimeJson.",
+    "/api/social/publish-multi stopped asserting a file that was never written. It previously returned `savedTo: <path>` after a write that threw EROFS - an affirmative false statement about completed work. savedTo is now the value the write actually returned, a failed save reports `saveError` alongside the real publish results, and a save failure deliberately does NOT become a 500 because the posts have already gone out and reporting failure would be a lie in the other direction.",
+    "/api/generated/save stopped swallowing its metadata write in an empty catch, which turned EROFS into a fake success. It now returns 500 explaining that the file saved but its prompt metadata did not, because a saved asset with no recorded prompt is not reproducible.",
+    "/api/dashboard now reads alerts.json through readRuntimeJson rather than straight off disk. Left unfixed, dismissing an alert would have written through runtimeStore while the dashboard read the bundle - so the Boss's dismissals would silently never appear. Found by asking who else READS what each writer writes.",
+    "/api/builder/sync got an explicit serverless refusal and its destination now comes from writePath(). HONEST CORRECTION: this route was flagged as an EROFS defect but is LOCAL-ONLY BY CONSTRUCTION - it shells out to npm in a sibling checkout that is not deployed, so it already returned 400 on Vercel before reaching the write. The finding was latent, not live, and the comment says so rather than overstating it.",
+    "scripts/verify-erofs-routes.mjs proves the fixes rather than assuming them, in BOTH environments: local writes still land in the bundle, serverless writes mirror and leave the bundled file byte-identical, and an unwritten logical path still falls back to the bundled seed. The ACCEPTED paths prove writes read back; a write that cannot be read back is not a write.",
+    "scripts/mutate-erofs-proof.mjs: 7 mutations, 7 caught. It found three weaknesses in the proof, one of them serious: the assertion 'the catch does not return a response' was matching the FIRST catch in the file - the per-platform publish loop, which contains no return - so it was passing for an entirely unrelated reason while a 500-on-save-failure went undetected. Two others checked that the identifier 'saveError' appeared somewhere rather than that it was assigned from the error, which a fabricated savedTo string also satisfied.",
+    "ALL 13 GATES GREEN AND THE BUILD PASSES: check, check:mutate (10), check:mutate:queue (8), audit:panels, audit:server (0 HIGH), audit:mutate:panels (8), audit:mutate:server (7), verify:queue, verify:auth-gate, verify:webhook, verify:erofs, verify:mutate:auth (7), verify:mutate:erofs (7).",
+    "BOTH ALLOWLIST SECURITY HOLES CLOSED. (1) The allowlist prefix '/api/social/auth/' covered three routes, not one, and only the callback genuinely needs to be public. Replaced with PUBLIC_PATTERNS = [/^\\/api\\/social\\/auth\\/[^/]+\\/callback\\/?$/], so the callback stays open and the consent start plus disconnect now require a session. Disconnect is safe to gate because SocialPanel calls it with fetch() from the authenticated studio; the consent start is safe because window.open() from the studio sends the SameSite=Lax session cookie on a top-level navigation (verified in src/app/api/auth/login/route.js). (2) /api/social/webhook POST now verifies X-Hub-Signature-256 over the RAW request body before parsing it. Previously ANY JSON from anyone both filed a fake lead and triggered autoReplyWhatsApp - a real outbound WhatsApp message from the Boss's business number to a number the caller chose.",
+    "The webhook fails CLOSED, and redundantly: signatureIsValid() returns false on an empty secret AND the handler returns 503 before it is called. The mutation harness proved that removing EITHER guard alone leaves the lane safe. The empty-secret check lives inside signatureIsValid because crypto.subtle.importKey THROWS DataError on a zero-length key - had it depended on statement order, reordering two lines would have turned a clean 503 into an unhandled 500.",
+    "scripts/verify-auth-gate.mjs exercises the REAL isPublic() from src/proxy.js across 30 path shapes: 4 previously-open paths now gated (disconnect for several providers, plus a traversal attempt), 6 provider callbacks asserted STILL public, 7 known-private paths still private. Narrowing an allowlist is exactly the change that can silently break the thing it protects.",
+    "scripts/verify-webhook-signature.mjs calls the SHIPPED POST handler with real Request objects. Its first version carried a COPY of the verifier and the harness showed why that is worthless: three real mutations left the copy-based proof green while the code that runs was broken. The ACCEPTED payload carries an empty entry[] so no lead is filed and no reply sent - 'accepted' is asserted as 'not 401/503', which needs no writes.",
+    "scripts/mutate-auth-gate.mjs 7/7 and scripts/ext-loader.mjs added to the repo, replacing the %TEMP% loader (it resolves extensionless imports, the '@/' alias, bare specifiers Node cannot map through a bundler-oriented exports map, and now '?query' suffixes so cache-busting re-imports work).",
+    "Publish queue (schedule.js) and calendar (calendar.js) moved onto makeDurable, cutting the KNOWN DEBT list from 11 modules to 9. Both readLocal paths fall back to the BUNDLED copy, which is the half that actually matters: an unprimed cold start would otherwise return an empty queue and the next write would PERSIST that emptiness.",
+    "Prime/flush wired through every reader and mutator of both stores: /api/schedule (all 4 handlers), /api/dashboard, /api/ops, /api/owner, /api/genie/chat, /api/calendar, /api/boss-inbox, autoPilot.runAutoPilot, genieTools.createPostsAndSchedule and schedulePosts, and the workforce tick plus runSingleJob.",
+    "Closed a real two-store durability hole in boss-inbox PATCH: approving a draft writes the inbox AND the schedule, but the route only flushed the inbox, so the Boss got 'approved, scheduled for 19:40' and nothing published. Both now flushed together and reported separately.",
+    "runDue() flushes itself and returns `persisted`, so the scheduler watchdog's status changes cannot be lost.",
+    "check.mjs section 10 added and pins all the durability work. Section 3 known-debt count is printed, not hidden.",
+    "scripts/verify-queue-coldstart.mjs proves the cold start for real: AIGEN_DATA_DIR pointed at an empty dir, the REAL modules loaded, and the bundled 57-entry queue and 9-event calendar both returned intact. Mutation-verified - removing the bundled fallback turns it red and reproduces the near-miss exactly (57 entries collapse to 1).",
+    "scripts/mutate-queue-guards.mjs 8/8. It found two genuine guard holes: a file-wide prime/flush check that passed with 2 of 4 handlers broken, and a ctx parser that closed on the wrong brace and so passed vacuously.",
+    "scripts/audit-panels.mjs: 42 tabs, 33 panels, 74 onClick CTAs, 146 fetch calls. Checks tab->panel reachability, that every panel file exists, every fetch target resolves with a matching verb, every onClick identifier is defined, every useStudio() key is actually provided, no dead CTAs, no data-less panels.",
+    "scripts/mutate-panel-audit.mjs 8/8. It found FOUR defects in the audit: an import specifier without .js made every panel look unreachable; template-literal fetches were truncated into paths that do not exist; a scan looked FORWARD from useStudio() for a destructure that sits before it, so it iterated zero times and passed on everything; and a props check loose enough to match setMarket({...}).",
+    "scripts/audit-server.mjs: 139 routes, 200 handlers, checked per handler rather than per file. It taught itself to read PUBLIC_PATTERNS from the proxy source rather than keeping its own copy - an audit holding a private copy of the rule it audits is auditing a fiction.",
+    "scripts/mutate-server-audit.mjs 7/7. It found five defects in the audit, including the two that mattered most: a JSDoc paragraph mentioning CRON_SECRET was counted as proof a route authenticates, and a GET's hub.verify_token check was excusing the unauthenticated POST beside it in the same file."
+  ],
+  "nextStep": "1) Copy the Vercel instance data (39 leads, 22 job records) into the local /app/.local volume, or let the workforce repopulate. 2) Check the manual CTA buttons on panels and why R&D implement does not work - the Senior Manager auto-implementation auth path was reported broken and NOT yet investigated. 3) Verify the workforce seed is configured correctly for local. 4) Commit or deliberately hold the 24 modified files. 5) Decide ComfyUI: publish behind a token proxy or accept local-only. 6) pctg optimiser deploy needs a Cloudflare API token."
 }

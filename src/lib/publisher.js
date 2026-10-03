@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fbPublishPage, fbPublishGroup, igPublish, xPublish, linkedinPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social';
 import { getSocialToken } from './socialAuth';
 import { CONFIG, dataFile } from './config';
+import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore';
 import { pushPublishEvent, distributePost } from './socialPipeline';
 import { gateProduction, qualityGateEnabled } from './qualityGate';
 
@@ -10,7 +11,13 @@ import { gateProduction, qualityGateEnabled } from './qualityGate';
 // must live in a writable dir. process.cwd() (/var/task) is READ-ONLY on Vercel
 // serverless, which made every write throw EROFS and 500 /api/social/insights.
 // dataFile() routes to /tmp/aigen-local on Vercel and .local locally.
-const PUBLISHED_FILE = dataFile('schedule/published.json');
+//
+// FIXED 2026-10-02: three readers (genieTools.js, ownerPortal.js, qualityGate.js)
+// were still reading path.join(process.cwd(), 'public', 'schedule', ...), which
+// on Vercel is a DIFFERENT directory from this one. Publishes succeeded and were
+// invisible to the Ops queue, owner portal and quality gate. All four sites now
+// share src/lib/publishedStore.js so the path cannot drift apart again.
+const PUBLISHED_FILE = publishedFilePath();
 
 const IMAGE_REQUIRED = new Set(['facebook-page', 'facebook-group', 'instagram']);
 
@@ -168,16 +175,11 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
 }
 
 export function readPublished() {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    if (Array.isArray(parsed)) return parsed;
-  } catch {}
-  return [];
+  return readPublishedPosts();
 }
 
 function recordPublished(results, message) {
-  fs.mkdirSync(path.dirname(PUBLISHED_FILE), { recursive: true });
-  const posts = readPublished();
+  const posts = readPublishedPosts();
   const now = new Date().toISOString();
   for (const r of results) {
     if (!r.ok || !r.id) continue;
@@ -185,12 +187,11 @@ function recordPublished(results, message) {
       posts.push({ date: now, platform: r.platform, id: r.id, message: message.slice(0, 500), url: '', insights: null });
     }
   }
-  fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(posts, null, 2), 'utf8');
+  writePublishedPosts(posts);
 }
 
 export function writePublished(posts) {
-  fs.mkdirSync(path.dirname(PUBLISHED_FILE), { recursive: true });
-  fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(posts, null, 2), 'utf8');
+  writePublishedPosts(posts);
 }
 
 export async function uploadVideoToSocial({ videoPath, title, description = '', platforms = ['tiktok', 'youtube', 'instagram'], privacy = 'public' }) {

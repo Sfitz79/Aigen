@@ -166,11 +166,41 @@ function ollamaStructuralBlock() {
   if (process.env.VERCEL === '1') {
     const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '0.0.0.0';
     if (loopback) {
-      return `Ollama at ${CONFIG.ollamaUrl} is unreachable from a Vercel Function (${host} is the Function's own loopback). Set AI_GATEWAY_API_KEY or CLOUD_API_URL as the production fallback.`;
+      return `Ollama at ${CONFIG.ollamaUrl} is unreachable from a Vercel Function (${host} is the Function's own loopback). Point OLLAMA_URL at the Cloudflare tunnel host (https://ollama.pctechguyonline.com) and set OLLAMA_TUNNEL_TOKEN.`;
     }
-    return `Ollama at ${CONFIG.ollamaUrl} is a private/loopback host that Vercel cannot route to. Set AI_GATEWAY_API_KEY or CLOUD_API_URL as the production fallback.`;
+    // A remote host is routable, so it is allowed - but ONLY if a token is set,
+    // because the tunnel proxy refuses everything without one.
+    if (!CONFIG.ollamaTunnelToken) {
+      return `Ollama at ${CONFIG.ollamaUrl} is remote but OLLAMA_TUNNEL_TOKEN is empty, so the tunnel proxy will answer 401. Set OLLAMA_TUNNEL_TOKEN to the value in %TEMP%\\ollama-tunnel-token.txt.`;
+    }
+    return null;
   }
   return null;
+}
+
+/**
+ * Headers for any Ollama request.
+ *
+ * The tunnel proxy requires `Authorization: Bearer <token>` on every /api/* call
+ * and answers a bare 401 without it - which reads exactly like an outage, so it
+ * was worth centralising rather than adding a header at each of the four call
+ * sites and hoping they all got it.
+ *
+ * A loopback Ollama gets NO auth header: sending one to a local server that does
+ * not expect it is at best noise and at worst a rejected request.
+ */
+export function ollamaHeaders(extra = {}) {
+  const headers = { 'Content-Type': 'application/json', ...extra };
+  try {
+    const host = new URL(CONFIG.ollamaUrl).hostname;
+    const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+    if (!isLoopback && CONFIG.ollamaTunnelToken) {
+      headers.Authorization = `Bearer ${CONFIG.ollamaTunnelToken}`;
+    }
+  } catch {
+    /* leave headers as-is; ollamaStructuralBlock() reports the bad URL */
+  }
+  return headers;
 }
 
 // True when the caller cancelled (client hung up). Retrying after an abort only
@@ -365,9 +395,9 @@ async function callOllama({ system, prompt, model, json, temperature, maxTokens,
       },
       ...(json ? { format: 'json' } : {}),
     };
-    const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
+      const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: ollamaHeaders(),
       body: JSON.stringify(chatPayload),
       signal: sig,
     });
@@ -423,11 +453,11 @@ async function callOllama({ system, prompt, model, json, temperature, maxTokens,
       ...(json ? { format: 'json' } : {}),
     },
   };
-  const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: sig,
+    const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
+      method: 'POST',
+      headers: ollamaHeaders(),
+      body: JSON.stringify(payload),
+      signal: sig,
   });
   if (!res.ok) throw new Error(`Ollama returned HTTP ${res.status}.`);
   if (!signal) {
@@ -576,11 +606,11 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
         num_ctx: 32768,
       },
     };
-    const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(chatPayload),
-      signal: signal || AbortSignal.timeout(900000),
+      const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
+        method: 'POST',
+        headers: ollamaHeaders(),
+        body: JSON.stringify(chatPayload),
+        signal: signal || AbortSignal.timeout(900000),
     });
     if (res.ok && res.body) {
       usedChat = true;
@@ -625,11 +655,11 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
       num_ctx: 32768,
     },
   };
-  const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: signal || AbortSignal.timeout(900000),
+    const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
+      method: 'POST',
+      headers: ollamaHeaders(),
+      body: JSON.stringify(payload),
+      signal: signal || AbortSignal.timeout(900000),
   });
   if (!res.ok || !res.body) throw new Error(`Ollama returned HTTP ${res.status}.`);
   const reader = res.body.getReader();

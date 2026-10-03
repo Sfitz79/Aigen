@@ -10,10 +10,10 @@
 - **Session id:** 
 
 ## Current Focus
-- **Task:** EROFS/DURABILITY PASS CONTINUED. brandKit moved onto makeDurable and, more importantly, made to READ THE BUNDLED KIT on a cold start - readLocal pointed only at dataFile(), which is empty in /tmp, so every read would have returned brandKitDefaults() and quietly blanked the Boss's 41 real assets while the QC gate still reported ok. Also fixed a real durability hole: email-scan and ig-sweep mutate the outbox but only workforce's own file was being flushed, so a job could report success while its s...
+- **Task:** AIGEN MIGRATED TO LOCAL (option b). Studio serves from this PC via Cloudflare tunnel at studio.pctechguyonline.com; Vercel production kept as fallback. Fixed 5 bugs that shared one root cause (app written for a writable filesystem, Vercel has none): EROFS writes on leads-sweep + chat uploads, published.json writer/readers on different directories, dead analytics/overview.json reads, 32.5k-token chat prompt causing 413 on every tool call, and e2e-check reporting "17/17 verified" while all 7 APIs ...
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** FOUR THINGS WORTH CARRYING FORWARD. (1) RETRACTION: the blocker saying '/leads/leads.csv is still publicly readable (200)' is now WRONG. Measured live 2026-10-01T19:52Z against https://aigen.pctechguy.app/leads/leads.csv - it returns 200 text/html containing the LOGIN PAGE, not the CSV, and the body...
+- **Notes:** THE CLASS, NOT THE INSTANCES. Every silent failure traced to the read-only serverless filesystem: leads-sweep failed 4 days straight with EROFS while reporting only a bare "error"; chat uploads 500d the same way; published.json was written to dataFile() but read from process.cwd()/public (different ...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -50,9 +50,15 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
-- **** [aigen] (high)
-- **** [aigen] (medium)
-- **** [aigen] (high)
+- **** (high)
+- **** (high)
+- **** (high)
+- **** (high)
+- **** (high)
+- **** (medium)
+- **** (medium)
+- **** (medium)
+- **** (medium)
 
 ## Queued Tasks (open)
 1. **MEDIUM** - (untitled)
@@ -63,6 +69,7 @@
 6. **MEDIUM** - (untitled)
 7. **MEDIUM** - (untitled)
 8. **MEDIUM** - (untitled)
+9. **MEDIUM** - (untitled)
 
 ## Environment
 ## Recent Completed (latest first)

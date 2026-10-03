@@ -5,8 +5,14 @@ import { CONFIG } from './config';
 import { brandContext } from './knowledge';
 import { readAdvertHistory } from './brandProof';
 import { absolutizeMedia } from './mediaUrl';
+import { readPublishedPosts } from './publishedStore';
 
-const PUBLISHED_FILE = path.join(process.cwd(), 'public', 'schedule', 'published.json');
+// FIXED 2026-10-02: PUBLISHED_FILE pointed at the read-only deployment bundle
+// while publisher.js appended to dataFile('schedule/published.json'). On Vercel
+// those are different directories, so the gate scored every generation against a
+// frozen seed of previously published posts and never saw real ones. The path is
+// now owned by publishedStore.js - a leaf module, deliberately, because
+// publisher.js imports THIS file and importing back would be circular.
 const VERIFIED_FACTS_FILE = path.join(process.cwd(), 'public', 'content', 'verified-market-facts.json');
 
 const INTEGRITY_PASS = 75;
@@ -38,11 +44,7 @@ export function verifiedMarketFacts() {
 }
 
 function readPublished() {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    if (Array.isArray(parsed)) return parsed;
-  } catch {}
-  return [];
+  return readPublishedPosts();
 }
 
 /**

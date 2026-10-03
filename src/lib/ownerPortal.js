@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import { dataDir, dataFile } from './config';
 import path from 'node:path';
 import { writePath } from './runtimeStore';
+import { readPublishedPosts } from './publishedStore';
 import { readLeads, parseLeadRow, updateLead } from './leads';
 import { readOutreachState, classifyJunk } from './outreach';
 import { readPartnerships, updatePartnership } from './partnerships';
@@ -679,7 +680,7 @@ export function readPortal() {
   const outreach = readOutreachState();
   const partnerships = readPartnerships();
   const adverts = readJson(path.join(process.cwd(), 'public', 'adverts', 'history.json'), []) || [];
-  const published = readJson(path.join(process.cwd(), 'public', 'schedule', 'published.json'), []) || [];
+  const published = readPublishedPosts();
   let analytics = {};
   try { analytics = readJson(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), {}); } catch {}
 

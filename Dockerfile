@@ -11,6 +11,33 @@ ENV NODE_ENV=production
 # .next is gitignored, so build inside the image
 RUN npm run build
 
+# MEASURED 2026-10-03: this step did not exist, and a build that emitted NO
+# client bundles still produced a "successful" image. The failure only surfaced
+# later as a container crash-loop:
+#
+#   Error: Could not find a production build in the '.next' directory
+#   Failed to load chunk /_next/static/chunks/117p8fv7mek21.js from module 64893
+#
+# The symptom is deeply misleading: the page HTML is served fine (200) and the
+# panel APIs all answer 200, so it reads as "the panels are broken" or "the data
+# is missing" rather than "this image contains no JavaScript". Chasing it as a
+# data or wiring bug costs hours.
+#
+# So the build is now asserted, not trusted. next build can exit 0 while leaving
+# .next/static absent (a Turbopack emit failure, an OOM kill during emit, or an
+# interrupted build), and nothing downstream noticed.
+#
+# If this ever fires, the build is genuinely broken - read the npm output above
+# it. Do not delete the check to get a deploy through.
+RUN test -f /app/.next/BUILD_ID \
+ && test -d /app/.next/static/chunks \
+ && test -n "$(ls -A /app/.next/static/chunks 2>/dev/null)" \
+ || (echo "FATAL: next build did not emit a client bundle."; \
+     echo "  .next contents:"; ls -la /app/.next 2>/dev/null || echo "  (no .next at all)"; \
+     echo "  This image would crash-loop at runtime with an empty .next."; \
+     exit 1)
+RUN echo "Build OK: $(ls -A /app/.next/static/chunks | wc -l) client chunk(s) emitted."
+
 # ---- Runtime stage ----
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -36,8 +63,17 @@ COPY --from=builder /app/.env.example /app/.env.example
 
 EXPOSE 3000 3443
 
-# Healthcheck
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/ || exit 1
+# Healthcheck.
+#
+# MEASURED 2026-10-03: this was a bare page fetch, which returns 200 from an
+# image with NO client bundles - every script then 500s and no panel renders.
+# So the gate now checks that a real JS chunk is served, not just that the page
+# answers. Same lesson as the pc-builder deploy gate, which passed www.pctechguy.app
+# while it served 404s for every component image.
+HEALTHCHECK --interval=30s --timeout=8s --start-period=45s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 \
+   && CHUNK=$(ls /app/.next/static/chunks/*.js 2>/dev/null | head -1) \
+   && wget -qO- "http://127.0.0.1:3000/_next/static/chunks/$(basename "$CHUNK")" >/dev/null 2>&1 \
+   || exit 1
 
 CMD ["node", "server.js"]

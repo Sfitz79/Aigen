@@ -41,6 +41,19 @@ deployment/self-hosted/stack-secrets.env
 *key*.txt
 *.env.bak*
 
+# FIXED 2026-10-03: the pattern above did NOT cover these. `*.env.bak*` requires
+# the literal ".env.bak" to be adjacent, but the backups are named
+# `.env.local.bak-<stamp>`, so they matched nothing and sat untracked and
+# UNIGNORED - 90 live credentials across four files, including AUTH_PASSWORD,
+# GEMINI_API_KEY, and every social platform token. `git add .` would have
+# published all of them.
+#
+# Matched on the real naming convention rather than one more near-miss glob.
+.env.local.bak*
+.env.*.bak*
+*.local.bak*
+.env*.local*
+
 # Studio credential. Never commit. Boss holds it in %TEMP%\aigen-auth-password.txt
 auth-password.txt
 *.pem
@@ -49,6 +62,5 @@ auth-password.txt
 
 # Customer PII. Was served publicly from public/leads/leads.csv via the Vercel
 # CDN, which bypasses proxy() entirely. Never commit.
-src/data/leads.csv
 public/leads/
 

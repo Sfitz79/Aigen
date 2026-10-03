@@ -93,10 +93,34 @@ const DEFAULTS = {
   primaryDomain: ['PRIMARY_DOMAIN', 'pctechguyonline.com'],
   domains: ['DOMAINS', 'pctechguyonline.com,pctechguyonline.co.uk,pcpitstop-cic.co.uk,pcpitstop-cic.com,pctechguy.co.uk,thepctechguy.co.uk,thepctechguy.com'],
   ollamaUrl: ['OLLAMA_URL', 'http://127.0.0.1:11434'],
-  ollamaModel: ['OLLAMA_MODEL', 'hermes3:8b'],
+  /**
+   * Bearer token for the Cloudflare-tunnel Ollama proxy.
+   *
+   * The tunnel (2f605490-...cfargotunnel.com) does NOT publish raw port 11434,
+   * which has no authentication at all. It points at a local token proxy on 11435
+   * (scripts/ollama-tunnel-proxy.cjs) that fails closed and forwards only when the
+   * bearer token matches. Verified live 2026-10-02:
+   *   no token   -> HTTP 401
+   *   wrong token-> HTTP 401
+   *   correct    -> HTTP 200, all 11 models listed
+   *
+   * So any request to a remote OLLAMA_URL must carry this header, or every call
+   * fails with a bare 401 that looks like an outage. Empty locally: a loopback
+   * Ollama needs no token and must NOT receive one.
+   */
+  ollamaTunnelToken: ['OLLAMA_TUNNEL_TOKEN', ''],
+  ollamaModel: ['OLLAMA_MODEL', 'qwen2.5:14b-instruct'],
   fallbackModel: ['OLLAMA_FALLBACK_MODEL', 'qwen2.5:14b-instruct'],
   fastModel: ['OLLAMA_FAST_MODEL', 'qwen2.5:14b-instruct'],
-  reasoningModel: ['OLLAMA_REASONING_MODEL', 'qwen3.6:latest'],
+  /**
+   * Pinned to 14b on purpose.
+   *
+   * The Boss's RTX 5060 Ti has 16 GB VRAM. qwen2.5:72b-instruct-q4_K_M is 44.2 GB
+   * and qwen3.6:latest is 22.3 GB - both exceed VRAM and would spill to system
+   * RAM and run unusably slowly. gemma4 (8.9 GB) is the fallback. A 72b default
+   * would look correctly configured while performing terribly.
+   */
+  reasoningModel: ['OLLAMA_REASONING_MODEL', 'gemma4:latest'],
   llmProvider: ['LLM_PROVIDER', 'ollama'],
   geminiApiKey: ['GEMINI_API_KEY', ''],
   geminiModel: ['GEMINI_MODEL', 'gemini-3.6-flash'],

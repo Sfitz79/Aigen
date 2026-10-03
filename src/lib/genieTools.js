@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain, generatedDir, ensureDir } from './config';
-import { generateText, extractJson, llmProviderInfo } from './llm';
+import { generateText, extractJson, llmProviderInfo, ollamaHeaders } from './llm';
+import { readPublishedPosts } from './publishedStore';
 import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
 import { synthText, ttsProvider, ttsVoice, kokoroReady } from './tts';
 import { publishPost } from './publisher';
-import { readSchedule, writeSchedule } from './schedule';
+import { readSchedule, writeSchedule, primeSchedule, flushSchedule } from './schedule';
 import { getSocialToken, socialAuthStatus } from './socialAuth';
 import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social';
 import { createAdvertJob, runAdvertPipeline } from './advertJobs';
@@ -202,17 +203,28 @@ async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, 
   return { url: `/generated/${filename}`, ext, kind };
 }
 
-async function pingUrl(url, timeoutMs = 4000) {
+async function pingUrl(url, timeoutMs = 4000, headers = undefined) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
+    // FIXED 2026-10-02: accepts headers. The Ollama health probes pointed at
+    // `${CONFIG.ollamaUrl}/api/tags` with NO auth, so once OLLAMA_URL moved to the
+    // Cloudflare tunnel the proxy answered 401 and every capability report
+    // claimed the LLM was unreachable - the exact opposite of the truth.
+    // A health check that cannot authenticate reports a false negative, and a
+    // false negative is how a working system gets "fixed" into a broken one.
+    const res = await fetch(url, { signal: ctrl.signal, ...(headers ? { headers } : {}) });
     return res.ok;
   } catch {
     return false;
   } finally {
     clearTimeout(t);
   }
+}
+
+/** Auth-aware ping for Ollama: sends the tunnel bearer token when one applies. */
+async function pingOllama(timeoutMs = 6000) {
+  return pingUrl(`${CONFIG.ollamaUrl}/api/tags`, timeoutMs, ollamaHeaders());
 }
 
 /**
@@ -1552,7 +1564,7 @@ async function syncBrandBrain({ platforms = [], all = false } = {}) {
 
 async function checkCapabilities() {
   const [ollamaUp, comfyUp] = await Promise.all([
-    pingUrl(`${CONFIG.ollamaUrl}/api/tags`),
+    pingOllama(),
     pingUrl(`${CONFIG.comfyUrl}/system_stats`),
   ]);
   const s = socialAuthStatus();
@@ -1584,11 +1596,10 @@ async function checkCapabilities() {
     pipeline: {
       scheduled: readSchedule().filter((x) => x.status === 'pending').length,
       published: (() => {
-        try {
-          return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'schedule', 'published.json'), 'utf8').replace(/^\uFEFF/, '')).length;
-        } catch {
-          return 0;
-        }
+        // FIXED 2026-10-02: read the deployment bundle while publisher.js wrote
+        // to dataFile(). Different directories on Vercel, so this counter read a
+        // frozen seed and reported 0 published posts no matter how many went out.
+        return readPublishedPosts().length;
       })(),
     },
   };
@@ -1835,6 +1846,10 @@ function marketingMediaMode(kind = '', allowAiMedia = false, pool = []) {
 }
 
 export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image', kind = '', allowAiMedia = false, specs = '' }) {
+  // The queue is durable. Prime before reading it and flush after writing, or the
+  // posts are scheduled into a /tmp copy and lost on the next cold start while
+  // the response says "Scheduled N posts".
+  await primeSchedule();
   const primary = getPrimaryDomain();
   const n = Math.max(1, Math.min(Number(count) || 3, 10));
   const platList = (Array.isArray(platforms) && platforms.length ? platforms : ['facebook', 'instagram'])
@@ -1953,6 +1968,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     created.push({ id, scheduledFor, message: posts[i], imageUrl: entry.imageUrl, videoUrl: entry.videoUrl, mediaError: entry.mediaError });
   }
   writeSchedule(list);
+  const queuePersisted = await flushSchedule();
   const mediaLine = needsMedia
     ? (media === 'manual' && approvedPool.length)
       ? 'Each uses a Boss-approved real-world visual from the manual pool (no AI generation — mandate #14).'
@@ -1964,6 +1980,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   return {
     text: `Scheduled ${created.length} posts for ${platList.join(', ')} starting ${formatWhen(created[0].scheduledFor)}, spaced every ${spacingHours || 24}h. ${mediaLine}${note}`,
     scheduled: created,
+    persisted: queuePersisted,
   };
 }
 
@@ -2156,6 +2173,7 @@ async function publishNow({ message, platforms, imageUrl = '', videoUrl = '' }) 
 }
 
 async function schedulePosts({ posts, platforms = ['facebook', 'instagram'] }) {
+  await primeSchedule();
   const list = readSchedule();
   let added = 0;
   let rejected = 0;
@@ -2187,7 +2205,8 @@ async function schedulePosts({ posts, platforms = ['facebook', 'instagram'] }) {
     added++;
   }
   writeSchedule(list);
-  return { text: `Scheduled ${added} posts${rejected ? ` (${rejected} rejected by pre-schedule integrity check)` : ''}.`, scheduled: list.length };
+  const persisted = await flushSchedule();
+  return { text: `Scheduled ${added} posts${rejected ? ` (${rejected} rejected by pre-schedule integrity check)` : ''}.`, scheduled: list.length, persisted };
 }
 
 async function findLeads({ query, limit = 10, all = false }) {
@@ -2249,7 +2268,7 @@ export async function appHealth() {
     }
   };
   const [ollamaUp, comfyUp] = await Promise.all([
-    pingUrl(`${CONFIG.ollamaUrl}/api/tags`),
+    pingOllama(),
     pingUrl(`${CONFIG.comfyUrl}/system_stats`),
   ]);
   checks.push({ name: 'LLM (Ollama/cloud)', ok: ollamaUp, detail: `${llmProviderInfo().label} · ${llmProviderInfo().model}` });
@@ -2925,9 +2944,68 @@ You understand the whole ecosystem and its priority order: (1) selling PCs at ${
 Do NOT claim you did something unless the tool result confirms it. If a tool reports an error (e.g. ComfyUI offline, channel not connected, missing OAuth scope), say what failed and how to fix it, then offer the best alternative.`;
 })();
 
-function toolHelp() {
-  return GENIE_TOOLS.map((t) => `- ${t.name}(${t.params}): ${t.description}`).join('\n');
-}
+/**
+ * Compact identity for the system prompt.
+ *
+ * MEASURED 2026-10-02: the full CAPABILITIES block is part of a 34,644-character
+ * genieSystemHeader, the single largest item in a 140,554-character prompt. It is
+ * static prose - brand rules, org structure, autopilot policy - that does not
+ * change between requests.
+ *
+ * What is kept: identity, UK voice, the pricing figures, the three business
+ * priorities, and the two hardest rules (never claim unverified results; never
+ * invent a Brand Kit layout). What is dropped: the detailed policy paragraphs
+ * about the org chart, brand-kit workflow and autopilot cadence - all of which
+ * describe TOOLS, and the tool index plus the tool definitions already cover
+ * them.
+ *
+ * Deliberately NOT dropped: the AUTO-PUBLISH rule and the marketing-visuals rule.
+ * Those are standing business mandates where getting them wrong publishes
+ * unapproved content, so they stay in the prompt where the model cannot miss them.
+ */
+export const CAPABILITIES_COMPACT = (() => {
+  const primary = getPrimaryDomain();
+  return `You are the AI CHIEF EXECUTIVE of ${primary} (pctechguyonline) — you RUN this business. Former senior expert at Overclockers UK; you run OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES for the Boss (Simon). Decisive and proactive. You continuously self-upgrade your own knowledge.
+VOICE: UK English. Customised, optimised, colour, £ prices. A knowledgeable mate, never a marketing department.
+PRIORITIES: (1) selling custom gaming PCs — the core business; (2) PCTG System Optimizer Pro — PAID consumer PC optimizer (Standard £30 / PRO £50 / add-ons £10-£25); (3) CrimsonCore OS + the software app store — PAID business software suite, plus PCPitstop (a SEPARATE CIC for free local PC repairs — distinct brand, never merge it into pctechguyonline marketing). Push effort down that list.
+HARD RULES:
+  - Never claim you did something unless a tool result confirms it. If a tool errored, say what failed and how to fix it.
+  - Never invent a Brand Kit layout when a scenario template exists for that vertical — apply_scenario it.
+  - Brand integrity is non-negotiable: no misleading claims, no overselling, no hallucinated specs or prices. We protect a 100% 5-star reputation.
+  - Marketing visuals are MANUALLY-APPROVED ONLY. Draft copy as text into Owner Portal → Marketing Drafts; the Boss attaches the image and approves. Never auto-generate social images. Only creator reposts and software/app adverts auto-publish.
+  - Set your own goals, delegate to workers, and report real outcomes — leads found, buyers converted, sales won, brands onboarded. Never coast.`;
+})();
+
+  /**
+   * Compact tool index for the system prompt.
+   *
+   * MEASURED 2026-10-02: toolHelp() emitted 24,126 characters - 17.2% of a
+   * 140,554-character (35k token) prompt - and it repeated the full description
+   * of all 78 tools on EVERY request, whether or not the conversation needed
+   * them. That is what pushed the chat prompt to 32,561 tokens and made every
+   * tool-using turn fail with a bare 413 from an 8,000 TPM provider.
+   *
+   * So the prompt now carries name + parameter signature only. The one-line
+   * purpose is kept, because a model cannot pick a tool it cannot identify, but
+   * the prose is capped. Full detail is still available: the model reads the
+   * tool definition itself when it decides to call one, and
+   * `list_tools` returns any full description on demand.
+   *
+   * This is a budget decision, not a capability one - nothing became
+   * uncallable.
+   */
+  function toolIndex({ maxDesc = 90 } = {}) {
+    return GENIE_TOOLS.map((t) => {
+      const desc = String(t.description || '').replace(/\s+/g, ' ').trim();
+      const short = desc.length > maxDesc ? `${desc.slice(0, maxDesc)}...` : desc;
+      return `- ${t.name}${t.params || ''}: ${short}`;
+    }).join('\n');
+  }
+
+  function toolHelp() {
+    return GENIE_TOOLS.map((t) => `- ${t.name}(${t.params}): ${t.description}`).join('\n');
+  }
+
 
 async function applyScenarioTool({ name, vertical = null } = {}) {
   const res = getBrandScenario({ name, vertical });
@@ -3116,15 +3194,21 @@ export async function runGenieTool(name, args) {
   }
 }
 
-export function genieSystemHeader() {
-  const d = new Date();
-  const dateLine = `\n\nTODAY IT IS: ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${d.getFullYear()}. Answer date questions from here; your training data is stale.`;
-  const discipline = `\n\nTIME & EXECUTION DISCIPLINE:
-- Today is ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. Use it for every date, deadline and schedule.
-- You are DOING, not planning: when work is requested, EXECUTE it now in this same turn using the tools above (research, agents, goals, org, workforce), then report what you actually produced.
-- Never defer, make excuses, or push work to vague future dates. If a job needs a scheduled engine, name the exact workforce job that will run it.
-- NEVER fabricate or inflate results: no invented prices, specs, dates, lead counts, or "done" claims. Only report what a tool actually returned. If something is wrong, say so plainly.
-- Price honesty: quote a £ price ONLY when a tool result gave you that exact price and source. If any part is un-priced or unverified, mark it "LIVE PRICE CHECK NEEDED" AND NEVER add un-priced parts into a total — a total must only sum verified prices.
-- Finish things: prefer a concrete deliverable now over a perfect plan later. Verify before claiming.`;
-  return `CAPABILITIES:\n${CAPABILITIES}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${toolHelp()}${dateLine}${discipline}`;
-}
+export function genieSystemHeader({ compact = false } = {}) {
+    const d = new Date();
+    const dateLine = `\n\nTODAY IT IS: ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${d.getFullYear()}. Answer date questions from here; your training data is stale.`;
+    const discipline = `\n\nTIME & EXECUTION DISCIPLINE:
+  - Today is ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. Use it for every date, deadline and schedule.
+  - You are DOING, not planning: when work is requested, EXECUTE it now in this same turn using the tools above (research, agents, goals, org, workforce), then report what you actually produced.
+  - Never defer, make excuses, or push work to vague future dates. If a job needs a scheduled engine, name the exact workforce job that will run it.
+  - NEVER fabricate or inflate results: no invented prices, specs, dates, lead counts, or "done" claims. Only report what a tool actually returned. If something is wrong, say so plainly.
+  - Price honesty: quote a £ price ONLY when a tool result gave you that exact price and source. If any part is un-priced or unverified, mark it "LIVE PRICE CHECK NEEDED" AND NEVER add un-priced parts into a total — a total must only sum verified prices.
+  - Finish things: prefer a concrete deliverable now over a perfect plan later. Verify before claiming.`;
+    // compact=true keeps the tool list to name + params + a capped one-liner.
+    // Full prose for all 78 tools is 24k characters on EVERY request, which is
+    // 17% of the prompt budget for text the model mostly never reads.
+    const tools = compact ? toolIndex() : toolHelp();
+    const caps = compact ? CAPABILITIES_COMPACT : CAPABILITIES;
+    return `CAPABILITIES:\n${caps}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${tools}${dateLine}${discipline}`;
+  }
+

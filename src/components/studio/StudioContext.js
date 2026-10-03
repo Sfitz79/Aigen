@@ -344,20 +344,55 @@ export function StudioProvider({ children }) {
     return () => { mountedRef.current = false; clearInterval(healthInterval); clearInterval(socialInterval); Object.values(pollersRef.current).forEach(clearInterval); };
   }, [checkHealth, checkSocialStatus]);
 
-  // --- WebSocket ---
+  // --- WebSocket (ComfyUI live progress) ---
   useEffect(() => {
     if (!backend.comfyUrl) return;
-    let ws; let retryTimer;
+    let ws; let retryTimer; let closed = false; let attempts = 0;
+
     const connect = () => {
-      const url = backend.comfyUrl.replace(/^http/i, 'ws') + '/ws?clientId=' + clientIdRef.current;
-      ws = new WebSocket(url);
-      ws.onopen = () => setWsConnected(true);
+      // FIXED 2026-10-02. This was:
+      //   backend.comfyUrl.replace(/^http/i, 'ws') + '/ws?...'
+      // which turned http://host.docker.internal:8188 into ws://..., and the
+      // browser refused it outright from an HTTPS page with:
+      //   "Failed to construct 'WebSocket': An insecure WebSocket connection may
+      //    not be initiated from a page loaded over HTTPS."
+      //
+      // The scheme has to follow the PAGE, not the backend URL. A page served
+      // over https can only open wss://, and a page served over http can only
+      // open ws:// - deriving it from comfyUrl guaranteed the mismatch the
+      // moment the studio moved behind a tunnel.
+      const wsProto = (typeof window !== 'undefined' && window.location.protocol === 'https:') ? 'wss:' : 'ws:';
+      const base = String(backend.comfyUrl).replace(/^https?:\/\//i, `${wsProto}//`);
+      const url = `${base}/ws?clientId=${clientIdRef.current}`;
+
+      try {
+        ws = new WebSocket(url);
+      } catch {
+        // Constructor throwing is not fatal - ComfyUI progress is a nice-to-have.
+        return;
+      }
+
+      ws.onopen = () => { attempts = 0; setWsConnected(true); };
       ws.onmessage = (ev) => { try { handleWSMessage(JSON.parse(ev.data)); } catch {} };
-      ws.onclose = () => { setWsConnected(false); retryTimer = setTimeout(connect, 5000); };
-      ws.onerror = () => ws.close();
+      ws.onclose = () => {
+        setWsConnected(false);
+        if (closed) return;
+        attempts += 1;
+        // Back off, then stop. ComfyUI is a local service reached directly by
+        // the browser, so when the studio is served through a tunnel there is
+        // simply no route to it - and a 5s retry loop would hammer the console
+        // forever with an error that can never resolve on its own.
+        if (attempts <= 3) {
+          retryTimer = setTimeout(connect, 5000 * attempts);
+        } else {
+          setWsConnected(false);
+        }
+      };
+      ws.onerror = () => { try { ws.close(); } catch {} };
     };
+
     connect();
-    return () => { clearTimeout(retryTimer); if (ws) ws.close(); };
+    return () => { closed = true; clearTimeout(retryTimer); if (ws) { try { ws.close(); } catch {} } };
   }, [backend.comfyUrl, handleWSMessage]);
 
   const saveSettings = (patch) => {

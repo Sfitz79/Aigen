@@ -18,17 +18,16 @@ export const DEFAULT_FEEDS = [
 ];
 
 export function readFeeds() {
-  const file = path.join(CONTENT_DIR, 'feeds.json');
-  try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-    if (Array.isArray(parsed) && parsed.length) return parsed;
-  } catch {}
+  // FIXED 2026-10-02: prefer the runtime mirror, fall back to the bundled seed.
+  const parsed = readRuntimeJson(['content', 'feeds.json'], null);
+  if (Array.isArray(parsed) && parsed.length) return parsed;
   return DEFAULT_FEEDS;
 }
 
 export function writeFeeds(feeds) {
-  fs.mkdirSync(CONTENT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(CONTENT_DIR, 'feeds.json'), JSON.stringify(feeds, null, 2), 'utf8');
+  // FIXED 2026-10-02. Same EROFS class as writeJson: this wrote directly into
+  // /var/task/public/content/feeds.json, which is read-only on Vercel.
+  writeRuntimeJson(['content', 'feeds.json'], feeds);
 }
 
 export function readItems() {
@@ -43,17 +42,31 @@ export function writeItems(items) {
 }
 
 export function readJson(fileName, fallback) {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, fileName), 'utf8').replace(/^\uFEFF/, ''));
+  // FIXED 2026-10-02: was a direct read of the bundled path. Preferred the
+  // runtime mirror first so a value written during this warm instance is visible.
+  const parsed = readRuntimeJson(['content', fileName], null);
+  if (parsed !== null && parsed !== undefined) {
     if (Array.isArray(parsed) && Array.isArray(fallback)) return parsed;
     if (parsed && typeof parsed === 'object') return parsed;
-  } catch {}
+    if (Array.isArray(parsed) && !Array.isArray(fallback)) return parsed;
+  }
   return fallback;
 }
 
 export function writeJson(fileName, value) {
-  fs.mkdirSync(CONTENT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(CONTENT_DIR, fileName), JSON.stringify(value, null, 2), 'utf8');
+  // FIXED 2026-10-02. This wrote straight into the deployment bundle:
+  //   fs.writeFileSync(path.join(CONTENT_DIR, fileName), ...)
+  // On Vercel CONTENT_DIR is /var/task/public/content and the filesystem is
+  // READ-ONLY, so the leads-sweep workforce job died every run with
+  //   EROFS: read-only file system, open '/var/task/public/content/lead-search.json'
+  // Confirmed failing in production at 2026-10-01T22:52, 2026-10-02T01:51,
+  // 07:25 and 14:07 - four consecutive failures, with an EMPTY note and an EMPTY
+  // lastError, so the task board showed only a bare 'error' status.
+  //
+  // writeItems() immediately above was already converted to writeRuntimeJson;
+  // this sibling function was missed, which is why items.json persisted and
+  // lead-search.json did not. Same bug class as modelIntel.js and knowledge.js.
+  writeRuntimeJson(['content', fileName], value);
 }
 
 export function parseRss(xml, sourceName) {
