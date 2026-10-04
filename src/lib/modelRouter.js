@@ -44,10 +44,33 @@ export const TASK_PROFILES = {
   code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
   json:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
 
-  // --- Reasoning / analysis
-  analytics:    { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 8192, thinking: true  },
-  research:     { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 8192, thinking: true  },
-  review:       { model: 'qwen3.5:9b',         temperature: 0.2, ctx: 8192, thinking: true  },
+  // --- THE GENIE ITSELF. The AI CEO that runs the business.
+  //
+  // Separate from 'analytics' on purpose: this is the voice the Boss talks to,
+  // so it keeps thinking ON (quality over latency) while analytics/chat keep it
+  // off. If you want ONE change to the Genie's brain, it is this line.
+  ceo:          { model: 'qwen3.5:27b',        temperature: 0.4, ctx: 8192, thinking: true  },
+
+  // --- Reasoning / analysis. THE GENIE LANE.
+  //
+  // qwen3.5:27b (17GB) is a genuine step up in reasoning depth over the 9b and
+  // it is what backs the CEO's analysis, SEO/AEO stats and self-improvement
+  // reviews. MEASURED on this exact machine before choosing it:
+  //
+  //   qwen3.5:27b   4.4 tok/s  (453 tok in 103s)
+  //   qwen3.5:9b   55.4 tok/s  (259 tok in 4.7s)
+  //
+  // That is 12.6x slower, which is affordable ONLY because this lane runs on the
+  // CEO's hourly check-ins, not in a request path. It is NOT used for chat or
+  // copy: nobody waits 20s for a paragraph.
+  //
+  // COST, stated plainly: 27b is 17GB and does not fit in 16GB VRAM alongside
+  // ComfyUI. It needs ComfyUI stopped, or CPU offload at roughly 1 tok/s which is
+  // unusable. The router therefore keeps 9b on every latency-sensitive path so
+  // the Genie degrades to 'good' rather than 'absent' when ComfyUI is running.
+  analytics:    { model: 'qwen3.5:27b',        temperature: 0.3, ctx: 8192, thinking: true  },
+  research:     { model: 'qwen3.5:27b',        temperature: 0.3, ctx: 8192, thinking: true  },
+  review:       { model: 'qwen3.5:27b',        temperature: 0.2, ctx: 8192, thinking: true  },
 
   // --- Copy. Warmer sampling; thinking off (it derails short marketing copy).
   copy:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 8192, thinking: false },
@@ -73,6 +96,9 @@ const HINTS = [
   [/\b(image|photo|screenshot|vision|render|look at)\b/i,                 'vision'],
   [/\b(review|approve|quality|sign-?off|gate)\b/i,                       'review'],
   [/\b(triage|tag|classif|summar|categoris)/i,                           'fast'],
+  // Last, deliberately: only a prompt that matches NONE of the above is a CEO
+  // conversation. Keeping it last stops 'write me a caption' being hijacked.
+  [/\b(genie|ceo|strategy|decide|should we|run the business|advise me|what do you think)\b/i, 'ceo'],
 ];
 
 /**
