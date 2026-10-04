@@ -436,7 +436,10 @@ async function implementRdScoutTool({ id, guidance } = {}) {
 }
 
 async function selfImproveTool({ force = true } = {}) {
-  const result = await autoMaintain({ force });
+  // The Boss asking the Genie to self-improve IS the consent: he typed it.
+  // Every unattended caller passes applyChanges:false, so this is the only path
+  // that can write source.
+  const result = await autoMaintain({ force, applyChanges: true });
   return {
     ok: true,
     ...result,

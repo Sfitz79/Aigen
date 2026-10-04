@@ -28,7 +28,21 @@ function due(st, key, hours) {
   return Date.now() - new Date(st[key]).getTime() > spanMs;
 }
 
-export async function autoMaintain({ force = false } = {}) {
+/**
+ * @param {boolean} applyChanges  Explicit consent to WRITE source.
+ *
+ * Boss instruction 2026-10-04, and the reason this flag exists: autoMaintain was
+ * the real auto-apply path in this system, NOT the workforce job. The workforce
+ * self-improve job was gated, but startSelfImprovementLoop() called this function
+ * directly on its own 60-minute timer - started as a side effect of ANY chat
+ * request - so app review with apply:'auto' kept rewriting source unsupervised at
+ * 03:00 no matter what the workforce gate said.
+ *
+ * So the write is now behind consent rather than behind a schedule. Without this
+ * flag the review is still RUN, in report mode, so the Boss gets the findings and
+ * the self-improvement still learns; it just does not touch the repo.
+ */
+export async function autoMaintain({ force = false, applyChanges = false } = {}) {
   const st = readState();
   const modelIntelHours = Number(CONFIG.modelIntelRefreshHours || 12);
   const appReviewHours = Number(CONFIG.appReviewHours || 24);
@@ -65,8 +79,15 @@ export async function autoMaintain({ force = false } = {}) {
 
   try {
     if (force || due(st, 'reviewAt', appReviewHours)) {
-      const r = await reviewApp({ apply: 'auto' });
-      out.review = { ran: true, suggested: r.suggestions.length, applied: r.applied.appliedCount, error: r.reviewError || '' };
+      const r = await reviewApp({ apply: applyChanges ? 'auto' : 'report' });
+      out.review = {
+        ran: true,
+        suggested: r.suggestions.length,
+        applied: r.applied.appliedCount,
+        // Named, not silent: a skipped write must not look identical to a clean run.
+        reportOnly: !applyChanges,
+        error: r.reviewError || '',
+      };
       st.reviewAt = new Date().toISOString();
     } else {
       out.review.skipped = 'not due';
@@ -86,7 +107,9 @@ export function startSelfImprovementLoop() {
   loopStarted = true;
   const intervalMin = Math.max(30, Number(CONFIG.selfImproveIntervalMinutes || 60));
   const run = () => {
-    autoMaintain()
+    // No applyChanges: this timer is unattended, which is the whole problem.
+    // Report-only so the findings are captured and nothing is written.
+    autoMaintain({ applyChanges: false })
       .then((r) =>
         console.log(
           '[self-improve] background run:',

@@ -187,6 +187,9 @@ export function gateSelfTest() {
     pass('self-improve (auto-applies code) is held back at night',
       JOB_DEFS_FOR_TESTS.find((j) => j.id === 'self-improve')?.wakingHoursOnly === true,
       'self-improve runs reviewApp({ apply: "auto" })');
+    pass('self-improve is Boss-triggered only',
+      JOB_DEFS_FOR_TESTS.find((j) => j.id === 'self-improve')?.bossTriggeredOnly === true,
+      'never runs on a tick in either regime');
 
     // --- every job must be allowed in unattended mode ------------------
     const notUnattended = JOB_DEFS_FOR_TESTS.filter((j) => !(j.allowedModes || []).includes(REGIME.WINDOW));

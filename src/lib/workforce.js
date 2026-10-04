@@ -749,10 +749,17 @@ const JOB_DEFS = [
     dept: 'Training & Onboarding',
     ceoOnly: true,
     wakingHoursOnly: true,
+    bossTriggeredOnly: true,
     allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 180 },
-    run: async () => {
-      const r = await autoMaintain({ force: false });
+    run: async (opts = {}) => {
+      // Consent is taken from `force`, which ONLY runSingleJob / the Boss's
+      // "run everything" sets. The job is bossTriggeredOnly so a tick can never
+      // reach this line, and requiring opts.force as well means that even if the
+      // gate were bypassed the write would still be refused - two independent
+      // barriers rather than one flag.
+      const bossRanIt = opts.force === true;
+      const r = await autoMaintain({ force: false, applyChanges: bossRanIt });
       const parts = [];
       if (r.modelIntel.ran) parts.push(`models: ${r.modelIntel.modelCount ?? 'ok'}`);
       else parts.push('models: not due');
@@ -821,6 +828,7 @@ export function workforceNextRuns(st = readState()) {
       unattendedNow: inWindow,
       ceoOnly: !!job.ceoOnly,
       wakingHoursOnly: !!job.wakingHoursOnly,
+      bossTriggeredOnly: !!job.bossTriggeredOnly,
       needsBoss: !!job.needsBoss,
     };
   }
@@ -1023,6 +1031,16 @@ const jobs = st.jobs || {};
       const modeAllows = isWindow ? true : job.allowedModes.includes(mode);
       let windowAllows = job.ceoOnly ? true : (isWindow || job.alwaysWhenOpen);
       if (!force && job.wakingHoursOnly && isWindow) windowAllows = false;
+      // bossTriggeredOnly: never runs on a tick at all, in any regime. Only the
+      // Boss's per-job button (runSingleJob) or "run everything" can start it.
+      // This is where self-improve ended up after it was found that the real
+      // auto-apply path was the genieSelf background timer, not this job - the
+      // write is now behind consent in genieSelf AND the job is button-only, so
+      // there are two independent barriers rather than one schedule flag.
+      if (!force && job.bossTriggeredOnly) {
+        deferred.push({ id: job.id, name: job.name, why: 'Boss-triggered only - run it from the panel when you want it' });
+        continue;
+      }
       if (!force && !(modeAllows && windowAllows)) {
         if (!job.ceoOnly) {
           deferred.push({ id: job.id, name: job.name, why: 'outside the unattended window - Boss runs this manually' });
