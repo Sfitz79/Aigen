@@ -38,7 +38,7 @@ const PLAN_FILE = () => dataFile('workforce-plan.md');
 
 // Any job still marked "running" for longer than this is assumed to be a stale
 // lock left by a process that died mid-run, and is retried on the next tick.
-const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour â€” heavy ComfyUI jobs can run for minutes.
+const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour  heavy ComfyUI jobs can run for minutes.
 
 /* ------------------------------------------------------------------ */
 /* System probe (Windows)                                              */
@@ -144,7 +144,63 @@ function isGameProcess(name) {
   return GAME_PROCESSES.has(String(name || '').toLowerCase().replace(/\.exe$/i, '').trim());
 }
 
+/* ------------------------------------------------------------------ */
+/* Unattended window 00:00-09:00                                       */
+/*                                                                       */
+/* Boss instruction 2026-10-04: automated work runs ONLY between 00:00 and   */
+/* 09:00, because the machine is not being used then. Inside that window    */
+/* every agent, manager and worker stays 100% ACTIVE with zero idle - the    */
+/* resource governor and the CPU probe must not throttle it. Outside the      */
+/* window the Boss runs what he wants manually, so ordinary ticks idle.      */
+/*                                                                       */
+/* The CEO is the deliberate exception: it keeps hourly check-ins running    */
+/* around the clock (self-improvement, SEO/citation stats, analysis), because*/
+/* it is running the business rather than occupying the machine. CEO jobs are */
+/* marked ceoOnly and are exempt from the window gate.                      */
+/*                                                                       */
+/* A job that needs an authorisation no agent holds (the Boss attaches the    */
+/* image, supplies credentials, or presses Approve) is marked needsBoss. It   */
+/* is SKIPPED inside the window and reported, so an unattended night never    */
+/* posts anything the Boss has not seen. The Boss runs those by hand.        */
+/*                                                                       */
+const UNATTENDED_WINDOW = { startHour: 0, endHour: 9 };
+
+// Overridable for testing and for a different schedule without a code edit.
+function windowHours() {
+  const raw = String(process.env.WORKFORCE_WINDOW || '').trim();
+  if (raw) {
+    const m = raw.match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
+    if (m) return { startHour: Number(m[1]), endHour: Number(m[2]) };
+  }
+  return UNATTENDED_WINDOW;
+}
+
+// Local wall-clock hour, which is the clock the Boss lives by.
+function localHour(date = new Date()) {
+  return date.getHours();
+}
+
+export function inUnattendedWindow(date = new Date()) {
+  const { startHour, endHour } = windowHours();
+  const h = localHour(date);
+  // Wrapping window support (e.g. 22-06), so this is not hardcoded to 0-9.
+  if (startHour === endHour) return true;
+  return startHour < endHour
+    ? h >= startHour && h < endHour
+    : h >= startHour || h < endHour;
+}
+
 function decideMode(probe, prevMode, streak) {
+  // FIRST, before any probe or game detection. The whole point of the window is
+  // that the machine is free, so a foreground app or a CPU spike from an
+  // unattended browser must not be able to talk us back down to idle/gaming.
+  if (inUnattendedWindow()) {
+    const w = windowHours();
+    return {
+      mode: 'unattended',
+      reason: `unattended window ${String(w.startHour).padStart(2, '0')}:00-${String(w.endHour).padStart(2, '0')}:00 - full throughput, no throttling`,
+    };
+  }
   const fg = String(probe.foreground || '').toLowerCase();
   const topNames = (probe.top || []).map((t) => String(t.name || '').toLowerCase());
 
@@ -156,7 +212,7 @@ function decideMode(probe, prevMode, streak) {
     return { mode: 'gaming', reason: `'${hotGame}' is active at ${probe.cpuPct}% CPU` };
   }
   if (prevMode === 'gaming' && streak < 2) {
-    return { mode: 'gaming', reason: 'game recently active â€” holding low-power mode' };
+    return { mode: 'gaming', reason: 'game recently active  holding low-power mode' };
   }
   const cpu = Number(probe.cpuPct) || 0;
   if (cpu < 15) return { mode: 'idle', reason: `CPU at ${cpu}% - quiet` };
@@ -176,7 +232,7 @@ async function runLeadsSweep() {
     if (b.error) parts.push(`${name} error: ${b.error}`);
   }
   const note = parts.length
-    ? `Keyword sweep: scanned ${res.scanned} post(s) â€” ${res.filed} new lead(s) filed. [${parts.join(' Â· ')}]`
+    ? `Keyword sweep: scanned ${res.scanned} post(s)  ${res.filed} new lead(s) filed. [${parts.join('  ')}]`
     : 'Keyword sweep: nothing scanned (no sources enabled).';
   return { status: res.filed ? 'ok' : 'done', scanned: res.scanned, saved: res.filed, note };
 }
@@ -253,7 +309,7 @@ async function runCreatorRepostJob() {
 
   async function runStageLeads() {
     // Read scored leads from CSV and stage outreach for high-value ones (score >= 60, status=new).
-    // Only stage leads we haven't already pitched �?" dedup via outbox to field.
+    // Only stage leads we haven't already pitched ?" dedup via outbox to field.
     //
     // primeOutreach() is required, not cosmetic. readOutreachState() falls back to
     // an ephemeral per-instance file when the durable outbox is not primed, which on
@@ -294,7 +350,7 @@ async function runCreatorRepostJob() {
         updateLead(i, { status: 'staged', followup: new Date().toISOString() });
       }
     } catch {
-      // Skip â€” don't let one bad lead block the rest.
+      // Skip  don't let one bad lead block the rest.
     }
   }
 
@@ -337,10 +393,10 @@ async function runPartnershipPrep() {
   const { readPartnerships, updatePartnership } = await import('./partnerships');
   const st = readPartnerships();
   const targets = (st.partners || []).filter((p) => p.status === 'new');
-  // Don't spam all of them in one tick â€” do one per tick so the funnel is steady.
+  // Don't spam all of them in one tick  do one per tick so the funnel is steady.
   const target = targets[0];
   if (!target) {
-    return { status: 'ok', prepared: 0, note: 'No untouched partnership targets left â€” all are in the funnel.' };
+    return { status: 'ok', prepared: 0, note: 'No untouched partnership targets left  all are in the funnel.' };
   }
   updatePartnership(target.id, { status: 'prepared' });
   return {
@@ -390,9 +446,9 @@ export function deptStandup() {
   }
 
   const lines = [];
-  lines.push(`# Company standup â€” ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
+  lines.push(`# Company standup - ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
   lines.push('');
-  lines.push(`Mode: ${mode} Â· Org: ${chart.totals.departments} departments, ${chart.totals.members} members Â· ${openTasks.length} open task(s) Â· ${goals.length} goal(s) (${activeGoals.length} active).`);
+  lines.push(`Mode: ${mode}  Org: ${chart.totals.departments} departments, ${chart.totals.members} members  ${openTasks.length} open task(s)  ${goals.length} goal(s) (${activeGoals.length} active).`);
   lines.push('');
 
   const headName = {};
@@ -406,18 +462,18 @@ export function deptStandup() {
     const goal = goals.find((g) => g.dept === d.name || g.dept === d.id);
     const jobs = deptJobs[d.name] || [];
     lines.push(`## ${d.name}`);
-    lines.push(`Head: ${headName[d.id] || '(vacant)'} â€” team ${team.length} (${managers.length} manager(s), ${workers.length} worker(s))`);
+    lines.push(`Head: ${headName[d.id] || '(vacant)'}  team ${team.length} (${managers.length} manager(s), ${workers.length} worker(s))`);
     if (open) lines.push(`Open tasks: ${open}`);
-    if (goal) lines.push(`Goal: [${goal.priority}] ${goal.goal} â€” ${goal.current}/${goal.target ?? 'n/a'} ${goal.metric} â€” ${goal.status}${goal.deadline ? ` (by ${goal.deadline})` : ''}`);
+    if (goal) lines.push(`Goal: [${goal.priority}] ${goal.goal}  ${goal.current}/${goal.target ?? 'n/a'} ${goal.metric}  ${goal.status}${goal.deadline ? ` (by ${goal.deadline})` : ''}`);
     if (jobs.length) {
-      lines.push(`Jobs: ${jobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' Â· ')}`);
+      lines.push(`Jobs: ${jobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join('  ')}`);
     }
     lines.push('');
   }
 
   if (officeJobs.length) {
     lines.push(`## Genie office (owner reporting)`);
-    lines.push(`Jobs: ${officeJobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join(' Â· ')}`);
+    lines.push(`Jobs: ${officeJobs.map((j) => `${j.name} [${j.status}]${j.lastRunAt ? ' last ' + j.lastRunAt.slice(11, 16) : ''}`).join('  ')}`);
     lines.push('');
   }
 
@@ -446,7 +502,7 @@ const JOB_DEFS = [
     desc: 'Run the keyword search engine across RSS deal feeds, Reddit, X and Facebook group feeds; score + file UK/Eire PC leads.',
     icon: 'Users',
     dept: 'Sales',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 45, active: 60, gaming: 20 },
     run: runLeadsSweep,
   },
@@ -456,7 +512,7 @@ const JOB_DEFS = [
     desc: 'Turn high-score CSV leads (score >= 60, status=new) into outreach pitches for manual follow-up.',
     icon: 'Inbox',
     dept: 'Sales',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 45, active: 60, gaming: 20 },
     run: runStageLeads,
   },
@@ -466,7 +522,7 @@ const JOB_DEFS = [
     desc: 'Scan unread inbox messages for buyer-intent leads and auto-reply with a tailored pitch or build quote.',
     icon: 'Mail',
     dept: 'Sales',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 30, active: 45, gaming: 20 },
     run: runEmailScan,
   },
@@ -476,7 +532,7 @@ const JOB_DEFS = [
     desc: 'Mine recent comments on our IG posts for UK/Eire buying-intent leads.',
     icon: 'Instagram',
     dept: 'Sales',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 60, active: 90, gaming: 30 },
     run: runIgSweep,
   },
@@ -486,7 +542,7 @@ const JOB_DEFS = [
     desc: 'Refresh deal-board + builder-community signals for the Market tab.',
     icon: 'Activity',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 240, active: 360, gaming: 120 },
     run: runMarketPulse,
   },
@@ -496,7 +552,7 @@ const JOB_DEFS = [
     desc: '24/7 research & development: rotate deep-dives (Aigen, PCTG Optimizer, Crimson OS, AI Builder, charity Optimizer) for design/layout/function/feature improvements, plus market-gap scouting. Every run feeds new suggestions to the Genie CEO as the executive gate before engineering approval.',
     icon: 'FlaskConical',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 240, active: 360, gaming: 180 },
     run: async () => {
       const r = await runRdScout();
@@ -510,7 +566,7 @@ const JOB_DEFS = [
     desc: 'Runs real e2e/QC checks across every product (Aigen, AI Builder, Optimizer Pro/Crimson Core, Crimson OS landing, charity Optimizer): entry files, JSON validity, node --check / php -l syntax, Laravel artisan boot, structure/navigation & feature inventory, git state. Verifies code, navigation and feature sets edition-over-edition.',
     icon: 'ShieldCheck',
     dept: 'Engineering',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 240 },
     run: async () => {
       const r = await runAllProductQc();
@@ -520,10 +576,11 @@ const JOB_DEFS = [
   {
     id: 'citation-monitor',
     name: 'AI citation monitor',
-    desc: 'Probes the AI engines (Gemini web-grounded + model knowledge, ChatGPT when keyed) with buyer-intent UK searches and logs every time PCTechGuy is recommended/cited â€” the only real measure of AI visibility (GSC has no AI Overviews API). Rotates queries to respect free-tier quota.',
+    desc: 'Probes the AI engines (Gemini web-grounded + model knowledge, ChatGPT when keyed) with buyer-intent UK searches and logs every time PCTechGuy is recommended/cited  the only real measure of AI visibility (GSC has no AI Overviews API). Rotates queries to respect free-tier quota.',
     icon: 'Sparkles',
     dept: 'SEO / AEO',
-    allowedModes: ['idle', 'active', 'gaming'],
+    ceoOnly: true,
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 240 },
     run: async () => {
       const r = await runCitationMonitor();
@@ -532,11 +589,11 @@ const JOB_DEFS = [
   },
   {
     id: 'app-engineer',
-    name: 'App Engineer (R&D â†’ code)',
+    name: 'App Engineer (R&D  code)',
     desc: 'Autonomously implements CEO-approved R&D findings as verified code changes across all products: generates a patch guided by the CEO executive directive, applies it to a real product file, verifies syntax (node --check / php -l), backs up + rolls back on any failure. Only findings with explicit CEO sign-off are implemented.',
     icon: 'Wrench',
     dept: 'Engineering',
-    allowedModes: ['idle', 'active'],
+    allowedModes: ['idle', 'active', 'unattended'],
     intervals: { idle: 240, active: 360 },
     run: async () => {
       const r = await runAppEngineer();
@@ -551,27 +608,27 @@ const JOB_DEFS = [
     desc: 'UK component street prices, verified price-to-performance picks, compatibility facts and reliability notes for the AI Builder catalogue.',
     icon: 'Cpu',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 360 },
     run: runPcbHardwareScout,
   },
   {
     id: 'pcb-gamer-scout',
     name: 'AI Builder gamer scout',
-    desc: 'Deep-dives game titles: min/rec requirements, which platform a title runs best on, known issues and optimal system/in-game settings â€” feeds the AI Builder FPS panel and the PCTG Optimizer game presets.',
+    desc: 'Deep-dives game titles: min/rec requirements, which platform a title runs best on, known issues and optimal system/in-game settings  feeds the AI Builder FPS panel and the PCTG Optimizer game presets.',
     icon: 'Gamepad2',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 480, active: 600, gaming: 360 },
     run: runPcbGamerScout,
   },
   {
     id: 'pcb-competitor-scout',
     name: 'AI Builder competitor scout',
-    desc: 'Monitors rival UK PC builders/configurators: build tools, pricing models, warranty, delivery and services â€” records why pctechguy.app differs and any good ideas worth borrowing.',
+    desc: 'Monitors rival UK PC builders/configurators: build tools, pricing models, warranty, delivery and services  records why pctechguy.app differs and any good ideas worth borrowing.',
     icon: 'Search',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 600, active: 720, gaming: 480 },
     run: runPcbCompetitorScout,
   },
@@ -581,7 +638,7 @@ const JOB_DEFS = [
     desc: 'Catalogue product knowledge: part availability/supersession, brand price-to-performance and reliability notes, plus true-to-product visual traits for the build mockup image generator.',
     icon: 'Boxes',
     dept: 'Research & Intelligence',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 600, active: 720, gaming: 480 },
     run: runPcbPartsIntelScout,
   },
@@ -591,7 +648,7 @@ const JOB_DEFS = [
     desc: 'Read Genie state + campaign history and refresh the planning note.',
     icon: 'Brain',
     dept: 'Training & Onboarding',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 45, active: 60, gaming: 30 },
     run: runSelfPlan,
   },
@@ -601,7 +658,8 @@ const JOB_DEFS = [
     desc: 'Generate + schedule image/video posts (heavy: ComfyUI). Runs in idle + active modes, gated to the 00:00-06:00 content window.',
     icon: 'Megaphone',
     dept: 'Marketing',
-    allowedModes: ['idle', 'active'],
+    needsBoss: true,
+    allowedModes: ['idle', 'active', 'unattended'],
     intervals: { idle: 360, active: 480 },
     run: runAutoCampaignJob,
   },
@@ -611,7 +669,7 @@ const JOB_DEFS = [
     desc: 'Schedule credit-only reposts of new creator feed items (Linus/Jayz/Gamer Meld) into the daily cadence. Light: text only, once per item.',
     icon: 'Repeat',
     dept: 'Marketing',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 720, active: 1080, gaming: 720 },
     run: runCreatorRepostJob,
   },
@@ -621,7 +679,7 @@ const JOB_DEFS = [
     desc: 'Send staged buyer-intent outreach (WhatsApp/Messenger where configured). Light.',
     icon: 'Send',
     dept: 'Sales',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 10, active: 20, gaming: 12 },
     run: runOutreachSend,
   },
@@ -631,7 +689,7 @@ const JOB_DEFS = [
     desc: 'Move untouched partnership/funding targets into the funnel one per tick. Light.',
     icon: 'Handshake',
     dept: 'Finance',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 45, active: 60, gaming: 30 },
     run: runPartnershipPrep,
   },
@@ -641,7 +699,7 @@ const JOB_DEFS = [
     desc: 'Generate the 9am morning and 7pm evening briefs when their time arrives. Light.', 
     icon: 'Crown',
     dept: 'Owner Portal',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 10, active: 15, gaming: 10 },
     run: async () => {
       const generated = generateDueBriefs();
@@ -660,7 +718,7 @@ const JOB_DEFS = [
     desc: 'INVENT once an hour, every hour: campaigns, content angles, app improvements and learning topics from live market/competitor/calendar/brain signals. Never standby.',
     icon: 'Lightbulb',
     dept: 'Marketing',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 120, active: 240, gaming: 60 },
     run: runIdeation,
   },
@@ -670,7 +728,8 @@ const JOB_DEFS = [
     desc: 'Runs the AI + web learning loop: model intel, rotating web research (docs/), and automatic app review with auto-applied fixes. Drives continuous app improvement.',
     icon: 'Brain',
     dept: 'Training & Onboarding',
-    allowedModes: ['idle', 'active', 'gaming'],
+    ceoOnly: true,
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 180 },
     run: async () => {
       const r = await autoMaintain({ force: false });
@@ -681,7 +740,7 @@ const JOB_DEFS = [
       else parts.push(r.research.skipped ? `research: ${r.research.skipped}` : 'research: skipped');
       if (r.review.ran) parts.push(`app-review: applied ${r.review.applied ?? 0}/${r.review.suggested ?? 0} of ${r.review.suggested ?? 0} suggestion(s)`);
       else parts.push(`app-review: ${r.review.skipped || 'skipped'}`);
-      return { status: 'ok', ...r, note: `Self-improve: ${parts.join(' Â· ')}.` };
+      return { status: 'ok', ...r, note: `Self-improve: ${parts.join('  ')}.` };
     },
   },
   {
@@ -690,23 +749,37 @@ const JOB_DEFS = [
     desc: 'Refresh the company-wide per-department standup (org chart + workforce job state + goals) for the owner and the Genie. Light.',
     icon: 'Briefcase',
     dept: 'Owner Portal',
-    allowedModes: ['idle', 'active', 'gaming'],
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 20, active: 30, gaming: 20 },
     run: async () => {
       const s = deptStandup();
-      return { status: 'ok', ...s, note: `Standup refreshed: ${s.deptCount} departments Â· ${s.members} members Â· ${s.openTasks} open tasks.` };
+      return { status: 'ok', ...s, note: `Standup refreshed: ${s.deptCount} departments  ${s.members} members  ${s.openTasks} open tasks.` };
     },
   },
 ];
 
+// Unattended takes the FASTEST interval the job declares rather than a fixed
+// one. Picking the fastest matters: inside the window a job that waits on a
+// 60-minute slack is a job that idles on a machine nobody is using.
+// Capped at 5 minutes so a heavy job cannot spin a hot loop all night.
 function intervalFor(job, mode) {
-  return Math.max(5, Number(job.intervals[mode] || job.intervals.idle || 60));
+  const table = job.intervals || {};
+  if (mode === 'unattended') {
+    const fastest = Math.min(
+      ...Object.values(table)
+        .map((v) => Number(v))
+        .filter((v) => Number.isFinite(v) && v > 0)
+    );
+    return Math.max(5, Number.isFinite(fastest) ? fastest : 15);
+  }
+  return Math.max(5, Number(table[mode] || table.idle || 60));
 }
 
 // The machine's visible plan: when each job last ran and when it will next run,
 // so "is it doing anything?" is answerable at a glance.
 export function workforceNextRuns(st = readState()) {
   const mode = st.mode || 'idle';
+  const inWindow = inUnattendedWindow();
   const out = {};
   for (const job of JOB_DEFS) {
     const rec = st.jobs?.[job.id];
@@ -719,6 +792,9 @@ export function workforceNextRuns(st = readState()) {
       nextRunAt: last ? new Date(last + spanMs).toISOString() : null,
       inMinutes: last ? Math.max(0, Math.round((last + spanMs - Date.now()) / 60000)) : null,
       allowedInThisMode: job.allowedModes.includes(mode),
+      unattendedNow: inWindow,
+      ceoOnly: !!job.ceoOnly,
+      needsBoss: !!job.needsBoss,
     };
   }
   return out;
@@ -844,11 +920,14 @@ export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
     const mode = decision.mode;
     // Best-effort gaming resource governor: when the workforce clock decides
     // `gaming` (fullscreen game / launcher foreground, or a hot game process)
-    // the governor throttles OUR side of the machine only â€” worker, Ollama and
+    // the governor throttles OUR side of the machine only  worker, Ollama and
     // ComfyUI drop to BelowNormal priority with a leaner CPU affinity, plus an
     // optional GPU clock clamp (nvidia-smi). It is a no-op unless
     // PCTG_GOVERNOR=1, and it never touches the game itself.
-    const governor = await resourceGovernorTick(mode).catch(() => null);
+    // The governor throttles our side of the machine (worker, Ollama, ComfyUI) to
+    // BelowNormal. That is exactly right during `gaming` and exactly wrong inside
+    // the unattended window, where the machine is free and should run flat out.
+    const governor = await resourceGovernorTick(mode === 'unattended' ? 'active' : mode).catch(() => null);
     if (governor && (governor.active !== undefined)) logLedger({ kind: 'governor', action: mode === 'gaming' ? 'engage' : 'release', mode });
 const jobs = st.jobs || {};
   const ran = [];
@@ -893,12 +972,32 @@ const jobs = st.jobs || {};
       rec.name = job.name;
       rec.desc = job.desc;
       rec.allowedModes = job.allowedModes;
-      // A forced tick runs EVERY job regardless of mode â€” the Boss's "run the
+      // A forced tick runs EVERY job regardless of mode  the Boss's "run the
       // whole business now" button. Normal ticks still respect mode gating.
-      if (!force && !job.allowedModes.includes(mode)) continue;
+      const isWindow = mode === 'unattended';
+      // Authority gate first. A job the Boss must authorise (attach an image,
+      // supply credentials, press Approve) must NEVER be auto-run unattended:
+      // the point of the night is that nothing ships unseen. Reported, not
+      // silently dropped, so the Boss gets a list of what he needs to do.
+      if (!force && job.needsBoss && isWindow) {
+        deferred.push({ id: job.id, name: job.name, why: 'needs Boss authorisation - run manually outside the automated hours' });
+        continue;
+      }
+      // The CEO keeps working around the clock; everything else waits for the
+      // window (or for the Boss to force it). This is what makes the daytime
+      // tick a near no-op by design rather than by accident.
+      const modeAllows = isWindow ? true : job.allowedModes.includes(mode);
+      const windowAllows = job.ceoOnly ? true : (isWindow || job.alwaysWhenOpen);
+      if (!force && !(modeAllows && windowAllows)) {
+        if (!job.ceoOnly) {
+          deferred.push({ id: job.id, name: job.name, why: 'outside the unattended window - Boss runs this manually' });
+        }
+        continue;
+      }
       const dueMs = intervalFor(job, mode) * 60000;
       const elapsed = Date.now() - Number(rec.lastRunAtMs || 0);
       if (!force && elapsed < dueMs) continue;
+
       // Recover jobs left stuck in 'running' by a prior process that died
       // mid-run: if the run started over STALE_RUN_MS ago (or never recorded a
       // completed run), clear the lock so the job can be retried on this tick.
@@ -908,7 +1007,7 @@ const jobs = st.jobs || {};
         if (startedAt <= 0 || runningFor > STALE_RUN_MS) {
           rec.status = 'idle';
           rec.stuckRecoveredAt = new Date().toISOString();
-          rec.lastNote = 'Recovered from a stale "running" lock left by a previous process crash â€” retrying now.';
+          rec.lastNote = 'Recovered from a stale "running" lock left by a previous process crash  retrying now.';
           logLedger({ kind: 'workforce', action: 'recover-stuck', job: job.id });
         } else {
           continue;

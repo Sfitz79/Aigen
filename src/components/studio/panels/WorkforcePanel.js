@@ -6,7 +6,10 @@ import { PanelLabel } from '../StudioUi';
 
 const JOB_ICONS = { 'leads-sweep': Users, 'market-pulse': Activity, 'rd-scout': FlaskConical, 'self-plan': Brain, 'auto-campaign': Megaphone, 'outreach-send': Send, 'partnership-prep': Handshake, 'owner-brief': Crown };
 
+// 'unattended' is the 00:00-09:00 window: the Boss is asleep and the machine is
+// free, so every agent, manager and worker runs at full output.
 const MODE_STYLES = {
+  unattended: { label: 'Unattended - full output', color: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300', bar: 'from-cyan-500 to-blue-500', note: 'Automated window 00:00-09:00. Nobody is using the machine, so the whole workforce runs at full output. Jobs needing your authorisation are held back for you.' },
   gaming: { label: 'Gaming mode', color: 'border-rose-500/30 bg-rose-500/10 text-rose-300', bar: 'from-rose-500 to-orange-500', note: 'Light work only: lead + market monitoring and planning. Heavy jobs paused to keep your games running smoothly.' },
   idle: { label: 'Idle — max output', color: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300', bar: 'from-emerald-500 to-teal-500', note: 'Machine is quiet, so the workforce is running at full output: campaigns, generation and sweeps.' },
   active: { label: 'Active — balanced', color: 'border-sky-500/30 bg-sky-500/10 text-sky-300', bar: 'from-sky-500 to-indigo-500', note: 'The machine is in use, so the workforce runs lighter jobs at a sensible pace.' },

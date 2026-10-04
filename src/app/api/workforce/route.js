@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob, primeWorkforce } from '@/lib/workforce';
+import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob, primeWorkforce, inUnattendedWindow } from '@/lib/workforce';
 import { readOutreachState } from '@/lib/outreach';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +28,8 @@ export async function GET() {
       modeStreak: st?.modeStreak || 0,
       modeChangedAt: st?.modeChangedAt || null,
       lastTickAt: st?.lastTickAt || null,
+      unattendedNow: inUnattendedWindow(),
+      unattendedHours: '00:00-09:00',
       tickCount: st?.tickCount || 0,
       probe: st?.probe || null,
       jobs: workforceJobsWithMeta(st || {}),
