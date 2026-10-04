@@ -589,6 +589,12 @@ export default function OwnerPortalPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  // Per-finding inline feedback. See the Go / Implement button for why the
+  // panel-level `error` state is not sufficient feedback for this card.
+  const [rdNotice, setRdNotice] = useState({});
+  // Sticky toast so EVERY runAction call gives feedback where the eye already
+  // is. Without this, 17 CTAs across this panel could fail silently.
+  const [actionToast, setActionToast] = useState(null);
   const [flashManual, setFlashManual] = useState(false);
   const [form, setForm] = useState({ systemName: '', systemPrice: '', systemSpecs: '', eventType: 'system-built', eventDelta: 1, b2bTitle: '', b2bStatus: 'open' });
   const [expandedTasks, setExpandedTasks] = useState({});
@@ -665,6 +671,9 @@ export default function OwnerPortalPanel() {
       const json = await res.json();
       if (!res.ok || json?.ok === false) throw new Error(json?.error || 'Action failed');
       if (opts.after) opts.after(json);
+      if (!opts.quiet) {
+        setActionToast({ type: 'ok', text: json?.note || json?.detail || `${action} done.` });
+      }
       await load({ silent: true });
     } catch (err) {
       const message = String(err?.message || err);
@@ -673,6 +682,7 @@ export default function OwnerPortalPanel() {
       // ~2,000 line panel: a card near the top that fails gives no feedback
       // anywhere near the button that was pressed.
       if (opts.onError) opts.onError(message);
+      if (!opts.quiet) setActionToast({ type: 'error', text: message });
     } finally {
       setBusy('');
     }
@@ -1431,6 +1441,31 @@ export default function OwnerPortalPanel() {
         </Card>
       </div>
 
+      {/* Sticky action toast. MEASURED 2026-10-04: runAction reported failures
+          into panel-level `error`, which renders at the bottom of this panel,
+          so buttons in earlier cards (e.g. Go / Implement in the R&D card)
+          appeared to do nothing. Sticky + at the top of the render means every
+          CTA's outcome is visible from wherever the Boss pressed it. */}
+      {actionToast && (
+        <div
+          role="status"
+          className="sticky top-2 z-20 mb-3 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs shadow-lg backdrop-blur ${
+            actionToast.type === 'error'
+              ? 'border-amber-500/50 bg-amber-950/90 text-amber-100'
+              : 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100'
+          }"
+        >
+          <span className="flex-1 leading-relaxed">{actionToast.text}</span>
+          <button
+            type="button"
+            onClick={() => setActionToast(null)}
+            className="shrink-0 rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider opacity-70 hover:opacity-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* R&D scout — 24/7 app + market-gap research */}
       <Card>
         <SectionHeader
@@ -1561,7 +1596,20 @@ export default function OwnerPortalPanel() {
                       {!isImplemented ? (
                         <button
                           type="button"
-                          onClick={() => runAction('rd-implement', { id: f.id }, {})}
+                          onClick={() =>
+                            runAction(
+                              'rd-implement',
+                              { id: f.id },
+                              {
+                                onError: (message) => setRdNotice((p) => ({ ...p, [f.id]: { type: 'error', text: message } })),
+                                after: (json) =>
+                                  setRdNotice((p) => ({
+                                    ...p,
+                                    [f.id]: { type: 'ok', text: json?.note || json?.detail || 'Implementation applied.' },
+                                  })),
+                              },
+                            )
+                          }
                           disabled={!!busy}
                           title="Authorize the agent to implement this change with full authority under Genie CEO/COO manager guidance"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-3 py-1.5 text-xs font-semibold text-white shadow-md disabled:opacity-50 transition-all"
@@ -1581,6 +1629,37 @@ export default function OwnerPortalPanel() {
                       )}
                     </div>
                   </div>
+
+                  {/* Inline result for Go / Implement.
+                      MEASURED 2026-10-04: the Boss reported "nothing happens" when
+                      pressing this button. The button was wired correctly and the API
+                      answered HTTP 400 with a specific reason:
+                        Refused: block references undeclared identifier "Software"
+                      ...which `runAction` threw into the panel-level `error` state.
+                      That state renders at the very bottom of this ~2,000 line panel,
+                      while this card sits in section 11 - so the failure was real,
+                      correct, and invisible from where the button was pressed.
+                      runAction already supports opts.onError/opts.after for exactly
+                      this; this button was passing an empty opts object. */}
+                  {rdNotice[f.id] && (
+                    <div
+                      role="status"
+                      className={`mt-2 flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
+                        rdNotice[f.id].type === 'error'
+                          ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+                          : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                      }`}
+                    >
+                      <span className="flex-1">{rdNotice[f.id].text}</span>
+                      <button
+                        type="button"
+                        onClick={() => setRdNotice((p) => { const n = { ...p }; delete n[f.id]; return n; })}
+                        className="shrink-0 text-[10px] uppercase tracking-wider opacity-70 hover:opacity-100"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
 
                   {/* Expanded Implementation Details */}
                   {isImplemented && isExpanded && (
