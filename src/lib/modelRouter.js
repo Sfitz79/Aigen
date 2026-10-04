@@ -254,4 +254,3 @@ export const TASK_LABELS = {
   'second-opinion': 'Second opinion',
 };
 
-export { freeVramMb, BIG_MODEL_MIN_VRAM_MB };

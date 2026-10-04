@@ -24,6 +24,7 @@ import { flushOutreach } from './outreach';
 import { logLedger, readGoals } from './workers';
 import { orgChart, readOrg } from './orgHierarchy.js';
 import { resourceGovernorTick } from './resourceGovernor';
+import { gateSelfTest } from './gateSelfTest';
 import { dataFile } from './config';
 import { makeDurable } from './durable.js';
 import { recordEvent } from './store.js';
@@ -140,7 +141,7 @@ const GAME_PROCESSES = new Set([
   'eaapp', 'goggalaxy', 'ubisoftconnect', 'ubisoft', 'playnite', 'heroiclauncher', 'lutris',
 ]);
 
-function isGameProcess(name) {
+export function isGameProcess(name) {
   return GAME_PROCESSES.has(String(name || '').toLowerCase().replace(/\.exe$/i, '').trim());
 }
 
@@ -190,11 +191,11 @@ export function inUnattendedWindow(date = new Date()) {
     : h >= startHour || h < endHour;
 }
 
-function decideMode(probe, prevMode, streak) {
+export function decideMode(probe, prevMode, streak, now = new Date()) {
   // FIRST, before any probe or game detection. The whole point of the window is
   // that the machine is free, so a foreground app or a CPU spike from an
   // unattended browser must not be able to talk us back down to idle/gaming.
-  if (inUnattendedWindow()) {
+  if (inUnattendedWindow(now)) {
     const w = windowHours();
     return {
       mode: 'unattended',
@@ -723,6 +724,24 @@ const JOB_DEFS = [
     run: runIdeation,
   },
   {
+    id: 'gate-selftest',
+    name: 'System gate self-test',
+    desc: 'Assert the gaming/unattended gates still behave: game detection, hysteresis, unattended precedence over gaming detection, fastest-interval selection and authority flags. Runs hourly in the CEO sweep. Never engages the governor (that would throttle the Boss live).',
+    icon: 'ShieldCheck',
+    dept: 'Genie office',
+    ceoOnly: true,
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
+    intervals: { idle: 60, active: 60, gaming: 60, unattended: 60 },
+    run: async () => {
+      const r = gateSelfTest();
+      // A gate failure is reported as a FAILURE, not smoothed into a note: a gate
+      // that quietly stopped working is how the workforce ends up throttling a
+      // game, or idling a free machine, for a week with nothing visibly wrong.
+      if (!r.ok) logLedger({ kind: 'gate', action: 'selftest-failed', failed: r.failed });
+      return { status: r.ok ? 'ok' : 'error', ...r };
+    },
+  },
+  {
     id: 'self-improve',
     name: 'Self-improvement / learning',
     desc: 'Runs the AI + web learning loop: model intel, rotating web research (docs/), and automatic app review with auto-applied fixes. Drives continuous app improvement.',
@@ -758,11 +777,17 @@ const JOB_DEFS = [
   },
 ];
 
+// Exported for the gate self-test only. It runs the REAL job definitions and the
+// REAL gate functions rather than a copy, because a duplicated predicate is a
+// test that passes while the shipped code quietly breaks. Declared AFTER the
+// array, since const is not hoisted for initialisation (TDZ).
+export const JOB_DEFS_FOR_TESTS = JOB_DEFS;
+
 // Unattended takes the FASTEST interval the job declares rather than a fixed
 // one. Picking the fastest matters: inside the window a job that waits on a
 // 60-minute slack is a job that idles on a machine nobody is using.
 // Capped at 5 minutes so a heavy job cannot spin a hot loop all night.
-function intervalFor(job, mode) {
+export function intervalFor(job, mode) {
   const table = job.intervals || {};
   if (mode === 'unattended') {
     const fastest = Math.min(
