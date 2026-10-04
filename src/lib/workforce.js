@@ -748,6 +748,7 @@ const JOB_DEFS = [
     icon: 'Brain',
     dept: 'Training & Onboarding',
     ceoOnly: true,
+    wakingHoursOnly: true,
     allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 360, active: 480, gaming: 180 },
     run: async () => {
@@ -819,6 +820,7 @@ export function workforceNextRuns(st = readState()) {
       allowedInThisMode: job.allowedModes.includes(mode),
       unattendedNow: inWindow,
       ceoOnly: !!job.ceoOnly,
+      wakingHoursOnly: !!job.wakingHoursOnly,
       needsBoss: !!job.needsBoss,
     };
   }
@@ -1011,8 +1013,16 @@ const jobs = st.jobs || {};
       // The CEO keeps working around the clock; everything else waits for the
       // window (or for the Boss to force it). This is what makes the daytime
       // tick a near no-op by design rather than by accident.
+      //
+      // wakingHoursOnly is the exception the Boss asked for (2026-10-04): a heavy
+      // CEO job that MUTATES the codebase must not run at 03:00 with nobody
+      // watching. self-improve calls reviewApp({ apply: 'auto' }), so it rewrites
+      // source unattended - the highest blast radius in the whole schedule.
+      // Read-only CEO work (monitoring, the gate self-test) still runs overnight,
+      // because a monitor that sleeps cannot report anything.
       const modeAllows = isWindow ? true : job.allowedModes.includes(mode);
-      const windowAllows = job.ceoOnly ? true : (isWindow || job.alwaysWhenOpen);
+      let windowAllows = job.ceoOnly ? true : (isWindow || job.alwaysWhenOpen);
+      if (!force && job.wakingHoursOnly && isWindow) windowAllows = false;
       if (!force && !(modeAllows && windowAllows)) {
         if (!job.ceoOnly) {
           deferred.push({ id: job.id, name: job.name, why: 'outside the unattended window - Boss runs this manually' });

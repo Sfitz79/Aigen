@@ -170,10 +170,23 @@ export function gateSelfTest() {
     pass('needsBoss jobs are flagged', bossJobs.every((j) => !!j.desc),
       bossJobs.length + ': ' + bossJobs.map((j) => j.id).join(', '));
 
-    // --- the CEO must not sleep at night -------------------------------
-    const ceoJobs = JOB_DEFS_FOR_TESTS.filter((j) => j.ceoOnly);
-    pass('CEO lanes exist and run around the clock', ceoJobs.length >= 2,
-      ceoJobs.map((j) => j.id).join(', ') || 'NONE - the CEO would sleep at night');
+    // --- the CEO must not sleep at night, EXCEPT where it mutates ------
+    // The Boss asked (2026-10-04) for the hourly check to be off 00:00-09:00.
+    // Applied to self-improve, which calls reviewApp({ apply: 'auto' }) and so
+    // rewrites source unattended - a 03:00 auto-apply is the worst thing this
+    // system could do by itself. Read-only CEO work must still run overnight,
+    // because a monitor that sleeps cannot report anything, so the rule is
+    // split rather than blanket.
+    const overnight = JOB_DEFS_FOR_TESTS.filter((j) => j.ceoOnly && !j.wakingHoursOnly);
+    const heldBack = JOB_DEFS_FOR_TESTS.filter((j) => j.ceoOnly && j.wakingHoursOnly);
+
+    pass('read-only CEO lanes run overnight', overnight.length >= 2,
+      overnight.map((j) => j.id).join(', ') || 'NONE - nothing would report overnight');
+    pass('mutating CEO lanes are flagged wakingHoursOnly', heldBack.length >= 1,
+      heldBack.map((j) => j.id).join(', ') || 'none flagged');
+    pass('self-improve (auto-applies code) is held back at night',
+      JOB_DEFS_FOR_TESTS.find((j) => j.id === 'self-improve')?.wakingHoursOnly === true,
+      'self-improve runs reviewApp({ apply: "auto" })');
 
     // --- every job must be allowed in unattended mode ------------------
     const notUnattended = JOB_DEFS_FOR_TESTS.filter((j) => !(j.allowedModes || []).includes(REGIME.WINDOW));
