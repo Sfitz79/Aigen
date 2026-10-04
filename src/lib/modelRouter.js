@@ -41,24 +41,24 @@ import { CONFIG } from './config';
  */
 export const TASK_PROFILES = {
   // --- Code / structured output. The lane that was failing.
-  code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 32768, thinking: false },
-  json:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 16384, thinking: false },
+  code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
+  json:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
 
   // --- Reasoning / analysis
-  analytics:    { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 65536, thinking: true  },
-  research:     { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 49152, thinking: true  },
-  review:       { model: 'qwen3.5:9b',         temperature: 0.2, ctx: 32768, thinking: true  },
+  analytics:    { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 8192, thinking: true  },
+  research:     { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 8192, thinking: true  },
+  review:       { model: 'qwen3.5:9b',         temperature: 0.2, ctx: 8192, thinking: true  },
 
   // --- Copy. Warmer sampling; thinking off (it derails short marketing copy).
-  copy:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 16384, thinking: false },
-  chat:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 32768, thinking: false },
+  copy:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 8192, thinking: false },
+  chat:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 8192, thinking: false },
 
   // --- Vision (product photos, screenshots, storefront renders)
-  vision:       { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 16384, thinking: false },
+  vision:       { model: 'qwen3.5:9b',         temperature: 0.3, ctx: 8192, thinking: false },
 
   // --- Second opinion for the quality gate. Reasoning only, never JSON.
   // Deliberately a DIFFERENT model family so agreement is meaningful evidence.
-  'second-opinion': { model: 'gpt-oss:20b',     temperature: 0.3, ctx: 32768, thinking: true  },
+  'second-opinion': { model: 'gpt-oss:20b',     temperature: 0.3, ctx: 8192, thinking: true  },
 
   // --- Cheap background work (classification, tagging, triage summaries).
   fast:         { model: 'qwen3.5:9b',         temperature: 0.2, ctx:  8192, thinking: false },
