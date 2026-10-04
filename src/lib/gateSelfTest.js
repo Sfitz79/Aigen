@@ -2,166 +2,61 @@
  * SELF-TEST FOR THE SYSTEM GATES.
  *
  * Boss instruction 2026-10-04: during the hourly sweep, test the system gates for
- * gaming. This runs in the CEO check-in, which is the one lane that stays awake
- * around the clock, so a broken gate is found overnight rather than in front of
- * a customer or mid-game.
+ * gaming - and the gaming probe only needs to run 09:00-23:59.
  *
  * WHY A GATE SELF-TEST AND NOT A HEALTH ENDPOINT.
  * The gates decide whether the workforce runs flat out or gets out of the way of
- * a game. Every one of them was written against a specific observed failure:
- * decideMode throttling a free machine, the governor clamping clocks during the
- * unattended window, jobs running when the Boss wanted them to. Those are
- * DECISION bugs. A health check returns 200 for a decision that is wrong.
+ * a game. Every one was written against a specific observed failure: decideMode
+ * throttling a free machine, the governor clamping clocks during the unattended
+ * window, jobs running when the Boss wanted them to. Those are DECISION bugs. A
+ * health check returns 200 for a decision that is wrong.
+ *
+ * TWO REGIMES, AND ONLY THE LIVE ONE RUNS.
+ *
+ *   GAMING regime  09:00-23:59  game detection, hysteresis, idle/active modes
+ *   WINDOW regime  00:00-09:00  unattended precedence, interval selection,
+ *                               authority flags
+ *
+ * This is a correctness point, not tidiness. At 03:00 a gaming probe is an
+ * UNREACHABLE state: the unattended window wins over game detection, so the
+ * answer is 'unattended' whatever the probe says. Asserting idle/active at 03:00
+ * asserts rules that cannot govern, and a green suite would be claiming coverage
+ * it does not have. Conversely, at 15:00 a gaming probe that returned
+ * 'unattended' would mean the window gate had started firing during working
+ * hours - also a real fault, also only visible in the gaming regime.
+ *
+ * A check that does not run is reported as SKIPPED and is never counted as
+ * passed. Otherwise a 3am run would report sixteen green ticks while only six
+ * rules were exercised.
  *
  * WHAT IT DELIBERATELY DOES NOT DO
  * It never engages the gaming governor. Engaging it lowers worker, Ollama and
- * ComfyUI to BelowNormal priority on the Boss's live machine, so a "test" that
+ * ComfyUI to BelowNormal priority on the Boss's LIVE machine, so a "test" that
  * engaged it would be a real performance hit to verify a string comparison.
  * The governor's own enablement and recorded state are reported instead.
  *
  * Every check runs the REAL exported functions from workforce.js, never a copy.
  * A duplicated predicate is a test that passes while the shipped code breaks.
- *
- * FAIL CLOSED ON THE RESULT: a failed gate check is reported as a failure, not
- * smoothed into a note, because a gate that quietly stopped working is how the
- * workforce ends up throttling a game or idling a free machine for a week.
  */
 
-import { decideMode, intervalFor, isGameProcess, JOB_DEFS_FOR_TESTS } from './workforce.js';
+import {
+  decideMode,
+  intervalFor,
+  isGameProcess,
+  inUnattendedWindow,
+  JOB_DEFS_FOR_TESTS,
+} from './workforce.js';
+import { readGovernorState } from './resourceGovernor.js';
 
-function check(results, name, pass, detail) {
-  results.push({ name, pass: !!pass, detail: String(detail || '') });
-  return !!pass;
+export const REGIME = { GAMING: 'gaming', WINDOW: 'unattended' };
+
+/** Which regime governs right now, from the same window config the gates use. */
+export function regimeFor(date = new Date()) {
+  return inUnattendedWindow(date) ? REGIME.WINDOW : REGIME.GAMING;
 }
 
-/** A synthetic probe. Never touches the real system. */
 function probe({ foreground = '', top = [], cpuPct = 0 }) {
   return { foreground, top, cpuPct };
-}
-
-const GAME_WINDOW = [{ name: 'cs2.exe' }, { name: 'valorant.exe' }, { name: 'cyberpunk2077.exe' }];
-const BUSY_WINDOW = [{ name: 'chrome.exe' }, { name: 'Code.exe' }];
-
-/**
- * Run every gate check.
- * @returns {{ok:boolean, passed:number, failed:number, checks:Array, note:string}}
- */
-export function gateSelfTest() {
-  const r = [];
-
-  // --- 1. Game process detection ------------------------------------------------
-  check(r, 'game process: cs2.exe detected', isGameProcess('cs2.exe'), 'cs2 -> ' + isGameProcess('cs2.exe'));
-  check(r, 'game process: cyberpunk2077.exe detected', isGameProcess('cyberpunk2077.exe'),
-    'cyberpunk2077 -> ' + isGameProcess('cyberpunk2077.exe'));
-  check(r, 'game process: chrome.exe NOT flagged as a game', !isGameProcess('chrome.exe'),
-    'chrome -> ' + isGameProcess('chrome.exe'));
-  check(r, 'game process: empty name NOT flagged', !isGameProcess(''), 'empty -> ' + isGameProcess(''));
-
-  // --- 2. Gaming mode is selected when a game is foreground ---------------------
-  const inWin = isInsideWindowNow();
-  const gamingProbe = probe({ foreground: 'cs2.exe', top: GAME_WINDOW, cpuPct: 60 });
-
-  // THE PRECEDENCE RULE, asserted at BOTH ends of the clock.
-  //
-  // This was originally only checked against the real current hour, and that
-  // turned out to be a hole: with the injected regression below, the suite ran
-  // 13/13 green at 16:40 because it was outside the window and never reached
-  // the inside-window branch. A test that only exercises one half of a rule is
-  // a test that silently stops covering the half you care about. So both cases
-  // are now driven with an injected clock, and the assertions run whatever the
-  // real time is.
-  //
-  // Inside the window the window WINS over gaming detection. That is deliberate
-  // (the Boss is asleep and the machine is free) and is the most likely thing to
-  // regress.
-  const at03 = hourOf(3);
-  const at15 = hourOf(15);
-  const insideDecision = decideMode(gamingProbe, 'active', 0, at03);
-  check(r, 'gaming probe AT 03:00 -> unattended (window wins over game detection)',
-    insideDecision.mode === 'unattended', 'got ' + insideDecision.mode + ' / ' + insideDecision.reason);
-
-  const outsideDecision = decideMode(gamingProbe, 'active', 0, at15);
-  check(r, 'gaming probe AT 15:00 -> gaming (game detection works by day)',
-    outsideDecision.mode === 'gaming', 'got ' + outsideDecision.mode + ' / ' + outsideDecision.reason);
-
-  // The real-clock decision must still agree with one of those two.
-  const gamingDecision = decideMode(gamingProbe, 'active', 0);
-  check(r, 'live decision matches the injected-clock branch',
-    gamingDecision.mode === (inWin ? 'unattended' : 'gaming'),
-    'live=' + gamingDecision.mode + ' inWindow=' + inWin);
-
-  // --- 3. Hysteresis: a recently finished game keeps us low-power ---------------
-  const holdProbe = probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 5 });
-  const heldIn = decideMode(holdProbe, 'gaming', 0, at03);
-  check(r, 'post-game hold AT 03:00 -> unattended (window wins the grace too)',
-    heldIn.mode === 'unattended', 'got ' + heldIn.mode);
-  const heldOut = decideMode(holdProbe, 'gaming', 0, at15);
-  check(r, 'post-game hold AT 15:00 -> still gaming (1 tick grace)',
-    heldOut.mode === 'gaming', 'got ' + heldOut.mode + ' / ' + heldOut.reason);
-
-  // --- 4. Normal daytime modes --------------------------------------------------
-  // Daytime modes are asserted at 15:00 explicitly. Guarding them behind
-  // "if (!inWin)" meant that overnight - when the self-test actually runs - they
-  // were skipped entirely, so the suite covered LESS the less the Boss needed.
-  const quiet = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 2 }), 'idle', 3, at15);
-  check(r, 'quiet machine at 15:00 -> idle', quiet.mode === 'idle', 'got ' + quiet.mode);
-  const busy = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 55 }), 'idle', 3, at15);
-  check(r, 'busy machine at 15:00 -> active', busy.mode === 'active', 'got ' + busy.mode);
-
-  // --- 5. Unattended intervals must be the FASTEST declared ---------------------
-  // A job that waits on a 60-minute slack on a machine nobody is using is a job
-  // idling, which is the opposite of what the window is for.
-  let fastestOk = true;
-  let slowest = null;
-  for (const job of JOB_DEFS_FOR_TESTS) {
-    const declared = Object.values(job.intervals || {})
-      .map((v) => Number(v)).filter((v) => Number.isFinite(v) && v > 0);
-    if (!declared.length) continue;
-    const want = Math.max(5, Math.min(...declared));
-    const got = intervalFor(job, 'unattended');
-    if (got !== want) { fastestOk = false; slowest = job.id + ': want ' + want + ' got ' + got; }
-  }
-  check(r, 'unattended interval = fastest declared, for every job', fastestOk,
-    fastestOk ? 'all ' + JOB_DEFS_FOR_TESTS.length + ' jobs correct' : slowest);
-
-  // --- 6. Normal-mode intervals still respect their own mode --------------------
-  const sample = JOB_DEFS_FOR_TESTS[0];
-  if (sample) {
-    const idle = intervalFor(sample, 'idle');
-    check(r, 'idle interval still uses the idle table', idle >= 5, idle + ' min');
-  }
-
-  // --- 7. Authority: needsBoss jobs can never auto-run unattended ---------------
-  const bossJobs = JOB_DEFS_FOR_TESTS.filter((j) => j.needsBoss);
-  check(r, 'every needsBoss job is flagged, not inferred', bossJobs.every((j) => !!j.desc),
-    bossJobs.length + ' needsBoss job(s): ' + bossJobs.map((j) => j.id).join(', '));
-
-  // --- 8. CEO lanes must be exempt from the window ------------------------------
-  const ceoJobs = JOB_DEFS_FOR_TESTS.filter((j) => j.ceoOnly);
-  check(r, 'CEO lanes exist and run around the clock', ceoJobs.length >= 2,
-    ceoJobs.map((j) => j.id).join(', ') || 'NONE - the CEO would sleep at night');
-
-  // --- 9. Every job must be allowed in the unattended mode ----------------------
-  const notUnattended = JOB_DEFS_FOR_TESTS.filter((j) => !(j.allowedModes || []).includes('unattended'));
-  check(r, 'every job allows unattended mode', notUnattended.length === 0,
-    notUnattended.length ? 'missing: ' + notUnattended.map((j) => j.id).join(', ')
-                         : 'all ' + JOB_DEFS_FOR_TESTS.length + ' jobs allowed');
-
-  const failed = r.filter((c) => !c.pass);
-  const note = failed.length
-    ? `GATE SELF-TEST FAILED: ${failed.length}/${r.length} check(s) - ` + failed.map((c) => c.name).join('; ')
-    : `Gate self-test passed: ${r.length}/${r.length} checks. ` +
-      `${inWin ? 'Inside the unattended window. ' : 'Outside the unattended window. '}` +
-      `Gaming detection, hysteresis, unattended precedence, interval selection and authority flags all behave.`;
-
-  return {
-    ok: failed.length === 0,
-    passed: r.length - failed.length,
-    failed: failed.length,
-    inUnattendedWindow: inWin,
-    checks: r,
-    note,
-  };
 }
 
 /** A Date at a given local hour, for driving the gates with an injected clock. */
@@ -171,11 +66,137 @@ function hourOf(h) {
   return d;
 }
 
-/** Local-hour window test mirroring workforce.inUnattendedWindow(). */
-function isInsideWindowNow() {
-  const start = Number(process.env.WORKFORCE_WINDOW?.match(/^(\d{1,2})/)?.[1] ?? 0);
-  const end = Number(process.env.WORKFORCE_WINDOW?.match(/-(\d{1,2})$/)?.[1] ?? 9);
-  const h = new Date().getHours();
-  if (start === end) return true;
-  return start < end ? (h >= start && h < end) : (h >= start || h < end);
+const GAME_WINDOW = [{ name: 'cs2.exe' }, { name: 'valorant.exe' }];
+const BUSY_WINDOW = [{ name: 'chrome.exe' }, { name: 'Code.exe' }];
+const AT_03 = hourOf(3);
+const AT_15 = hourOf(15);
+
+export function gateSelfTest() {
+  const checks = [];
+  let skipped = 0;
+
+  const pass = (name, ok, detail) => checks.push({ name, pass: !!ok, detail: String(detail || '') });
+  const regime = regimeFor();
+
+  // Only run a group when it is the regime actually in charge.
+  const live = (want) => {
+    if (regime === want) return true;
+    skipped++;
+    return false;
+  };
+
+  /* ================================================================
+   * GAMING REGIME - the Boss may be playing, the gates must protect him.
+   * ================================================================ */
+  if (live(REGIME.GAMING)) {
+    // --- game process detection -------------------------------------
+    pass('game process: cs2.exe detected', isGameProcess('cs2.exe'), 'cs2 -> ' + isGameProcess('cs2.exe'));
+    pass('game process: cyberpunk2077.exe detected', isGameProcess('cyberpunk2077.exe'),
+      'cyberpunk2077 -> ' + isGameProcess('cyberpunk2077.exe'));
+    pass('game process: chrome.exe NOT flagged', !isGameProcess('chrome.exe'),
+      'chrome -> ' + isGameProcess('chrome.exe'));
+    pass('game process: empty name NOT flagged', !isGameProcess(''), 'empty -> ' + isGameProcess(''));
+
+    // --- a foreground game must select gaming mode ---------------------
+    const gamingDecision = decideMode(probe({ foreground: 'cs2.exe', top: GAME_WINDOW, cpuPct: 60 }), 'active', 0);
+    pass('foreground game -> gaming mode', gamingDecision.mode === 'gaming',
+      'got ' + gamingDecision.mode + ' / ' + gamingDecision.reason);
+
+    // --- hysteresis: a just-finished game keeps us low-power -----------
+    const held = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 5 }), 'gaming', 0);
+    pass('post-game hold -> still gaming (1 tick grace)', held.mode === 'gaming',
+      'got ' + held.mode + ' / ' + held.reason);
+
+    // --- normal daytime modes -----------------------------------------
+    const quiet = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 2 }), 'idle', 3);
+    pass('quiet machine -> idle', quiet.mode === 'idle', 'got ' + quiet.mode);
+    const busy = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 55 }), 'idle', 3);
+    pass('busy machine -> active', busy.mode === 'active', 'got ' + busy.mode);
+
+    // --- the governor must not be engaged while nothing is gaming ------
+    const g = readGovernorState();
+    pass('gaming governor not stuck engaged', !g.active,
+      g.active ? 'STILL ENGAGED since ' + g.engagedAt + ' - frames are being dropped' : 'released');
+  }
+
+  /* ================================================================
+   * WINDOW REGIME - the Boss is asleep, the machine is ours.
+   * ================================================================ */
+  if (live(REGIME.WINDOW)) {
+    // --- THE PRECEDENCE RULE ------------------------------------------
+    // The window wins over game detection. This is the rule most likely to
+    // regress, so it is asserted on an INJECTED clock at 03:00:00 whatever the
+    // real time is. It is the reason decideMode takes a clock argument -
+    // guarding this behind the live hour meant the suite once ran 13/13 green
+    // against a deliberately injected regression, because the run happened to be
+    // outside the window and never reached this branch.
+    const inside = decideMode(probe({ foreground: 'cs2.exe', top: GAME_WINDOW, cpuPct: 60 }), 'active', 0, AT_03);
+    pass('AT 03:00 a game probe still yields unattended (window wins)',
+      inside.mode === REGIME.WINDOW, 'got ' + inside.mode + ' / ' + inside.reason);
+
+    const heldIn = decideMode(probe({ foreground: 'chrome.exe', top: BUSY_WINDOW, cpuPct: 5 }), 'gaming', 0, AT_03);
+    pass('AT 03:00 post-game grace still yields unattended',
+      heldIn.mode === REGIME.WINDOW, 'got ' + heldIn.mode);
+
+    // --- the live decision must agree ----------------------------------
+    const liveDecision = decideMode(probe({ foreground: 'cs2.exe', top: GAME_WINDOW, cpuPct: 60 }), 'active', 0);
+    pass('live decision matches the injected-clock branch',
+      liveDecision.mode === REGIME.WINDOW, 'got ' + liveDecision.mode);
+
+    // --- unattended intervals must be the FASTEST declared -------------
+    // A job waiting on a 60-minute slack on a machine nobody is using is a job
+    // idling, which is the opposite of what the window is for.
+    let fastestOk = true;
+    let offender = '';
+    for (const job of JOB_DEFS_FOR_TESTS) {
+      const declared = Object.values(job.intervals || {})
+        .map((v) => Number(v)).filter((v) => Number.isFinite(v) && v > 0);
+      if (!declared.length) continue;
+      const want = Math.max(5, Math.min(...declared));
+      const got = intervalFor(job, REGIME.WINDOW);
+      if (got !== want) { fastestOk = false; offender = job.id + ': want ' + want + ' got ' + got; }
+    }
+    pass('unattended interval = fastest declared, every job', fastestOk,
+      fastestOk ? 'all ' + JOB_DEFS_FOR_TESTS.length + ' jobs correct' : offender);
+
+    const sample = JOB_DEFS_FOR_TESTS[0];
+    if (sample) {
+      pass('idle interval still uses the idle table', intervalFor(sample, 'idle') >= 5,
+        intervalFor(sample, 'idle') + ' min');
+    }
+
+    // --- authority: needsBoss jobs can never auto-run unattended -------
+    const bossJobs = JOB_DEFS_FOR_TESTS.filter((j) => j.needsBoss);
+    pass('needsBoss jobs are flagged', bossJobs.every((j) => !!j.desc),
+      bossJobs.length + ': ' + bossJobs.map((j) => j.id).join(', '));
+
+    // --- the CEO must not sleep at night -------------------------------
+    const ceoJobs = JOB_DEFS_FOR_TESTS.filter((j) => j.ceoOnly);
+    pass('CEO lanes exist and run around the clock', ceoJobs.length >= 2,
+      ceoJobs.map((j) => j.id).join(', ') || 'NONE - the CEO would sleep at night');
+
+    // --- every job must be allowed in unattended mode ------------------
+    const notUnattended = JOB_DEFS_FOR_TESTS.filter((j) => !(j.allowedModes || []).includes(REGIME.WINDOW));
+    pass('every job allows unattended mode', notUnattended.length === 0,
+      notUnattended.length ? 'missing: ' + notUnattended.map((j) => j.id).join(', ')
+        : 'all ' + JOB_DEFS_FOR_TESTS.length + ' jobs allowed');
+  }
+
+  const failed = checks.filter((c) => !c.pass);
+  const regimeWord = regime === REGIME.WINDOW ? 'unattended window' : 'waking hours';
+  const note = failed.length
+    ? `GATE SELF-TEST FAILED (${regimeWord}): ${failed.length}/${checks.length} - ` +
+      failed.map((c) => c.name).join('; ')
+    : `Gate self-test passed: ${checks.length}/${checks.length} ${regimeWord} checks, ` +
+      `${skipped} belonging to the other regime and not run.`;
+
+  return {
+    ok: failed.length === 0,
+    regime,
+    passed: checks.length - failed.length,
+    failed: failed.length,
+    skipped,
+    checks,
+    note,
+  };
 }

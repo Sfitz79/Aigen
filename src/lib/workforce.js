@@ -726,7 +726,7 @@ const JOB_DEFS = [
   {
     id: 'gate-selftest',
     name: 'System gate self-test',
-    desc: 'Assert the gaming/unattended gates still behave: game detection, hysteresis, unattended precedence over gaming detection, fastest-interval selection and authority flags. Runs hourly in the CEO sweep. Never engages the governor (that would throttle the Boss live).',
+    desc: 'Hourly gate self-test, regime-aware. Waking hours (09:00-23:59): game detection, hysteresis, idle/active modes, governor not stuck engaged. Unattended (00:00-09:00): window precedence over game detection, fastest-interval selection, authority flags. Only the governing regime is asserted; the other is reported as skipped, never as passed. Never engages the governor (that would throttle the Boss live).',
     icon: 'ShieldCheck',
     dept: 'Genie office',
     ceoOnly: true,
