@@ -376,6 +376,11 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
   // sampling for the JOB. This is the single choke point every local
   // generation passes through, so routing here covers all callers.
   const profile = resolveModel(task, model);
+  // A VRAM downgrade changes the quality of the answer, so it is announced
+  // rather than silently swapped (rule 5: silent fallbacks must announce).
+  if (profile.downgraded) {
+    console.warn(`[llm] task=${profile.task} DOWNGRADED: ${profile.downgradeReason}`);
+  }
   const modelName = profile.model;
   const temp = typeof temperature === 'number' ? temperature : profile.temperature;
   const messages = [];

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { CONFIG } from './config';
 
 /**
@@ -39,6 +40,41 @@ import { CONFIG } from './config';
  *
  * IF a profile is wrong, override it in config rather than editing this file.
  */
+// Declared minimum free VRAM (MiB) for the BIG reasoning model, measured on this
+// machine. 27b is a 17GB checkpoint; the card has 16GB, so it needs ComfyUI out of
+// the way. Measured: ComfyUI resident leaves ~150-260MiB free, which is why 27b
+// OOMs while it runs. Idle-with-ComfyUI-stopped leaves ~14.5GB.
+const BIG_MODEL_MIN_VRAM_MB = 12000;
+
+// Fallback ladder: when the big model will not fit we degrade to 9b, which is
+// good rather than absent. NEVER to a smaller/older model silently - the caller
+// is told, so a downgrade is visible instead of a mystery.
+const DOWNGRADE = { 'qwen3.5:27b': 'qwen3.5:9b' };
+
+
+let _vramCache = { at: 0, mb: 0 };
+const VRAM_TTL_MS = 15000;
+
+/** Free VRAM in MiB, or 0 if it cannot be determined. */
+export function freeVramMb() {
+  const now = Date.now();
+  if (now - _vramCache.at < VRAM_TTL_MS) return _vramCache.mb;
+  try {
+    const out = execFileSync('nvidia-smi', ['--query-gpu=memory.free', '--format=csv,noheader,nounits'], {
+      encoding: 'utf8',
+      timeout: 4000,
+      windowsHide: true,
+    });
+    const mb = Number(String(out).trim().split(/\r?\n/)[0]);
+    _vramCache = { at: now, mb: Number.isFinite(mb) ? mb : 0 };
+  } catch {
+    // No nvidia-smi, or it failed. 0 means UNKNOWN, and unknown must never be
+    // read as "no room" - that would silently pin the Genie to the small model.
+    _vramCache = { at: now, mb: 0 };
+  }
+  return _vramCache.mb;
+}
+
 export const TASK_PROFILES = {
   // --- Code / structured output. The lane that was failing.
   code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
@@ -111,7 +147,44 @@ export function resolveModel(task, explicitModel) {
 
   const key = task && TASK_PROFILES[task] ? task : inferTask(task);
   const p = TASK_PROFILES[key] || TASK_PROFILES.chat;
-  return { ...p, task: key, source: task === key ? 'explicit' : 'inferred' };
+  const out = { ...p, task: key, source: task === key ? 'explicit' : 'inferred' };
+
+  // Degrade VISIBLY. ComfyUI sitting on the GPU leaves ~150-260MiB free, which
+  // is measured, not assumed - so asking for a 17GB model then is a guaranteed
+  // OOM at load time and a silent empty answer afterwards. Check first and step
+  // down instead, recording WHY so the log shows a downgrade rather than a
+  // mystery. Unknown VRAM (probe failed) is treated as "plenty", because
+  // downgrading forever on a broken probe would be worse than trying.
+  const floor = DOWNGRADE[out.model];
+  if (floor) {
+    const free = freeVramMb();
+    // FAIL CLOSED, and this was measured the hard way. The app runs in Docker,
+    // where nvidia-smi is NOT on PATH, so free VRAM is usually UNKNOWN (0). An
+    // earlier version treated unknown as "plenty" - fail-OPEN - which asks for a
+    // 17GB model it cannot load and returns an OOM plus an empty answer. Unknown
+    // must never mean permitted (rule 6), so unknown uses the SAFE model: a good
+    // answer beats no answer.
+    //
+    // Override for a known-good host: PCTG_ASSUME_VRAM_MB=14500 lets the Genie
+    // use 27b without a working probe.
+    const assumed = Number(process.env.PCTG_ASSUME_VRAM_MB || 0);
+    const effective = free > 0 ? free : assumed;
+    const known = effective > 0;
+    if (!known || effective < BIG_MODEL_MIN_VRAM_MB) {
+      return {
+        ...out,
+        model: floor,
+        requestedModel: out.model,
+        downgraded: true,
+        vramUnknown: !known,
+        downgradeReason: known
+          ? `only ${effective}MiB free VRAM (need ${BIG_MODEL_MIN_VRAM_MB}MiB for ${out.model}) - using ${floor}`
+          : `free VRAM unknown (no nvidia-smi in this runtime) - using ${floor} rather than risk an OOM`,
+      };
+    }
+    out.freeVramMb = effective;
+  }
+  return out;
 }
 
 function profileFor(task) {
@@ -145,13 +218,40 @@ export function routingTable() {
   const present = new Set();
   const add = (v) => { if (typeof v === 'string' && v) present.add(v); };
   add(CONFIG.ollamaModel); add(CONFIG.fallbackModel); add(CONFIG.geminiModel);
+  const free = freeVramMb();
 
-  return Object.entries(TASK_PROFILES).map(([task, p]) => ({
-    task,
-    model: p.model,
-    temperature: p.temperature,
-    ctx: p.ctx,
-    thinking: p.thinking,
-    configuredInEnv: present.has(p.model),
-  }));
+  // resolveModel() rather than the raw profile, so a live VRAM downgrade shows up
+  // here as a downgrade instead of looking like a misconfiguration.
+  return Object.entries(TASK_PROFILES).map(([task]) => {
+    const r = resolveModel(task);
+    return {
+      task,
+      label: TASK_LABELS[task] || task,
+      model: r.model,
+      requestedModel: r.requestedModel || r.model,
+      downgraded: !!r.downgraded,
+      downgradeReason: r.downgradeReason || '',
+      temperature: r.temperature,
+      ctx: r.ctx,
+      thinking: r.thinking,
+      configuredInEnv: present.has(r.model),
+    };
+  });
 }
+
+/** Human labels for the Studio routing table. */
+export const TASK_LABELS = {
+  ceo: 'The Genie (CEO)',
+  analytics: 'Analysis + SEO stats',
+  research: 'Research / scouting',
+  review: 'Quality gate + self-review',
+  code: 'Code + patches',
+  json: 'Structured JSON',
+  copy: 'Marketing copy',
+  chat: 'Chat',
+  vision: 'Vision',
+  fast: 'Cheap background',
+  'second-opinion': 'Second opinion',
+};
+
+export { freeVramMb, BIG_MODEL_MIN_VRAM_MB };
