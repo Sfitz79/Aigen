@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { resolveModel, ollamaOptions } from './modelRouter';
 import path from 'node:path';
 import { CONFIG, dataDir } from './config';
 
@@ -370,8 +371,13 @@ async function callGemini(endpoint, key, model, { system, prompt, json, noThinki
   return text || '';
 }
 
-async function callOllama({ system, prompt, model, json, temperature, maxTokens, signal }) {
-  const modelName = model || CONFIG.ollamaModel;
+async function callOllama({ system, prompt, model, json, jsonSchema, temperature, maxTokens, signal, task }) {
+  // Task routing. An explicit `model` still wins; a task profile supplies the
+  // sampling for the JOB. This is the single choke point every local
+  // generation passes through, so routing here covers all callers.
+  const profile = resolveModel(task, model);
+  const modelName = profile.model;
+  const temp = typeof temperature === 'number' ? temperature : profile.temperature;
   const messages = [];
   if (system) messages.push({ role: 'system', content: system });
   if (prompt) messages.push({ role: 'user', content: prompt });
@@ -389,11 +395,20 @@ async function callOllama({ system, prompt, model, json, temperature, maxTokens,
       messages,
       stream: !!signal,
       options: {
-        temperature,
+        temperature: temp,
         num_predict: maxTokens,
-        num_ctx: 32768,
+        // Per-task context, replacing the hardcoded 32768. Vision and cheap
+        // jobs do not need 32K of KV cache on a 16GB card.
+        num_ctx: profile.ctx || 32768,
+        // Qwen3.5 thinks by default, which costs tokens we do not want for
+        // JSON/copy and can derail structured output.
+        ...(profile.thinking === false ? { think: false } : {}),
+        ...ollamaOptions(profile),
       },
-      ...(json ? { format: 'json' } : {}),
+      // A supplied JSON SCHEMA is enforced by Ollama's grammar-constrained
+      // decoder, so the model cannot emit an off-schema value - a guarantee
+      // from the sampling layer, not a hope about model behaviour.
+      ...(jsonSchema ? { format: jsonSchema } : json ? { format: 'json' } : {}),
     };
       const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
       method: 'POST',
@@ -692,7 +707,7 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
  * Streams a text completion from the configured provider.
  * Yields incremental text chunks. Throws on failure (with Ollama fallback).
  */
-export async function* streamText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal }) {
+export async function* streamText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal, task, jsonSchema }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
   const entries = buildChain(provider, {
     gemini: () => {
@@ -748,7 +763,7 @@ export function llmProviderInfo() {
   return { ...base, model: CONFIG.ollamaModel, label: 'Local Ollama' };
 }
 
-export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal }) {
+export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal, task, jsonSchema }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
   const entries = buildChain(provider, {
     gemini: () => {
@@ -758,7 +773,7 @@ export async function generateText({ system, prompt, model, json = false, noThin
     },
     gateway: () => callOpenAICompatible(CONFIG.aiGatewayUrl, CONFIG.aiGatewayKey, CONFIG.aiGatewayModel, { system, prompt, json, temperature, maxTokens }),
     cloud: () => callOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, { system, prompt, json, temperature, maxTokens }),
-    ollama: () => callOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, json, temperature, maxTokens, signal }),
+    ollama: () => callOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, json, temperature, maxTokens, signal , task, jsonSchema}),
   });
 
   const failures = [];
