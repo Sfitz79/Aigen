@@ -3,12 +3,12 @@
     "owner": {
       "name": "Simon",
       "level": "owner",
-      "note": "Owner â€” oversight, direction, feedback."
+      "note": "Owner Ã¢â‚¬â€ oversight, direction, feedback."
     },
     "genie": {
       "name": "The Genie",
       "level": "genie",
-      "note": "CEO/COO/Operations Manager â€” runs the business, sets targets, delivers results, holds the whole team accountable."
+      "note": "CEO/COO/Operations Manager Ã¢â‚¬â€ runs the business, sets targets, delivers results, holds the whole team accountable."
     }
   },
   "departments": [
@@ -132,7 +132,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.118Z",
-      "updatedAt": "2026-09-14T13:44:57.118Z"
+      "updatedAt": "2026-09-14T13:44:57.118Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-8a6ae172",
@@ -152,7 +161,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.123Z",
-      "updatedAt": "2026-09-14T13:44:57.123Z"
+      "updatedAt": "2026-09-14T13:44:57.123Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-4c56ca55",
@@ -172,7 +190,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.127Z",
-      "updatedAt": "2026-09-14T13:44:57.127Z"
+      "updatedAt": "2026-09-14T13:44:57.127Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-02203307",
@@ -192,7 +219,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.132Z",
-      "updatedAt": "2026-09-14T13:44:57.132Z"
+      "updatedAt": "2026-09-14T13:44:57.132Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-f0a05488",
@@ -212,7 +248,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.136Z",
-      "updatedAt": "2026-09-14T13:44:57.136Z"
+      "updatedAt": "2026-09-14T13:44:57.136Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-b7068602",
@@ -232,7 +277,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.140Z",
-      "updatedAt": "2026-09-14T13:44:57.140Z"
+      "updatedAt": "2026-09-14T13:44:57.140Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-724ea5f7",
@@ -252,7 +306,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.144Z",
-      "updatedAt": "2026-09-14T13:44:57.144Z"
+      "updatedAt": "2026-09-14T13:44:57.144Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-1050c9b8",
@@ -272,7 +335,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.149Z",
-      "updatedAt": "2026-09-14T13:44:57.149Z"
+      "updatedAt": "2026-09-14T13:44:57.149Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-18fa75b2",
@@ -292,7 +364,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.153Z",
-      "updatedAt": "2026-09-14T13:44:57.153Z"
+      "updatedAt": "2026-09-14T13:44:57.153Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-ffc708ab",
@@ -312,14 +393,29 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.155Z",
-      "updatedAt": "2026-09-14T13:44:57.155Z"
+      "updatedAt": "2026-09-14T13:44:57.155Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "copywriter_social",
+        "video_scriptwriter",
+        "platform_formatter",
+        "persona_builder",
+        "socialmediascout",
+        "carousel_growth_engine",
+        "pre_campaign_content_strategist"
+      ]
     },
     {
       "id": "mem-0e38bbb5",
       "name": "Advert Production Manager",
       "level": "worker",
       "deptId": "dept-919c09c8",
-      "role": "Runs the advert pipeline (script â†’ video â†’ voiceover â†’ MP4)",
+      "role": "Runs the advert pipeline (script Ã¢â€ â€™ video Ã¢â€ â€™ voiceover Ã¢â€ â€™ MP4)",
       "focus": "photo-real adverts",
       "reportsTo": "mem-nfvz24rx",
       "agentFile": "video_scriptwriter",
@@ -332,7 +428,22 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.158Z",
-      "updatedAt": "2026-09-14T13:44:57.158Z"
+      "updatedAt": "2026-09-14T13:44:57.158Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "copywriter_social",
+        "video_scriptwriter",
+        "platform_formatter",
+        "persona_builder",
+        "socialmediascout",
+        "carousel_growth_engine",
+        "pre_campaign_content_strategist"
+      ]
     },
     {
       "id": "mem-54ddff18",
@@ -352,7 +463,20 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.161Z",
-      "updatedAt": "2026-09-14T13:44:57.161Z"
+      "updatedAt": "2026-09-14T13:44:57.161Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "uk_buyer_hunter_final",
+        "facebook_group_lead_scout",
+        "reddit_community",
+        "reddit_connection_manager",
+        "socialmediascout"
+      ]
     },
     {
       "id": "mem-62ae841d",
@@ -372,7 +496,20 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.163Z",
-      "updatedAt": "2026-09-14T13:44:57.163Z"
+      "updatedAt": "2026-09-14T13:44:57.163Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "uk_buyer_hunter_final",
+        "facebook_group_lead_scout",
+        "reddit_community",
+        "reddit_connection_manager",
+        "socialmediascout"
+      ]
     },
     {
       "id": "mem-2e6b1d9b",
@@ -382,7 +519,7 @@
       "role": "Researches grants/partners/investment for the sole trader",
       "focus": "capital generation",
       "reportsTo": "mem-tt9w1ee9",
-      "agentFile": "",
+      "agentFile": "reality_checker",
       "tools": [],
       "status": "active",
       "stats": {
@@ -392,7 +529,17 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.165Z",
-      "updatedAt": "2026-09-14T13:44:57.165Z"
+      "updatedAt": "2026-09-14T13:44:57.165Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "copywriter_social"
+      ]
     },
     {
       "id": "mem-bbb29d35",
@@ -402,7 +549,7 @@
       "role": "Free client financing options (PayPal Pay in 3, Klarna, Zettle)",
       "focus": "free client financing",
       "reportsTo": "mem-tt9w1ee9",
-      "agentFile": "",
+      "agentFile": "reality_checker",
       "tools": [],
       "status": "active",
       "stats": {
@@ -412,7 +559,17 @@
         "lastReview": null
       },
       "createdAt": "2026-09-14T13:44:57.168Z",
-      "updatedAt": "2026-09-14T13:44:57.168Z"
+      "updatedAt": "2026-09-14T13:44:57.168Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "copywriter_social"
+      ]
     },
     {
       "id": "mem-2d7f46b9",
@@ -432,23 +589,16 @@
         "lastReview": null
       },
       "createdAt": "2026-09-20T17:25:27.881Z",
-      "updatedAt": "2026-09-20T17:25:27.881Z"
-    },
-    {
-      "name": "Senior Manager, Research & Development",
-      "level": "worker",
-      "deptId": "dept-3434b0e7",
-      "role": "Owns every R&D scan finding; assigns worker jobs; auto-implements only after the Head of Research passes quality AND integrity checks; notifies the CEO of findings and implementations",
-      "active": true,
-      "reportsTo": "mem-bwc2sw6q"
-    },
-    {
-      "name": "Development & Products Manager",
-      "level": "worker",
-      "deptId": "dept-26d9b98f",
-      "role": "Runs the development track; auto-implements only after the Head of Development passes quality AND integrity checks; notifies the CEO",
-      "active": true,
-      "reportsTo": "mem-qvwn3fvx"
+      "updatedAt": "2026-09-20T17:25:27.881Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
     },
     {
       "id": "mem-nfvz24rx",
@@ -468,7 +618,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.821Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-fx4ia6zd",
@@ -488,7 +647,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-tt9w1ee9",
@@ -508,7 +676,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-oex1y2js",
@@ -528,7 +705,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-k5padez0",
@@ -538,7 +724,7 @@
       "role": "SEO / AEO worker - executes tasks assigned by the Head",
       "focus": "",
       "reportsTo": "mem-oex1y2js",
-      "agentFile": "",
+      "agentFile": "seo_specialist",
       "tools": [],
       "status": "active",
       "stats": {
@@ -548,7 +734,19 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "seo_specialist",
+        "aeo_foundations_architect",
+        "ai_citation_strategist",
+        "agentic_search_optimizer"
+      ]
     },
     {
       "id": "mem-bwc2sw6q",
@@ -568,7 +766,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-qvwn3fvx",
@@ -588,7 +795,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-lwvwtpy7",
@@ -608,7 +824,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-hgt6mb8w",
@@ -618,7 +843,7 @@
       "role": "Training & Onboarding worker - executes tasks assigned by the Head",
       "focus": "",
       "reportsTo": "mem-lwvwtpy7",
-      "agentFile": "",
+      "agentFile": "persona_builder",
       "tools": [],
       "status": "active",
       "stats": {
@@ -628,7 +853,18 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "persona_builder",
+        "copywriter_social",
+        "reality_checker"
+      ]
     },
     {
       "id": "mem-7wcc7fwe",
@@ -648,7 +884,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-j84f977b",
@@ -658,7 +903,7 @@
       "role": "Knowledge & Brand Brain worker - executes tasks assigned by the Head",
       "focus": "",
       "reportsTo": "mem-7wcc7fwe",
-      "agentFile": "",
+      "agentFile": "reality_checker",
       "tools": [],
       "status": "active",
       "stats": {
@@ -668,7 +913,18 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "copywriter_social",
+        "seo_specialist"
+      ]
     },
     {
       "id": "mem-nbu8u24e",
@@ -688,7 +944,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-x27e40y8",
@@ -698,7 +963,7 @@
       "role": "Support & Social Operations (SSO) worker - executes tasks assigned by the Head",
       "focus": "",
       "reportsTo": "mem-nbu8u24e",
-      "agentFile": "",
+      "agentFile": "socialmediascout",
       "tools": [],
       "status": "active",
       "stats": {
@@ -708,7 +973,19 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "socialmediascout",
+        "reddit_community",
+        "reddit_connection_manager",
+        "copywriter_social"
+      ]
     },
     {
       "id": "mem-tpz64zyp",
@@ -728,7 +1005,16 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
     },
     {
       "id": "mem-f9wfo75g",
@@ -738,7 +1024,7 @@
       "role": "Rapid QA Completion worker - executes tasks assigned by the Head",
       "focus": "",
       "reportsTo": "mem-tpz64zyp",
-      "agentFile": "",
+      "agentFile": "reality_checker",
       "tools": [],
       "status": "active",
       "stats": {
@@ -748,7 +1034,80 @@
         "lastReview": null
       },
       "createdAt": "2026-10-05T16:21:57.822Z",
-      "updatedAt": "2026-10-05T16:21:57.822Z"
+      "updatedAt": "2026-10-05T16:21:57.822Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "rapid_qa_completion_agent"
+      ]
+    },
+    {
+      "id": "mem-b5l16j3p",
+      "name": "Research & Intelligence Worker",
+      "level": "worker",
+      "deptId": "dept-3434b0e7",
+      "role": "Research & Intelligence worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-bwc2sw6q",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:28:29.504Z",
+      "updatedAt": "2026-10-05T16:28:29.504Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "optimizerscout",
+        "multi_agent_systems_architect"
+      ]
+    },
+    {
+      "id": "mem-axf5zeky",
+      "name": "Development & Products Worker",
+      "level": "worker",
+      "deptId": "dept-26d9b98f",
+      "role": "Development & Products worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-qvwn3fvx",
+      "agentFile": "laravel_senior_developer",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:28:29.504Z",
+      "updatedAt": "2026-10-05T16:28:29.504Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "laravel_senior_developer",
+        "multi_agent_systems_architect",
+        "optimizerscout",
+        "reality_checker"
+      ]
     }
   ],
   "tasks": [
@@ -770,5 +1129,5 @@
     }
   ],
   "reviews": [],
-  "updatedAt": "2026-10-05T16:23:10.289Z"
+  "updatedAt": "2026-10-05T16:28:29.567Z"
 }

@@ -6,23 +6,42 @@ backwards. Recorded durably because it was decided in conversation.**
 ## The chart
 
 ```
-CEO  — the Genie. Runs the business, owns all operational execution and decisions,
-       ensures every department is working and achieving its goals and mandates.
+CEO  — the Genie.
+  Runs EVERY aspect of the business acting on the Owner's behalf. Owns all
+  operational execution and decisions. Sets and achieves its OWN targets and the
+  workforce's. Ensures every department exists, is working and is achieving its
+  goals and mandates. Responsible for compliance with company policy and its own
+  mandates. May CREATE NEW DEPARTMENTS and run research to establish whether any
+  required function is missing.
+  |
+  +-- DESIGNATED: MARKETING MASTER  — guardian of the public face of the business.
+  |     Reports to the CEO. Non-delegable sign-off on brand integrity for anything
+  |     carrying the PCTechGuy name. Zero hallucinated claims; every factual claim
+  |     traces to the Brand Brain or it does not ship. Protects the 100% 5-star
+  |     reputation and stops unreleased product material leaking. Definition:
+  |     .agents/marketing_master.md
   |
   +-- SENIOR MANAGER  (one per department)
+  |     An OPERATIONS MANAGER EXPERT and an expert in their particular field.
   |     - sets goals and targets according to CEO direction
+  |     - may access the WEB to gather/increase skill and knowledge
   |     - may create more workers WITHOUT seeking permission
   |     - may AUTO-IMPLEMENT finished worker work, provided it passed quality
   |       and is inline with company policy
-  |     - reports to the CEO
+  |     - reports to the CEO, and answers knowledge requests from their Head
   |
   +-- HEAD  (one per department)
+  |     An expert in CODING / PLANNING / EXECUTING / DESIGNING in their designated
+  |     field.
   |     - assigns worker workload
   |     - owns QUALITY and INTEGRITY checks
+  |     - may REQUEST KNOWLEDGE from their Senior Manager
   |     - reports to the Senior Manager when tasks pass quality
   |
   +-- WORKER
         - does the tasks
+        - PRELOADED with the skills needed to carry out the job asked, as agent
+          files from .agents/ (see scripts/preload-org-skills.mjs)
 ```
 
 Quality and integrity are **separate** gates: quality asks "is it correct and does it
