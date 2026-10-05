@@ -1,12 +1,13 @@
 ﻿'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { useStudio } from '../StudioContext';
 
 const PLATFORM_BRANDS = {
   facebook: { label: 'Facebook', color: '#1877f2' },
   instagram: { label: 'Instagram', color: '#e1306c' },
+  threads: { label: 'Threads', color: '#101010' },
   x: { label: 'X', color: '#14171a' },
   linkedin: { label: 'LinkedIn', color: '#0a66c2' },
   reddit: { label: 'Reddit', color: '#ff4500' },
@@ -105,35 +106,89 @@ function RevenueChart({ data }) {
   const ticks = [0, 20, 40, 60, 80];
   const tickLabel = (tick) => (highest * tick) / 80;
 
+  /*
+   * THE OVERLAPPING-DATE-TEXT FIX.
+   *
+   * This rendered one <text> per data point - 30 of them for a 30-day window -
+   * with no thinning at all, inside a 680px viewBox. Every label was anchored
+   * middle at its own x, so at the densest spacing (~21px apart) 5-character
+   * labels like "14 Oct" overlapped their neighbours into an unreadable smear.
+   *
+   * The "wayyyyy oversized" part was separate and worse. The SVG carries
+   * `width="100%"` with a fixed 680-unit viewBox, so the browser scales the whole
+   * coordinate system to the container width. On a wide screen that scale factor
+   * is >1, which scales the LABEL FONT along with it: a className of text-[10px]
+   * became ~19px of rendered glyphs. Font size in a scaled viewBox is not a
+   * pixel size - it is user units - so shrinking the class had almost no effect.
+   *
+   * Fixes, both necessary:
+   *   1. cap the label count and space them evenly, so they can never collide;
+   *   2. counter-scale the text against the measured container width, so a
+   *      label is genuinely ~10 CSS px whatever the viewport does.
+   *
+   * Also anchored first and last labels to the plot edges so they are not clipped
+   * by the container, and clipped the tick band rather than letting overflow spill.
+   */
+  const [boxWidth, setBoxWidth] = useState(680);
+  const wrapRef = useRef(null);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const measure = () => setBoxWidth(el.clientWidth || 680);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const viewScale = boxWidth / chartWidth;
+  const fontPx = 10 / (viewScale || 1);
+
+  const MAX_TICKS = 8;
+  const tickIdx = labels.length <= MAX_TICKS
+    ? labels.map((_, i) => i)
+    : Array.from({ length: MAX_TICKS }, (_, i) => Math.round((i / (MAX_TICKS - 1)) * (labels.length - 1)));
+
   return (
-    <svg width="100%" viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="overflow-visible">
-      {ticks.map((tick) => {
-        const y = padding.top + innerHeight - (tick / 80) * innerHeight;
-        return (
-          <g key={tick}>
-            <line x1={padding.left} y1={y} x2={chartWidth - padding.right} y2={y} stroke="#d2d2d2" strokeWidth="1" strokeDasharray="4 4" />
-            <text x={padding.left - 8} y={y + 4} textAnchor="end" className="text-[10px]" fill="#7d8796">{Math.round(tickLabel(tick))}</text>
+    <div ref={wrapRef} className="w-full">
+      <svg width="100%" viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="overflow-visible" role="img" aria-label="Daily impressions and clicks from Google Search Console">
+        {ticks.map((tick) => {
+          const y = padding.top + innerHeight - (tick / 80) * innerHeight;
+          return (
+            <g key={tick}>
+              <line x1={padding.left} y1={y} x2={chartWidth - padding.right} y2={y} stroke="#d2d2d2" strokeWidth="1" strokeDasharray="4 4" />
+              <text x={padding.left - 8} y={y + fontPx * 0.35} textAnchor="end" fontSize={fontPx} fill="#7d8796">{Math.round(tickLabel(tick))}</text>
+            </g>
+          );
+        })}
+        {tickIdx.map((i) => {
+          const x = padding.left + (i / Math.max(labels.length - 1, 1)) * innerWidth;
+          // Edge labels hug the plot so a long label cannot run off the card.
+          const anchor = i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
+          return (
+            <text key={`x-${i}`} x={x} y={chartHeight - 8} textAnchor={anchor} fontSize={fontPx} fill="#7d8796">{labels[i]}</text>
+          );
+        })}
+        {series.map((s, si) => (
+          <g key={si}>
+            <path d={toArea(s.values)} fill={s.color} opacity="0.12" />
+            <path d={toPath(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round" />
+            {/* One dot per point on 30 points is visual noise; thin them to match
+                the label cadence so the line reads cleanly. */}
+            {s.values.map((v, i) => {
+              if (tickIdx.indexOf(i) === -1) return null;
+              const x = padding.left + (i / Math.max(s.values.length - 1, 1)) * innerWidth;
+              const y = padding.top + innerHeight - (v / max) * innerHeight;
+              return <circle key={`${si}-${i}`} cx={x} cy={y} r="4" fill={s.color} stroke="#ffffff" strokeWidth="2" />;
+            })}
           </g>
-        );
-      })}
-      {labels.map((label, i) => {
-        const x = padding.left + (i / Math.max(labels.length - 1, 1)) * innerWidth;
-        return (
-          <text key={i} x={x} y={chartHeight - 5} textAnchor="middle" className="text-[10px]" fill="#7d8796">{label}</text>
-        );
-      })}
-      {series.map((s, si) => (
-        <g key={si}>
-          <path d={toArea(s.values)} fill={s.color} opacity="0.12" />
-          <path d={toPath(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round" />
-          {s.values.map((v, i) => {
-            const x = padding.left + (i / Math.max(s.values.length - 1, 1)) * innerWidth;
-            const y = padding.top + innerHeight - (v / max) * innerHeight;
-            return <circle key={`${si}-${i}`} cx={x} cy={y} r="4" fill={s.color} stroke="#ffffff" strokeWidth="2" />;
-          })}
-        </g>
-      ))}
-    </svg>
+        ))}
+      </svg>
+    </div>
   );
 }
 
@@ -208,6 +263,7 @@ export default function VividDashboard() {
 
   const gscTotals = d?.gsc || null;
   const ga4Totals = d?.ga4 || null;
+  const freshness = d?.freshness || { asOf: null, stale: false, staleReason: null };
   const gscDates = d?.gscDates || [];
   const gscPages = d?.gscPages || [];
   const ga4Channels = d?.ga4Channels || [];
@@ -301,7 +357,7 @@ export default function VividDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
+        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, Threads, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
         <button
           onClick={refreshAll}
           disabled={busy || social.status === 'running'}
@@ -311,6 +367,30 @@ export default function VividDashboard() {
           {busy || social.status === 'running' ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>
+
+      {/*
+        FRESHNESS. The old dashboard showed bare numbers with no timestamp, which
+        is exactly why stale figures went unnoticed: nothing on screen said the
+        data was from 29 Sep. Every analytics surface now shows when it was
+        fetched, and shouts when the underlying fetch failed and the numbers on
+        screen are a fallback rather than a live read.
+      */}
+      {freshness.asOf && (
+        <div className={`text-xs rounded-lg border px-3 py-2 flex items-center gap-2 ${freshness.stale ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-[var(--pctg-border)] text-[var(--pctg-muted)]'}`}>
+          <span className="font-medium">{freshness.stale ? 'Stale data.' : 'Data as of'}</span>
+          <span>{new Date(freshness.asOf).toLocaleString()}</span>
+          {freshness.period && <span className="opacity-70">· window {freshness.period.startDate} → {freshness.period.endDate}</span>}
+          {!freshness.googleConfigured && <span className="opacity-80">· Google not connected</span>}
+        </div>
+      )}
+      {freshness.stale && freshness.staleReason && (
+        <div className="text-xs text-amber-400">{freshness.staleReason}</div>
+      )}
+      {!freshness.asOf && (
+        <div className="text-xs text-[var(--pctg-muted)]">
+          No analytics timestamp available — these figures are from a stored snapshot, not a live Google read.
+        </div>
+      )}
 
       {social.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{social.error}</div>}
 
@@ -729,6 +809,15 @@ function renderAssetCard(p) {
   else if (p.platform === 'youtube') { name = p.channel?.title || brand.label; first = ['Subscribers', p.channel?.subscribers]; second = ['Views', p.channel?.views]; }
   else if (p.platform === 'tiktok') { name = p.account?.displayName || brand.label; first = ['Followers', p.account?.followers]; second = ['Likes', p.account?.likes]; }
   else if (p.platform === 'linkedin') { name = p.profile?.name || brand.label; first = ['Name', p.profile?.name]; second = null; }
+  else if (p.platform === 'threads') {
+    name = p.account?.username ? `@${p.account.username}` : brand.label;
+    first = ['Threads', p.account?.mediaCount];
+    second = ['Profile', p.account?.displayName];
+  }
+
+  // Threads cannot report followers at all - its API does not publish them. Say
+  // that plainly rather than showing a dash that reads as a broken card.
+  const note = p.platform === 'threads' && p.account ? p.account.metricsNote : null;
 
   return (
     <div key={p.platform} className="rounded-lg border border-[var(--pctg-border)] p-4">

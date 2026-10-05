@@ -1,16 +1,15 @@
 import { NextResponse } from 'next/server';
-import fs from 'node:fs';
-import path from 'node:path';
 import { readSchedule, primeSchedule } from '@/lib/schedule';
 import { readRaw, readBrief, primeKnowledge } from '@/lib/knowledge';
 import { readMarket } from '@/lib/market';
 import { readEvents, upcomingEvents, primeCalendar } from '@/lib/calendar';
 import { socialConnectSummary } from '@/lib/socialAnalytics';
 import { readRuntimeJson } from '@/lib/runtimeStore';
+import { getOverview } from '@/lib/seoOverview';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request) {
   // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
   // answer from the bundled copy, so this route would quietly report committed
   // content as the Boss's live state.
@@ -20,10 +19,24 @@ export async function GET() {
   // than the Boss's live ones - and look perfectly healthy while doing it.
   await Promise.all([primeSchedule(), primeCalendar()]);
 
+  /*
+   * WAS: fs.readFileSync('public/analytics/overview.json').
+   *
+   * That read a COMMITTED FILE, so the dashboard could never change: the numbers
+   * were whatever was in git, and no amount of refreshing would move them. It
+   * also disagreed with the SEO tab, which did fetch live - so two screens in the
+   * same app showed two different truths. getOverview() is now the single live
+   * source, shared with the SEO panel, and it stamps `asOf`/`stale` so an old
+   * answer can never be presented as a current one.
+   */
+  const days = Math.min(90, Math.max(7, Number(new URL(request.url).searchParams.get('days')) || 30));
   let overview = null;
+  let overviewError = '';
   try {
-    overview = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), 'utf8'));
-  } catch {}
+    overview = await getOverview({ days });
+  } catch (err) {
+    overviewError = String(err?.message || err);
+  }
 
   const schedule = readSchedule().sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
   const upcoming = schedule.filter((s) => new Date(s.scheduledFor) > new Date() && s.status === 'scheduled').slice(0, 3);
@@ -54,6 +67,16 @@ export async function GET() {
     gscDates: overview?.gsc?.dates || [],
     gscPages: overview?.gsc?.pages || [],
     ga4Channels: overview?.ga4?.channels || [],
+    // Freshness is part of the payload, not an afterthought. A number with no
+    // timestamp on it is a rumour.
+    freshness: {
+      asOf: overview?.asOf || null,
+      stale: !!overview?.stale,
+      staleReason: overview?.staleReason || (overviewError ? overviewError : null),
+      period: overview?.period || null,
+      errors: overview?.errors || {},
+      googleConfigured: overview?.googleConfigured ?? false,
+    },
     social,
     pendingDrafts,
     openAlerts: alerts.length,

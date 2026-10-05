@@ -1,21 +1,22 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { CONFIG } from './config';
 import { getSocialToken, socialAuthStatus } from './socialAuth';
 import { readPublished } from './publisher';
 import { fbPostInsights } from './social';
 import { ga4Report, gscQuery, lastNDays } from './google';
+import { readRuntimeJson } from './runtimeStore';
 
 const FB = 'https://graph.facebook.com/v23.0';
 const LI_API = 'https://api.linkedin.com/v2';
 const X_API = 'https://api.x.com';
 const YT_API = 'https://www.googleapis.com/youtube/v3';
 const TT_API = 'https://open.tiktokapis.com/v2';
+const THREADS_GRAPH = 'https://graph.threads.net/v1.0';
 
 const PLATFORM_META = {
   'facebook-page': { label: 'Facebook', color: '#1877f2', short: 'facebook' },
   'facebook-group': { label: 'Facebook Groups', color: '#1877f2', short: 'facebook' },
   instagram: { label: 'Instagram', color: '#e4405f', short: 'instagram' },
+  threads: { label: 'Threads', color: '#101010', short: 'threads' },
   x: { label: 'X', color: '#14171a', short: 'x' },
   linkedin: { label: 'LinkedIn', color: '#0a66c2', short: 'linkedin' },
   reddit: { label: 'Reddit', color: '#ff4500', short: 'reddit' },
@@ -196,6 +197,55 @@ async function collectTikTok() {
   return out;
 }
 
+async function collectThreads() {
+  const th = await getSocialToken('threads');
+  if (!th.token) return { configured: false, platform: 'threads' };
+  const out = { configured: true, platform: 'threads', label: 'Threads', account: null };
+
+  try {
+    // /me gives identity and bio. Threads does NOT publish follower counts or
+    // impressions on a public field the way Facebook/Instagram do, so we take
+    // what genuinely exists and let the UI say "not published" for the rest -
+    // inventing a follower number here would be exactly the kind of claim we
+    // cannot make.
+    const meRes = await fetch(`${THREADS_GRAPH}/me?fields=id,username,name,threads_profile_picture_url&access_token=${encodeURIComponent(th.token)}`, {
+      signal: AbortSignal.timeout(20000),
+    });
+    const me = await meRes.json().catch(() => ({}));
+
+    let mediaCount = null;
+    try {
+      const tRes = await fetch(`${THREADS_GRAPH}/me/threads?fields=id&limit=25&access_token=${encodeURIComponent(th.token)}`, {
+        signal: AbortSignal.timeout(20000),
+      });
+      const tj = await tRes.json().catch(() => ({}));
+      if (!tj.error) {
+        const data = tj.data || [];
+        // A full page means "at least 25"; report the count we can actually see
+        // rather than pretending it is the total.
+        mediaCount = tj.paging?.next ? `25+` : data.length;
+      }
+    } catch {}
+
+    if (me && !me.error) {
+      out.account = {
+        username: me.username || '',
+        displayName: me.name || me.username || '',
+        avatar: me.threads_profile_picture_url || '',
+        mediaCount,
+        followers: null,
+        metricsNote: 'Threads does not publish follower or impression counts through its API.',
+      };
+    } else if (me?.error) {
+      out.error = me.error.message;
+    }
+  } catch (err) {
+    out.error = String(err?.message || err);
+  }
+
+  return out;
+}
+
 async function collectGa4Channels(days) {
   try {
     const period = lastNDays(days);
@@ -231,18 +281,19 @@ function sourceRow({ id, label, visits = null, impressions = null, clicks = null
 }
 
 export async function collectAllSocialAnalytics(days = 30) {
-  const [facebook, instagram, x, youtube, linkedin, tiktok, ga4, gsc] = await Promise.all([
+  const [facebook, instagram, x, youtube, linkedin, tiktok, threads, ga4, gsc] = await Promise.all([
     collectFacebook(days).catch((e) => ({ configured: false, platform: 'facebook', error: e.message })),
     collectInstagram(days).catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
     collectX().catch((e) => ({ configured: false, platform: 'x', error: e.message })),
     collectYouTube().catch((e) => ({ configured: false, platform: 'youtube', error: e.message })),
     collectLinkedIn().catch((e) => ({ configured: false, platform: 'linkedin', error: e.message })),
     collectTikTok().catch((e) => ({ configured: false, platform: 'tiktok', error: e.message })),
+    collectThreads().catch((e) => ({ configured: false, platform: 'threads', error: e.message })),
     collectGa4Channels(days),
     collectGsc(days),
   ]);
 
-  const platforms = [facebook, instagram, x, youtube, linkedin, tiktok].filter((p) => p?.configured);
+  const platforms = [facebook, instagram, x, youtube, linkedin, tiktok, threads].filter((p) => p?.configured);
 
   const summary = {
     platforms,
@@ -343,11 +394,20 @@ export function socialConnectSummary() {
   let gscTotals = null;
   let facebookBuiltin = null;
   try {
-    const ov = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), 'utf8').replace(/^\uFEFF/, ''));
-    ga4Sources = ov.ga4?.sources || [];
-    ga4Channels = ov.ga4?.channels || [];
-    gscTotals = ov.gsc?.totals || null;
-    facebookBuiltin = ov.facebook || null;
+    // readRuntimeJson, NOT a raw fs.readFileSync of the bundle. This function is
+    // synchronous so it cannot await the durable Blob store, but the runtime
+    // mirror is still correct on a warm instance and falls back to the seed
+    // otherwise - the same answer as before, without reaching past the store that
+    // every writer actually uses. /api/dashboard now fetches live regardless, so
+    // this block is a secondary source rather than the only one.
+    const ov = readRuntimeJson(['public', 'analytics', 'overview.json'], null);
+    const payload = ov && ov.data ? ov.data : ov;
+    if (payload) {
+      ga4Sources = payload.ga4?.sources || [];
+      ga4Channels = payload.ga4?.channels || [];
+      gscTotals = payload.gsc?.totals || null;
+      facebookBuiltin = payload.facebook || null;
+    }
   } catch {}
 
   return {
