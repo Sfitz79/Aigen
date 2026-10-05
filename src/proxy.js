@@ -92,6 +92,23 @@ const PUBLIC_EXACT = new Set([
   '/llms.txt',
   '/favicon.ico',
   '/icon.png',
+  // TikTok domain verification FILE. TikTok's Content Posting API portal offers
+  // a file upload as well as a meta tag, and the file route is the one that
+  // actually works: the verifier's fetch did not present a user agent this gate
+  // recognises (TikTokBot, TikTokSpider both matched and were served 200 with
+  // the tag, and Verify still failed), so the meta-tag-only fix was measured
+  // insufficient rather than merely untested.
+  //
+  // This is ONE exact filename, deliberately not a prefix and deliberately not a
+  // .txt wildcard. .txt is excluded from ASSET_PATH on purpose, because
+  // public/leads/leads.csv is customer PII served straight out of public/ and
+  // never reaches a route handler - widening .txt would publish the lead list.
+  //
+  // The file is 68 bytes and must stay byte-exact; it is copied verbatim from the
+  // Boss's download and verified by SHA256, because a BOM or a trailing newline
+  // (69 or 71 bytes) is exactly the kind of quiet mismatch that produces
+  // "couldn't find your verification signature" with nothing else to go on.
+  '/tiktokxuS60dz1bSbAYUfYFEWSUKDymW1CxIpo.txt',
 ]);
 
 // Real static assets only. Deliberately NOT excluding .json/.csv/.txt, because

@@ -91,6 +91,26 @@ check('/api/config is NOT public', isPublic('/api/config'), false);
 check('a .csv is not treated as a static asset', ASSET_PATH.test('/leads/leads.csv'), false);
 check('a .json is not treated as a static asset', ASSET_PATH.test('/content/brand-knowledge.json'), false);
 
+console.log('\n=== the TikTok verification FILE is public, byte-exact, and alone ===');
+const VERIFY_PATH = '/tiktokxuS60dz1bSbAYUfYFEWSUKDymW1CxIpo.txt';
+check('verification file is public', isPublic(VERIFY_PATH), true);
+check('verification file is an EXACT match, not a prefix',
+  PUBLIC_EXACT.has(VERIFY_PATH) && !PUBLIC_EXACT.has('/tiktok'), true);
+check('a sibling .txt is still NOT public', isPublic('/some-other.txt'), false);
+check('another tiktok token file is NOT public',
+  isPublic('/tiktok8OWSMdAr2yG77BXClV9SoL70sR4f2knP.txt'), false);
+check('leads.csv is still gated despite being a .txt', isPublic('/leads/leads.csv'), false);
+
+// Byte-exactness, because a BOM or trailing newline is invisible in git and
+// still breaks the verifier.
+const vf = readFileSync(`public${VERIFY_PATH}`);
+check('verification file is 68 bytes (no BOM, no trailing newline)', vf.length, 68);
+check('verification file starts with "tiktok-"', vf.subarray(0, 7).toString(), 'tiktok-');
+check('verification file has no BOM', vf[0] !== 0xef, true);
+check('verification file does not end in a newline', ![0x0a, 0x0d].includes(vf[vf.length - 1]), true);
+check('verification file content is the meta tag value',
+  vf.toString(), 'tiktok-developers-site-verification=xuS60dz1bSbAYUfYFEWSUKDymW1CxIpo');
+
 console.log('\n=== the gate is not simply open ===');
 check('/home requires auth', isPublic('/home'), false);
 check('/ requires auth from the normal path list', isPublic('/'), false);
