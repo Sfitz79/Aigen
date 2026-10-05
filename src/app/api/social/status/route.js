@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server';
 import { CONFIG } from '@/lib/config';
-import { socialAuthStatus, maybeRefreshFacebook } from '@/lib/socialAuth';
+import { socialAuthStatus, maybeRefreshFacebook, hydrateStore } from '@/lib/socialAuth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const mask = (s) => (s ? s.slice(0, 6) + '…' : '');
+  // Hydrate BEFORE reading status. socialAuthStatus() is synchronous and reads the
+  // module cache, which on a cold instance is empty until an async token function
+  // populates it from durable storage. Without this await the endpoint reported
+  // "tiktok configured=false" for an account that WAS connected - measured, not
+  // theoretical: the token was in the private Blob store with a valid refresh token
+  // while this route claimed there was nothing there. That is the exact failure
+  // mode the durable store exists to remove, reintroduced one layer up.
+  await hydrateStore().catch(() => {});
   maybeRefreshFacebook().catch(() => {});
   const oauth = socialAuthStatus();
   return NextResponse.json({

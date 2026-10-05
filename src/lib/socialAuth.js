@@ -26,7 +26,7 @@ const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 // desktop/native app), every exchange attempt fails with 'app is configured as
 // a desktop app'. Back off rather than hammering Facebook's endpoint and
 // flooding the log on every publish cycle. Clears naturally once the owner
-// re-consents (new token) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â see State Brief 'FB GROUP LEADS' blocker.
+// re-consents (new token) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â see State Brief 'FB GROUP LEADS' blocker.
 const FB_EXCHANGE_BACKOFF_MS = 10 * 60 * 1000;
 let fbExchangeBackoffUntil = 0;
 
@@ -92,7 +92,7 @@ function readLocalStore() {
   }
 }
 
-async function hydrateStore() {
+export async function hydrateStore() {
   if (storeCache) return storeCache;
   if (!hydratePromise) {
     hydratePromise = (async () => {
@@ -170,7 +170,7 @@ async function fbGraph(pathOrQuery, token) {
  * (localhost or the ngrok/public URL). Facebook only accepts https redirect
  * URIs, so localhost access falls back to the public base URL (ngrok), which
  * serves the studio over TLS. Every URI sent here must be whitelisted in the
- * Facebook app console (Facebook Login ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Valid OAuth Redirect URIs).
+ * Facebook app console (Facebook Login ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Settings ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Valid OAuth Redirect URIs).
  */
 export function facebookRedirectUri(requestHost) {
   const host = String(requestHost || '').trim();
@@ -210,7 +210,7 @@ export function facebookConsentUrl(opts = {}) {
 async function storeFacebookUserToken(userToken, expiresIn) {
   const accounts = await fbGraph(`me/accounts?fields=id,name,access_token,instagram_business_account&limit=50`, userToken);
   // Prefer the page explicitly configured via FB_PAGE_ID (PCTechGuy Online).
-  // NEVER silently default to the first page in the list ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the token may manage
+  // NEVER silently default to the first page in the list ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the token may manage
   // several pages (e.g. Pctechguyonline + Pcpitstop-CIC) and picking [0] would
   // post customer/brand content to the wrong page.
   const preferred = CONFIG.fbPageId ? (accounts.data || []).find((p) => String(p.id) === String(CONFIG.fbPageId)) : null;
@@ -275,7 +275,7 @@ export async function facebookExchange(code, opts = {}) {
  */
 export async function facebookSdkImport(accessToken) {
   if (!accessToken) throw new Error('Facebook SDK returned no access token.');
-  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) throw new Error('Facebook app credentials not configured (Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Social).');
+  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) throw new Error('Facebook app credentials not configured (Settings ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Social).');
   try {
     const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: accessToken });
     if (long.access_token) return storeFacebookUserToken(long.access_token, long.expires_in);
@@ -499,7 +499,7 @@ export function tiktokConsentUrl(opts = {}) {
  * Used by the social auth start route to ALSO persist {state, pkceVerifier}
  * in a short-lived cookie, so the callback can complete the exchange even
  * on serverless runtimes where the consent and callback hops land on
- * different instances (Vercel /tmp is per-instance ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â a cold hop would lose
+ * different instances (Vercel /tmp is per-instance ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â a cold hop would lose
  * the verifier and the demo/connect would fail on camera).
  */
 export function tiktokPendingHandshake() {
@@ -619,7 +619,7 @@ export async function threadsExchange(code, opts = {}) {
     throw new Error(d1?.error?.message || d1?.error_description || `Threads auth failed (HTTP ${res.status}).`);
   }
 
-  // Short-lived OAuth token ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 60-day long-lived token
+  // Short-lived OAuth token ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ 60-day long-lived token
   let long = d1.access_token;
   let expiresIn = (d1.expires_in || 0) * 1000;
   try {
@@ -717,7 +717,7 @@ export function redditRedirectUri(requestHost) {
 }
 
 export function redditConsentUrl(opts = {}) {
-  if (!CONFIG.redditClientId) throw new Error('Reddit app credentials not configured ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â add a web-app type at reddit.com/prefs/apps.');
+  if (!CONFIG.redditClientId) throw new Error('Reddit app credentials not configured ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â add a web-app type at reddit.com/prefs/apps.');
   const state = randState();
   const store = readStore();
   const loginRequests = opts.loginNext
@@ -845,7 +845,7 @@ async function doRefreshFacebook() {
   const lastRefreshSec = parseExpiry(CONFIG.fbLastRefreshAt);
 
   if (expiresAtSec && expiresAtSec * 1000 <= now) {
-    console.warn('[socialAuth] Facebook user token has expired; auto-refresh is not possible. Reconnect Facebook in Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Social.');
+    console.warn('[socialAuth] Facebook user token has expired; auto-refresh is not possible. Reconnect Facebook in Settings ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Social.');
     return { refreshed: false, reason: 'expired' };
   }
   if (expiresAtSec && expiresAtSec * 1000 - now > FB_REFRESH_GRACE_MS) {
