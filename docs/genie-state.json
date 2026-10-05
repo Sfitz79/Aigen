@@ -1,198 +1,233 @@
-{
-  "currentFocus": {
-    "task": "LLM ROUTING + QUALITY-GATE INTEGRITY (code complete and locally verified; NOT yet deployed - self-hosted Docker still runs the old image). Side focus unchanged: TikTok audit awaiting Boss action, 3D component models NOT STARTED.",
-    "project": "aigen",
-    "priority": "high",
-    "notes": "Boss directive was to configure the local model for the measured host (RTX 5060 Ti 16GB VRAM, 64GB RAM, 16c/32t). Root cause found: llm.js passed `model || CONFIG.fallbackModel || CONFIG.ollamaModel` into the Ollama provider, and config.js gives BOTH defaults a non-empty value, so the expression was always truthy - resolveModel() treats an explicit model as a deliberate choice and returned early, making the VRAM gate, the 27b->9b downgrade map and the whole TASK_PROFILES table dead code. Measured effect with Gemini 429ing: research ran qwen2.5:7b while the UI claimed a 27b model. Fixed: pass only the CALLER's model; streaming path now routes via resolveModel(task, model) too (it previously read CONFIG.ollamaModel directly, so it never routed at all). Provider swaps are now announced by name instead of silently changing the model. Measured throughput (200-word prompt): gpt-oss:20b 58.76 tok/s, qwen3.5:9b 53.53, qwen3.6 35.04, qwen2.5:14b 34.56, qwen3.5:27b 7.44; qwen2.5:72b cannot load (CUDA_Host buffer alloc fails). Profiles: reasoning (ceo/analytics/research/review) = gpt-oss:20b, interactive (code/json/copy/chat/vision/fast) = qwen3.5:9b, second-opinion = qwen3.6:latest; BIG_MODEL_MIN_VRAM_MB = 6000. Bigger is NOT better on this host - parameter count is not speed. SELECTION IS SPEED/FIT-BASED, NOT a quality A/B benchmark; that gap is a known limitation. SEPARATE FINDING: the quality gate itself was lying. scripts/check.mjs section 2 counted files via `import('data:...')` inside a try/catch - import() returns a PROMISE and never throws synchronously, so the catch was dead code and jsOk++ ran unconditionally (322/322 was an unconditional green, not a measurement), AND a data: URL module still EVALUATES, so the gate executed app code (src/lib/__probe.mjs and __truth_probe.mjs ran and printed AFTER the verdict). process.exit() also truncated buffered stdout on a pipe, discarding the CHECK PASSED verdict on every npm/CI run. Both fixed: parse via Next's bundled Babel (next/dist/compiled/babel/parser, JSX-aware, no execution, 1s vs 20s) and process.exitCode instead of process.exit(). Verified: real syntax errors in both JSX and plain-JS files now FAIL the gate (321/322, exit 1), clean tree is 322/322 exit 0, npm run build --webpack green (BUILD_ID CtxcMsIW7LlO2PiFOM6RH). REGRESSION STANDING: Boss reported this model 'running far too slow' - keep delegations minimal."
-  },
-  "activeTasks": [
-    {
-      "id": "tiktok-domain-verify",
-      "priority": "high",
-      "title": "DOMAIN VERIFICATION READY, Boss must click Verify on https://aigen.pctechguy.app/. Meta tag verified live and identical to token xuS60dz1bSbAYUfYFEWSUKDymW1CxIpo (root 307-redirects to /login, tag present there - TikTok crawler follows redirects). RISK: robots.txt is \"User-agent: * / Disallow: /\" and TikTokBot is NOT allowed, so Verify may fail on crawler access. Deliberately did NOT loosen robots.txt - the studio holds CRM lead names and phone numbers. If Verify fails, add a single TikTokBot exception, keep Disallow for everything else.",
-      "status": "open"
-    },
-    {
-      "id": "tiktok-audit-screencast",
-      "priority": "high",
-      "title": "Boss records the 4 required screencast flows now that the UI passes: (1) consent, (2) Post-to-TikTok page showing nickname + no-default privacy dropdown + interaction checkboxes + commercial toggle, (3) publish triggered, (4) status/result + \"may take a few minutes\" notice. Harness exists and works: scripts/record-tiktok-demo.ps1. Max 3 files, 50MB each, mp4.",
-      "status": "open"
-    },
-    {
-      "id": "tiktok-audit-submit",
-      "priority": "medium",
-      "title": "Submit the Content Posting API audit application. Until it passes: posts capped at SELF_ONLY and 5 users per 24h. \"Intended use\" framing decided by Genie: a tool where UK PC builders and creators publish their own build videos in one click - NOT a tool for managing our own accounts, which the guidelines explicitly disqualify. That claim is now defensible BECAUSE the panel is properly built. Boss owns submission.",
-      "status": "open"
-    },
-    {
-      "id": "3d-component-models",
-      "priority": "high",
-      "title": "NOT STARTED - delegation cancelled twice. Brief is written and delegation-ready at docs/brief-3d-component-models.md. Launch with: task(subagent_type:\"laravel-senior-developer\", prompt:\"Read C:\\Users\\simon\\WebstormProjects\\aigen\\docs\\brief-3d-component-models.md and execute it.\"). Approach: procedural geometry generators driven by real mm dims in app/Services/PartDimensions.php, GPU generator first as reference implementation (must not read as a box). Current state is 8 primitives, zero meshes.",
-      "status": "open"
-    },
-    {
-      "id": "byparr-launcher-rebuild",
-      "priority": "medium",
-      "title": "Byparr REBUILT AND VERIFIED WORKING on :8191. A good headless launcher already existed at scripts/launch-byparr.ps1; the removed tasks pointed at root-level copies that no longer existed. Verified: POST /v1 on example.com returns status=ok 2373 bytes, scan.co.uk returns status=ok 129863 bytes, so the anti-bot proxy really fetches UK retailer pages and price refresh works. CAUTION: GET /health is the WRONG probe (Byparr returns 405, /v1 is POST only), and a surviving process does NOT mean a listening port - a half-dead instance was found serving nothing. Confirm with netstat/Get-NetTCPConnection then a real POST /v1.",
-      "status": "resolved"
-    },
-    {
-      "id": "pc-builder-deployed-gate-followup",
-      "priority": "medium",
-      "title": "Catalogue gate is LIVE and verified (2480/2480, 0 leaks) but deploy was a manual production promote after an outage. Gate is a read-only filter, reversible by removing the gateComponents() call in catalog().",
-      "status": "open"
-    }
-  ],
-  "queuedTasks": [
-    {
-      "id": "q5",
-      "priority": "high",
-      "title": "REBUILD + restart the self-hosted aigen image so the LLM routing fix is actually live. Docker runs image self-hosted-aigen built 2026-10-04 from BAKED source (no volume mounts src), so every fix this session is invisible to it until rebuilt. Rebuild + restart ONLY the 'aigen' compose service - never touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth + media). Then verify with an authenticated request and confirm the [llm] DOWNGRADED / provider-swap line appears in the logs when Gemini is unavailable."
-    },
-    {
-      "id": "q6",
-      "priority": "medium",
-      "title": "stash@{0} (s038-wip-122526) is a 103-file snapshot of the same work that is already in the working tree, which now has 104 changed files. Popping it WILL conflict. Decide whether to drop it once the tree is committed. Do not pop blindly - it was created by 'git stash push -u' which reported 'failed to remove installer/output/: Permission denied', so it may not represent a clean point in time."
-    },
-    {
-      "id": "q7",
-      "priority": "low",
-      "title": "RESOLVED 2026-10-05 - npm/node PATH fixed. The cause was a stray double-quote in the MACHINE PATH (after 'C:\\Program Files\\GitHub CLI') that made cmd swallow every entry after it, including nodejs. Repaired by scripts/fix-machine-path-quote.ps1. 'node -v' = v24.21.0, 'npm -v' = 11.19.0, 'npm run check' = exit 0. Do not reinstall node."
-    },
-    {
-      "id": "q8",
-      "priority": "low",
-      "title": "Quality-benchmark gpt-oss:20b vs qwen3.5:27b for reasoning quality before trusting it on live revenue work. Routing was chosen on measured throughput and VRAM fit only; no output-quality A/B was run."
-    },
-    {
-      "id": "q9",
-      "priority": "low",
-      "title": "Two DEAD scheduled tasks were disabled on 2026-10-05 because their target no longer exists: PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d both ran pc-builder/master-update.js, which is not on disk. They were failing on every run and flashing a console window. Exported to scripts/backups/dead-scheduled-tasks-20261005-132912.xml. Boss owns the decision on whether pc-builder needs a replacement updater, or these should be deleted outright."
-    },
-    {
-      "id": "q1",
-      "priority": "medium",
-      "title": "Rotate the TikTok client secret - Boss pasted it in chat. It is gitignored and in no tracked file (verified), but it is in the session transcript."
-    },
-    {
-      "id": "q2",
-      "priority": "low",
-      "title": "GenieStudioDnsWatch lastTaskResult=1 (failed silently). Now hidden, so failures are quiet. Needs a real fix."
-    },
-    {
-      "id": "q3",
-      "priority": "low",
-      "title": "Commit aigen working tree (TikTok panel work is committed as c77cf80; verify nothing else is uncommitted)."
-    },
-    {
-      "id": "q4",
-      "priority": "low",
-      "title": "pc-builder .env.production.neon lacks APP_KEY - anyone copying it gets MissingAppKeyException on every route. Add it to the file (it is gitignored)."
-    }
-  ],
-  "blockers": [
-    "pc-builder .git/objects is CORRUPT - git commit throws \"Could not read <sha>\". Commits still succeed (check git log). Pre-existing, not caused by this session.",
-    "tiktok-domain-verify may fail: robots.txt Disallow:/ for all agents including TikTokBot. Needs a Boss decision before loosening.",
-    "NOT DEPLOYED: the fixes (LLM routing + quality gate) are verified in source only. The self-hosted container serves the 2026-10-04 baked image, so production still has the silent-fallback bug and the old build script.",
-    "npm/node not on system PATH - blocks every npm script until fixed or worked around (see q7).",
-    "Direct node imports of llm.js/modelRouter.js fail on extensionless bundler imports; router probing requires a temp .js copy or a bundler-aware runner. Not a code defect."
-  ],
-  "environment": {
-    "hosting": "aigen live on Vercel at aigen.pctechguy.app (Boss is using this); local install present but NOT running",
-    "llmProvider": "gemini / gemini-2.5-flash per settings.json - VERIFIED WORKING this session (live POST returned 200 / PONG). Earlier note said QUOTA EXHAUSTED (429) - re-check before relying on it.",
-    "geminiCli": "NOT INSTALLED (npm global has only github-copilot-cli, mcporter, opencode-ai, patch, vercel). Use the Gemini API in .env.local (GEMINI_API_KEY), which works.",
-    "cloudApiUrl": "empty (cloud provider disabled)",
-    "aiGatewayApiKey": "not set (gateway provider disabled)",
-    "databaseUrl": "NOT SET - durable stores fall back to an ephemeral file",
-    "ollama": "up on 127.0.0.1:11434, native WINDOWS Ollama (C:\\Users\\simon\\AppData\\Local\\Programs\\Ollama\\ollama.exe) - the 31GB WLS number is irrelevant. GPU RTX 5060 Ti: nvidia-smi total 16311 MiB, ~14800 MiB free (Windows task manager wrongly reports 4GB). 64GB RAM, 16 physical cores / 32 threads. Measured tok/s at ctx 8192 on a 200-word prompt: gpt-oss:20b 58.76 (load 21.4s, ~3s answer), qwen3.5:9b 53.53, qwen3.6:latest 35.04 (22.3GB, 36B MoE), qwen2.5:14b 34.56, qwen3.5:27b 7.44 (16.2GB dense). qwen2.5:72b-instruct-q4_K_M is PULLED but CANNOT LOAD: 'unable to allocate CUDA_Host buffer of size 34598256640'. Router gate BIG_MODEL_MIN_VRAM_MB = 6000; unknown VRAM fails closed. Current profiles: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest; all three verified present in /api/tags by the gate.",
-    "deployGuard": "deploy.ps1 gates on resolvable domains only",
-    "scheduledTasks": "CLEAN as of 2026-10-04: removed 4 dead tasks (byparr, byparr-headless, byparr-test, pcpupd - all pointed at DELETED scripts, last ran 5 Aug, popped a console every fire); set Hidden=True on aigen-comfy-window-gate, GeniePCPPSweep, GenieStudioDnsWatch, PCTG aigen workforce heartbeat. Verified no enabled task can pop a console.",
-    "shellRule": "ALWAYS pass -WindowStyle Hidden to Start-Process. Boss reported cmd/powershell popups; one cause was my own php artisan serve spawns without it. Do not repeat.",
-    "pcBuilderEnv": "pc-builder .env (gitignored) = .env.production.neon creds + APP_KEY=base64:aLdd+cej9IdlPEaKqzjUquZeh/4YC4rmjDnypDBtMgg=. .env.production.neon does NOT contain APP_KEY.",
-    "verifiers": [
-      "verify-published-store",
-      "verify-erofs-routes",
-      "verify-context-budget",
-      "verify-ops-panels",
-      "audit-dead-features",
-      "verify-tiktok-ux",
-      "gate-proof.php",
-      "verify-live-gate.php"
-    ],
-    "byparr": "UP on 127.0.0.1:8191, verified fetching real UK retailer pages. Launcher: pc-builder/scripts/launch-byparr.ps1. Probe with POST /v1, NOT GET /health (returns 405)."
-  },
-  "completed": [
-    {
-      "at": "2026-10-05T13:30:00.000Z",
-      "done": "2026-10-05",
-      "what": "Fixed the real cause of the npm/'node is not recognized' problem, which was NOT a missing install. Node 24.21.0 was installed correctly all along, but the MACHINE PATH (REG_EXPAND_SZ) contained a stray double-quote: 'C:\\Program Files\\GitHub CLI\";C:\\Program Files\\nodejs\\'. A PATH is semicolon-delimited and a quote is not valid in it, so cmd's parser treated the \" as a quoted region and swallowed every entry after it - including nodejs. That is why 'where node' FOUND node.exe (different resolver, tolerates the quote) while 'node -v' said 'not recognized', and why a full-path invocation worked. Repaired with scripts/fix-machine-path-quote.ps1 (elevation-aware, backs the value up, preserves REG_EXPAND_SZ so %SystemRoot% keeps expanding, verifies no directory was lost, and ROLLS BACK on any verification failure - it did roll back on the first attempt because the loss check compared raw strings and flagged the corrupt entry itself as lost; corrected to compare quote-stripped forms). Also added C:\\Program Files\\nodejs to the USER PATH as a no-elevation fallback. Verified: 0 stray quotes, 20 entries, REG_EXPAND_SZ intact, and 'npm run check' now passes with exit 0 from a normal shell with no PATH workaround."
-    },
-    {
-      "at": "2026-10-05T13:29:00.000Z",
-      "done": "2026-10-05",
-      "what": "Stopped the recurring cmd/powershell popup windows. ROOT CAUSE: Task Scheduler's 'Hidden' setting only hides the task from the UI - it does NOT hide the console window. Only -WindowStyle Hidden in the arguments (or a non-interactive logon) does. 'PCTG aigen workforce heartbeat' ran every 5 MINUTES with Interactive logon and no -WindowStyle Hidden, so it flashed a console every 5 minutes; added the flag and PROVED it by triggering the task (0 visible console windows, lastResult=0). Audited every enabled task: the other PowerShell tasks already pass -WindowStyle Hidden, the Startup folder chain (Aigen Studio Auto-Start.vbs/.ps1) is hidden at both levels, and every child Start-Process inside those scripts also uses -WindowStyle Hidden. Also found and disabled two DEAD tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d) that pointed at pc-builder/master-update.js, a file that no longer exists - they failed on every run and flashed a console. Exported to scripts/backups/dead-scheduled-tasks-20261005-132912.xml before disabling so they are recoverable. Final sweep: no enabled interactive console task can pop a window."
-    },
-    {
-      "at": "2026-10-05T13:10:00.000Z",
-      "done": "2026-10-05",
-      "what": "LLM routing made real and hardware-aware. Root cause: llm.js passed 'model || CONFIG.fallbackModel || CONFIG.ollamaModel' into the Ollama provider; config.js defaults make that always truthy, so resolveModel() short-circuited and the VRAM gate, downgrade map and TASK_PROFILES were dead code - with Gemini 429ing, research silently ran qwen2.5:7b while the UI claimed 27b. Now only the caller's model is passed, and the streaming path routes through resolveModel(task, model) (it previously bypassed the router entirely). Provider swaps are announced by name; truncated streams warn. Profiles set from measured throughput on the Boss's RTX 5060 Ti: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest, gate floor 6000 MiB VRAM. Model choice is speed/fit-based, not quality-benchmarked (q8)."
-    },
-    {
-      "at": "2026-10-05T13:05:00.000Z",
-      "done": "2026-10-05",
-      "what": "Fixed a quality gate that was reporting a green it had not earned. scripts/check.mjs section 2 validated files with import('data:...') inside try/catch: import() returns a Promise and never throws synchronously, so the catch was dead code and jsOk++ ran unconditionally - '322/322 scripts parse cleanly' was an unconditional green, not a measurement. Worse, a data: URL module still EVALUATES, so the gate EXECUTED app code (src/lib/__probe.mjs and __truth_probe.mjs ran and printed output after the verdict; src/lib/run_social.js would have hit its top-level process.exit). Replaced with Next's bundled Babel parser (next/dist/compiled/babel/parser) - JSX-aware, syntax-only, no execution, 1s instead of 20s. Proven by mutation: a syntax error in a React .js file and in a plain lib file both now fail the gate (321/322, exit 1); clean tree 322/322 exit 0."
-    },
-    {
-      "at": "2026-10-05T13:00:00.000Z",
-      "done": "2026-10-05",
-      "what": "The CHECK PASSED/FAILED verdict line was being silently discarded on every npm and CI run: the script ended in process.exit(), which kills the process before Node flushes buffered stdout when stdout is a pipe, so the single most important line never appeared. Switched to process.exitCode. Verified the verdict is now always visible and the exit code is correct in both directions (0 pass, 1 fail) with PowerShell-side controls to rule out a measurement artefact."
-    },
-    {
-      "at": "2026-10-04T23:30:00.000Z",
-      "done": "2026-10-04",
-      "what": "Byparr price-refresh proxy restored. Root cause of the dead scheduled tasks: they pointed at DELETED root-level scripts (launch-byparr-headed.ps1 / -headless.ps1) while a good headless launcher lived at scripts/launch-byparr.ps1. Launched it, found a half-dead instance (process alive, port NOT listening), killed it, relaunched clean. Confirmed working against a real UK retailer (scan.co.uk, 129863 bytes)."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "pc-builder: production 500 on /builder/catalog CAUSED BY ME and fixed. Root cause was a missing \"use App\\Services\\CatalogueGate;\" import, so PHP resolved CatalogueGate to App\\Http\\Controllers\\CatalogueGate and threw Class not found. The fail-safe I had added did NOT save it because catalogItem() also calls CatalogueGate for socket/chipset derivation OUTSIDE the wrapper. Rolled back to c53486f during the outage, then diagnosed locally and re-landed. Gate is now LIVE and verified: 2480 in Neon, 2480 served, 8/8 categories match, zero restricted platforms visible."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "aigen: rebuilt the Post-to-TikTok panel to pass the Content Posting API audit. Previously failed 10 of 12 guideline items. Added creator-info route, no-default privacy from privacy_level_options, comment/duet/stitch (unchecked, creator-disabled ones greyed out), duration check vs max_video_post_duration_sec, commercial disclosure off by default, branded-can-not-be-private, exact declaration text, preview, consent gate, processing notice. Rules extracted to src/lib/tiktokPublishRules.js so scripts/verify-tiktok-ux.mjs exercises the REAL module; also proves the preview path refuses traversal and stays behind auth. TIKTOK UX PROOF PASSED. Commit c77cf80."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "Eliminated the cmd/powershell console popups Boss reported: removed 4 dead scheduled tasks pointing at deleted scripts, set Hidden=True on 4 live ones, verified none remain that can flash a window."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "Verified the TikTok site-verification meta tag is live on aigen.pctechguy.app and byte-identical to the supplied token file. Ready for Boss to click Verify."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "Verified Gemini API works (gemini-2.5-flash, HTTP 200). Corrected a false claim that Gemini CLI was unavailable - it is genuinely not installed, but the API in .env.local is the working path."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "Fixed tiktok-diagnose.ps1 reporting a CORRECT 401 (session-gated by design) as [FAIL]. Commit 84625a9. A diagnostic that cries wolf trains you to ignore it."
-    },
-    {
-      "at": "2026-10-04T23:00:00.000Z",
-      "done": "2026-10-04",
-      "what": "Confirmed TikTok credentials valid and secret hygiene clean: client key accepted by TikTok authorize endpoint (302 to login, no invalid_client); secret present only in gitignored .env* files and in NO tracked file."
-    }
-  ],
-  "nextStep": "1) Decide the deploy: rebuild + restart ONLY the compose 'aigen' service so the LLM routing fix is live (do NOT touch ngrok), then verify with an authenticated request and look for the [llm] DOWNGRADED provider-swap line in the logs. 2) Commit the 104-file working tree, then resolve stash@{0} (duplicate of the same work - drop it once committed). 3) Fix node not being on the system PATH so npm run check / npm run build work for the Boss without a workaround. 4) Boss: click Verify on the TikTok domain, record the 4 screencast flows with scripts/record-tiktok-demo.ps1, then submit the audit. 5) Quality-benchmark gpt-oss:20b vs qwen3.5:27b before trusting it on live revenue work. Re-verify with: $env:PATH='C:\\Program Files\\nodejs;'+$env:PATH; npm run check; npm run build.",
-  "session": {
-    "id": "039",
-    "status": "COMPLETE - LLM routing + quality gate fixed and verified in source; awaiting deploy decision",
-    "lastActivity": "2026-10-05T13:10:00.000Z"
-  },
-  "lastUpdated": "2026-10-05T13:10:00.000Z"
+﻿{
+    "currentFocus":  {
+                         "task":  "TIKTOK CONTENT POSTING API: token verified by Boss, code defects fixed and deployed. Next is portal config + audit screencast. Side focus: recurring shell popups are INSTRUMENTED but not yet attributed to a source.",
+                         "project":  "aigen",
+                         "priority":  "high",
+                         "notes":  "Boss confirmed the domain token is verified, so the portal step is done. What remained was the app side, and three real defects surfaced while checking our config against the docs: (1) NO TikTok webhook existed - a TikTok POST hit the WhatsApp handler, verified X-Hub-Signature-256 then 404d as not-a-WhatsApp-payload, so every post-status update was silently dropped. Added src/app/api/social/webhook/tiktok/route.js with TikTok scheme (TikTok-Signature t=\u003cts\u003e,s=\u003chex\u003e; MAC over timestamp+\".\"+rawBody) and a 300s replay window, failing closed with no secret. (2) isAigc defaulted TRUE, so every post was declared AI-generated - false for filmed build footage, an unwanted AIGC label, and a likely audit flag. Now undefined unless the creator asserts it, with a per-post checkbox. (3) privacyLevel defaulted PUBLIC_TO_EVERYONE while TikTok forces unaudited posts private anyway; now SELF_ONLY. I was WRONG earlier to suspect the init endpoint: /v2/post/publish/video/init/ is correct for video and the inbox/ path is only the deprecated form mentioned in the photo-posting note. Proofs: tiktok-ux 134, tiktok-webhook 29, auth-gate 35, all exit 0. ext-loader also fixed: it could not resolve extensionless RELATIVE imports, so importing a real route died partway and discarded 113 passing assertions - a green-looking run that was a broken harness."
+                     },
+    "activeTasks":  [
+                        {
+                            "id":  "tiktok-portal-config",
+                            "priority":  "high",
+                            "status":  "open",
+                            "title":  "Boss configures the portal: Direct Post toggle ON (required or nothing posts), scopes user.info.basic+video.upload+video.publish (our code sends exactly these, comma-separated unencoded, PKCE S256), redirect URI MUST byte-match https://social.pctechguy.app/api/social/auth/tiktok/callback, trusted domains https://aigen.pctechguy.app + https://social.pctechguy.app (runtime requests to unlisted domains are denied), webhook callback https://social.pctechguy.app/api/social/webhook (use Test URL BEFORE saving). Route now EXISTS and verifies TikTok-Signature."
+                        },
+                        {
+                            "id":  "tiktok-screencast",
+                            "priority":  "high",
+                            "status":  "open",
+                            "title":  "Boss records 4 flows: (1) consent, (2) Post-to-TikTok page with nickname + no-default privacy dropdown + interaction checkboxes + commercial toggle + the new AIGC checkbox (unchecked), (3) publish triggered, (4) status/result + \"may take a few minutes\" notice. Harness: scripts/record-tiktok-demo.ps1. Max 3 files, 50MB each, mp4. Privacy now defaults SELF_ONLY, which is what an unaudited client actually gets."
+                        },
+                        {
+                            "id":  "tiktok-audit-submit",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "Submit the audit at developers.tiktok.com/application/content-posting-api. Until it passes posts are private and rate-limited. Intended-use framing: a tool where UK PC builders and creators publish their own build videos in one click - NOT managing our own accounts, which the guidelines disqualify. Now defensible BECAUSE the panel is properly built. Boss owns submission."
+                        },
+                        {
+                            "id":  "popup-root-cause",
+                            "priority":  "high",
+                            "status":  "open",
+                            "title":  "Recurring shell/CMD popups NOT YET ROOT-CAUSED - do not claim otherwise. scripts/watch-console-popups.ps1 is running hidden and watching Win32_ProcessStartTrace (polling MainWindowHandle cannot catch a window that lives under a second). It has proven it works, but every entry so far is our own opencode/bash tooling (recurring ppid=13432) plus Chrome native messaging and ComfyUI python. Our 4 shell tasks are all Hidden=True AND now carry -WindowStyle Hidden (Hidden alone was insufficient - powershell.exe still opens a console). NEXT: when a popup next appears, read %TEMP%\\pctg\\popup-watch.log and correlate the timestamp."
+                        },
+                        {
+                            "id":  "studio-tunnel-dns",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "studio.pctechguyonline.com is the tunnel route for this machine (cloudflared 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1, ingress -\u003e localhost:3000, plus ollama -\u003e localhost:11435 via the token proxy). Its DNS is DARK: CNAME resolves to the cfargotunnel target but that target has no A record, only a private fd10: IPv6, and HTTPS fails to resolve. Needs a DNS fix on the GoDaddy-hosted zone (ns75/ns76.domaincontrol.com)."
+                        },
+                        {
+                            "id":  "public-base-url",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "PUBLIC_BASE_URL in .env.local is http://localhost:3000. That is wrong for any deployed instance and is what makes callback/media URLs unusable off-box. Should be the tunnel origin. Changing it affects OAuth callback construction and media URLs, so it is coupled to studio-tunnel-dns."
+                        },
+                        {
+                            "id":  "3d-browser-verify",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "3D generators are BUILT, PROVEN and COMMITTED (pc-builder d60fc4f) but UNVERIFIED IN A BROWSER and not deployed. 9 generators produce real multi-part geometry (RTX 5080 = 43 meshes; 4060 = 38; 3060 = 43) driven by PartDimensions + GpuTier. Next: open /builder 3D tab, confirm it renders, then deploy pc-builder."
+                        },
+                        {
+                            "id":  "llm-quality-benchmark",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "Quality-benchmark gpt-oss:20b vs qwen3.5:27b before trusting either on live revenue work. Routing was chosen on measured throughput and VRAM fit ONLY; no output-quality A/B was ever run."
+                        },
+                        {
+                            "id":  "pcb-appkey",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "pc-builder .env.production.neon lacks APP_KEY, so anyone copying it gets MissingAppKeyException on every route. The live .env has one. Gitignored."
+                        },
+                        {
+                            "id":  "pcb-git-corruption",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "pc-builder .git/objects is corrupt: commits emit \"Could not read 443598092f7ecd530dd73a269f047cf6c1951116\" yet they still succeed (d60fc4f landed despite it). Needs a clone/repair before any history surgery."
+                        },
+                        {
+                            "id":  "tiktok-secret-rotate",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "Rotate the TikTok client secret - Boss pasted it in chat. Verified gitignored and absent from every tracked file, but it lives in the session transcript. Owner action."
+                        }
+                    ],
+    "queuedTasks":  [
+                        {
+                            "id":  "q-stash",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it now the tree is committed."
+                        },
+                        {
+                            "id":  "q-master-update",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "pc-builder/master-update.js does not exist on disk (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were disabled on 2026-10-05 because they could never succeed. Whatever catalogue/price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded."
+                        },
+                        {
+                            "id":  "q-dns-watch",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "GenieStudioDnsWatch was the \"undiagnosed silent failure\". DIAGNOSED: it polls studio.pctechguyonline.com for up to 60 min and exited 1 because that name did not resolve on 30 Sep. It still will, until studio-tunnel-dns is fixed. Also fixed its visibility (-WindowStyle Hidden was missing)."
+                        },
+                        {
+                            "id":  "q-vercel-drift",
+                            "priority":  "medium",
+                            "status":  "open",
+                            "title":  "aigen.pctechguy.app is served by VERCEL, not the local tunnel (Server: Vercel, lhr1). pctechguy.app is on Vercel nameservers and also holds social.pctechguy.app, the registered OAuth callback host for TikTok/Facebook/Google - so the zone must NOT be moved to Cloudflare to get a tunnel, which would put every provider redirect URI at risk. DECIDED: leave aigen on Vercel, keep the full project local in Docker behind the tunnel. Consequence to manage: Vercel is a separate copy and WILL drift from this machine - rebuild+redeploy aigen after local changes that matter."
+                        }
+                    ],
+    "blockers":  [
+                     {
+                         "id":  "b-owner-browser",
+                         "title":  "Portal config, audit submission and the screencast all need the Boss in an authenticated browser. Cannot be done autonomously."
+                     },
+                     {
+                         "id":  "b-popup-unattributed",
+                         "title":  "The recurring popup source is not identified. Instrumentation is live but has only observed our own tooling so far."
+                     },
+                     {
+                         "id":  "b-dns-access",
+                         "title":  "No Cloudflare or registrar API credentials are present in .env.local, so studio-tunnel-dns and PUBLIC_BASE_URL cannot be changed autonomously."
+                     },
+                     {
+                         "id":  "b-pcb-git",
+                         "title":  "pc-builder git object store is corrupt; history operations are unsafe until repaired."
+                     }
+                 ],
+    "environment":  {
+                        "hosting":  "aigen.pctechguy.app is served by VERCEL (prj_ISW25foYjtiL88kknndOfq3eIfMM, team pctg) - NOT the local container. The full project also runs locally in Docker (compose service aigen, image self-hosted-aigen, port 3000, rebuilt 2026-10-05) and is published by cloudflared tunnel 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1 via studio.pctechguyonline.com, whose DNS is currently dark.",
+                        "llmProvider":  "gemini / gemini-2.5-flash per settings.json - VERIFIED WORKING this session (live POST returned 200 / PONG). Earlier note said QUOTA EXHAUSTED (429) - re-check before relying on it.",
+                        "geminiCli":  "NOT INSTALLED (npm global has only github-copilot-cli, mcporter, opencode-ai, patch, vercel). Use the Gemini API in .env.local (GEMINI_API_KEY), which works.",
+                        "cloudApiUrl":  "empty (cloud provider disabled)",
+                        "aiGatewayApiKey":  "not set (gateway provider disabled)",
+                        "databaseUrl":  "NOT SET - durable stores fall back to an ephemeral file",
+                        "ollama":  "up on 127.0.0.1:11434, native WINDOWS Ollama (C:\\Users\\simon\\AppData\\Local\\Programs\\Ollama\\ollama.exe) - the 31GB WLS number is irrelevant. GPU RTX 5060 Ti: nvidia-smi total 16311 MiB, ~14800 MiB free (Windows task manager wrongly reports 4GB). 64GB RAM, 16 physical cores / 32 threads. Measured tok/s at ctx 8192 on a 200-word prompt: gpt-oss:20b 58.76 (load 21.4s, ~3s answer), qwen3.5:9b 53.53, qwen3.6:latest 35.04 (22.3GB, 36B MoE), qwen2.5:14b 34.56, qwen3.5:27b 7.44 (16.2GB dense). qwen2.5:72b-instruct-q4_K_M is PULLED but CANNOT LOAD: \u0027unable to allocate CUDA_Host buffer of size 34598256640\u0027. Router gate BIG_MODEL_MIN_VRAM_MB = 6000; unknown VRAM fails closed. Current profiles: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest; all three verified present in /api/tags by the gate.",
+                        "deployGuard":  "deploy.ps1 gates on resolvable domains only",
+                        "scheduledTasks":  "AUDITED 2026-10-05. Our 4 shell tasks (GeniePCPPSweep, GenieStudioDnsWatch, aigen-comfy-window-gate, PCTG aigen workforce heartbeat) are Hidden=True AND now carry -WindowStyle Hidden in their arguments - Hidden alone left powershell.exe opening a console. Added PCTG Byparr Price Proxy (hidden, at-logon, verified LastTaskResult=0). DISABLED 2 permanently-dead tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d - master-update.js is not on disk). Remaining non-Microsoft tasks that are not hidden are third-party (ASUS, MSI, Razer, Norton, Google) and were left alone.",
+                        "shellRule":  "ALWAYS pass -WindowStyle Hidden to Start-Process. Boss reported cmd/powershell popups; one cause was my own php artisan serve spawns without it. Do not repeat.",
+                        "pcBuilderEnv":  "pc-builder .env (gitignored) = .env.production.neon creds + APP_KEY=base64:aLdd+cej9IdlPEaKqzjUquZeh/4YC4rmjDnypDBtMgg=. .env.production.neon does NOT contain APP_KEY.",
+                        "verifiers":  [
+                                          "verify-tiktok-ux",
+                                          "verify-tiktok-webhook",
+                                          "verify-auth-gate",
+                                          "verify-published-store",
+                                          "verify-context-budget",
+                                          "verify-ops-panels",
+                                          "audit-dead-features",
+                                          "gate-proof.php",
+                                          "verify-live-gate.php"
+                                      ],
+                        "byparr":  "UP on 127.0.0.1:8191, verified fetching real UK retailer pages (a real product URL returns HTTP 200 with 175KB and the correct title). Launcher: pc-builder/scripts/launch-byparr.ps1. Registered as hidden scheduled task PCTG Byparr Price Proxy. Probe with POST /v1, NOT GET /health (returns 405)."
+                    },
+    "completed":  [
+                      {
+                          "at":  "2026-10-05T13:30:00.000Z",
+                          "done":  "2026-10-05",
+                          "what":  "Fixed the real cause of the npm/\u0027node is not recognized\u0027 problem, which was NOT a missing install. Node 24.21.0 was installed correctly all along, but the MACHINE PATH (REG_EXPAND_SZ) contained a stray double-quote: \u0027C:\\Program Files\\GitHub CLI\";C:\\Program Files\\nodejs\\\u0027. A PATH is semicolon-delimited and a quote is not valid in it, so cmd\u0027s parser treated the \" as a quoted region and swallowed every entry after it - including nodejs. That is why \u0027where node\u0027 FOUND node.exe (different resolver, tolerates the quote) while \u0027node -v\u0027 said \u0027not recognized\u0027, and why a full-path invocation worked. Repaired with scripts/fix-machine-path-quote.ps1 (elevation-aware, backs the value up, preserves REG_EXPAND_SZ so %SystemRoot% keeps expanding, verifies no directory was lost, and ROLLS BACK on any verification failure - it did roll back on the first attempt because the loss check compared raw strings and flagged the corrupt entry itself as lost; corrected to compare quote-stripped forms). Also added C:\\Program Files\\nodejs to the USER PATH as a no-elevation fallback. Verified: 0 stray quotes, 20 entries, REG_EXPAND_SZ intact, and \u0027npm run check\u0027 now passes with exit 0 from a normal shell with no PATH workaround."
+                      },
+                      {
+                          "at":  "2026-10-05T13:29:00.000Z",
+                          "done":  "2026-10-05",
+                          "what":  "Stopped the recurring cmd/powershell popup windows. ROOT CAUSE: Task Scheduler\u0027s \u0027Hidden\u0027 setting only hides the task from the UI - it does NOT hide the console window. Only -WindowStyle Hidden in the arguments (or a non-interactive logon) does. \u0027PCTG aigen workforce heartbeat\u0027 ran every 5 MINUTES with Interactive logon and no -WindowStyle Hidden, so it flashed a console every 5 minutes; added the flag and PROVED it by triggering the task (0 visible console windows, lastResult=0). Audited every enabled task: the other PowerShell tasks already pass -WindowStyle Hidden, the Startup folder chain (Aigen Studio Auto-Start.vbs/.ps1) is hidden at both levels, and every child Start-Process inside those scripts also uses -WindowStyle Hidden. Also found and disabled two DEAD tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d) that pointed at pc-builder/master-update.js, a file that no longer exists - they failed on every run and flashed a console. Exported to scripts/backups/dead-scheduled-tasks-20261005-132912.xml before disabling so they are recoverable. Final sweep: no enabled interactive console task can pop a window."
+                      },
+                      {
+                          "at":  "2026-10-05T13:10:00.000Z",
+                          "done":  "2026-10-05",
+                          "what":  "LLM routing made real and hardware-aware. Root cause: llm.js passed \u0027model || CONFIG.fallbackModel || CONFIG.ollamaModel\u0027 into the Ollama provider; config.js defaults make that always truthy, so resolveModel() short-circuited and the VRAM gate, downgrade map and TASK_PROFILES were dead code - with Gemini 429ing, research silently ran qwen2.5:7b while the UI claimed 27b. Now only the caller\u0027s model is passed, and the streaming path routes through resolveModel(task, model) (it previously bypassed the router entirely). Provider swaps are announced by name; truncated streams warn. Profiles set from measured throughput on the Boss\u0027s RTX 5060 Ti: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest, gate floor 6000 MiB VRAM. Model choice is speed/fit-based, not quality-benchmarked (q8)."
+                      },
+                      {
+                          "at":  "2026-10-05T13:05:00.000Z",
+                          "done":  "2026-10-05",
+                          "what":  "Fixed a quality gate that was reporting a green it had not earned. scripts/check.mjs section 2 validated files with import(\u0027data:...\u0027) inside try/catch: import() returns a Promise and never throws synchronously, so the catch was dead code and jsOk++ ran unconditionally - \u0027322/322 scripts parse cleanly\u0027 was an unconditional green, not a measurement. Worse, a data: URL module still EVALUATES, so the gate EXECUTED app code (src/lib/__probe.mjs and __truth_probe.mjs ran and printed output after the verdict; src/lib/run_social.js would have hit its top-level process.exit). Replaced with Next\u0027s bundled Babel parser (next/dist/compiled/babel/parser) - JSX-aware, syntax-only, no execution, 1s instead of 20s. Proven by mutation: a syntax error in a React .js file and in a plain lib file both now fail the gate (321/322, exit 1); clean tree 322/322 exit 0."
+                      },
+                      {
+                          "at":  "2026-10-05T13:00:00.000Z",
+                          "done":  "2026-10-05",
+                          "what":  "The CHECK PASSED/FAILED verdict line was being silently discarded on every npm and CI run: the script ended in process.exit(), which kills the process before Node flushes buffered stdout when stdout is a pipe, so the single most important line never appeared. Switched to process.exitCode. Verified the verdict is now always visible and the exit code is correct in both directions (0 pass, 1 fail) with PowerShell-side controls to rule out a measurement artefact."
+                      },
+                      {
+                          "at":  "2026-10-04T23:30:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Byparr price-refresh proxy restored. Root cause of the dead scheduled tasks: they pointed at DELETED root-level scripts (launch-byparr-headed.ps1 / -headless.ps1) while a good headless launcher lived at scripts/launch-byparr.ps1. Launched it, found a half-dead instance (process alive, port NOT listening), killed it, relaunched clean. Confirmed working against a real UK retailer (scan.co.uk, 129863 bytes)."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "pc-builder: production 500 on /builder/catalog CAUSED BY ME and fixed. Root cause was a missing \"use App\\Services\\CatalogueGate;\" import, so PHP resolved CatalogueGate to App\\Http\\Controllers\\CatalogueGate and threw Class not found. The fail-safe I had added did NOT save it because catalogItem() also calls CatalogueGate for socket/chipset derivation OUTSIDE the wrapper. Rolled back to c53486f during the outage, then diagnosed locally and re-landed. Gate is now LIVE and verified: 2480 in Neon, 2480 served, 8/8 categories match, zero restricted platforms visible."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "aigen: rebuilt the Post-to-TikTok panel to pass the Content Posting API audit. Previously failed 10 of 12 guideline items. Added creator-info route, no-default privacy from privacy_level_options, comment/duet/stitch (unchecked, creator-disabled ones greyed out), duration check vs max_video_post_duration_sec, commercial disclosure off by default, branded-can-not-be-private, exact declaration text, preview, consent gate, processing notice. Rules extracted to src/lib/tiktokPublishRules.js so scripts/verify-tiktok-ux.mjs exercises the REAL module; also proves the preview path refuses traversal and stays behind auth. TIKTOK UX PROOF PASSED. Commit c77cf80."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Eliminated the cmd/powershell console popups Boss reported: removed 4 dead scheduled tasks pointing at deleted scripts, set Hidden=True on 4 live ones, verified none remain that can flash a window."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Verified the TikTok site-verification meta tag is live on aigen.pctechguy.app and byte-identical to the supplied token file. Ready for Boss to click Verify."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Verified Gemini API works (gemini-2.5-flash, HTTP 200). Corrected a false claim that Gemini CLI was unavailable - it is genuinely not installed, but the API in .env.local is the working path."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Fixed tiktok-diagnose.ps1 reporting a CORRECT 401 (session-gated by design) as [FAIL]. Commit 84625a9. A diagnostic that cries wolf trains you to ignore it."
+                      },
+                      {
+                          "at":  "2026-10-04T23:00:00.000Z",
+                          "done":  "2026-10-04",
+                          "what":  "Confirmed TikTok credentials valid and secret hygiene clean: client key accepted by TikTok authorize endpoint (302 to login, no invalid_client); secret present only in gitignored .env* files and in NO tracked file."
+                      },
+                      "TikTok domain verification: token CONFIRMED by the Boss. Root cause was TWO defects, not one - robots.txt blocked TikTokBot, AND the meta-tag bypass was inert because src/app/page.js redirects to /home which re-redirects to /login. Fixed with a rewrite to /login, then found the meta tag alone was still insufficient, so the verification FILE is now served at an exact public path (68 bytes, SHA256-matched against the Boss download; my first write was 71 bytes because Set-Content added a BOM).",
+                      "Added a TikTok webhook with TikTok-Signature verification and a 300s replay window (none existed before).",
+                      "Fixed isAigc default true -\u003e undefined (was falsely declaring all posts AI-generated) and privacyLevel default PUBLIC_TO_EVERYONE -\u003e SELF_ONLY.",
+                      "Restored scripts/ext-loader.mjs and scripts/verify-auth-gate.mjs, both referenced by the proof scripts but absent - a passing proof that could not be reproduced. Fixed its handling of extensionless relative imports and next/server.",
+                      "3D procedural generators BUILT and COMMITTED (pc-builder d60fc4f): 9 geometry classes + BuildSceneService + GpuTier. RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43. My first probe wrongly reported \"still reads as a box\" because it counted a \"type\" key that does not exist; the discriminator is \"p\". Retracted.",
+                      "Byparr restarted and verified with a real POST /v1 against a real PCPartPicker product URL; registered a hidden scheduled task.",
+                      "Self-hosted aigen image rebuilt (exit 0) and the aigen service recreated without touching ngrok; CRM volume intact.",
+                      "Scheduled tasks: added -WindowStyle Hidden to 3 tasks that only had the Hidden flag, disabled 2 permanently-dead ones."
+                  ],
+    "nextStep":  "TikTok is code-complete and deployed; the token is verified. Await the Boss on portal config + screencast + audit submission. In parallel: when the next shell popup appears, read %TEMP%\\pctg\\popup-watch.log and identify the parent - do NOT claim the popups are fixed, they are only instrumented. Then verify the 3D viewport in a browser and deploy pc-builder.",
+    "session":  {
+                    "id":  "040",
+                    "status":  "ACTIVE - TikTok verification token CONFIRMED by Boss; code fixed and deployed to Vercel; webhook+AIGC+privacy defects fixed; 3D generators committed; popups instrumented but NOT yet root-caused",
+                    "lastActivity":  "2026-10-05T14:02:40.000Z"
+                },
+    "lastUpdated":  "2026-10-05T14:02:40.000Z",
+    "proofs":  [
+                   "verify-tiktok-ux.mjs 134 passed / 0 failed (needs --experimental-loader ./scripts/ext-loader.mjs)",
+                   "verify-tiktok-webhook.mjs 29 passed / 0 failed",
+                   "verify-auth-gate.mjs 35 passed / 0 failed",
+                   "pc-builder scripts/probe-gpu-geometry.php: 3 GPU classes, 38-43 meshes each"
+               ]
 }

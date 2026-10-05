@@ -6,16 +6,16 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** COMPLETE - LLM routing + quality gate fixed and verified in source; awaiting deploy decision
-- **Session id:** 039
-- **Last activity (state file):** 2026-10-05T13:10:00.000Z
-- **State last written:** 2026-10-05T13:10:00.000Z
+- **Status:** ACTIVE - TikTok verification token CONFIRMED by Boss; code fixed and deployed to Vercel; webhook+AIGC+privacy defects fixed; 3D generators committed; popups instrumented but NOT yet root-caused
+- **Session id:** 040
+- **Last activity (state file):** 2026-10-05T14:02:40.000Z
+- **State last written:** 2026-10-05T14:02:40.000Z
 
 ## Current Focus
-- **Task:** LLM ROUTING + QUALITY-GATE INTEGRITY (code complete and locally verified; NOT yet deployed - self-hosted Docker still runs the old image). Side focus unchanged: TikTok audit awaiting Boss action, 3D component models NOT STARTED.
+- **Task:** TIKTOK CONTENT POSTING API: token verified by Boss, code defects fixed and deployed. Next is portal config + audit screencast. Side focus: recurring shell popups are INSTRUMENTED but not yet attributed to a source.
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** Boss directive was to configure the local model for the measured host (RTX 5060 Ti 16GB VRAM, 64GB RAM, 16c/32t). Root cause found: llm.js passed `model || CONFIG.fallbackModel || CONFIG.ollamaModel` into the Ollama provider, and config.js gives BOTH defaults a non-empty value, so the expression was...
+- **Notes:** Boss confirmed the domain token is verified, so the portal step is done. What remained was the app side, and three real defects surfaced while checking our config against the docs: (1) NO TikTok webhook existed - a TikTok POST hit the WhatsApp handler, verified X-Hub-Signature-256 then 404d as not-a...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -58,17 +58,17 @@
 - **** (high)
 - **** (medium)
 - **** (medium)
+- **** (medium)
+- **** (low)
+- **** (low)
+- **** (medium)
+- **** (medium)
 
 ## Queued Tasks (open)
-1. **HIGH** - REBUILD + restart the self-hosted aigen image so the LLM routing fix is actually live. Docker runs image self-hosted-aigen built 2026-10-04 from BAKED source (no volume mounts src), so every fix this session is invisible to it until rebuilt. Rebuild + restart ONLY the 'aigen' compose service - never touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth + media). Then verify with an authenticated request and confirm the [llm] DOWNGRADED / provider-swap line appears in the logs when Gemini is unavailable.
-2. **MEDIUM** - stash@{0} (s038-wip-122526) is a 103-file snapshot of the same work that is already in the working tree, which now has 104 changed files. Popping it WILL conflict. Decide whether to drop it once the tree is committed. Do not pop blindly - it was created by 'git stash push -u' which reported 'failed to remove installer/output/: Permission denied', so it may not represent a clean point in time.
-3. **LOW** - RESOLVED 2026-10-05 - npm/node PATH fixed. The cause was a stray double-quote in the MACHINE PATH (after 'C:\Program Files\GitHub CLI') that made cmd swallow every entry after it, including nodejs. Repaired by scripts/fix-machine-path-quote.ps1. 'node -v' = v24.21.0, 'npm -v' = 11.19.0, 'npm run check' = exit 0. Do not reinstall node.
-4. **LOW** - Quality-benchmark gpt-oss:20b vs qwen3.5:27b for reasoning quality before trusting it on live revenue work. Routing was chosen on measured throughput and VRAM fit only; no output-quality A/B was run.
-5. **LOW** - Two DEAD scheduled tasks were disabled on 2026-10-05 because their target no longer exists: PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d both ran pc-builder/master-update.js, which is not on disk. They were failing on every run and flashing a console window. Exported to scripts/backups/dead-scheduled-tasks-20261005-132912.xml. Boss owns the decision on whether pc-builder needs a replacement updater, or these should be deleted outright.
-6. **MEDIUM** - Rotate the TikTok client secret - Boss pasted it in chat. It is gitignored and in no tracked file (verified), but it is in the session transcript.
-7. **LOW** - GenieStudioDnsWatch lastTaskResult=1 (failed silently). Now hidden, so failures are quiet. Needs a real fix.
-8. **LOW** - Commit aigen working tree (TikTok panel work is committed as c77cf80; verify nothing else is uncommitted).
-9. **LOW** - pc-builder .env.production.neon lacks APP_KEY - anyone copying it gets MissingAppKeyException on every route. Add it to the file (it is gitignored).
+1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it now the tree is committed.
+2. **LOW** - pc-builder/master-update.js does not exist on disk (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were disabled on 2026-10-05 because they could never succeed. Whatever catalogue/price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded.
+3. **LOW** - GenieStudioDnsWatch was the "undiagnosed silent failure". DIAGNOSED: it polls studio.pctechguyonline.com for up to 60 min and exited 1 because that name did not resolve on 30 Sep. It still will, until studio-tunnel-dns is fixed. Also fixed its visibility (-WindowStyle Hidden was missing).
+4. **MEDIUM** - aigen.pctechguy.app is served by VERCEL, not the local tunnel (Server: Vercel, lhr1). pctechguy.app is on Vercel nameservers and also holds social.pctechguy.app, the registered OAuth callback host for TikTok/Facebook/Google - so the zone must NOT be moved to Cloudflare to get a tunnel, which would put every provider redirect URI at risk. DECIDED: leave aigen on Vercel, keep the full project local in Docker behind the tunnel. Consequence to manage: Vercel is a separate copy and WILL drift from this machine - rebuild+redeploy aigen after local changes that matter.
 
 ## Environment
 ## Recent Completed (latest first)

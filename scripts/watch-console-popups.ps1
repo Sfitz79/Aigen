@@ -36,15 +36,26 @@ $null = Register-CimIndicationEvent -Query "SELECT * FROM Win32_ProcessStartTrac
   $line = "[{0}] START pid={1} {2} ppid={3}" -f (Get-Date -Format 'HH:mm:ss'), $e.ProcessID, $name, $e.ParentProcessID
 
   # Resolve the parent so the log says WHO opened it, not just what appeared.
+  #
+  # The parent may already be gone by the time the event fires (a short-lived
+  # cmd.exe that spawned a conhost and exited), so a live CIM lookup returns
+  # null and the log says "parent=?" - which is the single most useful field.
+  #
+  # Windows keeps recently-terminated PIDs queryable for a while, so a short
+  # retry loop recovers the command line instead of giving up immediately.
   $parentName = '?'
   $parentCmd = ''
-  try {
-    $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($e.ParentProcessID)" -ErrorAction Stop
-    if ($p) {
-      $parentName = $p.Name
-      $parentCmd = (($p.CommandLine -replace '\s+', ' ') -replace '^.{0,160}')
-    }
-  } catch { }
+  for ($attempt = 0; $attempt -lt 5; $attempt++) {
+    try {
+      $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($e.ParentProcessID)" -ErrorAction Stop
+      if ($p) {
+        $parentName = $p.Name
+        $parentCmd = (($p.CommandLine -replace '\s+', ' ') -replace '^.{0,200}')
+        break
+      }
+    } catch { }
+    Start-Sleep -Milliseconds 300
+  }
   $line += " parent=$parentName parentCmd=[$parentCmd]"
   Add-Content -Path $log -Value $line
 }
