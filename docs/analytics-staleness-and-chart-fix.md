@@ -187,7 +187,75 @@ unconfigured rather than hidden.
 
 ## Not yet done — needs a deploy
 
-This is running locally only. **The Boss is looking at Vercel**, which is a separate copy
-and WILL still show the old frozen chart until this is deployed and redeployed. Vercel
-also needs `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` for the durable cache to engage; with
-those absent it degrades to the per-instance mirror rather than failing.
+### The deploy reality, measured 2026-10-05 (this cost me two wrong turns)
+
+The Boss's running app is **not** a Vercel deployment and **not** a Windows process.
+It is the Docker container **`aigen_app`**, published on `:3000` / `:3443` from
+`deployment/self-hosted/docker-compose.yml`.
+
+```
+docker ps -> aigen_app  self-hosted-aigen  0.0.0.0:3000->3000/tcp
+```
+
+Two things this corrects, both of which I got wrong first:
+
+1. **Vercel is not a proxy to localhost.** `vercel.json` has no rewrites, and
+   `next.config.mjs` has one rewrite (`/tik_tok_verify.html/`) that serves a local
+   static file. The Vercel project `aigen` is an independent full Next.js deployment
+   aliased to `aigen.pctechguy.app`, `social.pctechguy.app` and
+   `studio.pctechguyonline.com`. Shipping this fix there is correct, but it does
+   **not** change what the Boss sees locally.
+
+2. **The source is baked into the image, not mounted.** The container mounts only two
+   volumes — `/app/.local` and `/app/public/generated`. `src/` is copied in at build
+   time. So the fix is invisible locally until the image is rebuilt.
+
+The image was built `19:50`, this fix was committed `21:30`, and the running image
+contained **zero** `freshness` references and no `seoOverview.js` at all:
+
+```
+$ docker run --rm --entrypoint sh self-hosted-aigen -lc \
+    "ls /app/src/lib/seoOverview.js; grep -c freshness /app/src/app/api/dashboard/route.js"
+ls: /app/src/lib/seoOverview.js: No such file or directory
+0
+```
+
+That is why the dashboard still showed a frozen-looking `overview.json`: the container's
+own old dashboard code was reading a file that something else had rewritten.
+
+### The local deploy
+
+```bash
+docker compose -f deployment/self-hosted/docker-compose.yml build aigen
+docker compose -f deployment/self-hosted/docker-compose.yml up -d --no-deps aigen
+```
+
+`--no-deps` so nothing else restarts, and **ngrok is never touched** (the tunnel URL is
+`publicBaseUrl`; killing it breaks OAuth callbacks and media).
+
+`/app/.local` is the named volume `self-hosted_aigen_local`, which is what makes this
+safe. The compose file documents the alternative: when `.local` was not mounted, every
+rebuild destroyed `crm.json`, `workforce.json`, `social-tokens.json` and the rest, so a
+rebuilt studio reported "Leads: 0, workforce jobs: 0". Post-rebuild verification:
+
+| Endpoint | Result |
+|---|---|
+| `/api/leads` | **39 leads** — matches the documented production baseline |
+| `/api/agents` | 21 agents |
+| `/api/dashboard` | `freshness` present, `asOf` 21:12:48Z, `stale:false` |
+| `/api/seo/overview` | window `2026-09-05 → 2026-10-04`, 9 clicks / 84 impressions / 23 sessions |
+
+The chart fix was then re-verified **against the live container** — same 8 labels, 0
+overlaps, exactly 10.00 CSS px at 1440/1024/768.
+
+### Also shipped to Vercel
+
+`c4f7bb7` was deployed to production as `aigen-hs344cclx-pctg` (Ready, `/api/health` 200).
+That was reached for before the local-vs-Vercel distinction was established. It was
+harmless — Vercel is a real independent deployment, so shipping a correct fix there is
+fine — but it was not the deploy that mattered, and it should have been confirmed
+before running rather than after.
+
+Production `AUTH_PASSWORD` differs from the local `.env.local` one, so authenticated
+production endpoints correctly return 401 to a locally-minted session. Not worked around;
+that gate is doing its job.

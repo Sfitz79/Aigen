@@ -9,13 +9,13 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-05T20:44:16.212Z
+- **State last written:** 2026-10-05T21:21:21.972Z
 
 ## Current Focus
-- **Task:** DASHBOARD + SEO/AEO METRICS WERE FROZEN - root-caused, fixed and committed (c4f7bb7). NOT YET DEPLOYED: the Boss is still looking at the old frozen chart on Vercel. Remaining: deploy + confirm BLOB_STORE_ID/BLOB_READ_WRITE_TOKEN are set in Vercel production, and fix the pre-existing publishedMedia.js EROFS failure.
+- **Task:** ANALYTICS STALENESS + CHART FIX SHIPPED LOCALLY AND TO VERCEL. The Boss runs the app as the Docker container aigen_app on :3000, NOT Vercel. Fixed there by rebuilding the image (docker compose build aigen + up -d --no-deps aigen), since src/ is baked into the image, not mounted. Remaining known debt: publishedMedia.js EROFS, and PageSpeed daily quota is exhausted so that one field reports an error.
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** Boss asked why the dashboard/SEO/AEO numbers "have not changed". MEASURED cause: /api/dashboard did fs.readFileSync on public/analytics/overview.json - a COMMITTED file. Its period was 2026-08-30..2026-09-29 and it was last written 2026-09-29 14:06, so the 30s poll in StudioContext was re-reading th...
+- **Notes:** DEPLOY REALITY, measured not assumed - I got this wrong twice before getting it right. (1) The Boss runs the app as the Docker container aigen_app, published on :3000/:3443 from deployment/self-hosted/docker-compose.yml. (2) Vercel is NOT a proxy to localhost: vercel.json has no rewrites and next.co...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -53,6 +53,8 @@
 
 ## Active Tasks
 - **** (high)
+- **** (high)
+- **** (medium)
 - **** (medium)
 - **** (high)
 
