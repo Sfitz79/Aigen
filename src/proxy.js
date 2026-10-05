@@ -34,7 +34,13 @@ const PUBLIC_PREFIXES = [
   '/api/auth/login',
   '/api/auth/logout',
   '/api/auth/session',
-  // Inbound provider webhooks cannot present a session cookie.
+  // Inbound provider webhooks cannot present a session cookie. Both the Meta
+  // WhatsApp handler and the TikTok status handler live under this prefix and
+  // both authenticate themselves (X-Hub-Signature-256 / TikTok-Signature) rather
+  // than relying on this gate. Verified against
+  // developers.tiktok.com/doc/webhooks-verification: the signed payload is
+  // `timestamp + "." + rawBody`, which is what makes a captured request
+  // unreplayable.
   '/api/social/webhook',
   '/api/health/',
   /*

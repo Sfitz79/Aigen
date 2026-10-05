@@ -353,14 +353,26 @@ export async function tiktokPublish({
   videoPath,
   caption = '',
   title = '',
-  privacyLevel = 'PUBLIC_TO_EVERYONE',
+  // SELF_ONLY, not PUBLIC_TO_EVERYONE. TikTok restricts every post from an
+  // unaudited client to private viewing regardless of what we ask for, so a
+  // public default is both wrong (we cannot grant it yet) and misleading (the
+  // UI would claim the post is public when TikTok will force it private). The
+  // safe default is the most restrictive level the creator's options allow.
+  privacyLevel = 'SELF_ONLY',
   disableDuet = false,
   disableComment = false,
   disableStitch = false,
   videoCoverTimestampMs = null,
   brandContentToggle = false,
   brandOrganicToggle = false,
-  isAigc = true,
+  // false, not true. This flag tells TikTok the video is AI-generated so it can
+  // apply the AIGC label. Defaulting it ON mislabels every ordinary gaming build
+  // video as AI content - the overwhelming majority of what this account posts is
+  // filmed on a camera, not generated. That is a false declaration to the
+  // platform, it damages the creator's own reach, and it is precisely the kind of
+  // thing an auditor flags under the content sharing guidelines. The human
+  // decides per post; the default must not assert something we cannot know.
+  isAigc = false,
   videoUrl = null,
 }) {
   const { getSocialToken } = await import('./socialAuth');

@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import {
   initialTikTokForm, normaliseCreatorInfo, creatorInfoFailure, privacyOptions,
   resolvePrivacy, declarationFor, declarationText, commercialLabel,
-  validateTikTokForm, buildTikTokPayload, interactionOptions, privacyLabel,
+  validateTikTokForm, buildTikTokPayload, interactionOptions, privacyLabel, aigcDisclosure,
   COMMERCIAL_HOVER_HINT, BRANDED_PRIVATE_HINT, PROCESSING_NOTICE,
   MUSIC_CONFIRMATION_URL, BRANDED_CONTENT_POLICY_URL, PRIVATE_PRIVACY,
 } from '@/lib/tiktokPublishRules.js';
@@ -223,8 +223,18 @@ console.log('\n=== the payload the panel sends ===\n');
   eq(p.disableDuet, true, 'no duet -> disable_duet true');
   eq(p.disableStitch, false, 'allow stitch (creator allows it) -> disable_stitch false');
   eq(p.privacyLevel, 'PUBLIC_TO_EVERYONE', 'privacy level forwarded');
-  eq(p.title, 'New build walkthrough', 'title is the first caption line');
-  eq(p.isAigc, true, 'AI-generated label stays on');
+eq(p.title, 'New build walkthrough', 'title is the first caption line');
+
+    // AIGC must make NO claim unless the creator explicitly asserts one. This
+    // assertion previously pinned isAigc===true, i.e. it required the payload to
+    // declare every video AI-generated - which is false for filmed build footage
+    // and is exactly the mislabelling the AIGC policy exists to prevent.
+    eq('isAigc' in p, false, 'no AIGC claim when the creator has not asserted one');
+    const aigcForm = readyForm({ caption: 'AI render\n#pctechguy' });
+    aigcForm.isAigc = true;
+    eq(buildTikTokPayload(aigcForm, creator).isAigc, true, 'explicit AI-generated claim IS sent');
+    eq(aigcDisclosure({ isAigc: true }).isAigc, true, 'disclosure reports the claim');
+    eq(aigcDisclosure({}).reason, '', 'disclosure gives no reason when not claimed');
   const noneAllowed = buildTikTokPayload(readyForm(), creator);
   eq(noneAllowed.disableComment, true, 'unchecked comment -> disable_comment true (TikTok defaults closed)');
 }

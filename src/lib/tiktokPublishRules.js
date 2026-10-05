@@ -213,6 +213,12 @@ export function initialTikTokForm() {
     commercialEnabled: false, // OFF by default
     yourBrand: false,
     branded: false,
+    // AIGC is UNSET, not false. TikTok applies its own default (false) when the
+    // field is omitted, and leaving it unset means the payload makes no claim
+    // about AI generation unless the creator explicitly asserts one. Asserting
+    // either value by default would be a declaration about content the app
+    // cannot see.
+    isAigc: undefined,
     consentGiven: false,      // no upload without explicit consent
     videoDurationSec: null,
     videoErrored: false,
@@ -286,7 +292,33 @@ export function buildTikTokPayload(form, creator) {
     disableStitch: blocked('stitchDisabled') || !form.allowStitch,
     brandContentToggle: brandedActive,
     brandOrganicToggle: yourBrandActive,
-    isAigc: true,
+    // NO default. This is a declaration to the platform about whether the video
+    // is AI-generated, and the panel is filmed gaming-build footage, so asserting
+    // true would be a false statement to TikTok AND would let the AIGC label
+    // reach a creator who never asked for it. TikTok's default for the parameter
+    // is false when omitted, which is also the correct answer here.
+    //
+    // Deliberately undefined rather than `false`: an auditor reading the payload
+    // should see no AIGC claim at all unless the creator explicitly made one.
+    // See aigcDisclosure() for how the creator sets it when they need to.
+    ...(form.isAigc === true ? { isAigc: true } : {}),
+  };
+}
+
+/**
+ * Whether the AIGC label should be sent, and why.
+ *
+ * TikTok requires AI-generated content to be labelled so viewers can tell. The
+ * label is only correct when the video really is AI-generated, so this is a
+ * per-post question for the creator and never an application-wide assumption.
+ */
+export function aigcDisclosure(form) {
+  const declared = form.isAigc === true;
+  return {
+    isAigc: declared,
+    reason: declared
+      ? 'You have marked this video as AI-generated, so TikTok will apply its AI content label.'
+      : '',
   };
 }
 
