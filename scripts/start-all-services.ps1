@@ -228,7 +228,12 @@ if (-not (Test-Path -LiteralPath $ByparrLauncher)) {
 # --- 9. WebStorm IDE (aigen project) ---
 if (-not (Get-Process webstorm64 -ErrorAction SilentlyContinue)) {
   Log 'WEBSTORM launching (aigen project)...'
-  Start-Process -FilePath $WebStorm -ArgumentList '"C:\Users\simon\WebstormProjects\aigen"'
+  # The Boss's rule is that nothing this script starts shows a console window.
+  # WebStorm is a GUI app so -WindowStyle Hidden does not apply to it directly,
+  # but the launcher is jetbrains64.exe, a console-subsystem binary: without the
+  # flag it flashes a black console rectangle while the IDE boots. Harmless once,
+  # but this script runs unattended and it is exactly the popup being reported.
+  Start-Process -FilePath $WebStorm -ArgumentList '"C:\Users\simon\WebstormProjects\aigen"' -WindowStyle Hidden
 } else { Log 'WEBSTORM already running - skipped.' }
 
 Log 'All services started.'
