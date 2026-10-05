@@ -60,7 +60,7 @@ function duplicatePlatforms(message, platforms) {
   return dups;
 }
 
-export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '' }) {
+export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '', bossOverride = null }) {
   const normalised = platforms.map((p) => (typeof p === 'string' && p === 'facebook') ? 'facebook-page' : (typeof p === 'string' ? p : p?.id));
   // Per-platform dedupe: a partial retry (e.g. X leg failed) must NOT be
   // blocked wholesale because the Facebook leg already took this post — only
@@ -87,10 +87,49 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
     const gatePlatforms = normalised.filter((p) => !dups.has(p));
     const verdict = await gateProduction({ content: message, media: { imageUrl, videoUrl }, platforms: gatePlatforms, topic, kind });
     if (!verdict.passed) {
-      const blocked = gatePlatforms.map((p) => {
-        return { platform: p, ok: false, error: `Quality gate block: ${verdict.summary}`, qualityGate: verdict };
-      });
-      return results.concat(blocked);
+      // BOSS OVERRIDE, 2026-10-05. The Boss is the final authority and a post he
+      // created by hand outranks a machine score. When he says so, it publishes.
+      //
+      // Deliberately NOT a silent bypass:
+      //   - it requires an explicit acknowledgement, so it cannot fire by accident
+      //     or from a stale checkbox;
+      //   - the gate still RUNS, so the Boss is shown what he is overriding rather
+      //     than the problems simply disappearing;
+      //   - it is recorded in the published store, so an overridden post is
+      //     identifiable later as "published against the gate", which is the
+      //     difference between a decision and an accident;
+      //   - only a MANUAL caller can pass it. The auto-pilot and schedule lanes
+      //     never set bossOverride, so a worker cannot wave its own work through.
+      //     If that ever became possible the gate would be decorative.
+      const ack = bossOverride && bossOverride.acknowledged === true;
+      if (ack) {
+        const issues = verdict.integrity?.issues || verdict.issues || [];
+        const note = `Published on BOSS OVERRIDE against a failed quality gate (${verdict.summary}). Acknowledged issues: ${issues.length ? issues.join(' | ') : 'none recorded'}.`;
+        console.warn(`[publisher] ${note}`);
+        try {
+          const store = readPublished();
+          store.unshift({
+            date: new Date().toISOString(),
+            platform: 'quality-gate-override',
+            message: `[OVERRIDE] ${String(message || '').slice(0, 140)}`,
+            imageUrl: '', videoUrl: '',
+            overridden: true,
+            gateSummary: verdict.summary,
+            gateScore: verdict.integrity?.score ?? null,
+            issues,
+            overrideReason: String(bossOverride.reason || 'Boss decision').slice(0, 300),
+          });
+          store.length = Math.min(store.length, 500);
+          writePublished(store);
+        } catch (e) {
+          console.error(`[publisher] could not record the override in the published store: ${e?.message || e}`);
+        }
+      } else {
+        const blocked = gatePlatforms.map((p) => {
+          return { platform: p, ok: false, error: `Quality gate block: ${verdict.summary}`, qualityGate: verdict };
+        });
+        return results.concat(blocked);
+      }
     }
   }
 

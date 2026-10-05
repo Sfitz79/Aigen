@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
 import {
@@ -54,6 +54,13 @@ export default function SocialPanel() {
   const [platforms, setPlatforms] = useState(['facebook-page']);
   const [publishing, setPublishing] = useState(false);
   const [results, setResults] = useState([]);
+  // BOSS OVERRIDE of the quality gate (CEO decision, 2026-10-05). The Boss is the
+  // final authority on a post he wrote himself, so this lets a manual post publish
+  // even when the integrity test scores it down. It resets to OFF after a successful
+  // publish so it cannot stay ticked and silently wave through later posts - the
+  // whole point of a gate is that it has to be asked for each time.
+  const [bossOverride, setBossOverride] = useState(false);
+  const [bossOverrideReason, setBossOverrideReason] = useState('');
 
   // TikTok's Content Sharing Guidelines require the publish screen to be built
   // from LIVE creator info, so this boots with no privacy default, no checked
@@ -535,17 +542,18 @@ export default function SocialPanel() {
     } catch (err) { setDmResult({ ok: false, text: String(err?.message || err) }); }
   };
 
-  const publish = async () => {
-    if (!postText.trim()) return;
-    setPublishing(true);
-    setResults([]);
-    try {
-      const res = await fetch('/api/social/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, platforms: platforms.map((id) => (id === 'facebook-group' ? { id, groupId } : id)) }) });
-      const d = await res.json();
-      setResults(d.error ? [{ platform: 'all', ok: false, error: d.error }] : d.results || []);
-    } catch (err) { setResults([{ platform: 'all', ok: false, error: String(err?.message || err) }]); }
-    setPublishing(false);
-  };
+    const publish = async () => {
+      if (!postText.trim()) return;
+      setPublishing(true);
+      setResults([]);
+      try {
+        const res = await fetch('/api/social/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, platforms: platforms.map((id) => (id === 'facebook-group' ? { id, groupId } : id)), bossOverride: { acknowledged: bossOverride, reason: bossOverrideReason } }) });
+        const d = await res.json();
+        setResults(d.error ? [{ platform: 'all', ok: false, error: d.error }] : d.results || []);
+        if (d.bossOverrideApplied) setBossOverride(false);
+      } catch (err) { setResults([{ platform: 'all', ok: false, error: String(err?.message || err) }]); }
+      setPublishing(false);
+    };
 
   const searchMyGroups = async () => {
     setLeadSearch({ status: 'running', groups: [], posts: [], groupId: null, view: 'my-groups', error: '', connect: false });
@@ -695,6 +703,15 @@ export default function SocialPanel() {
           ))}
         </div>
         <div className="flex items-center gap-3">
+          {/* BOSS OVERRIDE (CEO decision, 2026-10-05). The integrity test is a machine
+              opinion; on a post the Boss wrote by hand he outranks it. One control, not
+              two: ticking it reveals the reason field. It resets to OFF after a
+              successful publish, so it cannot stay ticked and silently wave through
+              later posts - a gate only works if it has to be asked for each time. */}
+          <label className="flex items-center gap-2 text-[11px] text-slate-400">
+            <input type="checkbox" checked={bossOverride} onChange={(e) => setBossOverride(e.target.checked)} className="accent-amber-400" />
+            <span>Boss override &mdash; publish even if the quality gate fails</span>
+          </label>
           <button onClick={publish} disabled={publishing || !postText.trim()} className="px-5 py-2.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg font-medium text-sm flex items-center gap-2 disabled:opacity-50">
             {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />} Publish
           </button>

@@ -25,10 +25,10 @@ const SYSTEM = `You are a social media content expert for pctechguyonline.com, a
 Generate platform-optimised social media posts.
 
 Rules:
-- UK English throughout (optimised, customised, £)
+- UK English throughout (optimised, customised, Â£)
 - Sound like a real enthusiast, not corporate marketing
 - Lead with value, not product placement
-- Each platform has different norms — respect them
+- Each platform has different norms â€” respect them
 - Reddit: NO hashtags, use flair. NEVER salesy. Lead with knowledge, not product
 - TikTok: energetic, hook in first line
 - Instagram: visual-first, hashtag-heavy
@@ -42,7 +42,15 @@ export async function POST(req) {
   if (authError) return authError;
 
   try {
-    const { topic, platforms = ['tiktok', 'instagram', 'x'], dryRun = false, customInstructions } = await req.json();
+    const { topic, platforms = ['tiktok', 'instagram', 'x'], dryRun = false, customInstructions, bossOverride = null } = await req.json();
+
+    // Manual lane (authenticated, Boss-initiated in the studio), so it may carry a
+    // BOSS OVERRIDE of the quality gate - explicitly acknowledged, recorded by
+    // publisher.js, and applied to every platform. The auto-pilot and schedule lanes
+    // call publishPost directly and can never set it.
+    const override = bossOverride && typeof bossOverride === 'object'
+      ? { acknowledged: bossOverride.acknowledged === true, reason: String(bossOverride.reason || '') }
+      : null;
 
     if (!topic) return NextResponse.json({ ok: false, error: 'topic is required' }, { status: 400 });
 
@@ -86,7 +94,7 @@ Return JSON with exactly these keys:
         } else {
           const caption = [content.caption, ...(content.hashtags || []).map((h) => h.startsWith('#') ? h : `#${h}`)].filter(Boolean).join('\n\n');
           const target = platform === 'reddit' ? { subreddit: content.subreddit || 'buildapc', title: content.title || caption.split('\n')[0].slice(0, 300), flair: content.flair } : {};
-          const pubResults = await publishPost({ message: caption, platforms: [platform], ...target });
+          const pubResults = await publishPost({ message: caption, platforms: [platform], bossOverride: override, ...target });
           allResults.push({ ...pubResults[0], content });
         }
       } catch (err) {
