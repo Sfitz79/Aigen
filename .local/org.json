@@ -111,6 +111,46 @@
       "goals": [],
       "createdAt": "2026-09-20T17:25:27.878Z",
       "active": true
+    },
+    {
+      "id": "dept-237ede10",
+      "name": "Customer Support & Warranty",
+      "mandate": "Pre-sales advice, order support, the 2-YEAR WARRANTY promise, faults, DOA, returns and RMA. Warranty is a headline claim on every build, so this department owns making it true rather than merely advertised. Nothing ships that cannot be supported.",
+      "note": "Created 2026-10-05 by the CEO gap-check.",
+      "headId": "mem-833f68f6",
+      "goals": [],
+      "createdAt": "2026-10-05T18:32:41.065Z",
+      "active": true
+    },
+    {
+      "id": "dept-bdd367fb",
+      "name": "Procurement & Supply Chain",
+      "mandate": "Component sourcing, UK supplier relationships, stock cover, lead times, back-order handling and supplier risk. Owns the answer to \"can we actually get this part, and at what margin\" - including the AiOA partner and OEM programme.",
+      "note": "Created 2026-10-05 by the CEO gap-check.",
+      "headId": "mem-e542b4ad",
+      "goals": [],
+      "createdAt": "2026-10-05T18:36:28.664Z",
+      "active": true
+    },
+    {
+      "id": "dept-dcbb930f",
+      "name": "Legal & Compliance",
+      "mandate": "Trading entity, consumer rights and distance selling, UK GDPR, VAT and invoicing, advert claims compliance, and the AI-storefront release gate. Works with the Marketing Master on what may legally be claimed, and with Development on what may legally be shipped.",
+      "note": "Created 2026-10-05 by the CEO gap-check.",
+      "headId": "mem-fc1331fa",
+      "goals": [],
+      "createdAt": "2026-10-05T18:36:28.677Z",
+      "active": true
+    },
+    {
+      "id": "dept-ff022e2a",
+      "name": "Data & Analytics",
+      "mandate": "GA4, Matomo, conversion tracking and attribution, margin per build, campaign ROI, and the accuracy of every published number. Owns the claim that UK custom gaming PCs have the highest standard of build quality in the UK - and the evidence for it.",
+      "note": "Created 2026-10-05 by the CEO gap-check.",
+      "headId": "mem-1760fc9a",
+      "goals": [],
+      "createdAt": "2026-10-05T18:36:28.688Z",
+      "active": true
     }
   ],
   "members": [
@@ -1327,6 +1367,470 @@
         "reality_checker",
         "rapid_qa_completion_agent"
       ]
+    },
+    {
+      "id": "mem-833f68f6",
+      "name": "Senior Manager, Customer Support & Warranty",
+      "level": "senior",
+      "deptId": "dept-237ede10",
+      "role": "Customer Support & Warranty Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:32:41.069Z",
+      "updatedAt": "2026-10-05T18:32:41.069Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
+    },
+    {
+      "id": "mem-e4964de2",
+      "name": "Head of Customer Support & Warranty",
+      "level": "head",
+      "deptId": "dept-237ede10",
+      "role": "Customer Support & Warranty Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-833f68f6",
+      "agentFile": "copywriter_social",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.658Z",
+      "updatedAt": "2026-10-05T18:36:28.658Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
+    },
+    {
+      "id": "mem-c73c68a7",
+      "name": "Customer Support and Warranty Warranty and Returns Specialist",
+      "level": "worker",
+      "deptId": "dept-237ede10",
+      "role": "Customer Support & Warranty worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-e4964de2",
+      "agentFile": "copywriter_social",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.660Z",
+      "updatedAt": "2026-10-05T18:36:28.660Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "copywriter_social"
+      ]
+    },
+    {
+      "id": "mem-c48a6890",
+      "name": "Customer Support and Warranty Customer Support Advisor",
+      "level": "worker",
+      "deptId": "dept-237ede10",
+      "role": "Customer Support & Warranty worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-e4964de2",
+      "agentFile": "copywriter_social",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.662Z",
+      "updatedAt": "2026-10-05T18:36:28.662Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "copywriter_social"
+      ]
+    },
+    {
+      "id": "mem-e542b4ad",
+      "name": "Senior Manager, Procurement & Supply Chain",
+      "level": "senior",
+      "deptId": "dept-bdd367fb",
+      "role": "Procurement & Supply Chain Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.666Z",
+      "updatedAt": "2026-10-05T18:36:28.666Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
+    },
+    {
+      "id": "mem-c0ce68ec",
+      "name": "Head of Procurement & Supply Chain",
+      "level": "head",
+      "deptId": "dept-bdd367fb",
+      "role": "Procurement & Supply Chain Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-e542b4ad",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.671Z",
+      "updatedAt": "2026-10-05T18:36:28.671Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
+    },
+    {
+      "id": "mem-ed48877c",
+      "name": "Procurement and Supply Chain Component Sourcing Analyst",
+      "level": "worker",
+      "deptId": "dept-bdd367fb",
+      "role": "Procurement & Supply Chain worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-c0ce68ec",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.672Z",
+      "updatedAt": "2026-10-05T18:36:28.672Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-cd536609",
+      "name": "Procurement and Supply Chain Supplier and Stock Analyst",
+      "level": "worker",
+      "deptId": "dept-bdd367fb",
+      "role": "Procurement & Supply Chain worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-c0ce68ec",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.674Z",
+      "updatedAt": "2026-10-05T18:36:28.674Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-fc1331fa",
+      "name": "Senior Manager, Legal & Compliance",
+      "level": "senior",
+      "deptId": "dept-dcbb930f",
+      "role": "Legal & Compliance Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.679Z",
+      "updatedAt": "2026-10-05T18:36:28.679Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
+    },
+    {
+      "id": "mem-a58727c3",
+      "name": "Head of Legal & Compliance",
+      "level": "head",
+      "deptId": "dept-dcbb930f",
+      "role": "Legal & Compliance Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-fc1331fa",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.683Z",
+      "updatedAt": "2026-10-05T18:36:28.683Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
+    },
+    {
+      "id": "mem-030408c5",
+      "name": "Legal and Compliance Compliance Analyst",
+      "level": "worker",
+      "deptId": "dept-dcbb930f",
+      "role": "Legal & Compliance worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-a58727c3",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.685Z",
+      "updatedAt": "2026-10-05T18:36:28.685Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-ad8a8cad",
+      "name": "Legal and Compliance Data Protection and Records Officer",
+      "level": "worker",
+      "deptId": "dept-dcbb930f",
+      "role": "Legal & Compliance worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-a58727c3",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.687Z",
+      "updatedAt": "2026-10-05T18:36:28.687Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-1760fc9a",
+      "name": "Senior Manager, Data & Analytics",
+      "level": "senior",
+      "deptId": "dept-ff022e2a",
+      "role": "Data & Analytics Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.690Z",
+      "updatedAt": "2026-10-05T18:36:28.690Z",
+      "authority": {
+        "isOperationsExpert": true,
+        "maySetDepartmentGoals": true,
+        "mayCreateWorkersWithoutPermission": true,
+        "mayAutoImplementQualityPassedWork": true,
+        "mayWebResearchForSkills": true,
+        "mayRequestKnowledgeFrom": null,
+        "reportsTo": "CEO"
+      }
+    },
+    {
+      "id": "mem-d46351cc",
+      "name": "Head of Data & Analytics",
+      "level": "head",
+      "deptId": "dept-ff022e2a",
+      "role": "Data & Analytics Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-1760fc9a",
+      "agentFile": "seo_specialist",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.694Z",
+      "updatedAt": "2026-10-05T18:36:28.694Z",
+      "authority": {
+        "isCodingPlanningExecutionDesignExpert": true,
+        "ownsQualityChecks": true,
+        "ownsIntegrityChecks": true,
+        "assignsWorkerWorkload": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "senior",
+        "reportsTo": "senior"
+      }
+    },
+    {
+      "id": "mem-20794e2c",
+      "name": "Data and Analytics Analytics and Attribution Analyst",
+      "level": "worker",
+      "deptId": "dept-ff022e2a",
+      "role": "Data & Analytics worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-d46351cc",
+      "agentFile": "seo_specialist",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.696Z",
+      "updatedAt": "2026-10-05T18:36:28.696Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "seo_specialist"
+      ]
+    },
+    {
+      "id": "mem-7aa73c0b",
+      "name": "Data and Analytics Reporting and Insight Analyst",
+      "level": "worker",
+      "deptId": "dept-ff022e2a",
+      "role": "Data & Analytics worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-d46351cc",
+      "agentFile": "seo_specialist",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T18:36:28.698Z",
+      "updatedAt": "2026-10-05T18:36:28.698Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "seo_specialist"
+      ]
     }
   ],
   "tasks": [
@@ -1348,5 +1852,5 @@
     }
   ],
   "reviews": [],
-  "updatedAt": "2026-10-05T16:32:19.480Z"
+  "updatedAt": "2026-10-05T18:36:41.710Z"
 }

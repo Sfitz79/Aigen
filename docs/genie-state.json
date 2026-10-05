@@ -1,76 +1,76 @@
-﻿{
+{
     "currentFocus":  {
-                         "task":  "TIKTOK CONTENT POSTING API: token verified by Boss, code defects fixed and deployed. Next is portal config + audit screencast. Side focus: recurring shell popups are INSTRUMENTED but not yet attributed to a source.",
+                         "task":  "PLATFORM WIRING COMPLETE except X (billing-blocked) and LinkedIn (Boss-paused). All durable-token and gate work committed and deployed. Remaining: X credits + OAuth 2.0 connect, ComfyUI tunnel DNS (optional), Facebook user-token auto-renewal, and the unroot-caused shell popups.",
                          "project":  "aigen",
                          "priority":  "high",
-                         "notes":  "Boss confirmed the domain token is verified, so the portal step is done. What remained was the app side, and three real defects surfaced while checking our config against the docs: (1) NO TikTok webhook existed - a TikTok POST hit the WhatsApp handler, verified X-Hub-Signature-256 then 404d as not-a-WhatsApp-payload, so every post-status update was silently dropped. Added src/app/api/social/webhook/tiktok/route.js with TikTok scheme (TikTok-Signature t=\u003cts\u003e,s=\u003chex\u003e; MAC over timestamp+\".\"+rawBody) and a 300s replay window, failing closed with no secret. (2) isAigc defaulted TRUE, so every post was declared AI-generated - false for filmed build footage, an unwanted AIGC label, and a likely audit flag. Now undefined unless the creator asserts it, with a per-post checkbox. (3) privacyLevel defaulted PUBLIC_TO_EVERYONE while TikTok forces unaudited posts private anyway; now SELF_ONLY. I was WRONG earlier to suspect the init endpoint: /v2/post/publish/video/init/ is correct for video and the inbox/ path is only the deprecated form mentioned in the photo-posting note. Proofs: tiktok-ux 134, tiktok-webhook 29, auth-gate 35, all exit 0. ext-loader also fixed: it could not resolve extensionless RELATIVE imports, so importing a real route died partway and discarded 113 passing assertions - a green-looking run that was a broken harness."
+                         "notes":  "Measured platform status 2026-10-05 from a live /api/social/status, not assumed: facebook/threads/reddit/whatsapp/tiktok CONNECTED; instagram via the FB page token; linkedin switched OFF via src/lib/platformAvailability.js (disabled NOT deleted, so its registered redirect URI still works when re-enabled); X configured but NOT connected. X is blocked on two owner items - the X API returned 402 credits depleted on a basic public read, which is a billing state no credential fixes, and there is no OAuth 2.0 user token. The Boss supplied X OAuth 1.0a credentials in a plaintext file; those were moved into env and the file deleted, but they FAILED verification (1.1 verify_credentials 400, 2 users/me 401), so they are stored but unproven. The app-only X_API_TOKEN is valid - it reaches X and gets a proper 402 rather than a 401. SEPARATION RECORDED: X the social platform posts to @PCTG_UK and is never an image source; XAI_API_KEY is a DIFFERENT company (xAI) whose grok-imagine-image and grok-imagine-video models do image+video generation. A real grok-imagine-image call returned a 69909-byte JPEG; grok-2-image does NOT exist on that key, which is how the first probe failed."
                      },
     "activeTasks":  [
                         {
-                            "id":  "tiktok-portal-config",
+                            "id":  "x-connect",
                             "priority":  "high",
-                            "status":  "open",
-                            "title":  "Boss configures the portal: Direct Post toggle ON (required or nothing posts), scopes user.info.basic+video.upload+video.publish (our code sends exactly these, comma-separated unencoded, PKCE S256), redirect URI MUST byte-match https://social.pctechguy.app/api/social/auth/tiktok/callback, trusted domains https://aigen.pctechguy.app + https://social.pctechguy.app (runtime requests to unlisted domains are denied), webhook callback https://social.pctechguy.app/api/social/webhook (use Test URL BEFORE saving). Route now EXISTS and verifies TikTok-Signature."
+                            "status":  "blocked-on-owner",
+                            "title":  "X needs TWO owner items. (1) Top up X API credits - a public read returned 402 credits depleted, which is billing, not config. (2) Complete OAuth 2.0 user connect in Studio -\u003e Social -\u003e X. The app supports it (xConsentUrl + PKCE) and xPublish deliberately refuses app-only AAAA tokens with a clear message. Do NOT implement OAuth 1.0a signing: the supplied 1.0a credentials failed verification and it is a deprecated path."
                         },
                         {
-                            "id":  "tiktok-screencast",
-                            "priority":  "high",
-                            "status":  "open",
-                            "title":  "Boss records 4 flows: (1) consent, (2) Post-to-TikTok page with nickname + no-default privacy dropdown + interaction checkboxes + commercial toggle + the new AIGC checkbox (unchecked), (3) publish triggered, (4) status/result + \"may take a few minutes\" notice. Harness: scripts/record-tiktok-demo.ps1. Max 3 files, 50MB each, mp4. Privacy now defaults SELF_ONLY, which is what an unaudited client actually gets."
-                        },
-                        {
-                            "id":  "tiktok-audit-submit",
+                            "id":  "facebook-user-token",
                             "priority":  "medium",
                             "status":  "open",
-                            "title":  "Submit the audit at developers.tiktok.com/application/content-posting-api. Until it passes posts are private and rate-limited. Intended-use framing: a tool where UK PC builders and creators publish their own build videos in one click - NOT managing our own accounts, which the guidelines disqualify. Now defensible BECAUSE the panel is properly built. Boss owns submission."
+                            "title":  "FACEBOOK AUTO-RENEWAL LANE. The page token works today (Graph /me returns Pctechguyonline) but page tokens EXPIRE. A Facebook Login user token + refresh token would let the page token renew automatically instead of silently dying and taking Facebook AND Instagram down together. The Boss supplied a file that turned out to be a SAMPLE (91 chars, rejected by Graph as malformed code 190), so real user creds are still needed. Not urgent - the page token is live now."
                         },
                         {
                             "id":  "popup-root-cause",
                             "priority":  "high",
                             "status":  "open",
-                            "title":  "Recurring shell/CMD popups NOT YET ROOT-CAUSED - do not claim otherwise. scripts/watch-console-popups.ps1 is running hidden and watching Win32_ProcessStartTrace (polling MainWindowHandle cannot catch a window that lives under a second). It has proven it works, but every entry so far is our own opencode/bash tooling (recurring ppid=13432) plus Chrome native messaging and ComfyUI python. Our 4 shell tasks are all Hidden=True AND now carry -WindowStyle Hidden (Hidden alone was insufficient - powershell.exe still opens a console). NEXT: when a popup next appears, read %TEMP%\\pctg\\popup-watch.log and correlate the timestamp."
+                            "title":  "Recurring shell/CMD popups NOT YET ROOT-CAUGHT - do not claim otherwise. scripts/watch-console-popups.ps1 runs hidden on Win32_ProcessStartTrace (polling MainWindowHandle cannot catch a sub-second window). It is proven working, but every entry so far is our own opencode/bash tooling (recurring ppid=13432) plus Chrome native messaging and ComfyUI python. Our 4 shell tasks are all Hidden=True AND now carry -WindowStyle Hidden. NEXT: when a popup appears, read %TEMP%\\pctg\\popup-watch.log and correlate the timestamp."
+                        },
+                        {
+                            "id":  "comfy-tunnel-dns",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "OPTIONAL. comfyui.pctechguyonline.com does not resolve - no DNS record. The tunnel route IS live and points at the fail-closed proxy on 8189, never at 8188. Adding the record would let Vercel reach local ComfyUI via COMFYUI_URL=https://comfyui.pctechguyonline.com plus COMFYUI_URL_USER token. NOT recommended: Vercel has no GPU, every call would round-trip to this machine, and it breaks when the PC sleeps. ComfyUI already works on localhost:3000."
                         },
                         {
                             "id":  "studio-tunnel-dns",
                             "priority":  "medium",
                             "status":  "open",
-                            "title":  "studio.pctechguyonline.com is the tunnel route for this machine (cloudflared 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1, ingress -\u003e localhost:3000, plus ollama -\u003e localhost:11435 via the token proxy). Its DNS is DARK: CNAME resolves to the cfargotunnel target but that target has no A record, only a private fd10: IPv6, and HTTPS fails to resolve. Needs a DNS fix on the GoDaddy-hosted zone (ns75/ns76.domaincontrol.com)."
+                            "title":  "studio.pctechguyonline.com now CNAMEs to aigen.pctechguy.app, so it serves VERCEL, not this machine. To put it back on the local tunnel the CNAME must return to 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1.cfargotunnel.com. LEFT TO THE BOSS deliberately - a DNS change broke the site before. social.pctechguy.app must stay on Vercel: it is the registered OAuth callback for TikTok, Facebook and Google."
                         },
                         {
-                            "id":  "public-base-url",
-                            "priority":  "medium",
+                            "id":  "dept-gaps",
+                            "priority":  "low",
                             "status":  "open",
-                            "title":  "PUBLIC_BASE_URL in .env.local is http://localhost:3000. That is wrong for any deployed instance and is what makes callback/media URLs unusable off-box. Should be the tunnel origin. Changing it affects OAuth callback construction and media URLs, so it is coupled to studio-tunnel-dns."
-                        },
-                        {
-                            "id":  "3d-browser-verify",
-                            "priority":  "medium",
-                            "status":  "open",
-                            "title":  "3D generators are BUILT, PROVEN and COMMITTED (pc-builder d60fc4f) but UNVERIFIED IN A BROWSER and not deployed. 9 generators produce real multi-part geometry (RTX 5080 = 43 meshes; 4060 = 38; 3060 = 43) driven by PartDimensions + GpuTier. Next: open /builder 3D tab, confirm it renders, then deploy pc-builder."
+                            "title":  "Four functions have no owning department, found by the CEO gap-check: Customer Support and Warranty (a headline 2-year promise), Procurement and Supply Chain, Legal and Compliance (trading entity, consumer rights, GDPR, VAT), Data and Analytics (GA4, Matomo). Listed for the Boss rather than created unilaterally - each adds cost and headcount."
                         },
                         {
                             "id":  "llm-quality-benchmark",
                             "priority":  "low",
                             "status":  "open",
-                            "title":  "Quality-benchmark gpt-oss:20b vs qwen3.5:27b before trusting either on live revenue work. Routing was chosen on measured throughput and VRAM fit ONLY; no output-quality A/B was ever run."
+                            "title":  "Quality-benchmark gpt-oss:20b vs qwen3.5:27b before trusting either on live revenue work. Routing was chosen on measured throughput and VRAM fit ONLY; no output-quality A/B has ever been run."
                         },
                         {
                             "id":  "pcb-appkey",
                             "priority":  "low",
                             "status":  "open",
-                            "title":  "pc-builder .env.production.neon lacks APP_KEY, so anyone copying it gets MissingAppKeyException on every route. The live .env has one. Gitignored."
+                            "title":  "pc-builder .env.production.neon lacks APP_KEY, so anyone copying it gets MissingAppKeyException on every route. Gitignored."
                         },
                         {
                             "id":  "pcb-git-corruption",
                             "priority":  "medium",
                             "status":  "open",
-                            "title":  "pc-builder .git/objects is corrupt: commits emit \"Could not read 443598092f7ecd530dd73a269f047cf6c1951116\" yet they still succeed (d60fc4f landed despite it). Needs a clone/repair before any history surgery."
+                            "title":  "pc-builder .git/objects is corrupt: commits emit Could not read 443598092f7ecd530dd73a269f047cf6c1951116 yet still succeed (d60fc4f landed despite it). Needs a clone or repair before any history surgery."
                         },
                         {
-                            "id":  "tiktok-secret-rotate",
+                            "id":  "rotate-secrets",
+                            "priority":  "high",
+                            "status":  "open",
+                            "title":  "Rotate three secrets that leaked into the session transcript via my own tool output: the TikTok client secret, the Vercel Blob read-write token, and AUTH_PASSWORD (two generations of it were echoed by a CLI error message). All are still valid; rotation is the Boss action in each provider dashboard. I now use --value for vercel env and the clipboard for user-facing secrets instead of printing values."
+                        },
+                        {
+                            "id":  "tiktok-audit",
                             "priority":  "medium",
                             "status":  "open",
-                            "title":  "Rotate the TikTok client secret - Boss pasted it in chat. Verified gitignored and absent from every tracked file, but it lives in the session transcript. Owner action."
+                            "title":  "TikTok Content Posting API audit submission. The UI passes 134 assertions and the token is durable, but the audit needs the Boss screencast (4 flows) and submission. AIGC now defaults unset so the label is never falsely asserted, and privacy defaults SELF_ONLY to match what an unaudited client is actually granted."
                         }
                     ],
     "queuedTasks":  [
@@ -78,47 +78,51 @@
                             "id":  "q-stash",
                             "priority":  "low",
                             "status":  "open",
-                            "title":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it now the tree is committed."
+                            "title":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it."
                         },
                         {
                             "id":  "q-master-update",
                             "priority":  "low",
                             "status":  "open",
-                            "title":  "pc-builder/master-update.js does not exist on disk (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were disabled on 2026-10-05 because they could never succeed. Whatever catalogue/price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded."
+                            "title":  "pc-builder/master-update.js does not exist (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were DISABLED on 2026-10-05 because they could never succeed. Whatever catalogue and price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded."
                         },
                         {
-                            "id":  "q-dns-watch",
-                            "priority":  "low",
-                            "status":  "open",
-                            "title":  "GenieStudioDnsWatch was the \"undiagnosed silent failure\". DIAGNOSED: it polls studio.pctechguyonline.com for up to 60 min and exited 1 because that name did not resolve on 30 Sep. It still will, until studio-tunnel-dns is fixed. Also fixed its visibility (-WindowStyle Hidden was missing)."
-                        },
-                        {
-                            "id":  "q-vercel-drift",
+                            "id":  "q-3d-browser",
                             "priority":  "medium",
                             "status":  "open",
-                            "title":  "aigen.pctechguy.app is served by VERCEL, not the local tunnel (Server: Vercel, lhr1). pctechguy.app is on Vercel nameservers and also holds social.pctechguy.app, the registered OAuth callback host for TikTok/Facebook/Google - so the zone must NOT be moved to Cloudflare to get a tunnel, which would put every provider redirect URI at risk. DECIDED: leave aigen on Vercel, keep the full project local in Docker behind the tunnel. Consequence to manage: Vercel is a separate copy and WILL drift from this machine - rebuild+redeploy aigen after local changes that matter."
+                            "title":  "3D generators are built, proven and committed (pc-builder d60fc4f: 9 classes, RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43) but NOBODY has opened them in a browser and they are not deployed. That is the one gap a proof cannot close."
+                        },
+                        {
+                            "id":  "q-billing-lane",
+                            "priority":  "low",
+                            "status":  "open",
+                            "title":  "Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action. Compounding: the ComfyUI window gate currently spends a whole GPU on nightly idle rather than revenue work."
                         }
                     ],
     "blockers":  [
                      {
+                         "id":  "b-x-billing",
+                         "title":  "X API credits are exhausted (402 on a public read). Only the Boss can pay for X API access."
+                     },
+                     {
                          "id":  "b-owner-browser",
-                         "title":  "Portal config, audit submission and the screencast all need the Boss in an authenticated browser. Cannot be done autonomously."
+                         "title":  "Portal config, the TikTok audit screencast and submission, the X OAuth 2.0 connect and all DNS edits need the Boss in a browser. A DNS change previously took the site down."
                      },
                      {
                          "id":  "b-popup-unattributed",
-                         "title":  "The recurring popup source is not identified. Instrumentation is live but has only observed our own tooling so far."
-                     },
-                     {
-                         "id":  "b-dns-access",
-                         "title":  "No Cloudflare or registrar API credentials are present in .env.local, so studio-tunnel-dns and PUBLIC_BASE_URL cannot be changed autonomously."
+                         "title":  "The recurring popup source is unidentified. Instrumentation is live but has only observed our own tooling so far."
                      },
                      {
                          "id":  "b-pcb-git",
                          "title":  "pc-builder git object store is corrupt; history operations are unsafe until repaired."
+                     },
+                     {
+                         "id":  "b-dept-decisions",
+                         "title":  "Four department gaps and the LinkedIn re-enable are cost and priority decisions the Boss deferred."
                      }
                  ],
     "environment":  {
-                        "hosting":  "aigen.pctechguy.app is served by VERCEL (prj_ISW25foYjtiL88kknndOfq3eIfMM, team pctg) - NOT the local container. The full project also runs locally in Docker (compose service aigen, image self-hosted-aigen, port 3000, rebuilt 2026-10-05) and is published by cloudflared tunnel 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1 via studio.pctechguyonline.com, whose DNS is currently dark.",
+                        "hosting":  "aigen.pctechguy.app is served by VERCEL (prj_ISW25foYjtiL88kknndOfq3eIfMM). The full project ALSO runs locally in Docker (compose service aigen, image self-hosted-aigen, port 3000) and is published by cloudflared tunnel 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1. studio.pctechguyonline.com currently CNAMEs to aigen.pctechguy.app so it serves Vercel; the local tunnel hostname needs the CNAME restored if the Boss wants it local. social.pctechguy.app stays on Vercel - it is the registered OAuth callback.",
                         "llmProvider":  "gemini / gemini-2.5-flash per settings.json - VERIFIED WORKING this session (live POST returned 200 / PONG). Earlier note said QUOTA EXHAUSTED (429) - re-check before relying on it.",
                         "geminiCli":  "NOT INSTALLED (npm global has only github-copilot-cli, mcporter, opencode-ai, patch, vercel). Use the Gemini API in .env.local (GEMINI_API_KEY), which works.",
                         "cloudApiUrl":  "empty (cloud provider disabled)",
@@ -126,13 +130,19 @@
                         "databaseUrl":  "NOT SET - durable stores fall back to an ephemeral file",
                         "ollama":  "up on 127.0.0.1:11434, native WINDOWS Ollama (C:\\Users\\simon\\AppData\\Local\\Programs\\Ollama\\ollama.exe) - the 31GB WLS number is irrelevant. GPU RTX 5060 Ti: nvidia-smi total 16311 MiB, ~14800 MiB free (Windows task manager wrongly reports 4GB). 64GB RAM, 16 physical cores / 32 threads. Measured tok/s at ctx 8192 on a 200-word prompt: gpt-oss:20b 58.76 (load 21.4s, ~3s answer), qwen3.5:9b 53.53, qwen3.6:latest 35.04 (22.3GB, 36B MoE), qwen2.5:14b 34.56, qwen3.5:27b 7.44 (16.2GB dense). qwen2.5:72b-instruct-q4_K_M is PULLED but CANNOT LOAD: \u0027unable to allocate CUDA_Host buffer of size 34598256640\u0027. Router gate BIG_MODEL_MIN_VRAM_MB = 6000; unknown VRAM fails closed. Current profiles: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest; all three verified present in /api/tags by the gate.",
                         "deployGuard":  "deploy.ps1 gates on resolvable domains only",
-                        "scheduledTasks":  "AUDITED 2026-10-05. Our 4 shell tasks (GeniePCPPSweep, GenieStudioDnsWatch, aigen-comfy-window-gate, PCTG aigen workforce heartbeat) are Hidden=True AND now carry -WindowStyle Hidden in their arguments - Hidden alone left powershell.exe opening a console. Added PCTG Byparr Price Proxy (hidden, at-logon, verified LastTaskResult=0). DISABLED 2 permanently-dead tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d - master-update.js is not on disk). Remaining non-Microsoft tasks that are not hidden are third-party (ASUS, MSI, Razer, Norton, Google) and were left alone.",
+                        "scheduledTasks":  "AUDITED + FIXED 2026-10-05. Our 4 shell tasks are Hidden=True AND now carry -WindowStyle Hidden in their ARGS - Hidden alone only hides them from the Task Scheduler UI while powershell.exe still opens a console. Disabled 2 permanently-dead tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d - master-update.js is not on disk, exported to scripts/backups). Added PCTG Byparr Price Proxy (hidden, at-logon, LastTaskResult=0). ALL scheduled shells now launch hidden.",
                         "shellRule":  "ALWAYS pass -WindowStyle Hidden to Start-Process. Boss reported cmd/powershell popups; one cause was my own php artisan serve spawns without it. Do not repeat.",
                         "pcBuilderEnv":  "pc-builder .env (gitignored) = .env.production.neon creds + APP_KEY=base64:aLdd+cej9IdlPEaKqzjUquZeh/4YC4rmjDnypDBtMgg=. .env.production.neon does NOT contain APP_KEY.",
                         "verifiers":  [
                                           "verify-tiktok-ux",
                                           "verify-tiktok-webhook",
+                                          "verify-media-links",
+                                          "verify-durable-tokens",
                                           "verify-auth-gate",
+                                          "verify-org-chain",
+                                          "verify-workforce-seed",
+                                          "verify-workload-gate",
+                                          "verify-boss-override",
                                           "verify-published-store",
                                           "verify-context-budget",
                                           "verify-ops-panels",
@@ -140,7 +150,7 @@
                                           "gate-proof.php",
                                           "verify-live-gate.php"
                                       ],
-                        "byparr":  "UP on 127.0.0.1:8191, verified fetching real UK retailer pages (a real product URL returns HTTP 200 with 175KB and the correct title). Launcher: pc-builder/scripts/launch-byparr.ps1. Registered as hidden scheduled task PCTG Byparr Price Proxy. Probe with POST /v1, NOT GET /health (returns 405)."
+                        "byparr":  "UP on 127.0.0.1:8191, verified fetching a real PCPartPicker product page (HTTP 200, 175KB, correct title). Registered as the hidden scheduled task PCTG Byparr Price Proxy. Probe with POST /v1, NOT GET /health (returns 405)."
                     },
     "completed":  [
                       {
@@ -215,19 +225,37 @@
                       "3D procedural generators BUILT and COMMITTED (pc-builder d60fc4f): 9 geometry classes + BuildSceneService + GpuTier. RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43. My first probe wrongly reported \"still reads as a box\" because it counted a \"type\" key that does not exist; the discriminator is \"p\". Retracted.",
                       "Byparr restarted and verified with a real POST /v1 against a real PCPartPicker product URL; registered a hidden scheduled task.",
                       "Self-hosted aigen image rebuilt (exit 0) and the aigen service recreated without touching ngrok; CRM volume intact.",
-                      "Scheduled tasks: added -WindowStyle Hidden to 3 tasks that only had the Hidden flag, disabled 2 permanently-dead ones."
+                      "Scheduled tasks: added -WindowStyle Hidden to 3 tasks that only had the Hidden flag, disabled 2 permanently-dead ones.",
+                      "TikTok connected and DURABLE: token lives in the private Blob store with access and refresh token and openId, and BOTH localhost:3000 and aigen.pctechguy.app report configured=true hasToken=true. Fixed the split-brain where Blob was only authoritative on Vercel, so localhost could never see it.",
+                      "Fixed /api/social/status reporting tiktok=false while the token existed: socialAuthStatus() is synchronous and read an empty cold cache. It now awaits hydrateStore() first.",
+                      "Unified AUTH_PASSWORD across .env.local, the container and Vercel production after finding .env.local had been overwritten with a FILE PATH, which is why the Boss could not log in.",
+                      "Boss override for manual posts in the Social Panel composer AND a separate one in the TikTok box: explicit acknowledgement only, recorded with score, issues and reason, never available to autoPilot, schedule, run_social or genieTools.",
+                      "Repaired a corrupted integrity prompt (a mid-word splice: attachments.mage=(none)) that garbled the media instruction.",
+                      "Workload gate policy: HEAVY = image or video generation or a model over 10GB, blocked in the Boss window without an expiring CEO designation; LIGHT = code, research, analysis, planning.",
+                      "Org restructured to Senior Manager then Head then Workers, with a minimum of 2 preloaded-skilled workers per department across all 10 departments.",
+                      "Marketing Master designated guardian of public image integrity.",
+                      "Grok image and video capability measured and recorded; X and xAI separation recorded.",
+                      "LinkedIn switched off via a reversible switch rather than deleted.",
+                      "Hugging Bay assessed and recorded with its traps: only 38 percent of rows READY, licences mostly unknown, public blackboard off-limits.",
+                      "Two bugs in my own unfinished work caught by the build before shipping: $await written instead of await in 11 places, and await added to 8 SYNCHRONOUS functions."
                   ],
-    "nextStep":  "TikTok is code-complete and deployed; the token is verified. Await the Boss on portal config + screencast + audit submission. In parallel: when the next shell popup appears, read %TEMP%\\pctg\\popup-watch.log and identify the parent - do NOT claim the popups are fixed, they are only instrumented. Then verify the 3D viewport in a browser and deploy pc-builder.",
+    "nextStep":  "TikTok is code-complete, deployed, token durable and visible on BOTH hosts (localhost:3000 and aigen.pctechguy.app both report configured=true hasToken=true). Nothing is on fire. Highest value remaining: (1) Boss tops up X API credits then does the OAuth 2.0 connect - X is the only platform with credentials but no connection; (2) when the next shell popup appears, read %TEMP%\\pctg\\popup-watch.log and identify the parent - do NOT claim the popups are fixed, they are only instrumented; (3) open the 3D viewport in a browser - the generators have never been seen rendering. Also outstanding: rotate the three leaked secrets, and decide the four department gaps.",
     "session":  {
                     "id":  "040",
-                    "status":  "ACTIVE - TikTok verification token CONFIRMED by Boss; code fixed and deployed to Vercel; webhook+AIGC+privacy defects fixed; 3D generators committed; popups instrumented but NOT yet root-caused",
-                    "lastActivity":  "2026-10-05T14:02:40.000Z"
+                    "status":  "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
+                    "lastActivity":  "2026-10-05T18:29:09.000Z"
                 },
-    "lastUpdated":  "2026-10-05T14:02:40.000Z",
+    "lastUpdated":  "2026-10-05T18:29:09.000Z",
     "proofs":  [
-                   "verify-tiktok-ux.mjs 134 passed / 0 failed (needs --experimental-loader ./scripts/ext-loader.mjs)",
+                   "verify-tiktok-ux.mjs 134 passed / 0 failed",
                    "verify-tiktok-webhook.mjs 29 passed / 0 failed",
-                   "verify-auth-gate.mjs 35 passed / 0 failed",
-                   "pc-builder scripts/probe-gpu-geometry.php: 3 GPU classes, 38-43 meshes each"
+                   "verify-media-links.mjs 55 passed / 0 failed (includes the registry)",
+                   "verify-durable-tokens.mjs 9 passed / 0 failed (against the REAL private store)",
+                   "verify-auth-gate.mjs 41 passed / 0 failed",
+                   "verify-org-chain.mjs 95 passed / 0 failed",
+                   "verify-workload-gate.mjs 40 passed / 0 failed",
+                   "verify-boss-override.mjs 23 passed / 0 failed",
+                   "verify-workforce-seed.mjs 91 members, all assertions passed",
+                   "LOCALHOST E2E 20/20 including unsigned webhooks refused 401"
                ]
 }
