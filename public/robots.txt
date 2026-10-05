@@ -43,4 +43,15 @@ Disallow: /
 User-agent: Meta-ExternalAgent
 Disallow: /
 
+# TikTok domain verification only. Required for the Content Posting API audit -
+# TikTok's verifier fetches the root and will not proceed without this. Permitted
+# to read the login-page shell, which contains no customer data. Every other agent
+# above stays fully disallowed: this app holds lead names and phone numbers, and
+# robots.txt is what stops a well-behaved crawler indexing it.
+User-agent: TikTokBot
+Allow: /
+
+User-agent: TikTokSpider
+Allow: /
+
 # No sitemap: this host is not intended for indexing.

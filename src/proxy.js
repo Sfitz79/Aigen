@@ -34,10 +34,6 @@ const PUBLIC_PREFIXES = [
   '/api/auth/login',
   '/api/auth/logout',
   '/api/auth/session',
-  // OAuth must complete without a session cookie: the provider redirects the
-  // browser here straight from consent. The social.pctechguy.app callback lane
-  // resolves to these same paths.
-  '/api/social/auth/',
   // Inbound provider webhooks cannot present a session cookie.
   '/api/social/webhook',
   '/api/health/',
@@ -58,6 +54,37 @@ const PUBLIC_PREFIXES = [
   '/api/cron/',
 ];
 
+/*
+ * PATTERNS, because the OAuth lane needs exactly one shape exempted and a prefix
+ * cannot express "one shape".
+ *
+ * What was wrong, measured 2026-10-01: the allowlist carried the prefix
+ * '/api/social/auth/', which covers THREE routes, not one:
+ *
+ *   /api/social/auth/[provider]              the consent start  - legitimately public
+ *   /api/social/auth/[provider]/callback     the OAuth return  - MUST be public
+ *   /api/social/auth/[provider]/disconnect   wipes stored tokens - MUST NOT be public
+ *
+ * Only the callback genuinely cannot carry a session cookie, because the provider
+ * redirects the browser there from a different registrable domain
+ * (pctechguy.app -> facebook.com -> social.pctechguy.app), so the cookie is not
+ * sent at all. The other two run entirely inside the logged-in studio.
+ *
+ * The prefix meant anyone on the internet could POST
+ * /api/social/auth/facebook/disconnect and wipe the Boss's stored OAuth tokens
+ * for any provider - no session, no secret, no signature. A "convenience" entry in
+ * an allowlist is still an authorization decision.
+ *
+ * The consent start is safe to gate: the Boss reaches it via window.open() from
+ * the authenticated studio on the same origin, and the session cookie is
+ * SameSite=Lax, which IS sent on a top-level navigation. Verified in
+ * src/app/api/auth/login/route.js.
+ */
+const PUBLIC_PATTERNS = [
+  // /api/social/auth/<provider>/callback, and nothing else under that prefix.
+  /^\/api\/social\/auth\/[^/]+\/callback\/?$/,
+];
+
 const PUBLIC_EXACT = new Set([
   '/login',
   '/robots.txt',
@@ -74,7 +101,36 @@ const ASSET_PATH = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp|woff2?|ttf|eot|css|
 function isPublic(pathname) {
   if (PUBLIC_EXACT.has(pathname)) return true;
   if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))) return true;
+  if (PUBLIC_PATTERNS.some((re) => re.test(pathname))) return true;
   return false;
+}
+
+// TikTok's developer domain verification fetches the site root and looks for the
+// tiktok-developers-site-verification meta tag. It was failing because:
+//   1. robots.txt is "User-agent: * / Disallow: /" - correct for this app, which
+//      holds CRM lead names and phone numbers, but it also blocks TikTokBot.
+//   2. More importantly, / is auth-gated, so a browser is 307'd to /login. TikTok's
+//      verifier does not follow that redirect, so it never saw the tag even though
+//      the tag is correctly in <head> in src/app/layout.js.
+//
+// So we allow EXACTLY the TikTok crawler, on EXACTLY the root, and nothing else.
+// Every other agent still gets Disallow: / and still gets the login redirect.
+// This is deliberately not a general "let crawlers in" change: widening robots.txt
+// for GPTBot/ClaudeBot/PerplexityBot would index a private CRM, and widening the
+// auth gate for all of / would expose it.
+//
+// The response still contains only the login page shell - no customer data - but
+// be aware this lets one crawler read that shell. Re-evaluate if lead data ever
+// appears in unauthenticated HTML.
+//
+// AGENT STRING IS DELIBERATELY EXACT, and it is the SAME set as the robots.txt
+// TikTokBot/TikTokSpider allow block. An earlier draft of this also matched
+// `bytespider` "because ByteDance owns TikTok". That was wrong on two counts:
+// robots.txt disallows Bytespider, so proxy and robots.txt disagreed about the
+// same agent, and Bytespider is a general web indexer rather than the domain
+// verifier. Least privilege: the two files now name the same two agents.
+function isTikTokVerifier(pathname, userAgent) {
+  return pathname === '/' && /TikTokBot|TikTokSpider/i.test(userAgent || '');
 }
 
 export async function proxy(request) {
@@ -87,6 +143,24 @@ export async function proxy(request) {
 
   if (isPublic(pathname)) return NextResponse.next();
   if (ASSET_PATH.test(pathname)) return NextResponse.next();
+
+  // See isTikTokVerifier above: only the TikTok crawler, only on /.
+  //
+  // REWRITE, not NextResponse.next(). This was the second half of the bug and it
+  // is the reason the first fix appeared to do nothing. src/app/page.js does
+  // `redirect('/home')`, so letting the request through rendered a 307 to /home,
+  // which is auth-gated, which redirected to /login - three hops, ending back
+  // where it started, with the tag never served at 200 on the root URL. A rewrite
+  // serves the login shell AT / with a 200, and the tag lives in the root layout
+  // in src/app/layout.js, so it is in that response.
+  //
+  // The crawler gets the login page and nothing else. It is not a way in: every
+  // other path, and every other agent, still falls through to the checks below.
+  if (isTikTokVerifier(pathname, request.headers.get('user-agent'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    return NextResponse.rewrite(url);
+  }
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (token) {
