@@ -1,0 +1,774 @@
+{
+  "chain": {
+    "owner": {
+      "name": "Simon",
+      "level": "owner",
+      "note": "Owner â€” oversight, direction, feedback."
+    },
+    "genie": {
+      "name": "The Genie",
+      "level": "genie",
+      "note": "CEO/COO/Operations Manager â€” runs the business, sets targets, delivers results, holds the whole team accountable."
+    }
+  },
+  "departments": [
+    {
+      "id": "dept-919c09c8",
+      "name": "Marketing",
+      "mandate": "Brand, campaigns, content, social media and adverts. Every piece on-brand, studio-grade, image/video-attached, CTA-forward.",
+      "note": "Existing agents: copywriter_social, persona_builder, platform_formatter, video_scriptwriter, pre_campaign_content_strategist, carousel_growth_engine.",
+      "headId": "mem-92c30c34",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.116Z",
+      "active": true
+    },
+    {
+      "id": "dept-3e6f1bd2",
+      "name": "Sales",
+      "mandate": "Leads, outreach, CRM, follow-ups, auto-send. Turn every buyer-intent lead into a pitched, priced, chased sale.",
+      "note": "Existing agents: facebook_group_lead_scout, reddit_community. Runs with leads-sweep, stage-leads, outreach-send, email-scan.",
+      "headId": "mem-8a6ae172",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.120Z",
+      "active": true
+    },
+    {
+      "id": "dept-4892acb5",
+      "name": "Finance",
+      "mandate": "Funding (grants / partners / investment for a sole trader), FREE client financing (PayPal Pay in 3, Klarna, Zettle), pricing & margins, costs.",
+      "note": "See docs/financing-plan.md. Free client financing is a priority.",
+      "headId": "mem-4c56ca55",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.125Z",
+      "active": true
+    },
+    {
+      "id": "dept-3e5d8aa1",
+      "name": "SEO / AEO",
+      "mandate": "pctechguyonline visibility across search engines AND AI crawlers/citation engines (Google, Bing, ChatGPT, Claude, Gemini, Perplexity).",
+      "note": "Existing agents: seo_specialist, aeo_foundations_architect, ai_citation_strategist, agentic_search_optimizer.",
+      "headId": "mem-02203307",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.130Z",
+      "active": true
+    },
+    {
+      "id": "dept-3434b0e7",
+      "name": "Research & Intelligence",
+      "mandate": "Market intel, competitor probes, component pricing, OEM/brand programmes, new channels and tools. Keep the business current.",
+      "note": "Existing tools: market_research, probe_competitors, sales_channels, oem_programmes, model_knowledge.",
+      "headId": "mem-f0a05488",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.134Z",
+      "active": true
+    },
+    {
+      "id": "dept-26d9b98f",
+      "name": "Development & Products",
+      "mandate": "Engineering + product lead for ALL products: AI Builder (pctechguy.app), Crimson OS, PCTG System Optimizer, PCPitstop, and aigen itself.",
+      "note": "Existing agents: laravel_senior_developer. Design/function/production lead is the Genie.",
+      "headId": "mem-b7068602",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.138Z",
+      "active": true
+    },
+    {
+      "id": "dept-6e8300a8",
+      "name": "Training & Onboarding",
+      "mandate": "Agent onboarding, training docs, playbooks, and capability improvement so every agent ships brand-grade work.",
+      "note": "",
+      "headId": "mem-724ea5f7",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.142Z",
+      "active": true
+    },
+    {
+      "id": "dept-a97b4cfd",
+      "name": "Knowledge & Brand Brain",
+      "mandate": "Brand Brain, brand kit, web intelligence, past marketing, manual brain. Keep every generator trained on the real brand.",
+      "note": "",
+      "headId": "mem-1050c9b8",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.147Z",
+      "active": true
+    },
+    {
+      "id": "dept-84a59ad2",
+      "name": "Support & Social Operations (SSO)",
+      "mandate": "Customer/support operations across social channels + sales support ops: replies, reviews, follow-ups, escalation, review capture (100% 5-star).",
+      "note": "Protect the 100% 5-star reputation. Every customer/partner output goes through Brand Brain QC.",
+      "headId": "mem-18fa75b2",
+      "goals": [],
+      "createdAt": "2026-09-14T13:44:57.151Z",
+      "active": true
+    },
+    {
+      "id": "dept-e2a4dfb5",
+      "name": "Rapid QA Completion",
+      "mandate": "Accelerate the QA sign-off process for the AI Builder and CrimsonCore OS core functionality by completing tasks within 3 days",
+      "note": "This department is responsible for accelerating the QA sign-off process for the AI Builder and CrimsonCore OS core functionality by completing tasks within 3 days.",
+      "headId": "mem-2d7f46b9",
+      "goals": [],
+      "createdAt": "2026-09-20T17:25:27.878Z",
+      "active": true
+    }
+  ],
+  "members": [
+    {
+      "id": "mem-92c30c34",
+      "name": "Brand & Campaigns Director",
+      "level": "senior",
+      "deptId": "dept-919c09c8",
+      "role": "Marketing Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.118Z",
+      "updatedAt": "2026-09-14T13:44:57.118Z"
+    },
+    {
+      "id": "mem-8a6ae172",
+      "name": "Sales Director",
+      "level": "senior",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Sales Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.123Z",
+      "updatedAt": "2026-09-14T13:44:57.123Z"
+    },
+    {
+      "id": "mem-4c56ca55",
+      "name": "Finance Director",
+      "level": "senior",
+      "deptId": "dept-4892acb5",
+      "role": "Finance Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.127Z",
+      "updatedAt": "2026-09-14T13:44:57.127Z"
+    },
+    {
+      "id": "mem-02203307",
+      "name": "SEO Director",
+      "level": "senior",
+      "deptId": "dept-3e5d8aa1",
+      "role": "SEO / AEO Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.132Z",
+      "updatedAt": "2026-09-14T13:44:57.132Z"
+    },
+    {
+      "id": "mem-f0a05488",
+      "name": "Head of Research",
+      "level": "senior",
+      "deptId": "dept-3434b0e7",
+      "role": "Research & Intelligence Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.136Z",
+      "updatedAt": "2026-09-14T13:44:57.136Z"
+    },
+    {
+      "id": "mem-b7068602",
+      "name": "Head of Development",
+      "level": "senior",
+      "deptId": "dept-26d9b98f",
+      "role": "Development & Products Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 1,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.140Z",
+      "updatedAt": "2026-09-14T13:44:57.140Z"
+    },
+    {
+      "id": "mem-724ea5f7",
+      "name": "Training Lead",
+      "level": "senior",
+      "deptId": "dept-6e8300a8",
+      "role": "Training & Onboarding Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.144Z",
+      "updatedAt": "2026-09-14T13:44:57.144Z"
+    },
+    {
+      "id": "mem-1050c9b8",
+      "name": "Knowledge Lead",
+      "level": "senior",
+      "deptId": "dept-a97b4cfd",
+      "role": "Knowledge & Brand Brain Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.149Z",
+      "updatedAt": "2026-09-14T13:44:57.149Z"
+    },
+    {
+      "id": "mem-18fa75b2",
+      "name": "Support Ops Lead",
+      "level": "senior",
+      "deptId": "dept-84a59ad2",
+      "role": "Support & Social Operations (SSO) Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.153Z",
+      "updatedAt": "2026-09-14T13:44:57.153Z"
+    },
+    {
+      "id": "mem-ffc708ab",
+      "name": "Social Content Manager",
+      "level": "worker",
+      "deptId": "dept-919c09c8",
+      "role": "Manages social publishing across FB/IG/TikTok/X/LinkedIn",
+      "focus": "Facebook + Instagram posts",
+      "reportsTo": "mem-nfvz24rx",
+      "agentFile": "copywriter_social",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.155Z",
+      "updatedAt": "2026-09-14T13:44:57.155Z"
+    },
+    {
+      "id": "mem-0e38bbb5",
+      "name": "Advert Production Manager",
+      "level": "worker",
+      "deptId": "dept-919c09c8",
+      "role": "Runs the advert pipeline (script â†’ video â†’ voiceover â†’ MP4)",
+      "focus": "photo-real adverts",
+      "reportsTo": "mem-nfvz24rx",
+      "agentFile": "video_scriptwriter",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.158Z",
+      "updatedAt": "2026-09-14T13:44:57.158Z"
+    },
+    {
+      "id": "mem-54ddff18",
+      "name": "Lead Scout",
+      "level": "worker",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Sweeps forums/groups/RSS for UK buyer-intent leads",
+      "focus": "lead discovery",
+      "reportsTo": "mem-fx4ia6zd",
+      "agentFile": "facebook_group_lead_scout",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.161Z",
+      "updatedAt": "2026-09-14T13:44:57.161Z"
+    },
+    {
+      "id": "mem-62ae841d",
+      "name": "Outreach Executor",
+      "level": "worker",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Stages + sends tailored outreach pitches",
+      "focus": "outreach & follow-ups",
+      "reportsTo": "mem-fx4ia6zd",
+      "agentFile": "reddit_community",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.163Z",
+      "updatedAt": "2026-09-14T13:44:57.163Z"
+    },
+    {
+      "id": "mem-2e6b1d9b",
+      "name": "Capital Sourcing Analyst",
+      "level": "worker",
+      "deptId": "dept-4892acb5",
+      "role": "Researches grants/partners/investment for the sole trader",
+      "focus": "capital generation",
+      "reportsTo": "mem-tt9w1ee9",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.165Z",
+      "updatedAt": "2026-09-14T13:44:57.165Z"
+    },
+    {
+      "id": "mem-bbb29d35",
+      "name": "Client Finance Analyst",
+      "level": "worker",
+      "deptId": "dept-4892acb5",
+      "role": "Free client financing options (PayPal Pay in 3, Klarna, Zettle)",
+      "focus": "free client financing",
+      "reportsTo": "mem-tt9w1ee9",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-14T13:44:57.168Z",
+      "updatedAt": "2026-09-14T13:44:57.168Z"
+    },
+    {
+      "id": "mem-2d7f46b9",
+      "name": "Rapid QA Completion Director",
+      "level": "senior",
+      "deptId": "dept-e2a4dfb5",
+      "role": "Rapid QA Completion Senior Manager - sets goals from CEO direction, may hire workers without permission, auto-implements quality-passed work, reports to the CEO",
+      "focus": "",
+      "reportsTo": null,
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-09-20T17:25:27.881Z",
+      "updatedAt": "2026-09-20T17:25:27.881Z"
+    },
+    {
+      "name": "Senior Manager, Research & Development",
+      "level": "worker",
+      "deptId": "dept-3434b0e7",
+      "role": "Owns every R&D scan finding; assigns worker jobs; auto-implements only after the Head of Research passes quality AND integrity checks; notifies the CEO of findings and implementations",
+      "active": true,
+      "reportsTo": "mem-bwc2sw6q"
+    },
+    {
+      "name": "Development & Products Manager",
+      "level": "worker",
+      "deptId": "dept-26d9b98f",
+      "role": "Runs the development track; auto-implements only after the Head of Development passes quality AND integrity checks; notifies the CEO",
+      "active": true,
+      "reportsTo": "mem-qvwn3fvx"
+    },
+    {
+      "id": "mem-nfvz24rx",
+      "name": "Head of Marketing",
+      "level": "head",
+      "deptId": "dept-919c09c8",
+      "role": "Marketing Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-92c30c34",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.821Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-fx4ia6zd",
+      "name": "Head of Sales",
+      "level": "head",
+      "deptId": "dept-3e6f1bd2",
+      "role": "Sales Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-8a6ae172",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-tt9w1ee9",
+      "name": "Head of Finance",
+      "level": "head",
+      "deptId": "dept-4892acb5",
+      "role": "Finance Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-4c56ca55",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-oex1y2js",
+      "name": "Head of SEO / AEO",
+      "level": "head",
+      "deptId": "dept-3e5d8aa1",
+      "role": "SEO / AEO Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-02203307",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-k5padez0",
+      "name": "SEO / AEO Worker",
+      "level": "worker",
+      "deptId": "dept-3e5d8aa1",
+      "role": "SEO / AEO worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-oex1y2js",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-bwc2sw6q",
+      "name": "Head of Research & Intelligence",
+      "level": "head",
+      "deptId": "dept-3434b0e7",
+      "role": "Research & Intelligence Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-f0a05488",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-qvwn3fvx",
+      "name": "Head of Development & Products",
+      "level": "head",
+      "deptId": "dept-26d9b98f",
+      "role": "Development & Products Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-b7068602",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-lwvwtpy7",
+      "name": "Head of Training & Onboarding",
+      "level": "head",
+      "deptId": "dept-6e8300a8",
+      "role": "Training & Onboarding Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-724ea5f7",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-hgt6mb8w",
+      "name": "Training & Onboarding Worker",
+      "level": "worker",
+      "deptId": "dept-6e8300a8",
+      "role": "Training & Onboarding worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-lwvwtpy7",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-7wcc7fwe",
+      "name": "Head of Knowledge & Brand Brain",
+      "level": "head",
+      "deptId": "dept-a97b4cfd",
+      "role": "Knowledge & Brand Brain Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-1050c9b8",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-j84f977b",
+      "name": "Knowledge & Brand Brain Worker",
+      "level": "worker",
+      "deptId": "dept-a97b4cfd",
+      "role": "Knowledge & Brand Brain worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-7wcc7fwe",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-nbu8u24e",
+      "name": "Head of Support & Social Operations (SSO)",
+      "level": "head",
+      "deptId": "dept-84a59ad2",
+      "role": "Support & Social Operations (SSO) Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-18fa75b2",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-x27e40y8",
+      "name": "Support & Social Operations (SSO) Worker",
+      "level": "worker",
+      "deptId": "dept-84a59ad2",
+      "role": "Support & Social Operations (SSO) worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-nbu8u24e",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-tpz64zyp",
+      "name": "Head of Rapid QA Completion",
+      "level": "head",
+      "deptId": "dept-e2a4dfb5",
+      "role": "Rapid QA Completion Head - assigns worker workload, owns quality and integrity checks, reports to the Senior Manager when tasks pass quality",
+      "focus": "",
+      "reportsTo": "mem-2d7f46b9",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    },
+    {
+      "id": "mem-f9wfo75g",
+      "name": "Rapid QA Completion Worker",
+      "level": "worker",
+      "deptId": "dept-e2a4dfb5",
+      "role": "Rapid QA Completion worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-tpz64zyp",
+      "agentFile": "",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:21:57.822Z",
+      "updatedAt": "2026-10-05T16:21:57.822Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-bccca8cb",
+      "title": "QA-check the new company org + standup endpoints: verify /api/org returns the seeded 9-department / 15-member org, and /api/org?standup=1 returns a truthful per-department standup with the active QA goal surfaced under Development & Products.",
+      "deptId": "dept-26d9b98f",
+      "assigneeId": "mem-b7068602",
+      "assigneeName": "Head of Development",
+      "assignedBy": "owner",
+      "assignedAt": "2026-09-14T14:40:51.131Z",
+      "priority": "high",
+      "status": "done",
+      "goalId": "goal-d232b093",
+      "notes": "",
+      "result": "PASSED 2026-09-14: /api/org => 9 departments (Marketing, Sales, Finance, SEO/AEO, Research & Intelligence, Development & Products, Training & Onboarding, Knowledge & Brand Brain, SSO), 15 members (9 senior / 4 manager / 2 worker), byLevel verified. /api/org?standup=1 => standup wrote 9 dept blocks each with head + team + jobs; Development & Products block surfaced Goal: [high] Achieve full QA sign-off on AI Builder and CrimsonCore OS core functionality - 0/0 - active (by End of next month). dept-standup job registered in workforce (12 jobs total). All node --check + WebStorm lint clean (0 real errors).",
+      "completedAt": "2026-09-14T14:40:51.159Z",
+      "updatedAt": "2026-09-14T14:40:51.159Z"
+    }
+  ],
+  "reviews": [],
+  "updatedAt": "2026-10-05T16:23:10.289Z"
+}
