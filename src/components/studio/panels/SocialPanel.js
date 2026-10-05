@@ -9,6 +9,11 @@ import { PanelLabel, CopyBtn } from '../StudioUi';
 import SafeMedia from '../SafeMedia';
 import FacebookSdkConnect from '../FacebookSdkConnect';
 import { useStudio } from '../StudioContext';
+import {
+  initialTikTokForm, privacyOptions, privacyLabel, resolvePrivacy, declarationFor,
+  commercialLabel, validateTikTokForm, buildTikTokPayload, interactionOptions,
+  COMMERCIAL_HOVER_HINT, BRANDED_PRIVATE_HINT, PROCESSING_NOTICE,
+} from '@/lib/tiktokPublishRules';
 
 const SOCIAL_PLATFORMS = [
   { id: 'facebook-page', label: 'Facebook Page' },
@@ -50,24 +55,116 @@ export default function SocialPanel() {
   const [publishing, setPublishing] = useState(false);
   const [results, setResults] = useState([]);
 
-  const [tt, setTt] = useState({ videoPath: '', caption: '', privacy: 'SELF_ONLY', status: 'idle', publishId: null, result: null });
+  // TikTok's Content Sharing Guidelines require the publish screen to be built
+  // from LIVE creator info, so this boots with no privacy default, no checked
+  // interactions and the commercial disclosure OFF. All the decisions live in
+  // @/lib/tiktokPublishRules so scripts/verify-tiktok-ux.mjs can prove them.
+  const [tt, setTt] = useState(initialTikTokForm);
+  const [creator, setCreator] = useState(null);
+  const [loadingCreator, setLoadingCreator] = useState(true);
+  const [creatorError, setCreatorError] = useState(null);
+  const [previewNotice, setPreviewNotice] = useState('');
+
+  const loadCreator = useCallback(async () => {
+    setLoadingCreator(true);
+    setCreatorError(null);
+    try {
+      const res = await fetch('/api/social/tiktok/creator-info', { cache: 'no-store' });
+      const d = await res.json().catch(() => ({}));
+      if (d && d.ok === false) {
+        setCreator(null);
+        setCreatorError(d);
+        return;
+      }
+      setCreator(d);
+      // Any level the account stopped offering can no longer be selected.
+      setTt((s) => {
+        if (!s.privacy) return s;
+        const still = (d.privacyLevelOptions || []).includes(s.privacy);
+        return still ? s : { ...s, privacy: '' };
+      });
+    } catch (err) {
+      setCreator(null);
+      setCreatorError({ ok: false, canPost: false, error: String(err?.message || err) });
+    } finally {
+      setLoadingCreator(false);
+    }
+  }, []);
+
+  const ttBranded = Boolean(tt.commercialEnabled && tt.branded);
+  const ttPrivacy = useMemo(
+    () => resolvePrivacy(tt.privacy, creator, ttBranded),
+    [tt.privacy, creator, ttBranded],
+  );
+  const ttValidation = useMemo(
+    () => validateTikTokForm(tt, creator, { loadingCreator }),
+    [tt, creator, loadingCreator],
+  );
+  const ttDeclaration = useMemo(
+    () => declarationFor({ commercialEnabled: tt.commercialEnabled, yourBrand: tt.yourBrand, branded: tt.branded }),
+    [tt.commercialEnabled, tt.yourBrand, tt.branded],
+  );
+  const ttInteractions = useMemo(() => interactionOptions(creator), [creator]);
+
+  useEffect(() => { loadCreator(); }, [loadCreator, refreshKey]);
+
+  // The exact file that would be uploaded is previewed before anything is sent
+  // to TikTok, and its real duration is read from the loaded metadata. A file
+  // picked from this machine previews from the object URL; a server-side path
+  // streams back through /api/social/tiktok/preview.
+  const ttPreviewSrc = useMemo(() => {
+    const p = String(tt.videoPath || '').trim();
+    return /\.(mp4|mov|webm|m4v|mkv)$/i.test(p)
+      ? `/api/social/tiktok/preview?path=${encodeURIComponent(p)}`
+      : null;
+  }, [tt.videoPath]);
+
+  const readVideoDuration = (e) => {
+    const d = e.currentTarget?.duration;
+    const secs = Number.isFinite(d) && d > 0 ? Math.round(d * 10) / 10 : null;
+    setPreviewNotice(secs ? '' : 'Could not read that file’s length, so it cannot be checked against TikTok’s limit.');
+    setTt((s) => ({ ...s, videoDurationSec: secs, videoErrored: false }));
+  };
+
+  const notePreviewError = () => {
+    setPreviewNotice('That video could not be previewed — check the path points at a real file in the project folder.');
+    setTt((s) => ({ ...s, videoDurationSec: null, videoErrored: true }));
+  };
+
+  const toggleBranded = (on) => {
+    const nextPrivacy = on ? resolvePrivacy(tt.privacy, creator, true) : { value: tt.privacy, switched: false };
+    setPreviewNotice(nextPrivacy.switched ? `${BRANDED_PRIVATE_HINT} — switched to ${privacyLabel(nextPrivacy.value)}.` : '');
+    setTt((s) => ({ ...s, branded: on, privacy: nextPrivacy.value }));
+  };
+
   const doTikTokPublish = async () => {
-    if (!tt.videoPath.trim()) { setTt((s) => ({ ...s, status: 'error', result: 'Choose a video file path first.' })); return; }
-    setTt((s) => ({ ...s, status: 'running', result: null, publishId: null }));
+    // Guideline 5c: nothing leaves the app until every gate passes and consent
+    // is explicit. Re-checked here, not only in the disabled prop — a disabled
+    // attribute is not a guarantee if the handler can still be invoked.
+    const form = { ...tt, privacy: ttPrivacy.value };
+    const verdict = validateTikTokForm(form, creator, { loadingCreator });
+    if (!verdict.ok) {
+      setTt((s) => ({ ...s, status: 'error', publishId: null, result: { ok: false, error: verdict.errors.join('\n') } }));
+      return;
+    }
+    const payload = buildTikTokPayload(form, creator);
+    setTt((s) => ({ ...s, status: 'running', publishId: null, result: null }));
     try {
       const res = await fetch('/api/social/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: tt.caption, platforms: [{ id: 'tiktok', videoPath: tt.videoPath, title: tt.caption.split('\n')[0], privacyLevel: tt.privacy, isAigc: true }] }),
+        body: JSON.stringify({ message: tt.caption, platforms: [payload] }),
       });
       const d = await res.json();
       const r = (d.results || [])[0] || (d.error ? { ok: false, error: d.error } : { ok: false, error: 'No result' });
       setTt((s) => ({ ...s, status: 'done', result: r, publishId: r.id || null }));
       if (r.ok) pollTikTokStatus(r.id);
     } catch (err) {
-      setTt((s) => ({ ...s, status: 'error', result: String(err?.message || err) }));
+      setTt((s) => ({ ...s, status: 'error', result: { ok: false, error: String(err?.message || err) } }));
     }
   };
+  // TikTok processes uploads asynchronously — poll until it settles so the
+  // publish status is honest rather than "sent, hope for the best".
   const pollTikTokStatus = async (publishId) => {
     if (!publishId) return;
     const deadline = Date.now() + 300000;
@@ -619,20 +716,180 @@ export default function SocialPanel() {
           <PanelLabel>Publish to TikTok (Content Posting API)</PanelLabel>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${status?.tiktok?.configured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300'}`}>{status?.tiktok?.configured ? `Connected${status?.tiktok?.displayName ? ' — ' + status.tiktok.displayName : ''}` : 'Not connected'}</span>
         </div>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <input value={tt.videoPath} onChange={(e) => setTt((s) => ({ ...s, videoPath: e.target.value }))} placeholder="Video file path (e.g. public/generated/advert-xxx.mp4)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
-          <select value={tt.privacy} onChange={(e) => setTt((s) => ({ ...s, privacy: e.target.value }))} className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]">
-            <option value="SELF_ONLY">Self only (draft-style, private)</option>
-            <option value="PUBLIC_TO_EVERYONE">Public</option>
-            <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
-          </select>
+        {/* Guideline 1a: the screen must show which TikTok account is being posted to. */}
+        <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+          {loadingCreator && (
+            <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking your TikTok account…</div>
+          )}
+          {!loadingCreator && creator && creator.ok !== false && (
+            <div className="flex items-center gap-3">
+              {creator.avatarUrl ? (
+                <img src={creator.avatarUrl} alt="" className="w-9 h-9 rounded-full object-cover border border-slate-700" />
+              ) : (
+                <span className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700" />
+              )}
+              <div className="min-w-0">
+                <div className="text-sm text-slate-100 truncate">{creator.nickname || 'TikTok account'}{creator.username ? ` @${creator.username}` : ''}</div>
+                <div className="text-[11px] text-slate-500">
+                  Posting to this account
+                  {creator.maxVideoPostDurationSec ? ` · max video ${creator.maxVideoPostDurationSec}s` : ''}
+                  {tt.videoDurationSec ? ` · your clip is ${tt.videoDurationSec}s` : ''}
+                </div>
+              </div>
+              <button type="button" onClick={loadCreator} className="ml-auto text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md flex items-center gap-1.5">
+                <RefreshCw className="w-3 h-3" /> Refresh
+              </button>
+            </div>
+          )}
+          {!loadingCreator && creatorError && (
+            <div className="text-xs text-rose-300">
+              <div>{creatorError.quotaExceeded
+                ? 'TikTok says this account has hit its posting limit for now. Try again later.'
+                : creatorError.unauthenticated
+                  ? `TikTok isn’t connected: ${creatorError.error}`
+                  : `Couldn’t read your TikTok details: ${creatorError.error}`}</div>
+              <div className="text-[11px] text-slate-500 mt-1">Publishing stays switched off until this is sorted — nothing gets uploaded in the meantime.</div>
+              <button type="button" onClick={loadCreator} className="mt-2 text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md flex items-center gap-1.5">
+                <RefreshCw className="w-3 h-3" /> Try again
+              </button>
+            </div>
+          )}
         </div>
+
+        <input value={tt.videoPath} onChange={(e) => setTt((s) => ({ ...s, videoPath: e.target.value, videoErrored: false }))} placeholder="Video file path (e.g. public/generated/advert-xxx.mp4)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+
+        {/* Guideline 5a: preview the to-be-posted content, and read its real length. */}
+        {ttPreviewSrc && (
+          <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
+            <div className="flex items-center gap-2 text-[11px] text-slate-500">
+              <span>Preview — this is exactly what goes up, no watermark or branding added.</span>
+              {tt.videoDurationSec ? <span className="ml-auto font-mono">{tt.videoDurationSec}s</span> : <Loader2 className="ml-auto w-3 h-3 animate-spin" />}
+            </div>
+            <video key={ttPreviewSrc} src={ttPreviewSrc} controls preload="metadata" onLoadedMetadata={readVideoDuration} onError={notePreviewError} className="w-full max-h-72 rounded-md bg-black" />
+            {previewNotice && <div className="text-[11px] text-amber-300">{previewNotice}</div>}
+          </div>
+        )}
+
         <textarea value={tt.caption} onChange={(e) => setTt((s) => ({ ...s, caption: e.target.value }))} placeholder="TikTok caption (title + hashtags)…" rows={3} className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
-        <div className="flex items-center gap-3">
-          <button onClick={doTikTokPublish} disabled={tt.status === 'running'} className="px-5 py-2.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg font-medium text-sm flex items-center gap-2 disabled:opacity-50">
+
+        {/* Guideline 2b: options come from privacy_level_options, and there is NO default. */}
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="block">
+            <span className="text-[11px] text-slate-500 uppercase tracking-wider">Who can watch this</span>
+            <select
+              value={ttPrivacy.value}
+              onChange={(e) => setTt((s) => ({ ...s, privacy: e.target.value }))}
+              className="mt-1 w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]"
+            >
+              <option value="" disabled>Choose who can watch…</option>
+              {privacyOptions(creator, ttBranded).options.map((o) => (
+                <option key={o.value} value={o.value} disabled={o.disabled} title={o.disabledReason || undefined}>{o.label}{o.disabled ? ' — unavailable' : ''}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {ttPrivacy.switched && <div className="text-[11px] text-amber-300">{ttPrivacy.reason} — switched to {privacyLabel(ttPrivacy.value)}.</div>}
+
+        {/* Guideline 2c: none checked by default; greyed out where the creator disabled them. */}
+        <fieldset className="space-y-2">
+          <legend className="text-[11px] text-slate-500 uppercase tracking-wider">Interactions</legend>
+          <div className="flex flex-wrap gap-4">
+            {ttInteractions.map((opt) => (
+              <label
+                key={opt.key}
+                title={opt.creatorBlocked ? opt.reason : undefined}
+                className={`flex items-center gap-2 text-xs ${opt.creatorBlocked ? 'text-slate-600 cursor-not-allowed' : 'text-slate-300 cursor-pointer'}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(tt[opt.key])}
+                  disabled={opt.creatorBlocked}
+                  onChange={(e) => setTt((s) => ({ ...s, [opt.key]: e.target.checked }))}
+                  className="accent-[var(--pctg-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
+                />
+                {opt.label}
+              </label>
+            ))}
+          </div>
+          {ttInteractions.some((o) => o.creatorBlocked) && (
+            <p className="text-[11px] text-slate-500">{ttInteractions.filter((o) => o.creatorBlocked).map((o) => o.reason).join(' ')}</p>
+          )}
+        </fieldset>
+
+        {/* Guideline 3a: commercial disclosure OFF by default; at least one option required when on. */}
+        <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
+          <label title={COMMERCIAL_HOVER_HINT} className="flex items-center gap-2 text-xs text-slate-300 cursor-help">
+            <input
+              type="checkbox"
+              checked={tt.commercialEnabled}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setPreviewNotice('');
+                setTt((s) => ({ ...s, commercialEnabled: on, yourBrand: on ? s.yourBrand : false, branded: on ? s.branded : false }));
+              }}
+              className="accent-[var(--pctg-primary)]"
+            />
+            <span className="group relative">
+              This post is commercial content
+              <span role="tooltip" className="pointer-events-none absolute left-0 top-6 z-10 hidden group-hover:block whitespace-nowrap rounded-md bg-slate-800 border border-slate-700 px-2 py-1 text-[11px] text-slate-200 shadow-lg">{COMMERCIAL_HOVER_HINT}</span>
+            </span>
+          </label>
+          {tt.commercialEnabled && (
+            <>
+              <div className="flex flex-wrap gap-4 pl-6">
+                {[
+                  { key: 'yourBrand', label: 'Your brand', on: tt.yourBrand },
+                  { key: 'branded', label: 'Branded content', on: tt.branded },
+                ].map((opt) => (
+                  <label key={opt.key} className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={opt.on}
+                      onChange={(e) => (opt.key === 'branded' ? toggleBranded(e.target.checked) : setTt((s) => ({ ...s, [opt.key]: e.target.checked })))}
+                      className="accent-[var(--pctg-primary)]"
+                    />
+                    {opt.label}
+                  </label>
+                ))}
+              </div>
+              {commercialLabel({ yourBrand: tt.yourBrand, branded: tt.branded }) ? (
+                <p className="pl-6 text-[11px] text-[#b6e0ff]">{commercialLabel({ yourBrand: tt.yourBrand, branded: tt.branded })}</p>
+              ) : (
+                <p className="pl-6 text-[11px] text-amber-300">{COMMERCIAL_HOVER_HINT}</p>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Guideline 2c note + 4: the declaration, with real links, sits BEFORE the publish button. */}
+        <p className="text-[11px] text-slate-400">
+          {ttDeclaration.segments.map((seg, i) => (seg.href
+            ? <a key={i} href={seg.href} target="_blank" rel="noreferrer" className="text-[#8ecbff] underline underline-offset-2 hover:text-[var(--pctg-primary)]">{seg.text}</a>
+            : <span key={i}>{seg.text}</span>))}
+        </p>
+
+        {/* Guideline 5c: explicit consent before anything is sent. */}
+        <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+          <input type="checkbox" checked={tt.consentGiven} onChange={(e) => setTt((s) => ({ ...s, consentGiven: e.target.checked }))} className="mt-0.5 accent-[var(--pctg-primary)]" />
+          <span>I’m happy for this video to be uploaded and published to the TikTok account above, exactly as previewed.</span>
+        </label>
+
+        {!ttValidation.ok && (
+          <ul className="space-y-1">
+            {ttValidation.errors.map((e, i) => <li key={i} className="text-[11px] text-amber-300">· {e}</li>)}
+          </ul>
+        )}
+        {creator && creator.canPost === false && (
+          <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2">TikTok won’t let this account post right now — try again later.</div>
+        )}
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <button onClick={doTikTokPublish} disabled={tt.status === 'running' || !ttValidation.ok} className="px-5 py-2.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg font-medium text-sm flex items-center gap-2 disabled:opacity-50">
             {tt.status === 'running' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />} Publish to TikTok
           </button>
           {tt.publishId && <span className="text-[11px] text-slate-400 font-mono">publish_id: {tt.publishId}</span>}
+          {/* Guideline 5d: processing delay notice. */}
+          <span className="text-[11px] text-slate-500">{PROCESSING_NOTICE}</span>
         </div>
         {tt.result && (
           <div className={`text-xs rounded-lg p-2 border ${tt.result.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`} style={{ whiteSpace: 'pre-wrap' }}>
