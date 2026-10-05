@@ -6,16 +6,16 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** ACTIVE - TikTok verification token CONFIRMED by Boss; code fixed and deployed to Vercel; webhook+AIGC+privacy defects fixed; 3D generators committed; popups instrumented but NOT yet root-caused
+- **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
-- **Last activity (state file):** 2026-10-05T14:02:40.000Z
-- **State last written:** 2026-10-05T14:02:40.000Z
+- **Last activity (state file):** 2026-10-05T18:29:09.000Z
+- **State last written:** 2026-10-05T20:44:16.212Z
 
 ## Current Focus
-- **Task:** TIKTOK CONTENT POSTING API: token verified by Boss, code defects fixed and deployed. Next is portal config + audit screencast. Side focus: recurring shell popups are INSTRUMENTED but not yet attributed to a source.
+- **Task:** DASHBOARD + SEO/AEO METRICS WERE FROZEN - root-caused, fixed and committed (c4f7bb7). NOT YET DEPLOYED: the Boss is still looking at the old frozen chart on Vercel. Remaining: deploy + confirm BLOB_STORE_ID/BLOB_READ_WRITE_TOKEN are set in Vercel production, and fix the pre-existing publishedMedia.js EROFS failure.
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** Boss confirmed the domain token is verified, so the portal step is done. What remained was the app side, and three real defects surfaced while checking our config against the docs: (1) NO TikTok webhook existed - a TikTok POST hit the WhatsApp handler, verified X-Hub-Signature-256 then 404d as not-a...
+- **Notes:** Boss asked why the dashboard/SEO/AEO numbers "have not changed". MEASURED cause: /api/dashboard did fs.readFileSync on public/analytics/overview.json - a COMMITTED file. Its period was 2026-08-30..2026-09-29 and it was last written 2026-09-29 14:06, so the 30s poll in StudioContext was re-reading th...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -53,22 +53,14 @@
 
 ## Active Tasks
 - **** (high)
-- **** (high)
 - **** (medium)
 - **** (high)
-- **** (medium)
-- **** (medium)
-- **** (medium)
-- **** (low)
-- **** (low)
-- **** (medium)
-- **** (medium)
 
 ## Queued Tasks (open)
-1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it now the tree is committed.
-2. **LOW** - pc-builder/master-update.js does not exist on disk (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were disabled on 2026-10-05 because they could never succeed. Whatever catalogue/price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded.
-3. **LOW** - GenieStudioDnsWatch was the "undiagnosed silent failure". DIAGNOSED: it polls studio.pctechguyonline.com for up to 60 min and exited 1 because that name did not resolve on 30 Sep. It still will, until studio-tunnel-dns is fixed. Also fixed its visibility (-WindowStyle Hidden was missing).
-4. **MEDIUM** - aigen.pctechguy.app is served by VERCEL, not the local tunnel (Server: Vercel, lhr1). pctechguy.app is on Vercel nameservers and also holds social.pctechguy.app, the registered OAuth callback host for TikTok/Facebook/Google - so the zone must NOT be moved to Cloudflare to get a tunnel, which would put every provider redirect URI at risk. DECIDED: leave aigen on Vercel, keep the full project local in Docker behind the tunnel. Consequence to manage: Vercel is a separate copy and WILL drift from this machine - rebuild+redeploy aigen after local changes that matter.
+1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it.
+2. **LOW** - pc-builder/master-update.js does not exist (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were DISABLED on 2026-10-05 because they could never succeed. Whatever catalogue and price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded.
+3. **MEDIUM** - 3D generators are built, proven and committed (pc-builder d60fc4f: 9 classes, RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43) but NOBODY has opened them in a browser and they are not deployed. That is the one gap a proof cannot close.
+4. **LOW** - Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action. Compounding: the ComfyUI window gate currently spends a whole GPU on nightly idle rather than revenue work.
 
 ## Environment
 ## Recent Completed (latest first)
