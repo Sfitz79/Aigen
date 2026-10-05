@@ -89,6 +89,25 @@ const PUBLIC_PREFIXES = [
 const PUBLIC_PATTERNS = [
   // /api/social/auth/<provider>/callback, and nothing else under that prefix.
   /^\/api\/social\/auth\/[^/]+\/callback\/?$/,
+  /*
+   * The TikTok media route, and ONLY it.
+   *
+   * TikTok's PULL_FROM_URL fetches media with an anonymous GET and the URL must
+   * be on the domain verified with TikTok. Two facts collide: our Blob store is
+   * private, so its URLs are not fetchable, and the studio is behind
+   * AUTH_PASSWORD, so root returns 307 to /login. This route is therefore public
+   * by necessity.
+   *
+   * Being public does NOT mean being open. Every request must carry an HMAC over
+   * the pathname AND the expiry, minted by src/lib/mediaLinks.js, and the route
+   * resolves an opaque id through the publish registry rather than accepting a
+   * filesystem path - so there is no traversal surface and no way to name a file
+   * that was never published here. See scripts/verify-media-links.mjs.
+   *
+   * Anchored and exact on purpose. A prefix would also expose
+   * /api/public/media/anything-else, which does not exist yet but will.
+   */
+  /^\/api\/public\/media\/?$/,
 ];
 
 const PUBLIC_EXACT = new Set([
