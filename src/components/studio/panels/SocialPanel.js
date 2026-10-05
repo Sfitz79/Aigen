@@ -134,24 +134,24 @@ export default function SocialPanel() {
   const readVideoDuration = (e) => {
     const d = e.currentTarget?.duration;
     const secs = Number.isFinite(d) && d > 0 ? Math.round(d * 10) / 10 : null;
-    setPreviewNotice(secs ? '' : 'Could not read that fileÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s length, so it cannot be checked against TikTokÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s limit.');
+    setPreviewNotice(secs ? '' : 'Could not read that file’s length, so it cannot be checked against TikTok’s limit.');
     setTt((s) => ({ ...s, videoDurationSec: secs, videoErrored: false }));
   };
 
   const notePreviewError = () => {
-    setPreviewNotice('That video could not be previewed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â check the path points at a real file in the project folder.');
+    setPreviewNotice('That video could not be previewed — check the path points at a real file in the project folder.');
     setTt((s) => ({ ...s, videoDurationSec: null, videoErrored: true }));
   };
 
   const toggleBranded = (on) => {
     const nextPrivacy = on ? resolvePrivacy(tt.privacy, creator, true) : { value: tt.privacy, switched: false };
-    setPreviewNotice(nextPrivacy.switched ? `${BRANDED_PRIVATE_HINT} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â switched to ${privacyLabel(nextPrivacy.value)}.` : '');
+    setPreviewNotice(nextPrivacy.switched ? `${BRANDED_PRIVATE_HINT} — switched to ${privacyLabel(nextPrivacy.value)}.` : '');
     setTt((s) => ({ ...s, branded: on, privacy: nextPrivacy.value }));
   };
 
   const doTikTokPublish = async () => {
     // Guideline 5c: nothing leaves the app until every gate passes and consent
-    // is explicit. Re-checked here, not only in the disabled prop ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â a disabled
+    // is explicit. Re-checked here, not only in the disabled prop — a disabled
     // attribute is not a guarantee if the handler can still be invoked.
     const form = { ...tt, privacy: ttPrivacy.value };
     const verdict = validateTikTokForm(form, creator, { loadingCreator });
@@ -175,7 +175,7 @@ export default function SocialPanel() {
       setTt((s) => ({ ...s, status: 'error', result: { ok: false, error: String(err?.message || err) } }));
     }
   };
-  // TikTok processes uploads asynchronously ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â poll until it settles so the
+  // TikTok processes uploads asynchronously — poll until it settles so the
   // publish status is honest rather than "sent, hope for the best".
   const pollTikTokStatus = async (publishId) => {
     if (!publishId) return;
@@ -318,7 +318,7 @@ export default function SocialPanel() {
     try {
       const d = await (await fetch('/api/leads/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun }) })).json();
       if (d.error) setKsRun({ status: 'error', text: '', error: d.error });
-      else setKsRun({ status: 'done', text: dryRun ? `Dry-run: ${d.scanned} posts scanned ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.matches?.length} UK/PC keyword match(es) found (not filed).` : `Sweep: ${d.scanned} posts scanned ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.filed} new lead(s) filed.`, bySource: Object.entries(d.bySource || {}).map(([k, v]) => ({ name: k, ...v })), matches: d.matches || [] });
+      else setKsRun({ status: 'done', text: dryRun ? `Dry-run: ${d.scanned} posts scanned — ${d.matches?.length} UK/PC keyword match(es) found (not filed).` : `Sweep: ${d.scanned} posts scanned — ${d.filed} new lead(s) filed.`, bySource: Object.entries(d.bySource || {}).map(([k, v]) => ({ name: k, ...v })), matches: d.matches || [] });
     } catch (err) { setKsRun({ status: 'error', text: '', error: String(err?.message || err) }); }
   };
 
@@ -354,7 +354,7 @@ export default function SocialPanel() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('social') === 'connected') {
-      setAuthMsg({ status: 'ok', text: `${params.get('provider') || 'Account'} connected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â you can now publish.` });
+      setAuthMsg({ status: 'ok', text: `${params.get('provider') || 'Account'} connected — you can now publish.` });
     } else if (params.get('social') === 'error') {
       setAuthMsg({ status: 'error', text: `Connect failed: ${params.get('detail') || 'unknown error'}` });
     }
@@ -367,7 +367,7 @@ export default function SocialPanel() {
   const startConnect = (provider) => {
     setAuthMsg(null);
     if (!status?.oauth?.appConfigured?.[provider]) {
-      setAuthMsg({ status: 'error', text: `Add ${provider} app credentials in Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Social ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ OAuth to enable one-click login.` });
+      setAuthMsg({ status: 'error', text: `Add ${provider} app credentials in Settings → Social → OAuth to enable one-click login.` });
       return;
     }
     reconnectRef.current = Boolean(status?.oauth?.connected?.[provider]);
@@ -400,14 +400,14 @@ export default function SocialPanel() {
             setStatus(d);
             const nowAt = Number(d?.facebook?.connectedAt) || 0;
             if (nowAt && nowAt !== connectedAtBeforeRef.current) {
-              setAuthMsg({ status: 'ok', text: `${connecting} reconnected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fresh permissions applied.` });
+              setAuthMsg({ status: 'ok', text: `${connecting} reconnected — fresh permissions applied.` });
             } else {
-              setAuthMsg({ status: 'error', text: `Reconnect didn't complete ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the popup closed before the new permissions were granted. Try again, and check the Valid OAuth Redirect URIs on the provider app if it keeps failing.` });
+              setAuthMsg({ status: 'error', text: `Reconnect didn't complete — the popup closed before the new permissions were granted. Try again, and check the Valid OAuth Redirect URIs on the provider app if it keeps failing.` });
             }
             setConnecting(null);
           }).catch(() => {
             setConnecting(null);
-            setAuthMsg({ status: 'error', text: 'Reconnect failed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â couldn\'t verify the new token. Try again.' });
+            setAuthMsg({ status: 'error', text: 'Reconnect failed — couldn\'t verify the new token. Try again.' });
           });
           return;
         }
@@ -543,7 +543,7 @@ export default function SocialPanel() {
     setDmResult(null);
     try {
       const d = await (await fetch('/api/social/messenger/subscribe', { method: 'POST' })).json();
-      setDmResult(d.ok ? { ok: true, text: 'Messenger subscribed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â your page can now receive messages.' } : { ok: false, text: d.error });
+      setDmResult(d.ok ? { ok: true, text: 'Messenger subscribed — your page can now receive messages.' } : { ok: false, text: d.error });
     } catch (err) { setDmResult({ ok: false, text: String(err?.message || err) }); }
   };
 
@@ -635,11 +635,11 @@ export default function SocialPanel() {
       <div className="flex flex-wrap items-center gap-3 border border-slate-800 bg-slate-900/50 rounded-xl p-4">
         <div className="flex-1 min-w-0">
           <div className="text-sm text-slate-200">Facebook Login for the Web (JS SDK)</div>
-          <div className="text-[11px] text-slate-500">Popup connect ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â loads <span className="font-mono text-[#8ecbff]">connect.facebook.net/en_US/sdk.js</span> with App ID <span className="font-mono text-[#8ecbff]">{fbAppId || 'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'}</span> on Graph <span className="font-mono text-[#8ecbff]">v21.0</span>, then grants the full publish + insights + IG scopes in one tap.</div>
+          <div className="text-[11px] text-slate-500">Popup connect — loads <span className="font-mono text-[#8ecbff]">connect.facebook.net/en_US/sdk.js</span> with App ID <span className="font-mono text-[#8ecbff]">{fbAppId || '…'}</span> on Graph <span className="font-mono text-[#8ecbff]">v21.0</span>, then grants the full publish + insights + IG scopes in one tap.</div>
         </div>
         <FacebookSdkConnect
           appId={fbAppId}
-          onConnected={() => { loadStatus(); setAuthMsg({ status: 'ok', text: 'Facebook connected via JS SDK ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â page + Instagram tokens stored.' }); }}
+          onConnected={() => { loadStatus(); setAuthMsg({ status: 'ok', text: 'Facebook connected via JS SDK — page + Instagram tokens stored.' }); }}
           onError={(msg) => setAuthMsg({ status: 'error', text: `Facebook SDK connect failed: ${msg}` })}
         />
       </div>
@@ -655,7 +655,7 @@ export default function SocialPanel() {
                   <div className="text-[11px] text-slate-500 truncate">
                     {card.connected
                       ? (card.key === 'x' && status?.oauth?.connected?.xReadOnly
-                          ? 'Connected (read-only bearer ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â cannot post). Reconnect to enable posting.'
+                          ? 'Connected (read-only bearer — cannot post). Reconnect to enable posting.'
                           : (card.account || 'Connected'))
                       : (card.key === 'instagram' || card.key === 'messenger' ? 'Needs a linked Facebook login' : card.key === 'whatsapp' ? 'Needs WhatsApp Business API token' : 'Not connected')}
                   </div>
@@ -679,14 +679,14 @@ export default function SocialPanel() {
               </div>
               {card.manual && waSetupOpen && (
                 <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
-                  <input type="password" value={waForm.waToken} onChange={(e) => setWaForm((p) => ({ ...p, waToken: e.target.value }))} placeholder={cfg.tokenMasked || 'WhatsApp API token (system user)ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'} className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
-                  <input value={waForm.waPhoneNumberId} onChange={(e) => setWaForm((p) => ({ ...p, waPhoneNumberId: e.target.value }))} placeholder={cfg.phoneNumberId || 'Phone number IDÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'} className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
-                  <input value={waForm.waBusinessAccountId} onChange={(e) => setWaForm((p) => ({ ...p, waBusinessAccountId: e.target.value }))} placeholder="Business account ID (for templates)ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
+                  <input type="password" value={waForm.waToken} onChange={(e) => setWaForm((p) => ({ ...p, waToken: e.target.value }))} placeholder={cfg.tokenMasked || 'WhatsApp API token (system user)…'} className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
+                  <input value={waForm.waPhoneNumberId} onChange={(e) => setWaForm((p) => ({ ...p, waPhoneNumberId: e.target.value }))} placeholder={cfg.phoneNumberId || 'Phone number ID…'} className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
+                  <input value={waForm.waBusinessAccountId} onChange={(e) => setWaForm((p) => ({ ...p, waBusinessAccountId: e.target.value }))} placeholder="Business account ID (for templates)…" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]" />
                   <button onClick={saveWhatsApp} className="w-full text-[11px] px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md">Save WhatsApp settings</button>
                 </div>
               )}
-              {!card.appOk && !card.connected && card.key !== 'whatsapp' && <div className="mt-2 text-[10px] text-slate-400">Add app credentials in Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Social ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ OAuth to enable one-click login.</div>}
-              {card.key === 'whatsapp' && !card.connected && <div className="mt-2 text-[10px] text-slate-400">Meta Business ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ WhatsApp ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ API setup ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ get your token + phone number ID.</div>}
+              {!card.appOk && !card.connected && card.key !== 'whatsapp' && <div className="mt-2 text-[10px] text-slate-400">Add app credentials in Settings → Social → OAuth to enable one-click login.</div>}
+              {card.key === 'whatsapp' && !card.connected && <div className="mt-2 text-[10px] text-slate-400">Meta Business → WhatsApp → API setup → get your token + phone number ID.</div>}
             </div>
           );
         })}
@@ -694,10 +694,10 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <PanelLabel>Publish a post</PanelLabel>
-        <textarea value={postText} onChange={(e) => setPostText(e.target.value)} placeholder="Write or paste the post to publish (use content from the Marketing Suite, build marketing, or an advert)ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="w-full h-32 bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
+        <textarea value={postText} onChange={(e) => setPostText(e.target.value)} placeholder="Write or paste the post to publish (use content from the Marketing Suite, build marketing, or an advert)…" className="w-full h-32 bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
         <div className="grid sm:grid-cols-2 gap-3">
           <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Optional image URL (required for Instagram / FB photo)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
-          <input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Optional video URL (Instagram Reels ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â takes priority over image)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+          <input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Optional video URL (Instagram Reels — takes priority over image)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <input value={groupId} onChange={(e) => setGroupId(e.target.value)} placeholder="Facebook group ID (for group posts)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
@@ -736,12 +736,12 @@ export default function SocialPanel() {
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-3">
           <PanelLabel>Publish to TikTok (Content Posting API)</PanelLabel>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${status?.tiktok?.configured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300'}`}>{status?.tiktok?.configured ? `Connected${status?.tiktok?.displayName ? ' ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ' + status.tiktok.displayName : ''}` : 'Not connected'}</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${status?.tiktok?.configured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300'}`}>{status?.tiktok?.configured ? `Connected${status?.tiktok?.displayName ? ' — ' + status.tiktok.displayName : ''}` : 'Not connected'}</span>
         </div>
         {/* Guideline 1a: the screen must show which TikTok account is being posted to. */}
         <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
           {loadingCreator && (
-            <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking your TikTok accountÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</div>
+            <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking your TikTok account…</div>
           )}
           {!loadingCreator && creator && creator.ok !== false && (
             <div className="flex items-center gap-3">
@@ -754,8 +754,8 @@ export default function SocialPanel() {
                 <div className="text-sm text-slate-100 truncate">{creator.nickname || 'TikTok account'}{creator.username ? ` @${creator.username}` : ''}</div>
                 <div className="text-[11px] text-slate-500">
                   Posting to this account
-                  {creator.maxVideoPostDurationSec ? ` Ãƒâ€šÃ‚Â· max video ${creator.maxVideoPostDurationSec}s` : ''}
-                  {tt.videoDurationSec ? ` Ãƒâ€šÃ‚Â· your clip is ${tt.videoDurationSec}s` : ''}
+                  {creator.maxVideoPostDurationSec ? ` · max video ${creator.maxVideoPostDurationSec}s` : ''}
+                  {tt.videoDurationSec ? ` · your clip is ${tt.videoDurationSec}s` : ''}
                 </div>
               </div>
               <button type="button" onClick={loadCreator} className="ml-auto text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md flex items-center gap-1.5">
@@ -768,9 +768,9 @@ export default function SocialPanel() {
               <div>{creatorError.quotaExceeded
                 ? 'TikTok says this account has hit its posting limit for now. Try again later.'
                 : creatorError.unauthenticated
-                  ? `TikTok isnÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢t connected: ${creatorError.error}`
-                  : `CouldnÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢t read your TikTok details: ${creatorError.error}`}</div>
-              <div className="text-[11px] text-slate-500 mt-1">Publishing stays switched off until this is sorted ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â nothing gets uploaded in the meantime.</div>
+                  ? `TikTok isn’t connected: ${creatorError.error}`
+                  : `Couldn’t read your TikTok details: ${creatorError.error}`}</div>
+              <div className="text-[11px] text-slate-500 mt-1">Publishing stays switched off until this is sorted — nothing gets uploaded in the meantime.</div>
               <button type="button" onClick={loadCreator} className="mt-2 text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md flex items-center gap-1.5">
                 <RefreshCw className="w-3 h-3" /> Try again
               </button>
@@ -784,7 +784,7 @@ export default function SocialPanel() {
         {ttPreviewSrc && (
           <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
             <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              <span>Preview ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â this is exactly what goes up, no watermark or branding added.</span>
+              <span>Preview — this is exactly what goes up, no watermark or branding added.</span>
               {tt.videoDurationSec ? <span className="ml-auto font-mono">{tt.videoDurationSec}s</span> : <Loader2 className="ml-auto w-3 h-3 animate-spin" />}
             </div>
             <video key={ttPreviewSrc} src={ttPreviewSrc} controls preload="metadata" onLoadedMetadata={readVideoDuration} onError={notePreviewError} className="w-full max-h-72 rounded-md bg-black" />
@@ -792,7 +792,7 @@ export default function SocialPanel() {
           </div>
         )}
 
-        <textarea value={tt.caption} onChange={(e) => setTt((s) => ({ ...s, caption: e.target.value }))} placeholder="TikTok caption (title + hashtags)ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" rows={3} className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
+        <textarea value={tt.caption} onChange={(e) => setTt((s) => ({ ...s, caption: e.target.value }))} placeholder="TikTok caption (title + hashtags)…" rows={3} className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
 
         {/* Guideline 2b: options come from privacy_level_options, and there is NO default. */}
         <div className="grid sm:grid-cols-2 gap-3">
@@ -803,9 +803,9 @@ export default function SocialPanel() {
               onChange={(e) => setTt((s) => ({ ...s, privacy: e.target.value }))}
               className="mt-1 w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]"
             >
-              <option value="" disabled>Choose who can watchÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</option>
+              <option value="" disabled>Choose who can watch…</option>
               {privacyOptions(creator, ttBranded).options.map((o) => (
-                <option key={o.value} value={o.value} disabled={o.disabled} title={o.disabledReason || undefined}>{o.label}{o.disabled ? ' ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â unavailable' : ''}</option>
+                <option key={o.value} value={o.value} disabled={o.disabled} title={o.disabledReason || undefined}>{o.label}{o.disabled ? ' — unavailable' : ''}</option>
               ))}
             </select>
           </label>
@@ -830,7 +830,7 @@ export default function SocialPanel() {
             </span>
           </span>
         </label>
-        {ttPrivacy.switched && <div className="text-[11px] text-amber-300">{ttPrivacy.reason} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â switched to {privacyLabel(ttPrivacy.value)}.</div>}
+        {ttPrivacy.switched && <div className="text-[11px] text-amber-300">{ttPrivacy.reason} — switched to {privacyLabel(ttPrivacy.value)}.</div>}
 
         {/* Guideline 2c: none checked by default; greyed out where the creator disabled them. */}
         <fieldset className="space-y-2">
@@ -913,16 +913,16 @@ export default function SocialPanel() {
         {/* Guideline 5c: explicit consent before anything is sent. */}
         <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
           <input type="checkbox" checked={tt.consentGiven} onChange={(e) => setTt((s) => ({ ...s, consentGiven: e.target.checked }))} className="mt-0.5 accent-[var(--pctg-primary)]" />
-          <span>IÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢m happy for this video to be uploaded and published to the TikTok account above, exactly as previewed.</span>
+          <span>I’m happy for this video to be uploaded and published to the TikTok account above, exactly as previewed.</span>
         </label>
 
         {!ttValidation.ok && (
           <ul className="space-y-1">
-            {ttValidation.errors.map((e, i) => <li key={i} className="text-[11px] text-amber-300">Ãƒâ€šÃ‚Â· {e}</li>)}
+            {ttValidation.errors.map((e, i) => <li key={i} className="text-[11px] text-amber-300">· {e}</li>)}
           </ul>
         )}
         {creator && creator.canPost === false && (
-          <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2">TikTok wonÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢t let this account post right now ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â try again later.</div>
+          <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2">TikTok won’t let this account post right now — try again later.</div>
         )}
 
           {/* BOSS OVERRIDE for the TikTok box specifically (CEO decision, 2026-10-05).
@@ -965,7 +965,7 @@ export default function SocialPanel() {
         {tt.result && (
           <div className={`text-xs rounded-lg p-2 border ${tt.result.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`} style={{ whiteSpace: 'pre-wrap' }}>
             {tt.result.ok
-              ? `Published ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â publish_id: ${tt.result.id || tt.result.publishId}${tt.result.status ? `\nStatus: ${tt.result.status}` : ''}`
+              ? `Published — publish_id: ${tt.result.id || tt.result.publishId}${tt.result.status ? `\nStatus: ${tt.result.status}` : ''}`
               : tt.result.error || JSON.stringify(tt.result)}
           </div>
         )}
@@ -1006,9 +1006,9 @@ export default function SocialPanel() {
                     <div className="flex-1 min-w-0">
                       <div className="text-xs text-slate-300 truncate">{s.message}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
-                        {new Date(s.scheduledFor).toLocaleString()} Ãƒâ€šÃ‚Â· {s.platforms.map((p) => (typeof p === 'string' ? p : p.id)).join(', ')}
-                        {s.publishedAt && ` Ãƒâ€šÃ‚Â· published ${new Date(s.publishedAt).toLocaleString()}`}
-                        {s.error && ` Ãƒâ€šÃ‚Â· ${s.error}`}
+                        {new Date(s.scheduledFor).toLocaleString()} · {s.platforms.map((p) => (typeof p === 'string' ? p : p.id)).join(', ')}
+                        {s.publishedAt && ` · published ${new Date(s.publishedAt).toLocaleString()}`}
+                        {s.error && ` · ${s.error}`}
                       </div>
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${s.status === 'published' ? 'bg-emerald-500/20 text-emerald-300' : s.status === 'partial' ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40' : s.status === 'error' ? 'bg-rose-500/20 text-rose-300' : s.status === 'publishing' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-700 text-slate-300'}`}>{s.status === 'partial' ? 'partial' : s.status}</span>
@@ -1026,7 +1026,7 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <PanelLabel>Direct messages ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Messenger &amp; WhatsApp</PanelLabel>
+          <PanelLabel>Direct messages — Messenger &amp; WhatsApp</PanelLabel>
           <div className="flex gap-1.5">
             {['messenger', 'whatsapp'].map((ch) => (
               <button key={ch} onClick={() => { setDmChannel(ch); setDmResult(null); }} className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${dmChannel === ch ? 'bg-[var(--pctg-primary)] border-[var(--pctg-primary)] text-white' : 'border-slate-700 text-slate-400 hover:border-slate-500'}`}>{ch === 'messenger' ? 'Messenger' : 'WhatsApp'}</button>
@@ -1036,19 +1036,19 @@ export default function SocialPanel() {
         <div className="space-y-3">
           <div className="grid sm:grid-cols-2 gap-3">
             {dmChannel === 'messenger' && (
-              <input value={dmRecipient} onChange={(e) => setDmRecipient(e.target.value)} placeholder="Recipient Messenger ID (PSID)ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+              <input value={dmRecipient} onChange={(e) => setDmRecipient(e.target.value)} placeholder="Recipient Messenger ID (PSID)…" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
             )}
             {dmChannel === 'whatsapp' && (
-              <input value={dmRecipient} onChange={(e) => setDmRecipient(e.target.value)} placeholder="Recipient phone, e.g. 447700900123ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+              <input value={dmRecipient} onChange={(e) => setDmRecipient(e.target.value)} placeholder="Recipient phone, e.g. 447700900123…" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
             )}
             {dmChannel === 'whatsapp' && dmTemplates.length > 0 && (
               <select value={dmTemplate} onChange={(e) => { setDmTemplate(e.target.value); if (e.target.value) setDmMessage(''); }} className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-[var(--pctg-primary)]">
-                <option value="">Plain text messageÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</option>
-                {dmTemplates.filter((t) => t.status === 'APPROVED').map((t) => <option key={t.name} value={t.name}>{t.name} ({t.language}) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â approved template</option>)}
+                <option value="">Plain text message…</option>
+                {dmTemplates.filter((t) => t.status === 'APPROVED').map((t) => <option key={t.name} value={t.name}>{t.name} ({t.language}) — approved template</option>)}
               </select>
             )}
           </div>
-          <textarea value={dmMessage} onChange={(e) => setDmMessage(e.target.value)} placeholder={dmTemplate ? 'Template selected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â body not needed for simple templates' : 'Message textÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'} className="w-full h-24 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
+          <textarea value={dmMessage} onChange={(e) => setDmMessage(e.target.value)} placeholder={dmTemplate ? 'Template selected — body not needed for simple templates' : 'Message text…'} className="w-full h-24 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
           <div className="flex items-center gap-3 flex-wrap">
             <button onClick={sendDm} disabled={dmSending || (!dmMessage.trim() && !dmTemplate)} className="px-4 py-2 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50">
               {dmSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send
@@ -1066,7 +1066,7 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <PanelLabel>Performance ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â what worked</PanelLabel>
+          <PanelLabel>Performance — what worked</PanelLabel>
           <div className="flex gap-2">
             <button onClick={refreshInsights} disabled={insights.status === 'running'} className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md flex items-center gap-1.5 disabled:opacity-50"><RefreshCw className={`w-3.5 h-3.5 ${insights.status === 'running' ? 'animate-spin' : ''}`} /> Refresh insights</button>
             <button onClick={analyzePerformance} disabled={!insights.posts.some((p) => p.insights)} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50"><Sparkles className="w-3.5 h-3.5" /> Ask AI what worked</button>
@@ -1092,8 +1092,8 @@ export default function SocialPanel() {
                     <td className="py-2 pr-3 text-slate-400 whitespace-nowrap">{new Date(p.date).toLocaleDateString()}</td>
                     <td className="py-2 pr-3 text-slate-300">{p.platform}</td>
                     <td className="py-2 pr-3 text-slate-400 max-w-xs truncate">{p.message}</td>
-                    <td className="py-2 pr-3 text-slate-200">{p.insights?.post_impressions_unique ?? (p.insightsError ? 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â' : 'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦')}</td>
-                    <td className="py-2 pr-3 text-slate-200">{p.insights?.post_engaged_users ?? (p.insightsError ? 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â' : 'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦')}</td>
+                    <td className="py-2 pr-3 text-slate-200">{p.insights?.post_impressions_unique ?? (p.insightsError ? '—' : '…')}</td>
+                    <td className="py-2 pr-3 text-slate-200">{p.insights?.post_engaged_users ?? (p.insightsError ? '—' : '…')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1122,11 +1122,11 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <PanelLabel>Lead finder ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Facebook groups</PanelLabel>
+          <PanelLabel>Lead finder — Facebook groups</PanelLabel>
           <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Leads CSV</a>
         </div>
         <div className="flex gap-2">
-          <input value={leadQ} onChange={(e) => setLeadQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && searchLeads()} placeholder="Keyword search is disabled by Facebook ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â use My groups insteadÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="flex-1 bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+          <input value={leadQ} onChange={(e) => setLeadQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && searchLeads()} placeholder="Keyword search is disabled by Facebook — use My groups instead…" className="flex-1 bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
           <button onClick={searchMyGroups} disabled={leadSearch.status === 'running'} className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50 ${leadSearch.view === 'my-groups' ? 'bg-[var(--pctg-primary)] hover:bg-[#e0313f] text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}`}>
             {leadSearch.status === 'running' && leadSearch.view === 'my-groups' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />} My groups
           </button>
@@ -1138,7 +1138,7 @@ export default function SocialPanel() {
           <div className="text-xs bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">
             <div className="text-rose-300">{leadSearch.error}</div>
             {leadSearch.connect && (
-              <a href="/api/social/auth/facebook" className="mt-1.5 inline-block text-[11px] px-2.5 py-1 rounded-md bg-[var(--pctg-primary)] text-white hover:bg-[#0B6FD6]">Connect Facebook to start finding leads ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢</a>
+              <a href="/api/social/auth/facebook" className="mt-1.5 inline-block text-[11px] px-2.5 py-1 rounded-md bg-[var(--pctg-primary)] text-white hover:bg-[#0B6FD6]">Connect Facebook to start finding leads →</a>
             )}
           </div>
         )}
@@ -1149,7 +1149,7 @@ export default function SocialPanel() {
               <div key={g.id} className="flex items-center gap-3 bg-slate-950 border border-slate-800 rounded-lg p-3">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-slate-200 truncate">{g.name}</div>
-                  <div className="text-[11px] text-slate-500">{g.privacy || 'public'}{g.member_count ? ` Ãƒâ€šÃ‚Â· ${Number(g.member_count).toLocaleString()} members` : ''}</div>
+                  <div className="text-[11px] text-slate-500">{g.privacy || 'public'}{g.member_count ? ` · ${Number(g.member_count).toLocaleString()} members` : ''}</div>
                 </div>
                 <button onClick={() => openGroup(g.id, g.name)} className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><Search className="w-3 h-3" /> Posts</button>
               </div>
@@ -1158,10 +1158,10 @@ export default function SocialPanel() {
         )}
         {leadSearch.posts.length > 0 && (
           <div className="space-y-2">
-            <span className="text-[11px] text-slate-500">Recent posts ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â save any that look like a lead.</span>
+            <span className="text-[11px] text-slate-500">Recent posts — save any that look like a lead.</span>
             {leadSearch.posts.map((p) => (
               <div key={p.id} className="bg-slate-950 border border-slate-800 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 mb-1">{p.from?.name || 'Unknown'} Ãƒâ€šÃ‚Â· {p.created_time ? new Date(p.created_time).toLocaleDateString() : ''}</div>
+                <div className="text-[11px] text-slate-500 mb-1">{p.from?.name || 'Unknown'} · {p.created_time ? new Date(p.created_time).toLocaleDateString() : ''}</div>
                 <a href={p.permalink_url || undefined} target="_blank" rel="noreferrer" className="block text-xs text-slate-300 whitespace-pre-wrap line-clamp-3 hover:text-[var(--pctg-primary)]">{p.message || '(no text)'}</a>
                 <div className="flex gap-2 mt-2">
                   <button onClick={() => saveLead(p)} disabled={leadStatus.status === 'running'} className="text-xs px-2 py-1 bg-emerald-600/20 text-emerald-300 rounded-md disabled:opacity-50">Save lead</button>
@@ -1176,7 +1176,7 @@ export default function SocialPanel() {
         {leadSearch.status === 'done' && !leadSearch.error && leadSearch.groups.length === 0 && leadSearch.posts.length === 0 && (
           <div className="text-xs text-slate-500">
             {leadSearch.view === 'my-groups'
-              ? 'No groups came back for this account yet. If you belong to PC groups, reconnect Facebook (Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Social) to refresh the token and grant group access, then hit "My groups" again.'
+              ? 'No groups came back for this account yet. If you belong to PC groups, reconnect Facebook (Settings → Social) to refresh the token and grant group access, then hit "My groups" again.'
               : 'Open group search was shut down by Facebook in 2018, so keyword search can\u2019t find new groups. Use "My groups" to scan the groups you\u2019re already a member of.'}
           </div>
         )}
@@ -1184,7 +1184,7 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <PanelLabel>Lead sourcing ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â buyer-intent feeds</PanelLabel>
+          <PanelLabel>Lead sourcing — buyer-intent feeds</PanelLabel>
           <button onClick={runLeadSource} disabled={leadSource.status === 'running'} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50">
             {leadSource.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />} Scan feeds for leads
           </button>
@@ -1213,10 +1213,10 @@ export default function SocialPanel() {
         )}
         {leadSource.candidates?.length > 0 && (
           <div className="space-y-1.5">
-            <span className="text-[11px] text-slate-500">Matched items ({leadSource.candidates.length}) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â saved to CSV marked ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“</span>
+            <span className="text-[11px] text-slate-500">Matched items ({leadSource.candidates.length}) — saved to CSV marked ✓</span>
             {leadSource.candidates.slice(0, 10).map((c, i) => (
               <div key={i} className="flex items-center gap-2 text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-                <span className={`${c.saved ? 'text-emerald-400' : 'text-slate-400'}`}>{c.saved ? 'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“' : 'Ãƒâ€šÃ‚Â·'}</span>
+                <span className={`${c.saved ? 'text-emerald-400' : 'text-slate-400'}`}>{c.saved ? '✓' : '·'}</span>
                 <a href={c.link} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-[#e0313f] truncate flex-1">{c.title}</a>
                 <span className="text-slate-500">{c.source}</span>
               </div>
@@ -1227,7 +1227,7 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <PanelLabel info="Keyword search engine run across RSS deal feeds, Reddit (official API), X recent search and your Facebook groups. Every match is scored (buyer intent + budget + parts + urgency), then gated to PC-relevant, UK/Eire-confirmable leads before it enters the CRM. RSS-only is the 'Scan feeds' button above.">Keyword search ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â all platforms</PanelLabel>
+          <PanelLabel info="Keyword search engine run across RSS deal feeds, Reddit (official API), X recent search and your Facebook groups. Every match is scored (buyer intent + budget + parts + urgency), then gated to PC-relevant, UK/Eire-confirmable leads before it enters the CRM. RSS-only is the 'Scan feeds' button above.">Keyword search — all platforms</PanelLabel>
           <div className="flex gap-2">
             <button onClick={() => runKs(true)} disabled={ksRun.status === 'running'} className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md flex items-center gap-1.5 disabled:opacity-50">
               {ksRun.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />} Dry-run
@@ -1241,7 +1241,7 @@ export default function SocialPanel() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-[11px] text-slate-500 uppercase tracking-wider">Buying-intent keywords (comma separated)</label>
-            <textarea value={ksKeywords} onChange={(e) => setKsKeywords(e.target.value)} rows={4} placeholder="gaming pc, need a pc, budget build, first gaming pcÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+            <textarea value={ksKeywords} onChange={(e) => setKsKeywords(e.target.value)} rows={4} placeholder="gaming pc, need a pc, budget build, first gaming pc…" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
             <div className="flex items-center gap-2">
               <label className="text-[11px] text-slate-500">Min score</label>
               <input type="number" value={ksMinScore} onChange={(e) => setKsMinScore(Number(e.target.value))} min={0} max={100} className="w-20 bg-slate-950 border border-slate-800 rounded-md px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)]" />
@@ -1251,7 +1251,7 @@ export default function SocialPanel() {
           <div className="space-y-2">
             <div className="space-y-1.5">
               <label className="text-[11px] text-slate-500 uppercase tracking-wider">Reddit subreddits</label>
-              <input value={ksSubs} onChange={(e) => setKsSubs(e.target.value)} placeholder="buildapc, buildapcsalesuk, pcgamingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
+              <input value={ksSubs} onChange={(e) => setKsSubs(e.target.value)} placeholder="buildapc, buildapcsalesuk, pcgaming…" className="w-full bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {['rss', 'reddit', 'x', 'facebook'].map((name) => (
@@ -1304,8 +1304,8 @@ export default function SocialPanel() {
             <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Leads CSV</a>
           </div>
         </div>
-        <p className="text-[11px] text-slate-500">Every lead you save (group posts or feed scans) lands here. Generate an AI outreach message, then copy it or drop it into the publish box above. Leads that fail the PC-relevance quality gate at filing are marked <span className="text-amber-300/80">junk</span> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â use "Mark junk" to remove false leads manually, or "Restore" to bring one back.</p>
-        {savedLeads.length === 0 && <p className="text-[11px] text-slate-500">No leads saved yet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â use the lead finder or feed scan above.</p>}
+        <p className="text-[11px] text-slate-500">Every lead you save (group posts or feed scans) lands here. Generate an AI outreach message, then copy it or drop it into the publish box above. Leads that fail the PC-relevance quality gate at filing are marked <span className="text-amber-300/80">junk</span> — use "Mark junk" to remove false leads manually, or "Restore" to bring one back.</p>
+        {savedLeads.length === 0 && <p className="text-[11px] text-slate-500">No leads saved yet — use the lead finder or feed scan above.</p>}
         <div className="space-y-2">
           {savedLeads.filter((lead) => showJunk || lead.status !== 'junk').slice(0, 15).map((lead) => {
             const d = drafts[lead.row];
@@ -1315,21 +1315,21 @@ export default function SocialPanel() {
                   {lead.url
                     ? <a href={lead.url} target="_blank" rel="noreferrer" className="text-slate-300 font-medium hover:text-[var(--pctg-primary)]">{lead.leadName || '(unknown)'}</a>
                     : <span className="text-slate-300 font-medium">{lead.leadName || '(unknown)'}</span>}
-                  {lead.groupName && <span>Ãƒâ€šÃ‚Â· {lead.groupName}</span>}
-                  <span>Ãƒâ€šÃ‚Â· {lead.date}</span>
+                  {lead.groupName && <span>· {lead.groupName}</span>}
+                  <span>· {lead.date}</span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full ${lead.status === 'contacted' ? 'bg-sky-500/20 text-sky-300' : lead.status === 'junk' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-700 text-slate-300'}`}>{lead.status}</span>
                   {lead.url && <a href={lead.url} target="_blank" rel="noreferrer" className="text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><ExternalLink className="w-3 h-3" /> Post</a>}
                   {showJunk && lead.status !== 'junk' && <button onClick={() => setLeadJunk(lead, true)} className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 hover:bg-amber-500/20">Mark junk</button>}
                   {lead.status === 'junk' && <button onClick={() => setLeadJunk(lead, false)} className="text-[10px] px-2 py-0.5 rounded bg-emerald-600/10 text-emerald-300 hover:bg-emerald-600/20">Restore</button>}
                 </div>
-                {lead.messageSnippet && <p className="text-xs text-slate-400 mt-1 line-clamp-2">ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ{lead.messageSnippet}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â</p>}
+                {lead.messageSnippet && <p className="text-xs text-slate-400 mt-1 line-clamp-2">“{lead.messageSnippet}”</p>}
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
                   {lead.status !== 'junk' && (
                     <button onClick={() => draftLead(lead)} disabled={d?.status === 'running'} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50">
                       {d?.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />} Draft outreach
                     </button>
                   )}
-                  {lead.status === 'junk' && <span className="text-[10px] text-amber-300/70 italic">Junked by quality gate or manually ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â not drafted or followed up.</span>}
+                  {lead.status === 'junk' && <span className="text-[10px] text-amber-300/70 italic">Junked by quality gate or manually — not drafted or followed up.</span>}
                   {d?.status === 'done' && (
                     <>
                       <button onClick={() => useDraft(d.message)} className="text-xs px-3 py-1.5 bg-emerald-600/20 text-emerald-300 rounded-md hover:bg-emerald-600/30">Use in post box</button>

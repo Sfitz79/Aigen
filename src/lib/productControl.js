@@ -330,7 +330,7 @@ export async function runAllProductQc() {
 function writeQcDocs(st) {
   const entries = st.entries || {};
   const lines = [
-    '# Product Control â€” QC & Engineering Dashboard',
+    '# Product Control — QC & Engineering Dashboard',
     `Updated: ${new Date(st.lastRunAt || Date.now()).toLocaleString('en-GB')}`,
     '',
     '| Product | Stack | Status | Structure | Features |',
@@ -345,7 +345,7 @@ function writeQcDocs(st) {
   for (const id of Object.keys(PRODUCTS)) {
     const r = entries[id]?.last;
     if (!r) continue;
-    lines.push(`### ${r.label} â€” ${r.ok ? 'PASS' : 'ISSUES'}`);
+    lines.push(`### ${r.label} — ${r.ok ? 'PASS' : 'ISSUES'}`);
     for (const c of r.checks) {
       lines.push(`- ${c.ok ? 'ok' : 'FAIL'} ${c.name}: ${c.detail}`);
     }
@@ -359,7 +359,7 @@ function writeQcDocs(st) {
   const history = eng.history || [];
   if (history.length) {
     for (const h of history) {
-      lines.push(`- ${h.at} Â· ${h.productId} Â· ${h.findingId} Â· ${h.applied ? 'APPLIED' : 'skipped'}: ${h.title}${h.detail ? ` â€” ${h.detail}` : ''}`);
+      lines.push(`- ${h.at} · ${h.productId} · ${h.findingId} · ${h.applied ? 'APPLIED' : 'skipped'}: ${h.title}${h.detail ? ` — ${h.detail}` : ''}`);
     }
   } else {
     lines.push('_No implementation cycles recorded yet._');
@@ -453,7 +453,7 @@ function applyVerifiedPatch(product, patch) {
     return { ok: false, error: 'Refused: cannot append to a .json file (would break JSON).' };
   }
   if (!fs.existsSync(file)) {
-    return { ok: false, error: `Refused: "${rel}" does not exist â€” pick a REAL file from the supplied list, never invent a path.` };
+    return { ok: false, error: `Refused: "${rel}" does not exist — pick a REAL file from the supplied list, never invent a path.` };
   }
   const content = fs.readFileSync(file, 'utf8');
   const sanity = patchSanityCheck(product, patch, content);
@@ -597,7 +597,7 @@ function patchSanityCheck(product, patch, fileContent) {
 // Semantic guard: for weak-stack products (node-stub etc.) the only
     // verification is `node --check`, which misses undeclared identifiers.
     // Refuse blocks that reference variables never declared anywhere in the
-    // file â€” that is a runtime ReferenceError waiting to happen. Property
+    // file — that is a runtime ReferenceError waiting to happen. Property
     // accesses (obj.prop) and known globals are ignored; bare identifiers
     // that are neither declared in the block nor present in the file are
     // flagged.
@@ -650,7 +650,7 @@ function patchSanityCheck(product, patch, fileContent) {
       if (before === '.') continue; // property access
       // Object-literal KEY position: key word preceded by `{` or `,` (ignoring
       // whitespace) and followed by `:` or `(` (method shorthand). A property
-      // KEY is not a variable reference â€” `{ withFileTypes: true }` is valid JS
+      // KEY is not a variable reference — `{ withFileTypes: true }` is valid JS
       // and must NOT be refused (2026-09-27 guard false-positive fix).
       const leading = codeText.slice(0, m.index).replace(/\s+$/, '').slice(-1);
       const after = codeText.slice(m.index + name.length, m.index + name.length + 1);
@@ -814,10 +814,10 @@ async function buildImplementation(product, finding) {
     ? `\n\nREAL CURRENT FILE CONTENT (use these for exact find/replace or to pick the right append location):\n${excerpts.join('\n\n')}\n`
     : '';
   const sys =
-    `You are the Aigen App Engineer â€” an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
+    `You are the Aigen App Engineer — an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
     `Rules:\n` +
     `1. Edit a REAL existing file by choosing from the supplied file list ONLY. Never invent paths.\n` +
-    `2. PREFER 'append' â€” appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
+    `2. PREFER 'append' — appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
     `3. For replace, 'find' MUST be copied character-for-character from the REAL CURRENT FILE CONTENT below; keep it short but unique. Never guess find text, never invent placeholder comments like "// Add ...".\n` +
     `4. Never touch config files, secrets, lockfiles, package.json, .env* or next.config. Never delete data.\n` +
     `5. The added block MUST NOT contain comments (no // or /* */). No require() or module.exports in files. No new 'import' lines unless an identical import already exists in that file. Keep code self-contained.\n` +
@@ -1009,11 +1009,11 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   };
 
   // DETERMINISTIC ROUTING GATE (2026-09-26): findings explicitly routed to a
-  // NON-CODE lane (documentation/copy/content/marketing â€” never a code append)
+  // NON-CODE lane (documentation/copy/content/marketing — never a code append)
   // must never reach the model or burn a patch/build cycle. The Boss-mandated
   // gate is: if the finding carries a routingNote saying a non-code team owns
   // it (or the CEO guidance explicitly forbids code, OR the category/action is
-  // inherently non-code), we hand it off there and return â€” no model call, no
+  // inherently non-code), we hand it off there and return — no model call, no
   // refusal stamp (it's not a failure, it's routing).
   const route = finding.routingNote && String(finding.routingNote.route || '').toLowerCase();
   const guidance = String(finding.ceoGuidance || '').toLowerCase();
@@ -1029,16 +1029,16 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     guided ||
     (nonCodeCategory && nonCodeAction);
   if (nonCodeRoute) {
-    const routedTo = String(finding.routingNote?.route || 'content/team').replace(/[:â€”]/g, ' > ').slice(0, 120);
+    const routedTo = String(finding.routingNote?.route || 'content/team').replace(/[:—]/g, ' > ').slice(0, 120);
     const note = finding.routingNote?.note || finding.ceoGuidance || 'non-code deliverable';
-    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `routed (no code attempt): ${routedTo} â€” ${String(note).slice(0, 120)}` });
+    log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `routed (no code attempt): ${routedTo} — ${String(note).slice(0, 120)}` });
     return {
       status: 'ok',
       applied: 0,
       productId: pid,
       findingId: finding.id,
       routed: true,
-      note: `${product.label}: "${finding.title}" ROUTED (no code) â†’ ${routedTo}. ${String(note).slice(0, 160)}`,
+      note: `${product.label}: "${finding.title}" ROUTED (no code) → ${routedTo}. ${String(note).slice(0, 160)}`,
     };
   }
 
@@ -1060,7 +1060,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   if (!patch) {
     stampRefusal(finding);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: skipReason || 'no patch' });
-    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped â€” ${skipReason || 'no safe patch (already satisfied?)'}.` };
+    return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped — ${skipReason || 'no safe patch (already satisfied?)'}.` };
   }
 
   const applied = applyVerifiedPatch(product, patch);
@@ -1086,7 +1086,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     if (!buildProof.ok) {
       rollback(applied.backupPath, filePath);
       stampRefusal(finding);
-      log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed â€” ${buildProof.error.slice(0, 160)}` });
+      log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed — ${buildProof.error.slice(0, 160)}` });
       return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (next build failed: ${buildProof.error.slice(0, 200)}).` };
     }
   }
@@ -1125,7 +1125,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     applied: 1,
     productId: pid,
     findingId: finding.id,
-    note: `${product.label}: "${finding.title}" IMPLEMENTED â€” ${applied.action} in ${applied.rel}, verified ${proof.via}. Backup: ${applied.backupPath}.`,
+    note: `${product.label}: "${finding.title}" IMPLEMENTED — ${applied.action} in ${applied.rel}, verified ${proof.via}. Backup: ${applied.backupPath}.`,
   };
 }
 

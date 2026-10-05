@@ -64,7 +64,7 @@ const PRODUCTS = {
   builder: {
     label: 'AI Builder (pctechguy.app)',
     blurb:
-      'The Laravel + Blade PC configurator on pctechguy.app: parts, compatibility, GBP quotes and a live build flow â€” the AI-driven custom PC shop front.',
+      'The Laravel + Blade PC configurator on pctechguy.app: parts, compatibility, GBP quotes and a live build flow — the AI-driven custom PC shop front.',
     queries: [
       'custom PC builder configurator features users want 2026',
       'PC configurator UX complaints missing features UK',
@@ -206,9 +206,9 @@ function buildPrompt({ agendaKey, product, query, results }) {
     return `Scouting the market for gaps we can fill with our products (Next.js app, Windows PC optimizer desktop app, B2B OS, custom-PC configurator).
 
 SEARCH RESULTS (query: "${query}"):
-${block || '(no results â€” say nothing actionable)'}
+${block || '(no results — say nothing actionable)'}
 
-Output only JSON: {"findings":[{"title":"...","why":"<the gap + who wants it, grounded ONLY in the results>","action":"<concrete way PCTG could fill it>","category":"market-gap","priority":"high|medium|low","effort":"S|M|L","source":"<url>"}]} â€” up to 5, only if genuinely actionable for PCTG. Never pad with filler.`;
+Output only JSON: {"findings":[{"title":"...","why":"<the gap + who wants it, grounded ONLY in the results>","action":"<concrete way PCTG could fill it>","category":"market-gap","priority":"high|medium|low","effort":"S|M|L","source":"<url>"}]} — up to 5, only if genuinely actionable for PCTG. Never pad with filler.`;
   }
 
   const blurb = product?.blurb || '';
@@ -217,12 +217,12 @@ Output only JSON: {"findings":[{"title":"...","why":"<the gap + who wants it, gr
 PRODUCT: ${blurb}
 
 SEARCH RESULTS (query: "${query}"):
-${block || '(no results â€” grounded in the product description only)'}
+${block || '(no results — grounded in the product description only)'}
 
-Output only JSON: {"findings":[{"title":"...","category":"design|layout|function|feature|business","why":"<why it improves the product, grounded in reality>","action":"<concrete change to make>","priority":"high|medium|low","effort":"S|M|L","source":"<url if from results>"}]} â€” up to 5. Prioritise what a zero-budget UK micro-business can actually ship.`;
+Output only JSON: {"findings":[{"title":"...","category":"design|layout|function|feature|business","why":"<why it improves the product, grounded in reality>","action":"<concrete change to make>","priority":"high|medium|low","effort":"S|M|L","source":"<url if from results>"}]} — up to 5. Prioritise what a zero-budget UK micro-business can actually ship.`;
 }
 
-const RDSCOUT_SYSTEM = `You are the PCTechGuy R&D scout â€” a senior product researcher who finds concrete, shippable improvements for a small UK PC business's apps and spots market gaps worth filling.
+const RDSCOUT_SYSTEM = `You are the PCTechGuy R&D scout — a senior product researcher who finds concrete, shippable improvements for a small UK PC business's apps and spots market gaps worth filling.
 
 Rules:
 - Base EVERYTHING on the supplied web search results or the product description. NEVER invent facts, prices, sources or URLs.
@@ -319,17 +319,17 @@ export function writeMarkdown(st) {
   const rejected = findings.filter((f) => f.status === 'rejected');
 
   const lines = [
-    '# PCTG R&D Scout â€” 24/7 improvement + market-gap research',
-    `Updated: ${at} Â· Run #${st.runCount || 0} Â· ${findings.length} finding(s) on file (${implemented.length} implemented, ${approved.length} CEO-approved for engineering, ${awaiting.length} awaiting CEO, ${rejected.length} rejected) (see .local/rd-scout.json for full state)`,
+    '# PCTG R&D Scout — 24/7 improvement + market-gap research',
+    `Updated: ${at} · Run #${st.runCount || 0} · ${findings.length} finding(s) on file (${implemented.length} implemented, ${approved.length} CEO-approved for engineering, ${awaiting.length} awaiting CEO, ${rejected.length} rejected) (see .local/rd-scout.json for full state)`,
     '',
-    `Latest agenda item: ${st.lastAgenda || 'â€”'} (query: "${st.lastQuery || ''}")`,
+    `Latest agenda item: ${st.lastAgenda || '—'} (query: "${st.lastQuery || ''}")`,
     '',
   ];
 
   if (implemented.length) {
     lines.push('## Implemented R&D Initiatives & Executive Sign-offs');
     for (const f of implemented.slice(0, 15)) {
-      lines.push(`### [IMPLEMENTED âœ“] [${String(f.category).toUpperCase()} Â· ${String(f.priority).toUpperCase()} Â· ${f.effort}] ${f.title}`);
+      lines.push(`### [IMPLEMENTED ✓] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
       lines.push(`- Implemented: ${new Date(f.implementedAt || f.at).toLocaleString('en-GB')}`);
       lines.push(`- Executing Agent: ${f.assignedAgent || 'Specialist Agent'}`);
       lines.push(`- Manager Guidance (Genie CEO/COO): ${f.managerGuidance || 'Approved with full executive authority.'}`);
@@ -343,9 +343,9 @@ export function writeMarkdown(st) {
   }
 
   if (awaiting.length) {
-    lines.push('## Awaiting CEO Review (Suggested â€” final executive gate)');
+    lines.push('## Awaiting CEO Review (Suggested — final executive gate)');
     for (const f of awaiting.slice(0, 10)) {
-      lines.push(`### [PENDING] [${String(f.category).toUpperCase()} Â· ${String(f.priority).toUpperCase()} Â· ${f.effort}] ${f.title}`);
+      lines.push(`### [PENDING] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
       lines.push(`- Product: ${f.product ? PRODUCTS[f.product]?.label || f.product : 'market-gap/any'}`);
       lines.push(`- Why: ${f.why}`);
       lines.push(`- Action: ${f.action}`);
@@ -359,28 +359,28 @@ export function writeMarkdown(st) {
   if (head.length) {
     lines.push('## CEO-Approved Ready for Engineering (waiting on implementation)');
     for (const f of head) {
-      lines.push(`### [APPROVED âœ“] [${String(f.category).toUpperCase()} Â· ${String(f.priority).toUpperCase()} Â· ${f.effort}] ${f.title}`);
+      lines.push(`### [APPROVED ✓] [${String(f.category).toUpperCase()} · ${String(f.priority).toUpperCase()} · ${f.effort}] ${f.title}`);
       lines.push(`- Product: ${f.product ? PRODUCTS[f.product]?.label || f.product : 'market-gap/any'}`);
       lines.push(`- Why: ${f.why}`);
       lines.push(`- Action: ${f.action}`);
-      lines.push(`- CEO Executive Guidance: ${f.ceoGuidance || 'â€”'}`);
+      lines.push(`- CEO Executive Guidance: ${f.ceoGuidance || '—'}`);
       if (f.source) lines.push(`- Source: ${f.source}`);
       lines.push('');
     }
   } else if (!implemented.length && !awaiting.length && !rejected.length) {
-    lines.push('_No findings logged yet â€” the scout runs on the workforce schedule._');
+    lines.push('_No findings logged yet — the scout runs on the workforce schedule._');
   }
 
   if (revise.length) {
     lines.push('## Needs Revisions (resubmit for CEO approval)');
     for (const f of revise.slice(0, 5)) {
-      lines.push(`- [REVISE] ${f.title} â€” ${f.ceoGuidance || 'make it concrete and shippable'}`);
+      lines.push(`- [REVISE] ${f.title} — ${f.ceoGuidance || 'make it concrete and shippable'}`);
     }
   }
   if (rejected.length) {
     lines.push('## Rejected by CEO');
     for (const f of rejected.slice(0, 5)) {
-      lines.push(`- [REJECTED] ${f.title} â€” ${f.ceoGuidance || 'not actionable'}`);
+      lines.push(`- [REJECTED] ${f.title} — ${f.ceoGuidance || 'not actionable'}`);
     }
   }
 
@@ -447,7 +447,7 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
   // INTEGRITY GUARD (2026-09-27): a finding may only stay "implemented" if a REAL
   // verified change is on disk (engineer.applied with a file), or the CEO itself
   // resolved it with evidence (genie-ceo-direct / manual audit). The old
-  // LLM-summary path stamped "implemented" with no code â€” that is fabrication
+  // LLM-summary path stamped "implemented" with no code — that is fabrication
   // and is reverted on sight, back to approved, for the real pipeline.
   if (finding.status === 'implemented') {
     const hasEvidence =
@@ -464,7 +464,7 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
       assignedAgent: undefined,
       managerGuidance: undefined,
       implementation: undefined,
-      integrityNote: 'Reverted 2026-09-27: had been marked implemented with no verified code (legacy LLM-summary path). Back to approved â€” real engineering required.',
+      integrityNote: 'Reverted 2026-09-27: had been marked implemented with no verified code (legacy LLM-summary path). Back to approved — real engineering required.',
       engineerRefusedAtMs: undefined,
     };
     writeState({ ...st, findings });
@@ -477,7 +477,7 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
     return { ok: false, error: `Finding "${finding.title}" is not CEO-approved (status: ${finding.status || 'suggested'}). Approve it via CEO review first.` };
   }
   if (finding.effort && !/S|M/.test(String(finding.effort))) {
-    return { ok: false, error: `Finding "${finding.title}" is effort ${finding.effort} (L) â€” too large for a single verified patch. Split it or handle as a roadmap item, not an auto-implement.` };
+    return { ok: false, error: `Finding "${finding.title}" is effort ${finding.effort} (L) — too large for a single verified patch. Split it or handle as a roadmap item, not an auto-implement.` };
   }
   // Executive guidance from the caller enriches the finding so the app engineer
   // sees the CEO's steer inside runAppEngineer (existing ceoGuidance wins).
@@ -510,7 +510,7 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
       ok: true,
       routed: true,
       finding,
-      message: `"${finding.title}" routed to the non-code lane (${result.note || 'content/docs/business'}) â€” it will be handled there, not auto-stamped implemented.`,
+      message: `"${finding.title}" routed to the non-code lane (${result.note || 'content/docs/business'}) — it will be handled there, not auto-stamped implemented.`,
     };
   }
   if (result && result.applied === 1) {
@@ -655,7 +655,7 @@ export async function runRdScout({ agenda = null } = {}) {
     persisted,
     ...(persisted ? {} : { persistError: saved.error || durable.error || 'unknown' }),
     ...(collectError ? { researchError: collectError } : {}),
-    note: parts.join(' â†’ '),
+    note: parts.join(' → '),
   };
 
   // Feed new suggestions to the CEO as the executive gate before engineering.
@@ -671,14 +671,14 @@ export async function runRdScout({ agenda = null } = {}) {
   return result;
 }
 
-const CEO_REVIEW_SYSTEM = `You are the AI CHIEF EXECUTIVE / COO of pctechguyonline.com (PCTechGuy Online) â€” a UK custom gaming PC builder and PC parts retailer running a small portfolio of software products (Aigen, PCTG System Optimizer / Crimson Core, Crimson OS, AI Builder, PCTG Optimizer charity edition).
+const CEO_REVIEW_SYSTEM = `You are the AI CHIEF EXECUTIVE / COO of pctechguyonline.com (PCTechGuy Online) — a UK custom gaming PC builder and PC parts retailer running a small portfolio of software products (Aigen, PCTG System Optimizer / Crimson Core, Crimson OS, AI Builder, PCTG Optimizer charity edition).
 
 Your R&D scout has submitted suggestions for your approval. You are the FINAL EXECUTIVE GATE before any product changes are made: only suggestions YOU approve are handed to the engineering workforce to implement.
 
 Rules:
 - UK English. Zero tolerance for hallucinated specs, prices, sources or URLs.
 - Approve ONLY suggestions that are concrete, genuinely actionable, brand-safe and implementable by a one-person micro-business with zero budget.
-- For each suggestion output a verdict: "approve" (ship it), "revise" (close-but-needs-concrete-rewrite â€” provide the rewrite) or "reject" (not worth it / off-brand / not our lane / too risky).
+- For each suggestion output a verdict: "approve" (ship it), "revise" (close-but-needs-concrete-rewrite — provide the rewrite) or "reject" (not worth it / off-brand / not our lane / too risky).
 - Give each approve a short EXECUTIVE GUIDANCE (1-3 sentences) the engineer must follow: what exactly to change, which product file/direction to take, any quality/margin/brand constraints, and the priority + effort to target.
 - Never pad. If a suggestion is not supported by its own why/action, reject it.
 - Output ONLY a JSON object matching the requested shape.`;
@@ -709,7 +709,7 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
     const listBlock = batch
       .map(
         (f, j) =>
-          `${j + 1}. [${String(f.product || 'any').toUpperCase()} Â· ${String(f.category || 'feature').toUpperCase()} Â· ${String(f.priority || 'medium').toUpperCase()} Â· effort ${f.effort || 'M'}] ${f.title}\n   Why: ${f.why}\n   Action: ${f.action}\n   Source: ${f.source || 'n/a'}`
+          `${j + 1}. [${String(f.product || 'any').toUpperCase()} · ${String(f.category || 'feature').toUpperCase()} · ${String(f.priority || 'medium').toUpperCase()} · effort ${f.effort || 'M'}] ${f.title}\n   Why: ${f.why}\n   Action: ${f.action}\n   Source: ${f.source || 'n/a'}`
       )
       .join('\n\n');
 
@@ -783,7 +783,7 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
     reviewed: reviewedCount,
     awaiting,
     approved: approvedNow,
-    note: `CEO review: ${reviewedCount} suggestion(s) reviewed â€” ${approvedNow} approved for the engineering lane, ${awaiting} still awaiting.`,
+    note: `CEO review: ${reviewedCount} suggestion(s) reviewed — ${approvedNow} approved for the engineering lane, ${awaiting} still awaiting.`,
   };
 }
 
@@ -813,7 +813,7 @@ export function rdScoutContext() {
     if (awaiting.length) {
       parts.push('Suggestions waiting for YOUR executive review (use rd_scout review to approve):');
       for (const h of awaiting.slice(0, 4)) {
-        parts.push(`- [${h.category?.toUpperCase() || 'FEATURE'} Â· ${h.priority?.toUpperCase() || 'MEDIUM'} Â· ${h.effort || 'M'}] ${h.title}: ${(h.action || '').slice(0, 120)}`);
+        parts.push(`- [${h.category?.toUpperCase() || 'FEATURE'} · ${h.priority?.toUpperCase() || 'MEDIUM'} · ${h.effort || 'M'}] ${h.title}: ${(h.action || '').slice(0, 120)}`);
       }
     }
     if (approved.length) {

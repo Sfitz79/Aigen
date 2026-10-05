@@ -32,13 +32,13 @@ async function validateMediaFile(url, kind) {
   try {
     if (!fs.existsSync(abs)) throw new Error(`${kind} file not found at ${url}`);
     const stat = fs.statSync(abs);
-    if (stat.size < MIN_IMAGE_BYTES) throw new Error(`${kind} file is suspiciously small (${Math.round(stat.size / 1024)} KB) â€” likely a failed generation.`);
+    if (stat.size < MIN_IMAGE_BYTES) throw new Error(`${kind} file is suspiciously small (${Math.round(stat.size / 1024)} KB) — likely a failed generation.`);
     if (kind === 'image' && !url.endsWith('.mp4') && !url.endsWith('.webm')) {
       try {
         const sharp = (await import('sharp')).default;
         const meta = await sharp(abs).metadata();
         if ((meta.width || 0) < MIN_IMAGE_DIMENSION || (meta.height || 0) < MIN_IMAGE_DIMENSION) {
-          throw new Error(`${kind} dimensions are too small (${meta.width}x${meta.height}) â€” minimum is ${MIN_IMAGE_DIMENSION}px. This would look unprofessional on social media.`);
+          throw new Error(`${kind} dimensions are too small (${meta.width}x${meta.height}) — minimum is ${MIN_IMAGE_DIMENSION}px. This would look unprofessional on social media.`);
         }
       } catch (e) {
         if (e.message.includes('dimensions')) throw e;
@@ -64,7 +64,7 @@ function duplicatePlatforms(message, platforms) {
 export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '', bossOverride = null }) {
   const normalised = platforms.map((p) => (typeof p === 'string' && p === 'facebook') ? 'facebook-page' : (typeof p === 'string' ? p : p?.id));
   // Per-platform dedupe: a partial retry (e.g. X leg failed) must NOT be
-  // blocked wholesale because the Facebook leg already took this post â€” only
+  // blocked wholesale because the Facebook leg already took this post — only
   // the platforms that genuinely ran this exact message in the last 24h are
   // skipped, the rest still publish.
   const dups = duplicatePlatforms(message, normalised);
@@ -73,16 +73,16 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
     let label = typeof p === 'string' ? p : p?.id;
     if (label === 'facebook') label = 'facebook-page';
     if (dups.has(label)) {
-      results.push({ platform: label, ok: false, error: 'Duplicate detected â€” this exact post was already published to this platform within the last 24 hours.' });
+      results.push({ platform: label, ok: false, error: 'Duplicate detected — this exact post was already published to this platform within the last 24 hours.' });
     }
   }
   if (results.length === platforms.length) return results;
 
-  // THE QUALITY GATE â€” Genie is 100% responsible for quality, integrity,
+  // THE QUALITY GATE — Genie is 100% responsible for quality, integrity,
   // accuracy and brand representation across every platform. Fail-closed: if
   // the worker integrity test or the Genie quality check fails (or cannot
   // run), nothing is published. Optional via QUALITY_GATE=0. Platforms already
-  // skipped as duplicates are excluded from the gate â€” the gate's own
+  // skipped as duplicates are excluded from the gate — the gate's own
   // duplicateIssue would otherwise block the whole retry for a partial post.
   if (gate && qualityGateEnabled()) {
     const gatePlatforms = normalised.filter((p) => !dups.has(p));
@@ -154,7 +154,7 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
       continue;
     }
     if (IMAGE_REQUIRED.has(label) && !imageUrl && !videoUrl) {
-      results.push({ platform: label, ok: false, error: `${label} requires an image or video â€” text-only posts are not allowed.` });
+      results.push({ platform: label, ok: false, error: `${label} requires an image or video — text-only posts are not allowed.` });
       continue;
     }
     if (imageUrl) {

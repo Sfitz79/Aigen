@@ -3,12 +3,12 @@
     "owner": {
       "name": "Simon",
       "level": "owner",
-      "note": "Owner Ã¢â‚¬â€ oversight, direction, feedback."
+      "note": "Owner — oversight, direction, feedback."
     },
     "genie": {
       "name": "The Genie",
       "level": "genie",
-      "note": "CEO/COO/Operations Manager Ã¢â‚¬â€ runs the business, sets targets, delivers results, holds the whole team accountable."
+      "note": "CEO/COO/Operations Manager — runs the business, sets targets, delivers results, holds the whole team accountable."
     }
   },
   "departments": [
@@ -455,7 +455,7 @@
       "name": "Advert Production Manager",
       "level": "worker",
       "deptId": "dept-919c09c8",
-      "role": "Runs the advert pipeline (script Ã¢â€ â€™ video Ã¢â€ â€™ voiceover Ã¢â€ â€™ MP4)",
+      "role": "Runs the advert pipeline (script → video → voiceover → MP4)",
       "focus": "photo-real adverts",
       "reportsTo": "mem-nfvz24rx",
       "agentFile": "video_scriptwriter",
