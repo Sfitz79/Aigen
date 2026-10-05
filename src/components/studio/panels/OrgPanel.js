@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDown, Briefcase, CheckCircle2, ChevronDown, ChevronRight,
   Crown, GitBranch, Plus, RefreshCw, Send, Star, UserPlus, Users, X, Zap,
@@ -28,27 +28,94 @@ function Badge({ level }) {
   );
 }
 
-function PersonCard({ member, sub }) {
-  const hasStats = member.stats && (member.stats.tasksDone || member.stats.tasksOpen || member.stats.rating != null);
-  return (
-    <div className="rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-white">{member.name}</span>
-        <Badge level={member.level} />
-        {member.agentFile && <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 font-mono text-[10px] text-slate-400">{member.agentFile}</span>}
-      </div>
-      {(member.role || member.focus) && <div className="mt-0.5 text-xs text-slate-400">{member.role}{member.focus ? ` — ${member.focus}` : ''}</div>}
-      {hasStats && (
-        <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-slate-500">
-          {member.stats.tasksDone > 0 && <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-400" />{member.stats.tasksDone} done</span>}
-          {member.stats.tasksOpen > 0 && <span className="inline-flex items-center gap-1"><Activity className="h-3 w-3 text-amber-400" />{member.stats.tasksOpen} open</span>}
-          {member.stats.rating != null && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 text-amber-400" />{member.stats.rating}/5</span>}
+  function PersonCard({ member, sub }) {
+    const hasStats = member.stats && (member.stats.tasksDone || member.stats.tasksOpen || member.stats.rating != null);
+    // Skills are the preload the CEO mandated on 2026-10-05: every worker is loaded
+    // with the agent files it needs for the job asked. `skills` is the full list;
+    // `agentFile` is only the primary, so the list is what makes the preload visible.
+    const skills = Array.isArray(member.skills) ? member.skills : (member.agentFile ? [member.agentFile] : []);
+    const auth = member.authority || null;
+    return (
+      <div className="rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-white">{member.name}</span>
+          <Badge level={member.level} />
         </div>
-      )}
-      {sub && <div className="mt-1 text-[11px] text-slate-500">{sub}</div>}
-    </div>
-  );
-}
+        {(member.role || member.focus) && <div className="mt-0.5 text-xs text-slate-400">{member.role}{member.focus ? ` �?" ${member.focus}` : ''}</div>}
+
+        {skills.length > 0 && (
+          <div className="mt-1 flex flex-wrap items-center gap-1" title="Preloaded skills - agents loaded for this role">
+            <span className="text-[10px] uppercase tracking-wider text-slate-500">skills</span>
+            {skills.map((s) => (
+              <span key={s} className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 font-mono text-[10px] text-slate-300">{s}</span>
+            ))}
+          </div>
+        )}
+
+        {auth && (
+          <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-slate-400">
+            {auth.isOperationsExpert && <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5">operations expert</span>}
+            {auth.maySetDepartmentGoals && <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5">sets goals</span>}
+            {auth.mayCreateWorkersWithoutPermission && <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5">may hire freely</span>}
+            {auth.mayAutoImplementQualityPassedWork && <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5">may auto-implement</span>}
+            {auth.mayWebResearchForSkills && <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5">may research skills</span>}
+            {auth.isCodingPlanningExecutionDesignExpert && <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5">code/plan/design expert</span>}
+            {auth.ownsQualityChecks && <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5">quality</span>}
+            {auth.ownsIntegrityChecks && <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5">integrity</span>}
+            {auth.requestsKnowledgeFrom && <span className="rounded border border-slate-600 bg-slate-800/60 px-1.5 py-0.5">requests knowledge from {auth.requestsKnowledgeFrom}</span>}
+            {auth.executesAssignedTasks && <span className="rounded border border-slate-600 bg-slate-800/60 px-1.5 py-0.5">executes</span>}
+            {auth.reportsTo && <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5">reports to {auth.reportsTo}</span>}
+          </div>
+        )}
+
+        {hasStats && (
+          <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-slate-500">
+            {member.stats.tasksDone > 0 && <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-400" />{member.stats.tasksDone} done</span>}
+            {member.stats.tasksOpen > 0 && <span className="inline-flex items-center gap-1"><Activity className="h-3 w-3 text-amber-400" />{member.stats.tasksOpen} open</span>}
+            {member.stats.rating != null && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 text-amber-400" />{member.stats.rating}/5</span>}
+          </div>
+        )}
+        {sub && <div className="mt-1 text-[11px] text-slate-500">{sub}</div>}
+      </div>
+    );
+  }
+
+  /**
+   * Group a department's team into the three tiers the CEO defined on 2026-10-05:
+   * Senior Manager -> Head -> Workers. Rendered from whatever is in org.json, so a
+   * department added later appears with its own chain and no code change here.
+   * Returns null when the department has no members, so the caller can keep its
+   * own empty state.
+   */
+  function TierGroup({ department, team, nameOf }) {
+    const tier = (lvl) => team.filter((m) => m.level === lvl);
+    const seniors = tier('senior');
+    const heads = tier('head');
+    const others = team.filter((m) => !['senior', 'head'].includes(m.level));
+    if (team.length === 0) return null;
+
+    const block = (label, members, tone) => (
+      members.length > 0 && (
+        <div className="mt-2">
+          <div className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">{label}</div>
+          <div className={`space-y-1.5 ${tone}`}>
+            {members.map((m) => (
+              <PersonCard key={m.id} member={m} sub={m.reportsTo ? `reports to ${nameOf(m.reportsTo)}` : 'reports to the CEO'} />
+            ))}
+          </div>
+        </div>
+      )
+    );
+
+    return (
+      <div>
+        {block('Senior Manager - sets goals, may hire, may auto-implement', seniors, 'border-l-2 border-amber-500/40 pl-2')}
+        {block('Head - assigns workload, owns quality & integrity', heads, 'border-l-2 border-emerald-500/40 pl-2')}
+        {block('Workers - execute assigned tasks', others, 'border-l-2 border-slate-700 pl-2')}
+      </div>
+    );
+  }
+
 
 const ACTIONS = [
   { id: 'hire', label: 'Hire', icon: UserPlus, fields: [['name', 'Name'], ['level', 'Level (senior=Senior Manager / head=Head / worker=Worker)'], ['department', 'Department'], ['role', 'Role']] },
@@ -69,6 +136,16 @@ export default function OrgPanel() {
   const [action, setAction] = useState(null);
   const [fields, setFields] = useState({});
   const [standup, setStandup] = useState(null);
+
+  // Resolve a reportsTo id to a name for the reporting line. Memoised on `data` so
+  // it rebuilds when the org reloads rather than going stale between a hire and the
+  // next render.
+  const nameIndex = useMemo(() => {
+    const idx = new Map();
+    for (const m of data?.raw?.members || []) idx.set(m.id, m.name);
+    return idx;
+  }, [data]);
+  const nameOfMember = useCallback((id) => nameIndex.get(id) || 'unknown', [nameIndex]);
 
   const load = useCallback(async () => {
     try {
@@ -248,7 +325,14 @@ export default function OrgPanel() {
                   <Briefcase className="h-4 w-4 shrink-0 text-[var(--pctg-primary)]" />
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold text-white">{d.name}</div>
-                    {d.head && <div className="mt-0.5 text-xs text-slate-400">Head: {d.head.name}</div>}
+                    {d.head && <div className="mt-0.5 text-xs text-slate-400">Senior Manager: {d.head.name}</div>}
+                    {(() => {
+                      // dept.headId points at the Senior Manager (verify-workforce-seed
+                      // and opsLoop both read it that way), so the visible Head is the
+                      // first member actually at level 'head'.
+                      const h = d.team.find((m) => m.level === 'head');
+                      return h ? <div className="text-xs text-slate-400">Head: {h.name}</div> : null;
+                    })()}
                   </div>
                   <span className="text-[10px] uppercase tracking-wider text-slate-500">{d.team.length} team</span>
                   {open ? <ChevronDown className="h-4 w-4 text-slate-500" /> : <ChevronRight className="h-4 w-4 text-slate-500" />}
@@ -257,13 +341,23 @@ export default function OrgPanel() {
                   <div className="border-t border-slate-800 p-3">
                     {d.mandate && <p className="mb-3 text-xs leading-relaxed text-slate-400">{d.mandate}</p>}
                     <div className="mb-2 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-500">
-                      <Users className="h-3 w-3" /> Team
+                      <Users className="h-3 w-3" /> Chain of command
                     </div>
-                    <div className="space-y-2">
-                      {d.head && <PersonCard member={d.head} sub="Senior Manager - decides within policy, reports to the Genie" />}
-                      {d.team.map((m) => <PersonCard key={m.id} member={m} />)}
-                      {d.team.length === 0 && !d.head && <div className="text-xs text-slate-500">No members yet — hire some.</div>}
-                    </div>
+                    <TierGroup department={d} team={d.team} nameOf={nameOfMember} />
+                    {d.team.length === 0 && !d.head && <div className="text-xs text-slate-500">No members yet — hire some.</div>}
+                    {/* Anything the three tiers did not claim, so an unexpected level
+                        can never be silently hidden by this grouping. */}
+                    {(() => {
+                      const unclaimed = d.team.filter((m) => !['senior', 'head', 'worker'].includes(m.level));
+                      return unclaimed.length > 0 && (
+                        <div className="mt-2 border-l-2 border-rose-500/40 pl-2">
+                          <div className="mb-1 text-[10px] uppercase tracking-wider text-rose-300">Other levels</div>
+                          <div className="space-y-1.5">
+                            {unclaimed.map((m) => <PersonCard key={m.id} member={m} />)}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
               </div>

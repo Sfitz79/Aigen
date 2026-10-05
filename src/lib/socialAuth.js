@@ -2,13 +2,22 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONFIG, applyRuntimeSettings, dataDir, dataFile } from './config';
+import { isEphemeralRuntime, durableAvailable, readDurable, writeDurable } from './durableStore';
 
 const FB_GRAPH = 'https://graph.facebook.com/v21.0';
 // Vercel serverless has a read-only cwd; all runtime state must live in a
 // writable dir (see dataDir in config.js). Social tokens + OAuth handshake
 // state (ttState/ttPkce/loginRequests) would otherwise crash the deployed
 // copy with ENOENT mkdir '/var/task/.local'.
+//
+// BUT /tmp ON VERCEL IS PER-INSTANCE AND WIPED ON REDEPLOY. That made this file
+// the single most fragile piece of state in the app: every OAuth token lived
+// there, so a redeploy silently unhooked Facebook, TikTok and Threads while every
+// endpoint still answered 200. Measured, not theoretical - see hydrateStore()
+// below. Locally this file is a real volume (/app/.local) and remains the source
+// of truth; on Vercel the private Blob store is authoritative.
 const TOKEN_FILE = dataFile('social-tokens.json');
+const TOKEN_DOC = 'social-tokens.json';
 
 const FB_REFRESH_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +26,7 @@ const FB_REFRESH_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 // desktop/native app), every exchange attempt fails with 'app is configured as
 // a desktop app'. Back off rather than hammering Facebook's endpoint and
 // flooding the log on every publish cycle. Clears naturally once the owner
-// re-consents (new token) — see State Brief 'FB GROUP LEADS' blocker.
+// re-consents (new token) â€” see State Brief 'FB GROUP LEADS' blocker.
 const FB_EXCHANGE_BACKOFF_MS = 10 * 60 * 1000;
 let fbExchangeBackoffUntil = 0;
 
@@ -49,7 +58,33 @@ function pkce() {
   return { verifier, challenge };
 }
 
-function readStore() {
+/**
+ * Load the token store once per instance and hold it in a module cache.
+ *
+ * The async hydrate is what makes the store durable on Vercel, but readStore()
+ * has 27 call sites and several of its enclosing functions are SYNCHRONOUS
+ * (tiktokConsentUrl, socialAuthStatus, consumeLoginRequest, the *RedirectUri
+ * helpers). Converting the whole file to async would ripple through those public
+ * signatures and put live OAuth code at risk for no functional gain, so instead:
+ *
+ *   - hydrateStore() is awaited at the top of the async functions that actually
+ *     USE a token (the *AccessToken getters, the exchange functions,
+ *     getSocialToken), which is where correctness matters.
+ *   - readStore() stays synchronous and serves the module cache, falling back to
+ *     the local file, falling back to {}.
+ *
+ * Consequence, stated plainly rather than hidden: an instance that only ever
+ * calls the synchronous helpers before any async hydrate will report the LOCAL
+ * copy, which on a cold Vercel instance may be empty. Every status/API route that
+ * reports "connected" goes through getSocialToken or socialAuthStatus, and
+ * socialAuthStatus is documented below as cache-only. If you ever see the studio
+ * disagree with itself about whether an account is connected, this is the reason,
+ * and the fix is to await hydrateStore() in that caller - not to guess.
+ */
+let storeCache = null;
+let hydratePromise = null;
+
+function readLocalStore() {
   try {
     return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
@@ -57,9 +92,52 @@ function readStore() {
   }
 }
 
+async function hydrateStore() {
+  if (storeCache) return storeCache;
+  if (!hydratePromise) {
+    hydratePromise = (async () => {
+      const local = readLocalStore();
+      // Local wins when it has content, because the Docker instance has a real
+      // volume and no reason to consult Blob. Only fall through to Blob when the
+      // local copy is empty, i.e. on a fresh Vercel instance.
+      if (!isEphemeralRuntime() || !durableAvailable() || Object.keys(local).length > 0) return local;
+      const remote = await readDurable(TOKEN_DOC);
+      if (remote && Object.keys(remote).length > 0) {
+        console.log(`[socialAuth] hydrated ${TOKEN_DOC} from durable storage (${Object.keys(remote).length} key(s))`);
+        return remote;
+      }
+      return local;
+    })();
+  }
+  storeCache = await hydratePromise;
+  return storeCache;
+}
+
+/** Test seam: forget the cache so the next read re-hydrates. */
+export function _resetTokenCache() {
+  storeCache = null;
+  hydratePromise = null;
+}
+
+function readStore() {
+  return storeCache || readLocalStore();
+}
+
 function writeStore(store) {
-  fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
-  fs.writeFileSync(TOKEN_FILE, JSON.stringify(store, null, 2), 'utf8');
+  storeCache = store;
+  try {
+    fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
+    fs.writeFileSync(TOKEN_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch { /* local mirror is best-effort; Blob may be the durable copy */ }
+
+  // Persist durably. Fire-and-forget is WRONG here: a write that has not landed
+  // when the function freezes means the token is lost on the next cold start, and
+  // the caller would see a successful OAuth that quietly evaporates. Awaited by
+  // the async callers; the local file above covers the sync ones.
+  const durable = isEphemeralRuntime() && durableAvailable()
+    ? writeDurable(TOKEN_DOC, store)
+    : Promise.resolve(null);
+  return durable;
 }
 
 async function fbToken(params) {
@@ -85,7 +163,7 @@ async function fbGraph(pathOrQuery, token) {
  * (localhost or the ngrok/public URL). Facebook only accepts https redirect
  * URIs, so localhost access falls back to the public base URL (ngrok), which
  * serves the studio over TLS. Every URI sent here must be whitelisted in the
- * Facebook app console (Facebook Login → Settings → Valid OAuth Redirect URIs).
+ * Facebook app console (Facebook Login â†’ Settings â†’ Valid OAuth Redirect URIs).
  */
 export function facebookRedirectUri(requestHost) {
   const host = String(requestHost || '').trim();
@@ -125,7 +203,7 @@ export function facebookConsentUrl(opts = {}) {
 async function storeFacebookUserToken(userToken, expiresIn) {
   const accounts = await fbGraph(`me/accounts?fields=id,name,access_token,instagram_business_account&limit=50`, userToken);
   // Prefer the page explicitly configured via FB_PAGE_ID (PCTechGuy Online).
-  // NEVER silently default to the first page in the list — the token may manage
+  // NEVER silently default to the first page in the list â€” the token may manage
   // several pages (e.g. Pctechguyonline + Pcpitstop-CIC) and picking [0] would
   // post customer/brand content to the wrong page.
   const preferred = CONFIG.fbPageId ? (accounts.data || []).find((p) => String(p.id) === String(CONFIG.fbPageId)) : null;
@@ -154,7 +232,7 @@ async function storeFacebookUserToken(userToken, expiresIn) {
     instagramToken: page.access_token || '',
   });
 
-  writeStore({
+  await writeStore({
     ...readStore(),
     facebook: {
       userToken,
@@ -174,6 +252,7 @@ async function storeFacebookUserToken(userToken, expiresIn) {
 }
 
 export async function facebookExchange(code, opts = {}) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const redirectUri = opts.redirectUri || CONFIG.facebookRedirectUri;
   const short = await fbToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri });
   const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token });
@@ -189,7 +268,7 @@ export async function facebookExchange(code, opts = {}) {
  */
 export async function facebookSdkImport(accessToken) {
   if (!accessToken) throw new Error('Facebook SDK returned no access token.');
-  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) throw new Error('Facebook app credentials not configured (Settings → Social).');
+  if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) throw new Error('Facebook app credentials not configured (Settings â†’ Social).');
   try {
     const long = await fbToken({ grant_type: 'fb_exchange_token', fb_exchange_token: accessToken });
     if (long.access_token) return storeFacebookUserToken(long.access_token, long.expires_in);
@@ -222,6 +301,7 @@ export function xConsentUrl(opts = {}) {
 }
 
 export async function xExchange(code) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const store = readStore();
   const basic = Buffer.from(`${CONFIG.xClientId}:${CONFIG.xClientSecret}`).toString('base64');
   const res = await fetchTimeout('https://api.x.com/2/oauth2/token', {
@@ -254,7 +334,7 @@ export async function xExchange(code) {
     userId = meData?.data?.id || '';
   } catch {}
 
-  writeStore({
+  await writeStore({
     ...store,
     x: {
       accessToken: data.access_token,
@@ -272,6 +352,7 @@ export async function xExchange(code) {
 }
 
 async function xAccessToken() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const store = readStore();
   // Fall back to env-supplied tokens. dataFile() resolves to ephemeral /tmp on
   // Vercel, so the store is lost on a cold restart and the whole X lane would
@@ -307,7 +388,7 @@ async function xAccessToken() {
   // which is exactly what happened when a token pair was validated by hand:
   // the probe consumed the refresh token and could not put it back.
   const rotated = data.refresh_token || x.refreshToken;
-  writeStore({ ...store, x: { ...x, accessToken: data.access_token, refreshToken: rotated, expiresAt: Date.now() + (data.expires_in || 7200) * 1000 } });
+  await writeStore({ ...store, x: { ...x, accessToken: data.access_token, refreshToken: rotated, expiresAt: Date.now() + (data.expires_in || 7200) * 1000 } });
   if (data.refresh_token && !store.x) {
     // We recovered from env rather than the store, so persist for this warm
     // instance but warn: the env copy is now stale and must be replaced.
@@ -365,7 +446,7 @@ export async function linkedinExchange(code) {
     email = userData.email || '';
   } catch {}
 
-  writeStore({
+  await writeStore({
     ...readStore(),
     linkedin: {
       accessToken: data.access_token,
@@ -411,7 +492,7 @@ export function tiktokConsentUrl(opts = {}) {
  * Used by the social auth start route to ALSO persist {state, pkceVerifier}
  * in a short-lived cookie, so the callback can complete the exchange even
  * on serverless runtimes where the consent and callback hops land on
- * different instances (Vercel /tmp is per-instance — a cold hop would lose
+ * different instances (Vercel /tmp is per-instance â€” a cold hop would lose
  * the verifier and the demo/connect would fail on camera).
  */
 export function tiktokPendingHandshake() {
@@ -420,6 +501,7 @@ export function tiktokPendingHandshake() {
 }
 
 export async function tiktokExchange(code, opts = {}) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const store = readStore();
   const codeVerifier = opts.pkceVerifier || store.ttPkce || '';
   const res = await fetchTimeout(`${TIKTOK_API}/oauth/token/`, {
@@ -451,7 +533,7 @@ export async function tiktokExchange(code, opts = {}) {
     displayName = u?.display_name || '';
   } catch {}
 
-  writeStore({
+  await writeStore({
     ...readStore(),
     tiktok: {
       accessToken: data.access_token,
@@ -511,6 +593,7 @@ export function threadsConsentUrl(opts = {}) {
 }
 
 export async function threadsExchange(code, opts = {}) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const { appId, appSecret } = resolveThreadsCredentials();
   const redirectUri = opts.redirectUri || CONFIG.threadsRedirectUri;
   const res = await fetchTimeout(`${THREADS_HOST}/access_token`, {
@@ -529,7 +612,7 @@ export async function threadsExchange(code, opts = {}) {
     throw new Error(d1?.error?.message || d1?.error_description || `Threads auth failed (HTTP ${res.status}).`);
   }
 
-  // Short-lived OAuth token → 60-day long-lived token
+  // Short-lived OAuth token â†’ 60-day long-lived token
   let long = d1.access_token;
   let expiresIn = (d1.expires_in || 0) * 1000;
   try {
@@ -556,7 +639,7 @@ export async function threadsExchange(code, opts = {}) {
     username = md.username || '';
   } catch {}
 
-  writeStore({
+  await writeStore({
     ...readStore(),
     threads: {
       accessToken: long,
@@ -572,6 +655,7 @@ export async function threadsExchange(code, opts = {}) {
 }
 
 async function threadsAccessToken() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const s = readStore();
   const th = s.threads;
   if (!th?.accessToken) return { token: '', from: 'none' };
@@ -582,7 +666,7 @@ async function threadsAccessToken() {
     );
     const d = await res.json().catch(() => ({}));
     if (!res.ok || !d.access_token) throw new Error(d?.error?.message || 'Threads token refresh failed.');
-    writeStore({ ...readStore(), threads: { ...th, accessToken: d.access_token, expiresAt: Date.now() + (d.expires_in || 60 * 24 * 3600) * 1000 } });
+    await writeStore({ ...readStore(), threads: { ...th, accessToken: d.access_token, expiresAt: Date.now() + (d.expires_in || 60 * 24 * 3600) * 1000 } });
     return { token: d.access_token, from: 'refresh' };
   } catch {
     return { token: th.accessToken, from: 'expired' };
@@ -590,6 +674,7 @@ async function threadsAccessToken() {
 }
 
 async function tiktokAccessToken() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const s = readStore();
   const tt = s.tiktok;
   if (!tt) return { token: '', from: 'none' };
@@ -607,7 +692,7 @@ async function tiktokAccessToken() {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) throw new Error(data?.message || data?.error_description || 'TikTok token refresh failed.');
-  writeStore({ ...readStore(), tiktok: { ...tt, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 86400) * 1000 } });
+  await writeStore({ ...readStore(), tiktok: { ...tt, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 86400) * 1000 } });
   return { token: data.access_token, from: 'refresh' };
 }
 
@@ -625,7 +710,7 @@ export function redditRedirectUri(requestHost) {
 }
 
 export function redditConsentUrl(opts = {}) {
-  if (!CONFIG.redditClientId) throw new Error('Reddit app credentials not configured — add a web-app type at reddit.com/prefs/apps.');
+  if (!CONFIG.redditClientId) throw new Error('Reddit app credentials not configured â€” add a web-app type at reddit.com/prefs/apps.');
   const state = randState();
   const store = readStore();
   const loginRequests = opts.loginNext
@@ -644,6 +729,7 @@ export function redditConsentUrl(opts = {}) {
 }
 
 export async function redditExchange(code, opts = {}) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   if (!CONFIG.redditClientId || !CONFIG.redditClientSecret) throw new Error('Reddit app credentials not configured.');
   const redirectUri = opts.redirectUri || CONFIG.redditRedirectUri;
   const auth = Buffer.from(`${CONFIG.redditClientId}:${CONFIG.redditClientSecret}`).toString('base64');
@@ -673,7 +759,7 @@ export async function redditExchange(code, opts = {}) {
     username = md.name || '';
   } catch {}
 
-  writeStore({
+  await writeStore({
     ...readStore(),
     reddit: {
       accessToken: data.access_token,
@@ -689,6 +775,7 @@ export async function redditExchange(code, opts = {}) {
 }
 
 async function redditAccessToken() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const s = readStore();
   const rd = s.reddit;
   if (!rd?.refreshToken) return { token: '', username: '' };
@@ -714,7 +801,7 @@ async function redditAccessToken() {
       // indistinguishable from a working one. Name the real cause.
       throw new Error(data?.error_description || data?.error || 'Reddit token refresh failed.');
     }
-    writeStore({ ...readStore(), reddit: { ...rd, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
+    await writeStore({ ...readStore(), reddit: { ...rd, accessToken: data.access_token, expiresAt: Date.now() + (data.expires_in || 3600) * 1000 } });
     return { token: data.access_token, username: rd.username || CONFIG.redditUsername || '' };
   } catch (err) {
     // Fail loud, not open. Callers check for an empty token, but a silent
@@ -738,6 +825,7 @@ function parseExpiry(v) {
 let refreshPromise = null;
 
 async function doRefreshFacebook() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const now = Date.now();
   const nowSec = Math.floor(now / 1000);
   if (!CONFIG.facebookAppId || !CONFIG.facebookAppSecret) {
@@ -750,7 +838,7 @@ async function doRefreshFacebook() {
   const lastRefreshSec = parseExpiry(CONFIG.fbLastRefreshAt);
 
   if (expiresAtSec && expiresAtSec * 1000 <= now) {
-    console.warn('[socialAuth] Facebook user token has expired; auto-refresh is not possible. Reconnect Facebook in Settings → Social.');
+    console.warn('[socialAuth] Facebook user token has expired; auto-refresh is not possible. Reconnect Facebook in Settings â†’ Social.');
     return { refreshed: false, reason: 'expired' };
   }
   if (expiresAtSec && expiresAtSec * 1000 - now > FB_REFRESH_GRACE_MS) {
@@ -805,7 +893,7 @@ async function doRefreshFacebook() {
   });
 
   const store = readStore();
-  writeStore({
+  await writeStore({
     ...store,
     facebook: {
       ...(store.facebook || {}),
@@ -913,6 +1001,7 @@ export function socialAuthStatus() {
 }
 
 export async function getSocialToken(kind) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
   const s = readStore();
   if (kind === 'facebook' || kind === 'instagram') {
     await maybeRefreshFacebook();

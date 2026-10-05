@@ -157,11 +157,13 @@ for (const dept of org.departments) {
     m.reportsTo = head.id;
   }
 
-  const workers = org.members.filter((m) => m.deptId === dept.id && m.level === LEVELS.worker);
-  if (workers.length === 0) {
-    // A Head with nobody to assign is not a functioning department.
+  // The Boss requires AT LEAST 2 WORKERS per department (2026-10-05). A Head with
+  // nobody, or with a single point of failure, is not a functioning department.
+  const MIN_WORKERS = 2;
+  let workers = org.members.filter((m) => m.deptId === dept.id && m.level === LEVELS.worker);
+  for (let i = workers.length; i < MIN_WORKERS; i++) {
     const w = newMember({
-      name: `${deptName} Worker`,
+      name: workers.length === 0 ? `${deptName} Worker` : `${deptName} Worker ${i + 1}`,
       level: LEVELS.worker,
       deptId: dept.id,
       role: `${deptName} worker - executes tasks assigned by the Head`,
@@ -172,7 +174,8 @@ for (const dept of org.departments) {
     // exactly that in five departments on the first run.
     w.reportsTo = head.id;
     org.members.push(w);
-    report.push(`${deptName}: created first worker "${w.name}"`);
+    workers.push(w);
+    report.push(`${deptName}: created worker "${w.name}" (minimum ${MIN_WORKERS})`);
   }
 }
 

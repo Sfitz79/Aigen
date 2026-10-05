@@ -1108,6 +1108,225 @@
         "optimizerscout",
         "reality_checker"
       ]
+    },
+    {
+      "id": "mem-qodksbe4",
+      "name": "SEO / AEO Worker 2",
+      "level": "worker",
+      "deptId": "dept-3e5d8aa1",
+      "role": "SEO / AEO worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-oex1y2js",
+      "agentFile": "seo_specialist",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.418Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "seo_specialist",
+        "aeo_foundations_architect",
+        "ai_citation_strategist",
+        "agentic_search_optimizer"
+      ]
+    },
+    {
+      "id": "mem-v2imcgdv",
+      "name": "Research & Intelligence Worker 2",
+      "level": "worker",
+      "deptId": "dept-3434b0e7",
+      "role": "Research & Intelligence worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-bwc2sw6q",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "optimizerscout",
+        "multi_agent_systems_architect"
+      ]
+    },
+    {
+      "id": "mem-2bcmbobd",
+      "name": "Development & Products Worker 2",
+      "level": "worker",
+      "deptId": "dept-26d9b98f",
+      "role": "Development & Products worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-qvwn3fvx",
+      "agentFile": "laravel_senior_developer",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "laravel_senior_developer",
+        "multi_agent_systems_architect",
+        "optimizerscout",
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-vsszfi1j",
+      "name": "Training & Onboarding Worker 2",
+      "level": "worker",
+      "deptId": "dept-6e8300a8",
+      "role": "Training & Onboarding worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-lwvwtpy7",
+      "agentFile": "persona_builder",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "persona_builder",
+        "copywriter_social",
+        "reality_checker"
+      ]
+    },
+    {
+      "id": "mem-hw5evsuh",
+      "name": "Knowledge & Brand Brain Worker 2",
+      "level": "worker",
+      "deptId": "dept-a97b4cfd",
+      "role": "Knowledge & Brand Brain worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-7wcc7fwe",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "copywriter_social",
+        "seo_specialist"
+      ]
+    },
+    {
+      "id": "mem-4csxi9jr",
+      "name": "Support & Social Operations (SSO) Worker 2",
+      "level": "worker",
+      "deptId": "dept-84a59ad2",
+      "role": "Support & Social Operations (SSO) worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-nbu8u24e",
+      "agentFile": "socialmediascout",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "socialmediascout",
+        "reddit_community",
+        "reddit_connection_manager",
+        "copywriter_social"
+      ]
+    },
+    {
+      "id": "mem-k7hylbd0",
+      "name": "Rapid QA Completion Worker 2",
+      "level": "worker",
+      "deptId": "dept-e2a4dfb5",
+      "role": "Rapid QA Completion worker - executes tasks assigned by the Head",
+      "focus": "",
+      "reportsTo": "mem-tpz64zyp",
+      "agentFile": "reality_checker",
+      "tools": [],
+      "status": "active",
+      "stats": {
+        "tasksDone": 0,
+        "tasksOpen": 0,
+        "rating": null,
+        "lastReview": null
+      },
+      "createdAt": "2026-10-05T16:32:19.419Z",
+      "updatedAt": "2026-10-05T16:32:19.419Z",
+      "authority": {
+        "executesAssignedTasks": true,
+        "mayWebResearchForSkills": false,
+        "mayRequestKnowledgeFrom": "head",
+        "reportsTo": "head"
+      },
+      "skills": [
+        "reality_checker",
+        "rapid_qa_completion_agent"
+      ]
     }
   ],
   "tasks": [
@@ -1129,5 +1348,5 @@
     }
   ],
   "reviews": [],
-  "updatedAt": "2026-10-05T16:28:29.567Z"
+  "updatedAt": "2026-10-05T16:32:19.480Z"
 }
