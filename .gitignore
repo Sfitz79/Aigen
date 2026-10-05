@@ -64,3 +64,7 @@ auth-password.txt
 # CDN, which bypasses proxy() entirely. Never commit.
 public/leads/
 
+
+# X OAuth 1.0a user credentials supplied as a plaintext file - NEVER track.
+Access Token*.txt
+*access token*.txt

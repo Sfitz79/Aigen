@@ -91,6 +91,15 @@ check('/api/config is NOT public', isPublic('/api/config'), false);
 check('a .csv is not treated as a static asset', ASSET_PATH.test('/leads/leads.csv'), false);
 check('a .json is not treated as a static asset', ASSET_PATH.test('/content/brand-knowledge.json'), false);
 
+console.log('\n=== the TikTok media route is reachable, and ONLY that route ===');
+check('/api/public/media is public', isPublic('/api/public/media'), true);
+check('trailing slash also allowed', isPublic('/api/public/media/'), true);
+// The sibling surface must stay closed: a prefix match would expose these.
+check('/api/public/media-list is NOT public', isPublic('/api/public/media-list'), false);
+check('/api/public/media/anything is NOT public', isPublic('/api/public/media/anything'), false);
+check('/api/public/anything is NOT public', isPublic('/api/public/anything'), false);
+check('/api/public is NOT public', isPublic('/api/public'), false);
+
 console.log('\n=== the TikTok verification FILE is public, byte-exact, and alone ===');
 const VERIFY_PATH = '/tiktokxuS60dz1bSbAYUfYFEWSUKDymW1CxIpo.txt';
 check('verification file is public', isPublic(VERIFY_PATH), true);
