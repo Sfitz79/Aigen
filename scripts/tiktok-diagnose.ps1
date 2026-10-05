@@ -90,7 +90,16 @@ try {
     $exResp.Close()
   }
 }
-if ($status) {
+if ($status -eq 401) {
+  # Not a fault. The consent start is deliberately session-gated (see
+  # scripts/verify-auth-gate.mjs: '/api/social/auth/facebook' is expected to be
+  # GATED, reachable only via window.open() from the logged-in studio). An
+  # unauthenticated curl therefore gets 401, which is the security working.
+  # Earlier versions of this script reported this as [FAIL] and implied the
+  # integration was broken. It is not.
+  Write-Host "  [ OK ] Endpoint is live and correctly session-gated (401 unauthenticated)."
+  Write-Host "         This is the intended behaviour: reach it via 'TikTok Connect' in the Social panel."
+} elseif ($status) {
   if ($status -eq 307 -and $loc -and $loc -like "https://www.tiktok.com/v2/auth/authorize/*") {
     Write-Host "  [ OK ] App redirects to TikTok OAuth (HTTP $status) with redirect_uri:"
     $authUrl = [uri]$loc
