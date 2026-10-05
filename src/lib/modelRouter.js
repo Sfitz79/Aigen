@@ -40,16 +40,38 @@ import { CONFIG } from './config';
  *
  * IF a profile is wrong, override it in config rather than editing this file.
  */
-// Declared minimum free VRAM (MiB) for the BIG reasoning model, measured on this
-// machine. 27b is a 17GB checkpoint; the card has 16GB, so it needs ComfyUI out of
-// the way. Measured: ComfyUI resident leaves ~150-260MiB free, which is why 27b
-// OOMs while it runs. Idle-with-ComfyUI-stopped leaves ~14.5GB.
-const BIG_MODEL_MIN_VRAM_MB = 12000;
+// Minimum free VRAM (MiB) before the BIG reasoning model is considered unsafe.
+// RE-MEASURED 2026-10-05 on this box (RTX 5060 Ti, 16311MiB total, ~14.8GB free
+// with Windows + idle ComfyUI resident). The previous calibration was wrong twice
+// over: it claimed ComfyUI leaves ~150-260MiB free (measured: 14762MiB free with
+// ComfyUI running), and it used a flat 12000 threshold that green-lit qwen3.5:27b,
+// a 16.2GB DENSE model that physically cannot fit in 14.7GB.
+//
+// MEASURED ladder, num_predict 32, temp 0, ctx 8192:
+//   gpt-oss:20b          20.9B MoE MXFP4  13GB   58.76 tok/s   <- big model now
+//   qwen3.6:latest       36.0B MoE Q4_K_M 22GB   35.04 tok/s
+//   qwen3.5:9b            9.7B dense  Q4    6.1GB 53.53 tok/s
+//   qwen2.5:14b-instruct       dense         8.4GB 34.56 tok/s
+//   qwen3.5:27b          27.8B dense Q4   16.2GB  7.44 tok/s   <- dropped
+//   qwen2.5:72b-instruct-q4_K_M 72B dense    44.2GB  FAILS
+//
+// The ladder is NOT monotonic in parameter count, which is the whole lesson:
+// throughput here tracks quantisation and MoE sparsity, not size. MXFP4 moves far
+// less memory per token than Q4_K_M, so 13GB beats 22GB by 1.7x.
+//
+// Why this floor is 6000 and not 13000: gpt-oss:20b is 13GB and only stays FULLY
+// resident above ~13GB free, but when it spills it still measured ~35 tok/s, which
+// is FASTER than downgrading to the 6.1GB 9b. So a spill is not a reason to step
+// down - only a genuinely small card is, and 6000MiB is that line. Unknown VRAM
+// still fails closed to 9b (rule 6: unknown must never mean permitted).
+const BIG_MODEL_MIN_VRAM_MB = 6000;
 
 // Fallback ladder: when the big model will not fit we degrade to 9b, which is
 // good rather than absent. NEVER to a smaller/older model silently - the caller
-// is told, so a downgrade is visible instead of a mystery.
-const DOWNGRADE = { 'qwen3.5:27b': 'qwen3.5:9b' };
+// is told, so a downgrade is visible instead of a mystery. qwen3.5:27b is kept in
+// the map so that if anything still asks for it, the answer is the fast model and
+// not a 7 tok/s one.
+const DOWNGRADE = { 'gpt-oss:20b': 'qwen3.5:9b', 'qwen3.6:latest': 'qwen3.5:9b', 'qwen3.5:27b': 'qwen3.5:9b' };
 
 
 let _vramCache = { at: 0, mb: 0 };
@@ -85,28 +107,43 @@ export const TASK_PROFILES = {
   // Separate from 'analytics' on purpose: this is the voice the Boss talks to,
   // so it keeps thinking ON (quality over latency) while analytics/chat keep it
   // off. If you want ONE change to the Genie's brain, it is this line.
-  ceo:          { model: 'qwen3.5:27b',        temperature: 0.4, ctx: 8192, thinking: true  },
+  //
+  // CHANGED 2026-10-05 to gpt-oss:20b. Not a preference - a measurement. On the
+  // RTX 5060 Ti (16311MiB) at the router's ctx=8192:
+  //
+  //   gpt-oss:20b        20.9B MoE, MXFP4, 13GB   58.76 tok/s  <- FASTEST of all
+  //   qwen3.6:latest     36.0B MoE, Q4_K_M, 22GB  35.04 tok/s
+  //   qwen3.5:9b          9.7B dense, 6.1GB        53.53 tok/s
+  //   qwen3.5:27b        27.8B dense, 16.2GB       7.44 tok/s
+  //
+  // gpt-oss:20b is not the biggest model here, it is the best one for THIS card.
+  // It is MoE (a slice of experts per token) AND MXFP4-quantised, and 4-bit float
+  // moves far less memory per token than Q4_K_M - so a 13GB model outruns a 22GB
+  // one by 1.7x, and it fits the 16GB card outright with no spill at all.
+  ceo:          { model: 'gpt-oss:20b',        temperature: 0.4, ctx: 8192, thinking: true  },
 
   // --- Reasoning / analysis. THE GENIE LANE.
   //
-  // qwen3.5:27b (17GB) is a genuine step up in reasoning depth over the 9b and
-  // it is what backs the CEO's analysis, SEO/AEO stats and self-improvement
-  // reviews. MEASURED on this exact machine before choosing it:
+  // gpt-oss:20b backs the CEO's analysis, SEO/AEO stats and self-improvement
+  // reviews. MEASURED 2026-10-05 on this machine, num_predict 32, temp 0, ctx 8192:
   //
-  //   qwen3.5:27b   4.4 tok/s  (453 tok in 103s)
-  //   qwen3.5:9b   55.4 tok/s  (259 tok in 4.7s)
+  //   gpt-oss:20b      58.76 tok/s  (load 21.4s, 200-word answer ~3s)
+  //   qwen3.6:latest   35.04 tok/s  (load 28.4s)
+  //   qwen3.5:9b       53.53 tok/s  (load  8.6s)
+  //   qwen3.5:27b       7.44 tok/s
   //
-  // That is 12.6x slower, which is affordable ONLY because this lane runs on the
-  // CEO's hourly check-ins, not in a request path. It is NOT used for chat or
-  // copy: nobody waits 20s for a paragraph.
+  // The old pick (qwen3.5:27b) was DENSE at 7.44 tok/s - it was simultaneously
+  // the slowest AND smaller than what replaced it, so "quality over latency" was
+  // paying 8x for nothing. This lane is no longer the latency bottleneck.
   //
-  // COST, stated plainly: 27b is 17GB and does not fit in 16GB VRAM alongside
-  // ComfyUI. It needs ComfyUI stopped, or CPU offload at roughly 1 tok/s which is
-  // unusable. The router therefore keeps 9b on every latency-sensitive path so
-  // the Genie degrades to 'good' rather than 'absent' when ComfyUI is running.
-  analytics:    { model: 'qwen3.5:27b',        temperature: 0.3, ctx: 8192, thinking: true  },
-  research:     { model: 'qwen3.5:27b',        temperature: 0.3, ctx: 8192, thinking: true  },
-  review:       { model: 'qwen3.5:27b',        temperature: 0.2, ctx: 8192, thinking: true  },
+  // COST, stated plainly: 13GB of the 16GB card, so ComfyUI generating images at
+  // the same time will push it into a partial spill and it will slow down (that is
+  // what the VRAM gate below is for). qwen2.5:72b-q4 (44.2GB) is NOT viable here:
+  // it dies asking for a 34.6GB pinned buffer, which cannot be backed by a
+  // pagefile, so it needs that much REAL free RAM out of the 64GB.
+  analytics:    { model: 'gpt-oss:20b',        temperature: 0.3, ctx: 8192, thinking: true  },
+  research:     { model: 'gpt-oss:20b',        temperature: 0.3, ctx: 8192, thinking: true  },
+  review:       { model: 'gpt-oss:20b',        temperature: 0.2, ctx: 8192, thinking: true  },
 
   // --- Copy. Warmer sampling; thinking off (it derails short marketing copy).
   copy:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 8192, thinking: false },
@@ -117,7 +154,18 @@ export const TASK_PROFILES = {
 
   // --- Second opinion for the quality gate. Reasoning only, never JSON.
   // Deliberately a DIFFERENT model family so agreement is meaningful evidence.
-  'second-opinion': { model: 'gpt-oss:20b',     temperature: 0.3, ctx: 8192, thinking: true  },
+  //
+  // FIXED 2026-10-05. Two real defects here. It pointed at 'gpt-oss:20b', which
+  // was NOT pulled on this machine - the lane could never have run, it would just
+  // fail with "model not found" rather than produce an opinion. And gpt-oss:20b
+  // is now the PRIMARY reasoning model, so using it as the second opinion would
+  // grade the Genie's own homework.
+  //
+  // Now qwen3.6:latest: a genuinely different family (Qwen, not gptoss), BIGGER
+  // (36.0B vs 20.9B), verified pulled, and measured 35.04 tok/s. Agreement
+  // between a MXFP4 MoE and a Q4_K_M MoE from two different families is real
+  // evidence; agreement between one model and itself is worth nothing.
+  'second-opinion': { model: 'qwen3.6:latest', temperature: 0.3, ctx: 8192, thinking: true  },
 
   // --- Cheap background work (classification, tagging, triage summaries).
   fast:         { model: 'qwen3.5:9b',         temperature: 0.2, ctx:  8192, thinking: false },

@@ -904,5 +904,53 @@
     "cancelled": false,
     "createdAt": 1788702373783,
     "inputs": {}
+  },
+  "25f324e20b3d": {
+    "id": "25f324e20b3d",
+    "stage": "video",
+    "stageStatus": "error",
+    "stages": {
+      "script": {
+        "status": "done",
+        "label": "Script",
+        "script": "0-5s: Hook - High-performance gaming PC under £1,000\n5-15s: The build - AMD Ryzen 7 7800X3D and XFX RX 9070 XT Swift Gaming\n15-30s: Proof + CTA - Visit pctechguyonline.com to order or book a consultation"
+      },
+      "video": {
+        "status": "running",
+        "label": "Video"
+      },
+      "music": {
+        "status": "pending",
+        "label": "Music"
+      },
+      "voice": {
+        "status": "pending",
+        "label": "Voice"
+      },
+      "mux": {
+        "status": "pending",
+        "label": "Render MP4"
+      }
+    },
+    "progress": 0,
+    "error": "Timed out after 15 min while ComfyUI generated the video. The prompt may be stuck in the ComfyUI queue — check ComfyUI before retrying.",
+    "result": null,
+    "cancelled": false,
+    "createdAt": 1790028105724,
+    "inputs": {
+      "prompt": "AMD Ryzen 7 7800X3D and XFX RX 9070 XT Swift Gaming build",
+      "script": "\n0-5s: Hook - High-performance gaming PC under £1,000\n5-15s: The build - AMD Ryzen 7 7800X3D and XFX RX 9070 XT Swift Gaming\n15-30s: Proof + CTA - Visit pctechguyonline.com to order or book a consultation",
+      "videoPrompt": "AMD Ryzen 7 7800X3D and XFX RX 9070 XT Swift Gaming build",
+      "music": true,
+      "musicPrompt": "",
+      "musicDuration": 10,
+      "voice": "bf_daniel",
+      "size": "832x480",
+      "length": 45,
+      "steps": 25,
+      "narrationVolume": 1,
+      "musicVolume": 0.35
+    },
+    "script": "0-5s: Hook - High-performance gaming PC under £1,000\n5-15s: The build - AMD Ryzen 7 7800X3D and XFX RX 9070 XT Swift Gaming\n15-30s: Proof + CTA - Visit pctechguyonline.com to order or book a consultation"
   }
 }

@@ -1,6 +1,6 @@
 # OEM & Component Manufacturer Partnerships Programme
 
-**Owner:** Marketing Genie (COO) · **Status:** ACTIVE · **Last updated:** 2026-09-08
+**Owner:** The Genie (COO) · **Status:** ACTIVE · **Last updated:** 2026-09-08
 **Mandate:** Get the brand recognised as a serious UK custom PC player through OEM/component partnerships.
 **Budget:** Zero. **Route:** free-to-join partner programmes, ambassador/creator schemes and affiliate networks.
 

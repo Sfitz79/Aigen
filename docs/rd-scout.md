@@ -1,243 +1,218 @@
 # PCTG R&D Scout — 24/7 improvement + market-gap research
-Updated: 20 September at 15:14 · Run #15 · 60 finding(s) on file (27 implemented) (see .local/rd-scout.json for full state)
+Updated: 29 September at 11:57 · Run #57 · 150 finding(s) on file (12 implemented, 83 CEO-approved for engineering, 0 awaiting CEO, 48 rejected) (see .local/rd-scout.json for full state)
 
-Latest agenda item: app:builder (query: "best online custom PC builder websites features 2026")
+Latest agenda item: market-gap (query: "what software app are people looking for right now")
 
 ## Implemented R&D Initiatives & Executive Sign-offs
-### [IMPLEMENTED ✓] [FUNCTION · HIGH · M] Improve AI-driven compatibility checking
-- Implemented: 21/09/2026, 16:19:49
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: AI-driven compatibility checking feature has been successfully integrated into pctechguy.app, enhancing the user experience and preventing potential ordering errors.
-- Deliverables:
-  * The integration of AI-driven compatibility checking into pctechguy.app, providing users with a more efficient and error-free PC building experience.
-  * Enhanced brand reputation and market positioning, as pctechguy.app now offers a competitive edge with cutting-edge AI technology.
+### [IMPLEMENTED ✓] [FEATURE · HIGH · M] Implement 'Startup Programs' Management
+- Implemented: 27/09/2026, 19:02:59
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [DESIGN · HIGH · M] Improve user interface with a more modern, flat design
-- Implemented: 21/09/2026, 16:26:23
-- Executing Agent: Senior Full-Stack AI Engineer
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The UI/UX design of pctechguyonline.com's search results page has been updated to a more modern, flat design to improve user experience and align with current design trends in operating systems.
-- Deliverables:
-  * A fully implemented, visually appealing search results page using a modern, flat design.
-  * Enhanced user experience and satisfaction through improved visual aesthetics and easier navigation.
+### [IMPLEMENTED ✓] [FEATURE · HIGH · M] Add 'Junk File Cleaner' Functionality
+- Implemented: 27/09/2026, 19:02:45
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [MARKET-GAP · HIGH · M] AI-Powered PC Tuning App
-- Implemented: 20/09/2026, 02:38:09
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The AI-Powered PC Tuning App has been successfully developed and launched on the pctechguyonline.com platform, filling a market gap for personalized, intelligent optimization solutions for Windows PCs.
-- Deliverables:
-  * The AI-Powered PC Tuning App, a fully functional and user-friendly application that optimizes PC performance based on user habits and system resources.
-  * Enhanced brand reputation and market positioning for pctechguyonline.com, as the company is now offering a cutting-edge solution to a previously unaddressed market need.
+### [IMPLEMENTED ✓] [FEATURE · MEDIUM · S] Offer 'System Information' Display
+- Implemented: 27/09/2026, 14:38:53
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [MARKET-GAP · HIGH · L] B2B PC Configurator
-- Implemented: 20/09/2026, 02:38:19
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: L. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The B2B PC Configurator has been successfully expanded to include features tailored for businesses, such as volume discounts, corporate branding options, and bulk ordering capabilities. This initiative fills a market gap by providing a comprehensive, end-to-end solution for businesses looking to configure and order custom PCs.
-- Deliverables:
-  * The updated B2B PC Configurator, now available for businesses to easily configure and order custom PCs tailored to their specific needs.
-  * Enhanced market positioning, as the new B2B features attract a wider range of businesses, including those in sectors like design, gaming, and software development.
+### [IMPLEMENTED ✓] [DESIGN · HIGH · M] Improve User Interface Clarity for Actions
+- Implemented: 27/09/2026, 19:07:54
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [MARKET-GAP · MEDIUM · M] Next.js E-commerce Platform
-- Implemented: 20/09/2026, 02:38:28
-- Executing Agent: AEO Foundations Architect
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: MEDIUM. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: A Next.js e-commerce platform has been successfully developed and integrated with the existing Next.js app, providing a smooth, intuitive user experience and fast loading times.
-- Deliverables:
-  * A fully functional, Next.js-based e-commerce platform that integrates with the existing app.
-  * Enhanced market positioning and brand presence through a modern, SEO-friendly e-commerce solution.
+### [IMPLEMENTED ✓] [LAYOUT · HIGH · S] Consolidate Key Metrics into a Unified 'Owner Portal' Dashboard
+- Implemented: 26/09/2026, 23:43:04
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [MARKET-GAP · LOW · L] Windows PC Health Monitor
-- Implemented: 20/09/2026, 02:38:36
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: LOW. Effort tier: L. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The Windows PC Health Monitor app has been successfully developed and released by pctechguyonline.com, filling a market gap for users seeking detailed, easy-to-understand insights into their PC's health and performance.
-- Deliverables:
-  * The Windows PC Health Monitor app, providing users with a powerful tool to monitor and optimize their PC's health and performance.
-  * Enhancements to the Brand Brain knowledge base and SEO strategy to support the app's launch and long-term success.
+### [IMPLEMENTED ✓] [DESIGN · HIGH · S] Clearly communicate core free features
+- Implemented: 26/09/2026, 18:36:34
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [MARKET-GAP · MEDIUM · M] AI-Powered PC Troubleshooter
-- Implemented: 20/09/2026, 02:38:44
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: MEDIUM. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The AI-Powered PC Troubleshooter app has been successfully developed and integrated with the existing Windows PC optimizer app for pctechguyonline.com, providing users with a comprehensive solution for diagnosing and resolving PC issues.
-- Deliverables:
-  * AI-powered PC troubleshooter app, available for download on the pctechguyonline.com website.
-  * Enhanced brand positioning as a tech company offering innovative, user-friendly solutions for PC issues.
+### [IMPLEMENTED ✓] [FEATURE · HIGH · M] Focus on essential 'free' tools
+- Implemented: 26/09/2026, 18:48:00
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [DESIGN · HIGH · M] Improve AI Builder UX by studying common UI/UX complaints and best practices
-- Implemented: 19/09/2026, 22:21:24
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The AI Builder's user experience has been significantly improved by analyzing common complaints and implementing proven UI/UX best practices from the provided articles.
-- Deliverables:
-  * A more user-friendly and intuitive AI Builder interface
-  * Increased user satisfaction and engagement with the AI Builder
-  * Improved brand perception and customer retention through enhanced UX
-  * Comprehensive knowledge base of UI/UX best practices for future reference and implementation
+### [IMPLEMENTED ✓] [BUSINESS · MEDIUM · S] Emphasise 'donation-free' aspect
+- Implemented: 26/09/2026, 18:49:47
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [FUNCTION · MEDIUM · L] Integrate live compatibility and pricing from UK PC builder competitors
-- Implemented: 19/09/2026, 22:19:55
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: MEDIUM. Effort tier: L. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: Live compatibility and pricing information from UK PC builder competitors has been successfully integrated into the AI Builder for pctechguyonline.com, enhancing its functionality and providing users with more accurate and up-to-date information.
-- Deliverables:
-  * An enhanced AI Builder with live compatibility and pricing information from popular UK PC builder websites.
-  * Improved user experience and increased user trust through access to more accurate and up-to-date information.
+### [IMPLEMENTED ✓] [FUNCTION · MEDIUM · M] Include basic diagnostic reporting
+- Implemented: 26/09/2026, 18:54:31
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [BUSINESS · HIGH · M] Offer a white-label PC configurator solution for UK IT resellers
-- Implemented: 19/09/2026, 22:20:03
-- Executing Agent: Hardware & Custom PC Specialist
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: A white-label PC configurator solution has been successfully implemented for UK IT resellers, expanding the AI Builder's market reach and opening up new revenue streams.
-- Deliverables:
-  * A fully functional, customizable, and rebrandable PC configurator API for UK IT resellers.
-  * Increased brand visibility and market reach through partnerships with UK IT resellers.
+### [IMPLEMENTED ✓] [FUNCTION · HIGH · M] Incorporate Detailed Health Check Reports
+- Implemented: 27/09/2026, 19:07:41
+- Executing Agent: Genie (CEO - direct)
+- Manager Guidance (Genie CEO/COO): Manual audit (CEO): verified report/ + systemInfo.js + preload bridge + renderer export path all exist on disk. Marked implemented as already-satisfied with evidence.
 
-### [IMPLEMENTED ✓] [FUNCTION · MEDIUM · M] Improve AI Builder's AI-driven recommendations based on user data
-- Implemented: 19/09/2026, 22:20:16
-- Executing Agent: Senior Full-Stack AI Engineer
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: MEDIUM. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: Enhanced the AI Builder's recommendation algorithm to provide more personalized and relevant PC configuration suggestions based on user data analysis.
-- Deliverables:
-  * Updated AI Builder recommendation algorithm for personalized PC configuration suggestions.
-  * Enhanced user satisfaction and engagement through more relevant and tailored recommendations.
+### [IMPLEMENTED ✓] [DESIGN · MEDIUM · S] Customizable Workforce Agent Dashboards
+- Implemented: 27/09/2026, 14:38:29
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [FUNCTION · LOW · M] Add a live PC builder feature to showcase the assembled PC
-- Implemented: 19/09/2026, 22:20:23
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: LOW. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The live PC builder feature showcasing the assembled PC in 3D has been successfully integrated into the AI Builder for pctechguyonline.com, enhancing user experience and providing a more immersive way to visualize custom PCs.
-- Deliverables:
-  * Updated AI Builder with 3D visualization feature, allowing users to see their custom PC assembled in real-time.
-  * Enhanced brand positioning by offering a more engaging and interactive PC building experience, potentially increasing conversions and customer satisfaction.
+### [IMPLEMENTED ✓] [FUNCTION · HIGH · M] Improve performance and stability
+- Implemented: 24/09/2026, 06:48:13
+- Executing Agent: Specialist Agent
+- Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
-### [IMPLEMENTED ✓] [FUNCTION · HIGH · S] Improve OS login security with biometric authentication
-- Implemented: 19/09/2026, 22:19:04
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: S. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: Biometric authentication options, including fingerprint and facial recognition, have been successfully integrated into the OS login process for pctechguyonline.com, enhancing security and user experience for SMB clients.
-- Deliverables:
-  * Functionally enhanced OS login system with biometric authentication options
-  * Brand Brain / SEO / market positioning enhancements showcasing the improved security features
-
-### [IMPLEMENTED ✓] [FUNCTION · HIGH · M] Integrate popular SMB apps at setup
-- Implemented: 19/09/2026, 22:17:01
-- Executing Agent: Marketing Genie
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: HIGH. Effort tier: M. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: The R&D initiative to integrate popular SMB apps at setup for pctechguyonline.com has been successfully implemented, enhancing the user experience and meeting the target scope of SMBs wanting IT to 'just work' with their existing tools.
-- Deliverables:
-  * A streamlined setup process that allows SMBs to quickly deploy our IT solutions alongside their existing business applications.
-  * An enhanced brand image as we cater to the specific needs of SMBs, demonstrating our understanding of their unique challenges and requirements.
-
-### [IMPLEMENTED ✓] [FUNCTION · MEDIUM · L] Offer AI-powered IT helpdesk chatbot
-- Implemented: 19/09/2026, 22:14:40
-- Executing Agent: Senior Full-Stack AI Engineer
-- Manager Guidance (Genie CEO/COO): Approved by AI Genie (CEO/COO) with full operational authority. Execute with UK precision for pctechguyonline.com. Priority: MEDIUM. Effort tier: L. Adhere strictly to Brand Brain standards and maintain quality control.
-- Outcome: An AI-powered IT helpdesk chatbot has been successfully integrated into the pctechguyonline.com platform to provide quick answers to common IT issues for SMBs, while harder questions are escalated to human support.
-- Deliverables:
-  * A fully functional AI-powered IT helpdesk chatbot, accessible on the pctechguyonline.com website.
-  * Enhanced brand image and user experience through the integration of cutting-edge AI technology, positioning the brand at the forefront of IT support solutions for SMBs.
-
-## Active R&D Suggestions (Ready for Implementation)
-### [PROPOSED] [FEATURE · MEDIUM · L] Add popular Linux features like package management
-- Why: Many of the alternative OS competitors mentioned in the search results are Linux distributions. Crimson OS can appeal to Linux-savvy users by implementing key Linux features like package management.
-- Action: Integrate a package management system similar to apt or yum
-- Source: https://www.g2.com/products/windows-11/competitors/alternatives
-
-### [PROPOSED] [BUSINESS · HIGH · M] Offer enterprise-level security features
-- Why: The search results indicate that businesses are looking for secure alternatives to Windows. Crimson OS can target this market by developing and promoting enterprise-grade security features.
-- Action: Develop and market Crimson OS's security features to IT providers
+## CEO-Approved Ready for Engineering (waiting on implementation)
+### [APPROVED ✓] [FEATURE · HIGH · S] Highlight Linux-based foundation and benefits
+- Product: Crimson OS
+- Why: Multiple search results (e.g., realitypathing.com, codecarbon.com, lizensa.com) indicate that Linux is a primary alternative to Windows 11 for businesses in 2026. Emphasising Crimson OS's Linux foundation can immediately position it as a viable and modern alternative, appealing to businesses seeking stability, security, and potentially lower licensing costs.
+- Action: Update Crimson OS marketing materials and product descriptions to clearly state its Linux-based foundation and highlight key benefits such as stability, security, and customisability.
+- CEO Executive Guidance: Update all Crimson OS marketing materials, including the website product page and any promotional copy, to prominently feature its Linux-based foundation. Clearly articulate benefits like stability, security, and customisability. This is a high-priority, low-effort task to align our messaging. Target the main Crimson OS product page and associated marketing collateral. Priority: High, Effort: Low.
 - Source: https://realitypathing.com/best-alternatives-to-windows-11-in-2026-for-small-business/
 
-### [PROPOSED] [FEATURE · MEDIUM · L] Integrate cloud-based services and sync
-- Why: Cloud integration is becoming increasingly important in modern operating systems. Crimson OS can appeal to users by integrating popular cloud services and enabling easy file sync across devices.
-- Action: Partner with major cloud providers and develop cloud sync functionality
-- Source: https://alternativeto.net/software/windows-11/
+### [APPROVED ✓] [BUSINESS · MEDIUM · M] Address compatibility concerns for SMBs
+- Product: Crimson OS
+- Why: A significant hurdle for businesses considering Windows alternatives is application compatibility. While not explicitly stated as a 'request' in the search results, the mere existence of numerous alternatives implies a need for solutions that work with existing business software. Proactively addressing this concern will make Crimson OS more attractive.
+- Action: Create a 'Compatibility Guide' or 'Supported Applications' list for Crimson OS, focusing on common UK SMB software (e.g., accounting, CRM, productivity suites). If direct compatibility is an issue, suggest viable open-source alternatives or explain how virtualisation/WINE could be used.
+- CEO Executive Guidance: Develop a concise 'Compatibility Guide' for Crimson OS. Focus on common UK SMB software categories (e.g., accounting, CRM, productivity) and list known compatible applications or viable open-source alternatives. For direct incompatibilities, briefly explain how WINE or virtualisation could be used. This guide should be a static document, not a dynamic tool. Priority: Medium, Effort: Medium.
+- Source: https://codecarbon.com/windows-operating-system-alternatives-in-2026-linux-chromeos-and-more/
 
-### [PROPOSED] [FUNCTION · HIGH · M] Improve performance and stability
-- Why: The search results show that users want a stable and fast operating system. Crimson OS can focus on optimizing performance and fixing known bugs to provide a smooth user experience.
-- Action: Invest in performance optimization and testing
-- Source: https://itproshub.com/en-us/blog/best-windows-11-alternatives-january-2026
+### [APPROVED ✓] [FEATURE · HIGH · S] Emphasise security features
+- Product: Crimson OS
+- Why: Security is a paramount concern for businesses. Linux-based systems are often perceived as more secure than Windows. Highlighting specific security features of Crimson OS can be a strong selling point, aligning with the general trend of businesses seeking robust alternatives.
+- Action: Develop specific marketing copy and product documentation sections detailing Crimson OS's security features, such as sandboxing, user permissions, and update mechanisms. Compare these favourably to common Windows security challenges.
+- CEO Executive Guidance: Enhance Crimson OS product documentation and marketing copy to specifically detail its security features. Highlight aspects such as sandboxing, user permissions, and robust update mechanisms. Position these as key advantages over common Windows security concerns. This is a high-priority, low-effort content update. Target the Crimson OS product page and any 'features' section. Priority: High, Effort: Low.
+- Source: https://lizensa.com/alternatives/alternatives-to-windows-11
 
-### [PROPOSED] [FUNCTION · HIGH · M] Improve system optimization reporting
-- Why: Users want clear, actionable reports on what the optimizer did.
-- Action: Add a detailed report feature showing before/after stats.
-- Source: https://www.softwaresuggest.com/ccleaner/alternatives
+### [APPROVED ✓] [BUSINESS · MEDIUM · M] Offer clear migration path guidance
+- Product: Crimson OS
+- Why: The decision to switch OS is significant for SMBs. Providing clear, step-by-step guidance on how to migrate from Windows to Crimson OS, including data transfer and user training considerations, will reduce perceived risk and friction for potential customers.
+- Action: Create a 'Migration Guide' document and potentially a simple tool or script to assist with common migration tasks (e.g., user profile transfer, network drive setup).
+- CEO Executive Guidance: Create a clear, step-by-step 'Migration Guide' document for businesses considering a switch from Windows to Crimson OS. This guide should cover data transfer, user profile considerations, and basic network drive setup. Focus on practical, actionable steps for a small business. Do not develop any new tools or scripts. Priority: Medium, Effort: Medium.
+- Source: https://www.softwaresuggest.com/windows-11/alternatives
 
-### [PROPOSED] [FUNCTION · HIGH · M] Add gaming-specific optimization
-- Why: Many users are gamers who want gaming-focused tweaks.
-- Action: Create a gaming mode with settings tuned for gaming.
-- Source: https://www.saasworthy.com/product-alternative/26373/ccleaner
+### [APPROVED ✓] [FEATURE · HIGH · M] Introduce a Startup Program Manager/Optimizer
+- Product: PCTG System Optimizer
+- Why: Several top CCleaner alternatives offer a 'Startup Program Manager' or 'Startup Optimizer' feature. This is a common user expectation for system optimisation tools and directly addresses performance concerns by managing applications that launch with Windows, which aligns with PCTG System Optimizer's goal of faster PCs.
+- Action: Add a new module to PCTG System Optimizer that allows users to view, enable, disable, and delay startup programs.
+- CEO Executive Guidance: Proceed with integrating a Startup Program Manager into PCTG System Optimizer. Focus on a clear, intuitive UI for viewing, enabling, and disabling startup items. Prioritise stability and minimal system overhead. This is a high-priority feature for the next release, targeting medium effort.
+- Source: https://thehightechsociety.com/ccleaner-alternatives/
 
-### [PROPOSED] [FUNCTION · MEDIUM · L] Integrate password manager
-- Why: Users want a single app to manage passwords.
-- Action: Add a simple password manager feature.
-- Source: https://www.saasodds.com/blog/ccleaner-alternatives
+### [APPROVED ✓] [FEATURE · HIGH · M] Develop a Software Uninstaller/Remover
+- Product: PCTG System Optimizer
+- Why: A 'Software Uninstaller' or 'Program Uninstaller' is a frequently cited feature in competitor analysis. Users expect a comprehensive optimisation tool to not only clean but also manage installed applications effectively, including removing stubborn software and leftover files.
+- Action: Integrate a robust uninstaller tool that can thoroughly remove applications and their associated files, going beyond Windows' default uninstaller.
+- CEO Executive Guidance: Integrate a robust Software Uninstaller into PCTG System Optimizer. The focus should be on thorough removal of applications and associated leftover files, going beyond the basic Windows uninstaller. Ensure the tool is safe and provides clear user prompts. This is a high-priority feature, targeting medium effort.
+- Source: https://storedbits.com/ccleaner-alternative/
 
-### [PROPOSED] [FUNCTION · MEDIUM · L] Add privacy-focused features
-- Why: Users are concerned about online privacy.
-- Action: Implement features like VPN, ad-blocker, tracker-blocker.
-- Source: https://storedbits.com/ccleaner-alternative
-
-### [PROPOSED] [DESIGN · HIGH · M] Improve user interface
-- Why: A modern, intuitive UI will attract more users.
-- Action: Revamp the interface to be clean, simple, and easy to navigate.
+### [APPROVED ✓] [FEATURE · MEDIUM · M] Implement a Duplicate File Finder
+- Product: PCTG System Optimizer
+- Why: Duplicate file finding is a common utility in many CCleaner alternatives. This feature directly helps users free up disk space and organise their files, contributing to overall system tidiness and performance, which is a core aspect of system optimisation.
+- Action: Add a 'Duplicate File Finder' module that scans user-specified directories for identical files and offers options to delete them safely.
+- CEO Executive Guidance: Implement a Duplicate File Finder module within PCTG System Optimizer. The tool must safely scan user-specified directories and provide clear options for reviewing and deleting duplicate files. Prioritise accuracy and user control over the deletion process. This is a medium-priority feature, targeting medium effort.
 - Source: https://blog.tempered.to/blog/ccleaner-alternatives
 
-### [PROPOSED] [FUNCTION · LOW · S] Implement social CRM features
-- Why: Incorporating social CRM capabilities, as seen in croclub.com's best social CRM software reviews, could improve customer engagement and retention.
-- Action: Add social CRM features based on top software
-- Source: https://croclub.com/tools/best-social-crm-software/
+### [APPROVED ✓] [FEATURE · LOW · S] Offer a Context Menu Manager
+- Product: PCTG System Optimizer
+- Why: Some alternatives include a 'Context Menu Manager'. This feature allows users to clean up and customise the right-click context menu, which can improve user experience and system responsiveness, aligning with the 'tweaks' aspect of PCTG System Optimizer.
+- Action: Introduce a 'Context Menu Manager' tool that enables users to easily disable or remove unwanted entries from the Windows right-click context menu.
+- CEO Executive Guidance: Add a Context Menu Manager to PCTG System Optimizer. This tool should allow users to easily disable or remove unwanted entries from the Windows right-click context menu. Focus on a simple, effective interface. This is a low-priority feature, targeting small effort.
+- Source: https://www.softwaresuggest.com/ccleaner/alternatives
 
-### [PROPOSED] [BUSINESS · LOW · L] Offer a free trial period
-- Why: A free trial can help attract new customers and demonstrate the product's value.
-- Action: Introduce a limited-feature free trial period for potential users.
-- Source: https://theautomator.dev/best-ai-automation-tools-small-business/
+### [APPROVED ✓] [LAYOUT · MEDIUM · M] Streamline advert pipeline for multi-platform publishing
+- Product: Aigen Studio
+- Why: The 'advert pipeline' suggests managing ad campaigns. Best-in-class social media management tools in 2026 offer streamlined multi-platform publishing, indicating that a unified interface for creating and deploying adverts across various social channels is a key user expectation.
+- Action: Redesign the advert pipeline interface to allow users to create an advert once and then easily adapt and publish it across multiple social media platforms (e.g., Facebook, Instagram, LinkedIn) with platform-specific customisation options.
+- CEO Executive Guidance: This is a sensible enhancement for Aigen. Focus on creating a single advert creation flow that allows for easy adaptation and publishing to our primary social platforms (Facebook, Instagram). Prioritise high-impact platforms first. Target medium effort, medium priority.
+- Source: https://postscheduler.com/categories/all-in-one-suites
 
-### [PROPOSED] [MARKET-GAP · HIGH · L] Developer Tool for Streamlined Project Management
-- Why: Developers are looking for tools that streamline project management, integrate with existing workflows, and reduce manual tasks. (Source: https://trend-seeker.app/blog/developer-tools-unmet-needs-2026)
-- Action: Develop a project management tool specifically for developers that integrates with popular development tools and platforms. This could include features like automated task tracking, code review management, and real-time collaboration.
-- Source: https://trend-seeker.app/blog/developer-tools-unmet-needs-2026
+### [APPROVED ✓] [MARKET-GAP · HIGH · L] Advanced PC Performance Optimiser with AI Diagnostics
+- Product: market-gap/any
+- Why: While PC optimisers exist, there's a gap for more intelligent, AI-driven diagnostics that go beyond basic clean-up to predict issues, offer deeper insights into performance bottlenecks, and provide proactive solutions. This aligns with the demand for innovative apps and unmet needs in software.
+- Action: Enhance the existing Windows PC optimizer desktop app with AI capabilities to analyse system performance patterns, predict potential hardware/software failures, and suggest specific, actionable optimisations beyond standard defrag/cleanup. Focus on 'proactive problem-solving' features.
+- CEO Executive Guidance: Enhance the PCTG System Optimizer / Crimson Core with AI-driven diagnostics. Focus on predictive failure analysis and proactive, actionable optimisation suggestions beyond basic cleanup. Prioritise integrating this into the existing Windows desktop app with medium effort, aiming for a Q3 release to reinforce our 'Crimson Core' brand as an intelligent system manager.
+- Source: https://shift.com/blog/2026-most-innovative-apps/
 
-### [PROPOSED] [DESIGN · HIGH · M] Improve User Interface for Better Navigation
-- Why: A more intuitive and user-friendly interface can enhance the user experience, leading to higher customer satisfaction and potentially more sales.
-- Action: Redesign the layout to include clearer navigation, such as a sticky header with quick links to different sections of the configurator.
-- Source: https://forgepc.co.uk/build-your-own-pc
+### [APPROVED ✓] [MARKET-GAP · MEDIUM · L] Custom PC Configurator with AI-driven Compatibility & Performance Guarantees
+- Product: market-gap/any
+- Why: Users building custom PCs often struggle with component compatibility and ensuring optimal performance for their specific use cases. There's a demand for configurators that offer more than just basic compatibility checks, extending to performance predictions and 'guarantees' based on AI analysis.
+- Action: Upgrade the custom-PC configurator to incorporate AI for deeper compatibility checks, real-world performance estimations for specific games/applications, and intelligent recommendations for upgrades or alternative components to meet user-defined performance targets. This adds significant value over basic configurators.
+- CEO Executive Guidance: Upgrade the AI Builder configurator to include AI-driven compatibility and performance guarantees. The engineer must integrate real-world performance estimations for specific games/applications and intelligent component recommendations. This is a high-priority, medium-effort task to enhance our core offering and customer confidence in custom PC builds.
+- Source: https://kreativesplash.com/apps-that-need-to-be-made-market-opportunities-guide/
 
-### [PROPOSED] [FUNCTION · MEDIUM · M] Add Detailed Component Information
-- Why: Providing detailed information about each component can help users make informed decisions, increasing trust in the configurator.
-- Action: Integrate tooltips or pop-ups that display detailed information about each component when hovered over.
-- Source: https://vibox.co.uk/custom-pc-builder/customiser
+### [APPROVED ✓] [MARKET-GAP · MEDIUM · M] Simplified Data Backup & Recovery for Non-Tech Users
+- Product: market-gap/any
+- Why: Many users, particularly non-technical ones, struggle with effective data backup and recovery solutions. There's a consistent wish for simpler, more intuitive software that automates this crucial task without complex configurations, highlighted as a piece of software people wish existed.
+- Action: Integrate a simplified, one-click data backup and recovery module into the Windows PC optimizer desktop app. Focus on extreme ease of use, automated scheduling, and clear recovery options, targeting users who find existing solutions too complex.
+- CEO Executive Guidance: Integrate a simplified, one-click data backup and recovery module into the PCTG System Optimizer / Crimson Core. Focus on extreme ease of use, automated scheduling, and clear recovery options for non-technical users. This is a medium-priority, medium-effort task to add significant value to our existing optimizer, aligning with the 'Crimson Core' ethos of comprehensive system management.
+- Source: https://www.kindafrugal.com/software-we-wish-existed/
 
-### [PROPOSED] [FEATURE · HIGH · L] Implement a Save and Load Feature
-- Why: Users often need time to decide on their build, and a save and load feature can help them return to their builds later.
-- Action: Add a feature that allows users to save their current build progress and load it back at a later time.
-- Source: https://forgepc.co.uk/pc-builder
+### [APPROVED ✓] [DESIGN · HIGH · M] Streamline UI for older laptops
+- Product: PCTG Optimizer (charity)
+- Why: The target audience for a charity edition (users who cannot pay, likely with older laptops) would benefit from a lightweight, simple interface. Competitors like Advanced SystemCare offer comprehensive features which can be overwhelming; a focused, minimal design for PCTG Optimizer would differentiate it and improve user experience on less powerful machines.
+- Action: Simplify the user interface to focus solely on core cleanup and diagnostic functions. Remove any non-essential visual elements or complex navigation. Prioritise clear, large text and buttons for ease of use.
+- CEO Executive Guidance: Simplify the user interface to focus solely on core cleanup and diagnostic functions. Remove any non-essential visual elements or complex navigation. Prioritize clear, large text and buttons for ease of use. This will ensure the application is lightweight and user-friendly for older laptops.
+- Source: https://www.iobit.com/en/advancedsystemcarefree.php
 
-### [PROPOSED] [FEATURE · MEDIUM · L] Include a Recommendation Engine
-- Why: A recommendation engine can suggest compatible components based on user selections, enhancing the configurator's functionality.
-- Action: Develop a basic recommendation system that suggests compatible components as users make selections.
-- Source: https://tools.redrag.in/pc-build-configurator
+### [APPROVED ✓] [BUSINESS · HIGH · S] Focus on 'donation-free' aspect in marketing
+- Product: PCTG Optimizer (charity)
+- Why: The product's unique selling proposition is 'donation-free cleanup for users who cannot pay'. This directly addresses a market gap for users seeking genuinely free solutions, as many 'free' tools like Advanced SystemCare often push paid upgrades. Emphasising this will attract the target demographic.
+- Action: Clearly state '100% Donation-Free' and 'No Upsells' on the product's download page and within the application itself. Create a dedicated section explaining the charity mission.
+- CEO Executive Guidance: Clearly state '100% Donation-Free' and 'No Upsells' on the product's download page and within the application itself. Create a dedicated section explaining the charity mission. This will emphasize the unique selling proposition and attract the target demographic.
 
-### [PROPOSED] [DESIGN · HIGH · M] Enhance Mobile Responsiveness
-- Why: With the increasing use of mobile devices, ensuring the configurator is mobile-friendly can reach a broader audience.
-- Action: Optimize the configurator for mobile devices, ensuring it is fully responsive and easy to use on smartphones and tablets.
-- Source: https://forgepc.co.uk/build-your-own-pc
+### [APPROVED ✓] [FEATURE · MEDIUM · L] Implement essential 'PC care' features
+- Product: PCTG Optimizer (charity)
+- Why: Users seeking 'free system care app' expect core functionalities beyond just cleanup. Advanced SystemCare offers 'PC cleaning, speed up, privacy protection, and security acceleration'. To be competitive and truly helpful, PCTG Optimizer needs to cover these basic 'care' aspects.
+- Action: Integrate basic features for privacy protection (e.g., browser history cleaner) and system speed-up (e.g., startup manager). These are common expectations for 'system care' tools.
+- CEO Executive Guidance: Integrate basic features for privacy protection (e.g., browser history cleaner) and system speed-up (e.g., startup manager). These are common expectations for 'system care' tools, and will make the application more competitive and useful for users.
+- Source: https://www.iobit.com/en/advancedsystemcarefree.php
 
-### [PROPOSED] [DESIGN · HIGH · M] Enhance User Interface for Simplicity and Clarity
-- Why: SMBs and IT providers often require a user interface that is straightforward and easy to navigate, reducing the learning curve and improving efficiency.
-- Action: Implement a cleaner, more intuitive UI design based on user feedback and current trends in lightweight OS design.
-- Source: https://www.infobits.in/best-os-for-low-end-pc/
+### [APPROVED ✓] [FUNCTION · HIGH · M] Ensure compatibility with older Windows versions
+- Product: PCTG Optimizer (charity)
+- Why: Older laptops are likely running older versions of Windows. Advanced SystemCare is available for various Windows versions. To serve the target charity demographic effectively, the app must function reliably on these systems.
+- Action: Rigorously test the PCTG Optimizer on Windows 7, 8, and 10 to ensure full compatibility and stable performance, especially on machines with limited RAM and older CPUs.
+- CEO Executive Guidance: Rigorously test the PCTG Optimizer on Windows 7, 8, and 10 to ensure full compatibility and stable performance, especially on machines with limited RAM and older CPUs. This will ensure the application serves the target charity demographic effectively.
+- Source: https://apps.microsoft.com/detail/xpffgss4z9m2tx?hl=en-GB&gl=GB
 
-### [PROPOSED] [FUNCTION · HIGH · L] Integrate Popular Business Applications
-- Why: Including essential business applications such as office suites, accounting tools, and communication software can make Crimson OS more attractive to SMBs and IT providers.
-- Action: Partner with or integrate open-source business applications like LibreOffice and GnuCash directly into the OS.
-- Source: https://www.g2.com/categories/operating-system/small-business
+### [APPROVED ✓] [FUNCTION · MEDIUM · M] Provide clear, concise diagnostic reports
+- Product: PCTG Optimizer (charity)
+- Why: The product offers 'diagnostics'. For users who cannot pay, understanding PC issues without professional help is crucial. Clear reports help them understand what's wrong and what the app has done. Advanced SystemCare provides detailed reports; a simpler, actionable version would be beneficial.
+- Action: Develop a diagnostic report feature that clearly outlines detected issues and the actions taken by the optimizer, using simple language. Avoid technical jargon where possible.
+- CEO Executive Guidance: Develop a diagnostic report feature that clearly outlines detected issues and the actions taken by the optimizer, using simple language. Avoid technical jargon where possible. This will help users understand PC issues without professional help.
+- Source: https://www.iobit.com/en/advancedsystemcarefree.php
 
-### [PROPOSED] [FUNCTION · HIGH · M] Optimize for Low-End Hardware
-- Why: Optimizing the OS for low-end hardware can make Crimson OS suitable for a wider range of devices, including older PCs, which can be a significant selling point for cost-conscious businesses.
-- Action: Focus on performance optimization and resource management to ensure smooth operation on low-end hardware.
-- Source: https://www.techvanity.com/lightweight-linux-distros-for-old-computers/
+### [APPROVED ✓] [FUNCTION · HIGH · M] Add detailed component compatibility checks
+- Product: AI Builder (pctechguy.app)
+- Why: Ensures customers can build a stable PC, reducing support queries and improving customer satisfaction.
+- Action: Implement real-time compatibility checks for each component selected by the user, displaying a warning if a combination might be unstable.
+- CEO Executive Guidance: Implement real-time compatibility checks for each component selected by the user, displaying a warning if a combination might be unstable. Ensure the checks are fast and do not significantly impact the user experience.
+- Source: https://techguided.com/best-custom-pc-builders/
+
+### [APPROVED ✓] [FUNCTION · MEDIUM · M] Offer a 'Quick Build' option
+- Product: AI Builder (pctechguy.app)
+- Why: Allows users to quickly select and configure a pre-defined build, increasing conversion rates and user satisfaction.
+- Action: Add a 'Quick Build' option where users can select from pre-defined configurations (e.g., budget, mid-range, high-end) with all components pre-chosen.
+- CEO Executive Guidance: Add a 'Quick Build' option where users can select from pre-defined configurations (e.g., budget, mid-range, high-end) with all components pre-chosen. Ensure the pre-defined builds are well-researched and competitive.
+- Source: https://techguided.com/best-custom-pc-builders/
+
+### [APPROVED ✓] [FUNCTION · LOW · S] Implement a 'Build History' feature
+- Product: AI Builder (pctechguy.app)
+- Why: Allows users to revisit and modify previous builds, increasing user engagement and satisfaction.
+- Action: Add a 'Build History' section where users can view and edit previous builds, with the option to save and share them.
+- CEO Executive Guidance: Add a 'Build History' section where users can view and edit previous builds, with the option to save and share them. Ensure the feature is easy to use and does not add significant complexity to the app.
+- Source: https://techcult.com/18-best-custom-pc-builder-websites-for-you/
+
+## Needs Revisions (resubmit for CEO approval)
+- [REVISE] Enhance AI-driven recommendations — Refine the AI algorithm to better understand user preferences and provide more accurate and relevant component recommendations. Focus on improving the accuracy of the AI recommendations rather than overhauling the entire system.
+- [REVISE] Implement Linux Compatibility — Integrating Linux compatibility in Crimson OS is a good idea. However, prioritize the integration of basic Linux support rather than full distribution compatibility. Focus on key components like drivers and system utilities.
+- [REVISE] Advanced Custom PC Configurator with AI-driven Compatibility & Performance Advice — Focus on integrating basic AI-driven compatibility checks and performance estimations. Keep the configurator user-friendly and avoid overcomplicating the interface.
+- [REVISE] Enhance User Interface for Clarity and Simplicity — Simplify the layout and design elements to focus on essential features and make navigation more straightforward. Ensure the changes maintain a clean and professional look while enhancing usability. Prioritize this task as high-effort.
+- [REVISE] AI-Driven Windows PC Optimizer — Focus on integrating AI-driven optimization features into our existing PCTG System Optimizer. No need for a full Windows PC optimizer app.
+## Rejected by CEO
+- [REJECTED] Integrated Task Management for PC Optimisation — This suggestion is too broad and ambitious for a one-person micro-business with zero budget. Integrating a full-fledged task manager with scheduling, process management, and to-do list functionality is a significant development effort that goes beyond simple optimisation and could introduce scope creep and maintenance burden. The cited source is also an ad domain, not a reliable market research source.
+- [REJECTED] Enhance Real-time Monitoring Capabilities — Real-time monitoring, while desirable, is beyond the scope and resource constraints of a one-person micro-business. It introduces significant complexity in terms of background processes, resource management, and potential conflicts, which we cannot adequately support at this time.
+- [REJECTED] Integrate CRM functionalities into social pipeline — Integrating full CRM functionalities is a significant undertaking, far beyond the scope and budget of a micro-business. Our focus should remain on core social media management, not enterprise-level CRM.
+- [REJECTED] Enhance analytics for AEO foundations — The suggestion mentions 'AEO foundations' without defining what AEO means in our context or how it relates to Aigen. Without a clear understanding of what 'AEO' refers to for PCTechGuy Online, this suggestion is too vague to action.
+- [REJECTED] Develop a 'workforce agent' task management view — The concept of 'workforce agents' within Aigen is not defined or currently implemented. We do not have a 'workforce agent' feature, making this suggestion unactionable and based on a non-existent product component.

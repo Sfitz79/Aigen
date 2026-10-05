@@ -36,7 +36,7 @@ The real agent infrastructure in this codebase:
 - **`src/lib/run_social.js`** — CLI runner that loads an agent prompt (`--agent`), generates
   platform-specific content via Ollama, and can publish.
 - **`src/lib/autoPilot.js`** — Auto-pilot loop (campaign + publish tick).
-- **`src/lib/genieTools.js`** — The "Marketing Genie" tool catalog + dispatcher (23 tools).
+- **`src/lib/genieTools.js`** — The "Genie" tool catalog + dispatcher (23 tools).
 - **`src/lib/llm.js`** — Ollama / cloud text generation.
 
 There is currently **no user-facing fullstack (UI + API) feature** to create/manage agents.

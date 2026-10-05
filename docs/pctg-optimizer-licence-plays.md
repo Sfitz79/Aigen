@@ -1,6 +1,6 @@
 # PCTG System Optimizer — Quick-sale Licence Plays
 
-**Owner:** Marketing Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
+**Owner:** The Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
 **Product:** PCTG System Optimizer Pro (Windows desktop app, Electron)
 **Pricing (verified brand context):** £30 Standard / £50 PRO + add-ons.
 **Delivery (live since 2026-09-08):** GitHub Releases stable URLs + GitHub Pages download page.

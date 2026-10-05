@@ -4,7 +4,7 @@ A fully local, free and unlimited AI creation app: marketing copy, images, video
 
 ## One-click launch
 
-Double-click `start-all.bat` — it starts (or detects) Ollama, ComfyUI and the app, then opens http://localhost:3000.
+Double-click `start-all.bat` (or the **Aigen Studio** desktop shortcut) — it starts the local services the app needs (Docker stack, Ollama, ComfyUI), verifies the production app and opens **https://aigen.pctechguy.app** (Vercel-hosted). For local dev on `http://localhost:3000`, run `start-all.ps1 -Dev`.
 
 ## Requirements
 
@@ -17,12 +17,16 @@ Double-click `start-all.bat` — it starts (or detects) Ollama, ComfyUI and the 
 
 ## Run the app
 
+The production app lives on Vercel: **https://aigen.pctechguy.app** — no local server needed day to day.
+
+For local dev:
+
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. In WebStorm just run `npm run dev` in the built-in terminal.
+Open http://localhost:3000 (use `start-all.ps1 -Dev` to boot the local dev server the same way the launcher does). In WebStorm just run `npm run dev` in the built-in terminal.
 
 ## First-run checklist
 
@@ -136,3 +140,8 @@ Follow these steps to connect your TikTok account:
 ## Configuring PCPitstop Feed
 1. Go to Settings > Community Integration.
 2. Enter the URL and directory for your PCPitstop feed.
+
+## Asset Management Recommendation
+
+Consider implementing a Content Delivery Network (CDN) for large static asset folders like `public/generated` and `public/uploads` to improve loading performance and reduce server load. Additionally, explore image and media optimization strategies (e.g., compression, responsive images) for assets stored in these directories.
+

@@ -2,51 +2,97 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { publishPost } from './publisher';
 import { absolutizeMedia, resolveGeneratedFile } from './mediaUrl';
+import { makeDurable } from './durable';
+import { dataFile, ensureDir } from './config';
 
-const SCHEDULE_FILE = path.join(process.cwd(), 'public', 'schedule', 'schedule.json');
-const BACKUP_FILE = path.join(process.cwd(), 'public', 'schedule', 'schedule.backup.json');
+// ── Schedule ─────────────────────────────────────────────────────────────────
+// The publish queue. This one is 139 KB of live customer-facing state (real
+// messages, platforms, media URLs) and it lived in public/schedule/, which is
+// READ-ONLY on Vercel. Worse than a lost write: on Vercel the write threw EROFS
+// and the read fell back to the BUNDLED file, so production happily served the
+// committed copy of the queue and every new post evaporated on the next cold
+// start. A scheduled post that silently doesn't exist is a missed publish.
+//
+// Durable now. The bundled file is the SEED and the fallback; the write target
+// is dataFile() plus Neon. primeSchedule() at the top of a handler,
+// flushSchedule() after a mutation.
+const BUNDLED_SCHEDULE_FILE = path.join(process.cwd(), 'public', 'schedule', 'schedule.json');
+const SCHEDULE_FILE = dataFile('schedule.json');
+const BACKUP_FILE = dataFile('schedule.backup.json');
+ensureDir(path.dirname(SCHEDULE_FILE));
 
 const IMAGE_REQUIRED = new Set(['facebook', 'facebook-page', 'facebook-group', 'instagram']);
 
-function readBackup() {
+function readArrayFile(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(BACKUP_FILE, 'utf8').replace(/^\uFEFF/, ''));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     if (Array.isArray(parsed)) return parsed;
   } catch {}
-  return [];
+  return null;
 }
 
-export function readSchedule() {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(SCHEDULE_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    if (Array.isArray(parsed)) return parsed;
-  } catch {}
-  const backup = readBackup();
-  if (backup.length) {
-    console.warn(`[schedule] main schedule file missing/unreadable — restoring ${backup.length} entries from backup.`);
+const scheduleStore = makeDurable({
+  key: 'schedule',
+  readLocal: () =>
+    // Post-mutation local copy wins; then the bundled seed; then the local backup.
+    // The bundled copy must be consulted or a cold start would prime an EMPTY
+    // queue from /tmp and the whole content plan would read as "nothing
+    // scheduled" — which is also what the health checks report.
+    readArrayFile(SCHEDULE_FILE) || readArrayFile(BUNDLED_SCHEDULE_FILE) || readArrayFile(BACKUP_FILE) || [],
+  writeLocal: (list) => {
     try {
-      fs.mkdirSync(path.dirname(SCHEDULE_FILE), { recursive: true });
-      fs.writeFileSync(SCHEDULE_FILE, JSON.stringify(backup, null, 2), 'utf8');
-      return backup;
+      // Keep the pre-write copy as a backup. Best-effort, same as before.
+      fs.copyFileSync(SCHEDULE_FILE, BACKUP_FILE);
     } catch {}
+    try {
+      fs.writeFileSync(SCHEDULE_FILE, JSON.stringify(list, null, 2), 'utf8');
+    } catch {
+      /* surfaced by flush() via /api/health/storage */
+    }
+  },
+  seed: () => [],
+});
+
+export const primeSchedule = () => scheduleStore.prime();
+export const flushSchedule = () => scheduleStore.flush();
+
+/**
+ * Drop the in-memory cache so the next prime() re-reads from scratch.
+ *
+ * TESTS ONLY, and it exists because the failure this file must never have again
+ * is a COLD-START failure - which you cannot observe from a warm process. The
+ * durability proof has to be able to re-prime the way a fresh instance would.
+ * No route may call this.
+ */
+export const resetSchedule = () => scheduleStore.reset();
+
+export function readSchedule() {
+  const list = scheduleStore.read();
+  if (Array.isArray(list) && list.length) return list;
+  // A primed-but-empty queue is a real state (an intentionally emptied
+  // schedule), so only warn when the durable copy was never primed at all.
+  if (!Array.isArray(list) || !list.length) {
+    const backup = readArrayFile(BACKUP_FILE);
+    if (backup?.length) {
+      console.warn(`[schedule] main schedule file missing/unreadable — ${backup.length} entries available in backup.`);
+    }
   }
-  return [];
+  return Array.isArray(list) ? list : [];
 }
 
 export function writeSchedule(list) {
-  fs.mkdirSync(path.dirname(SCHEDULE_FILE), { recursive: true });
   const writeList = Array.isArray(list) ? list : [];
   if (writeList.length === 0) {
     const current = readSchedule();
     if (current.length) {
       console.warn(`[schedule] REFUSING to write an empty schedule over ${current.length} existing entries (would wipe history).`);
-      return;
+      return { ok: false, reason: 'refused-empty-write', current: current.length };
     }
   }
-  try {
-    fs.copyFileSync(SCHEDULE_FILE, BACKUP_FILE);
-  } catch {}
-  fs.writeFileSync(SCHEDULE_FILE, JSON.stringify(writeList, null, 2), 'utf8');
+  // Sync local write, durable write queued. Callers that mutate must await
+  // flushSchedule() before responding or the queue can be lost on a cold start.
+  scheduleStore.write(writeList);
+  return { ok: true, count: writeList.length };
 }
 
 const STUCK_PUBLISHING_MS = 10 * 60 * 1000;
@@ -107,5 +153,9 @@ export async function runDue() {
     }
     writeSchedule(list);
   }
-  return { processed: due.length };
+  // The watchdog's status changes and every publish result are mutations. A
+  // caller that does not await this is exactly how a job reported success while
+  // its queue changes died on the next cold start.
+  const persisted = await flushSchedule();
+  return { processed: due.length, persisted };
 }

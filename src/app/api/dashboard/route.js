@@ -1,15 +1,25 @@
 import { NextResponse } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
-import { readSchedule } from '@/lib/schedule';
-import { readRaw, readBrief } from '@/lib/knowledge';
+import { readSchedule, primeSchedule } from '@/lib/schedule';
+import { readRaw, readBrief, primeKnowledge } from '@/lib/knowledge';
 import { readMarket } from '@/lib/market';
-import { readEvents, upcomingEvents } from '@/lib/calendar';
+import { readEvents, upcomingEvents, primeCalendar } from '@/lib/calendar';
 import { socialConnectSummary } from '@/lib/socialAnalytics';
+import { readRuntimeJson } from '@/lib/runtimeStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
+  // Both stores are durable now. Without prime() they answer from the bundled
+  // copies, so this dashboard would show the committed queue and calendar rather
+  // than the Boss's live ones - and look perfectly healthy while doing it.
+  await Promise.all([primeSchedule(), primeCalendar()]);
+
   let overview = null;
   try {
     overview = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'overview.json'), 'utf8'));
@@ -22,11 +32,14 @@ export async function GET() {
   const pendingDrafts = schedule.filter((s) => s.status === 'draft').length;
 
   let alerts = [];
-  try {
-    const raw = fs.readFileSync(path.join(process.cwd(), 'public', 'analytics', 'alerts.json'), 'utf8');
-    const parsed = JSON.parse(raw);
+  {
+    // readRuntimeJson, not a direct read of the bundled file: /api/alerts writes
+    // through runtimeStore, so a direct read here would miss every alert the Boss
+    // has dismissed or that a scan has added since the last cold start, while
+    // looking like it had loaded.
+    const parsed = readRuntimeJson(['public', 'analytics', 'alerts.json'], []);
     alerts = Array.isArray(parsed) ? parsed.filter((a) => a.status === 'new') : [];
-  } catch {}
+  }
 
   let social = null;
   try {

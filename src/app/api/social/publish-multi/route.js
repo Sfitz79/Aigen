@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { generateText } from '@/lib/llm';
 import { publishPost } from '@/lib/publisher';
 import { requireAuth } from '@/lib/apiUtils';
-import fs from 'node:fs';
-import path from 'node:path';
+import { writeRuntimeJson } from '@/lib/runtimeStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,12 +94,28 @@ Return JSON with exactly these keys:
       }
     }
 
-    // Save output
-    const outputFile = path.join(process.cwd(), 'public', 'schedule', `multi-publish-${Date.now()}.json`);
-    fs.mkdirSync(path.dirname(outputFile), { recursive: true });
-    fs.writeFileSync(outputFile, JSON.stringify({ topic, platforms: validPlatforms, dryRun, results: allResults }, null, 2), 'utf8');
+    // Save the run record.
+    //
+    // This used to write into public/schedule/, which is READ-ONLY on Vercel, so
+    // the write threw EROFS - and then the route answered
+    // `{ ok: true, savedTo: <path> }`, telling the Boss a file existed when
+    // nothing had been written. A `savedTo` that is not real is worse than no
+    // field at all: it is an affirmative false statement about work completed.
+    const record = { topic, platforms: validPlatforms, dryRun, results: allResults, savedAt: new Date().toISOString() };
+    let savedTo = null;
+    let saveError = null;
+    try {
+      const p = writeRuntimeJson(['public', 'schedule', `multi-publish-${Date.now()}.json`], record);
+      savedTo = p;
+    } catch (err) {
+      // The PUBLISHES ALREADY HAPPENED. Reporting this as a failure would be a
+      // lie in the other direction, so the results stand and the lost receipt is
+      // reported honestly alongside them.
+      saveError = String(err?.message || err).slice(0, 160);
+      console.warn(`[publish-multi] published but could not save the run record: ${saveError}`);
+    }
 
-    return NextResponse.json({ ok: true, results: allResults, savedTo: outputFile });
+    return NextResponse.json({ ok: true, results: allResults, savedTo, ...(saveError ? { saveError } : {}) });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
   }

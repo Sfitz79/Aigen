@@ -1,6 +1,6 @@
 # Crimson OS B2B Outreach — Starter Target List
 
-**Owner:** Marketing Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
+**Owner:** The Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
 **Product:** CrimsonCore OS — fleet control (GridOps), CRM+SLA (InsightSphere), white-label (ForgeStation), store (PulseHub). £4.99–£19.99/mo.
 **Source doc:** `docs/crimson-os-b2b-outreach.md`
 **Rule:** every entry below is a real, verified UK company found via web search. URLs come from live search results — no invented emails, no guessed contact pages.

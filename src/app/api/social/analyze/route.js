@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { generateText, extractJson } from '@/lib/llm';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 import { marketContext } from '@/lib/market';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   const body = await request.json().catch(() => ({}));
   const posts = Array.isArray(body.posts) ? body.posts.slice(0, 20) : [];
   if (posts.length === 0) return NextResponse.json({ error: 'Publish a post first — the Social tab will track it here.' }, { status: 400 });

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
-import { readSchedule, writeSchedule } from '@/lib/schedule';
+import { readSchedule, writeSchedule, primeSchedule, flushSchedule } from '@/lib/schedule';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +20,7 @@ function mediaStillOnDisk(url) {
 }
 
 export async function GET() {
+  await primeSchedule();
   const list = readSchedule().slice().sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
   for (const s of list) {
     if (s.imageUrl && !mediaStillOnDisk(s.imageUrl)) {
@@ -35,6 +36,7 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  await primeSchedule();
   const body = await request.json().catch(() => ({}));
   const message = String(body.message || '').trim();
   const scheduledFor = String(body.scheduledFor || '');
@@ -58,21 +60,28 @@ export async function POST(request) {
     platformResults: null,
   });
   writeSchedule(list);
-  return NextResponse.json({ ok: true, schedule: list });
+  // Await the durable write. A fire-and-forget flush on Vercel is not safe: the
+  // lambda can freeze the instant the response is returned and kill the query,
+  // and the Boss would be told the post is scheduled while it is not.
+  const persisted = await flushSchedule();
+  return NextResponse.json({ ok: true, schedule: list, persisted });
 }
 
 export async function DELETE(request) {
+  await primeSchedule();
   const url = new URL(request.url);
   const id = url.searchParams.get('id') || '';
   const list = readSchedule().filter((s) => s.id !== id);
   writeSchedule(list);
-  return NextResponse.json({ ok: true, schedule: list });
+  const persisted = await flushSchedule();
+  return NextResponse.json({ ok: true, schedule: list, persisted });
 }
 
 export async function PATCH(request) {
   const body = await request.json().catch(() => ({}));
   const id = String(body.id || '');
   if (!id) return NextResponse.json({ error: 'Post id is required.' }, { status: 400 });
+  await primeSchedule();
   const list = readSchedule();
   const idx = list.findIndex((s) => s.id === id);
   if (idx < 0) return NextResponse.json({ error: 'Scheduled post not found.' }, { status: 404 });
@@ -95,5 +104,6 @@ export async function PATCH(request) {
   if (body.videoUrl !== undefined) next.videoUrl = String(body.videoUrl || '');
   list[idx] = next;
   writeSchedule(list);
-  return NextResponse.json({ ok: true, schedule: list });
+  const persisted = await flushSchedule();
+  return NextResponse.json({ ok: true, schedule: list, persisted });
 }

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, getDomains, getPrimaryDomain } from './config';
+import { CONFIG, getDomains, getPrimaryDomain, dataFile } from './config';
+import { makeDurable } from './durable';
 import { brandKitContext, scenarioContext } from './brandKit';
 import { fetchHtml } from './seo';
 import { fbPagePosts, postUrl } from './social';
@@ -16,6 +17,119 @@ const PCPITSTOP_FILE = path.join(process.cwd(), 'public', 'content', 'pcpitstop.
 const MARKETING_BRAIN_FILE = path.join(process.cwd(), 'public', 'content', 'marketing-brain.json');
 const MANUAL_BRAIN_FILE = path.join(process.cwd(), 'public', 'content', 'manual-brain.json');
 
+/*
+ * THE BRAND BRAIN, ON DURABLE STORAGE.
+ *
+ * Three of these eight documents are WRITTEN at runtime (the rest are read-only
+ * and staying in the bundle is correct). The three written ones - the marketing
+ * archive, the brief and the manual brain - all wrote straight into public/,
+ * which is READ-ONLY on Vercel. The exact same class of bug already shipped as
+ * HTTP 500 `EROFS: ... /var/task/public/content/model-intel.json` from
+ * modelIntel.js, so this is a proven production failure and not a theoretical one.
+ *
+ * WHY THIS IS THE HIGHEST-VALUE TARGET IN THE DEBT LIST. Every generator, the
+ * brand-proofing layer, the QC gate and the Genie's own briefing read from these.
+ * They are not a cache: they are the input the 100% 5-star reputation claim
+ * rests on. If a cold start returns an empty archive, the Genie stops being able
+ * to tell what has already been published, and it repeats itself.
+ *
+ * THE COLD-START TRAP, which is the whole risk of this change and the reason
+ * readLocal falls back to the BUNDLED file rather than to dataFile() alone:
+ * dataFile() is EMPTY on a Vercel cold start, so a readLocal pointed only there
+ * would return [], prime() would seed [], and the first write would PERSIST that
+ * emptiness over the Boss's real archive with nothing thrown and no error
+ * surfaced. It happened once already with brandKit (41 real assets reduced to 3
+ * empty taglines while the QC gate still reported ok).
+ *
+ * primeKnowledge() must be awaited before any read at a route boundary, and
+ * flushKnowledge() after any write. The synchronous read/write signature is
+ * deliberately unchanged - there are 51 call sites across 12 files, and making
+ * them all async is the highest-risk change available in a working app.
+ */
+function readJsonDoc(file, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonDoc(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value, null, 2), 'utf8');
+}
+
+/*
+ * The three stores are written out LONGHAND, deliberately.
+ *
+ * The first version of this was a `makeBrainStore(key, file, seed)` factory. That
+ * is tidier and it HID all three stores from audit-server.mjs, which detects a
+ * store by matching a literal `key: 'name'` - so the audit reported zero HIGH
+ * findings while /api/dashboard and /api/genie/chat went on reading the Brand
+ * Brain unprimed. An indirection that makes a store invisible to the check
+ * written to catch exactly that is a worse bug than the duplication it removes.
+ *
+ * Longhand from here on: if a check cannot see it, it cannot protect it.
+ */
+const RAW_LOCAL = dataFile('knowledge-raw.json');
+const BRIEF_LOCAL = dataFile('knowledge-brief.json');
+const MANUAL_BRAIN_LOCAL = dataFile('knowledge-brief-manual.json');
+
+const rawStore = makeDurable({
+  key: 'knowledge-raw',
+  readLocal: () => readJsonDoc(RAW_LOCAL, null) ?? readJsonDoc(RAW_FILE, []),
+  writeLocal: (value) => {
+    try {
+      writeJsonDoc(RAW_LOCAL, value);
+    } catch {
+      /* surfaced by flushKnowledge() */
+    }
+  },
+  seed: () => [],
+});
+
+const briefStore = makeDurable({
+  key: 'knowledge-brief',
+  readLocal: () => readJsonDoc(BRIEF_LOCAL, null) ?? readJsonDoc(BRIEF_FILE, null),
+  writeLocal: (value) => {
+    try {
+      writeJsonDoc(BRIEF_LOCAL, value);
+    } catch {
+      /* surfaced by flushKnowledge() */
+    }
+  },
+  seed: () => null,
+});
+
+const manualBrainStore = makeDurable({
+  key: 'knowledge-brief-manual',
+  readLocal: () => readJsonDoc(MANUAL_BRAIN_LOCAL, null) ?? readJsonDoc(MANUAL_BRAIN_FILE, []),
+  writeLocal: (value) => {
+    try {
+      writeJsonDoc(MANUAL_BRAIN_LOCAL, value);
+    } catch {
+      /* surfaced by flushKnowledge() */
+    }
+  },
+  seed: () => [],
+});
+
+/** Load the durable Brand Brain into memory. Await once per request. */
+export async function primeKnowledge() {
+  await Promise.all([rawStore.prime(), briefStore.prime(), manualBrainStore.prime()]);
+  return true;
+}
+
+/** Await the queued durable writes. Call after a mutation. */
+export async function flushKnowledge() {
+  const [raw, brief, manual] = await Promise.all([
+    rawStore.flush(), briefStore.flush(), manualBrainStore.flush(),
+  ]);
+  const failed = [raw, brief, manual].filter((r) => !r.ok);
+  if (!failed.length) return { ok: true, backend: raw.backend };
+  return { ok: false, backend: 'neon', error: failed[0].error || 'durable write failed' };
+}
+
 export const SITE_PAGES = [
   '/',
   '/design-my-own-pc',
@@ -27,30 +141,23 @@ export const SITE_PAGES = [
 ];
 
 export function readRaw() {
-  try {
-    const d = JSON.parse(fs.readFileSync(RAW_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    return Array.isArray(d) ? d : [];
-  } catch {
-    return [];
-  }
+  const d = rawStore.read();
+  return Array.isArray(d) ? d : [];
 }
 
 export function writeRaw(entries) {
-  fs.mkdirSync(path.dirname(RAW_FILE), { recursive: true });
-  fs.writeFileSync(RAW_FILE, JSON.stringify(entries, null, 2), 'utf8');
+  // Sync local write, durable write queued. Callers must await flushKnowledge()
+  // or the archive is lost on the next cold start.
+  rawStore.write(Array.isArray(entries) ? entries : []);
 }
 
 export function readBrief() {
-  try {
-    return JSON.parse(fs.readFileSync(BRIEF_FILE, 'utf8').replace(/^\uFEFF/, ''));
-  } catch {
-    return null;
-  }
+  const d = briefStore.read();
+  return d && typeof d === 'object' ? d : null;
 }
 
 export function writeBrief(brief) {
-  fs.mkdirSync(path.dirname(BRIEF_FILE), { recursive: true });
-  fs.writeFileSync(BRIEF_FILE, JSON.stringify(brief, null, 2), 'utf8');
+  briefStore.write(brief ?? null);
 }
 
 export function readCapabilities() {
@@ -591,17 +698,12 @@ Match this voice unless the request clearly needs another.${manual}${kit}${scena
 // ── Manual Brain ──────────────────────────────────────────────────────────────
 
 export function readManualBrain() {
-  try {
-    const d = JSON.parse(fs.readFileSync(MANUAL_BRAIN_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    return Array.isArray(d) ? d : [];
-  } catch {
-    return [];
-  }
+  const d = manualBrainStore.read();
+  return Array.isArray(d) ? d : [];
 }
 
 export function writeManualBrain(entries) {
-  fs.mkdirSync(path.dirname(MANUAL_BRAIN_FILE), { recursive: true });
-  fs.writeFileSync(MANUAL_BRAIN_FILE, JSON.stringify(entries, null, 2), 'utf8');
+  manualBrainStore.write(Array.isArray(entries) ? entries : []);
 }
 
 export function addManualEntry(entry) {

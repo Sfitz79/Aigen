@@ -261,6 +261,19 @@ export default function WorkforcePanel() {
         </div>
       </div>
 
+      {/* FIXED 2026-10-04: this banner used to render at the very BOTTOM of the panel,
+          below the task board, the outreach block and the probe cards. On a normal
+          viewport a failed "Run now" therefore produced a red message the operator
+          never saw - which is exactly how "I clicked Run now and nothing happened"
+          gets reported while the request in fact failed. It now sits directly above
+          the job list the button belongs to. */}
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 flex items-start gap-2">
+          <span className="font-semibold uppercase tracking-wider">Last action failed</span>
+          <span className="min-w-0 flex-1 break-words">{error}</span>
+        </div>
+      )}
+
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-cyan-300" />
@@ -304,8 +317,6 @@ export default function WorkforcePanel() {
           </div>
         </section>
       )}
-
-      {error && <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">{error}</div>}
     </div>
   );
 }

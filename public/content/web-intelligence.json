@@ -1,6 +1,507 @@
 {
-  "updatedAt": "2026-09-22T21:31:47.912Z",
+  "updatedAt": "2026-09-29T12:41:15.828Z",
   "items": [
+    {
+      "id": "wi-d5b3fb18",
+      "topic": "Zero-budget social media content ideas and formats for a custom gaming PC builder",
+      "query": "Zero-budget social media content ideas and formats for a custom gaming PC builder UK",
+      "researchedAt": "2026-09-29T12:41:15.827Z",
+      "learned": [
+        {
+          "insight": "AI-powered content idea generators can provide unlimited social media and YouTube content ideas, often with ready-to-use templates, and some are free with no sign-up required.",
+          "source": "https://thesocialcat.com/tools/content-ideas",
+          "confidence": "high"
+        },
+        {
+          "insight": "Micro-influencers are 3x more engaged than larger influencers, suggesting collaborations with them could be a budget-friendly way to reach targeted audiences.",
+          "source": "https://thesocialcat.com/tools/content-ideas",
+          "confidence": "high"
+        },
+        {
+          "insight": "Actionable content ideas for custom PC stores include in-depth build guides, performance benchmarks, 'Ask Me Anything' (AMA) sessions with builders, custom PC showcase galleries, and livestreaming PC builds.",
+          "source": "https://pcbuilderapp.com/blog/content-marketing-ideas-custom-pc-stores/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Other effective content ideas for custom PC builders are 'Behind the Scenes' workshop tours, PC maintenance/upgrade tips, customer testimonials, and comparison guides (e.g., CPU vs. GPU).",
+          "source": "https://pcbuilderapp.com/blog/content-marketing-ideas-custom-pc-stores/",
+          "confidence": "high"
+        },
+        {
+          "insight": "User-generated content (UGC) contests, where customers share photos/videos of their custom PCs, can generate authentic social proof and expand reach.",
+          "source": "https://pcbuilderapp.com/blog/content-marketing-ideas-custom-pc-stores/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Universal social media post ideas that work on any platform and boost interaction include 'Caption This', polls/surveys, 'This or That', behind-the-scenes content, and AMA sessions.",
+          "source": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "confidence": "high"
+        },
+        {
+          "insight": "Short-form video content, particularly Instagram Reels and TikTok videos (15-30 second hooks), are prioritised by algorithms and can significantly increase reach, with creators posting daily seeing up to 3x more reach.",
+          "source": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "confidence": "high"
+        },
+        {
+          "insight": "Interactive posts like polls and surveys are highly effective, with research showing 60% of users prefer them, and polls can boost comments by 40%.",
+          "source": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "confidence": "high"
+        },
+        {
+          "insight": "For Instagram, focus on visuals and stories, with Reel ideas like 'day-in-the-life' montages, quick hacks, trend challenges, duets with UGC, and ASMR unboxings.",
+          "source": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "confidence": "high"
+        },
+        {
+          "insight": "TikTok content trends include storytelling, effects, and stitches, with popular formats like 'Hook + value', GRWM (Get Ready With Me), POV skits, and reaction videos.",
+          "source": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Content Ideas Generator (Free) for Social Media Content",
+          "url": "https://thesocialcat.com/tools/content-ideas",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Boost Sales: 15 Killer Content Marketing Ideas for Custom PC Stores",
+          "url": "https://pcbuilderapp.com/blog/content-marketing-ideas-custom-pc-stores/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "200+ Social Media Post Ideas & Templates for 2026 Success - Postigniter ...",
+          "url": "https://postigniter.com/blog/100-social-media-post-ideas-templates-for-every-platform-2026-guide",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Free content idea generator | No sign-up, AI tool",
+          "url": "https://contentideas.io/content-ideas/Gaming",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "30 Gaming YouTube video Ideas That Work in 2026 - Packapop",
+          "url": "https://packapop.com/blogs/youtube-success-blog/gaming-youtube-video-ideas",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Budget Friendly Social Media - contentgenerator.io",
+          "url": "https://contentgenerator.io/blog/budget-friendly-social-media",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "50 Social Media Content Ideas That Actually Work (2026 Edition)",
+          "url": "https://capty.ai/blog/social-media-content-ideen/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Social media content creation: 15 pro tips, tools - Hootsuite",
+          "url": "https://blog.hootsuite.com/social-media-content-creation/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-823d9c36",
+      "topic": "Local SEO and Google reviews for a PC repair / custom PC shop: what actually ranks",
+      "query": "Local SEO and Google reviews for a PC repair / custom PC shop: what actually ranks UK",
+      "researchedAt": "2026-09-27T20:12:24.992Z",
+      "learned": [
+        {
+          "insight": "Local SEO for UK businesses ranks based on relevance, distance, and prominence, with a complete Google Business Profile and reviews being key factors.",
+          "source": "https://www.nizamuddeen.com/uk/local-seo-for-uk-businesses-what-actually-ranks/",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Around 46% of Google searches have local intent, making local SEO crucial for businesses serving specific areas.",
+          "source": "https://www.brambla.co.uk/guides/local-seo-complete-guide/",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Google Business Profile is the highest-impact free tool for local businesses, with incomplete or unverified profiles leading to lower visibility.",
+          "source": "https://www.brambla.co.uk/guides/local-seo-complete-guide/",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Reviews are crucial for building prominence, with volume, rating, and recency of reviews significantly impacting local search rankings.",
+          "source": "https://www.reviewscout.ai/blog/google-reviews-local-seo",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Claiming, verifying, and fully completing the Google Business Profile is the fastest and cheapest way to improve local search visibility.",
+          "source": "https://www.brambla.co.uk/guides/local-seo-complete-guide/",
+          "confidence": "medium"
+        },
+        {
+          "insight": "Reviews fuel prominence by validating real experiences, with unaddressed negatives eroding trust faster than positives build it.",
+          "source": "https://www.reviewscout.ai/blog/google-reviews-local-seo",
+          "confidence": "medium"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Local SEO for UK Businesses: What Actually Ranks",
+          "url": "https://www.nizamuddeen.com/uk/local-seo-for-uk-businesses-what-actually-ranks/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Local SEO Guide for UK Small Businesses (2026) | Brambla",
+          "url": "https://www.brambla.co.uk/guides/local-seo-complete-guide/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "How Google Ranks Local Businesses: Local SEO Ranking Fact…",
+          "url": "https://devtrios.com/blog/how-google-ranks-local-businesses",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "How Google Reviews Impact Local SEO Rankings in 2026",
+          "url": "https://www.reviewscout.ai/blog/google-reviews-local-seo",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Google Reviews & Local SEO: AI Ranking Guide",
+          "url": "https://agencydashboard.io/blog/google-reviews-seo",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "A Complete Guide for Doing Local SEO in the United Kingdom",
+          "url": "https://www.ranktracker.com/blog/a-complete-guide-for-doing-local-seo-in-the-united-kingdom/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "SEO agency for Computer Repair Services | Impact Digital",
+          "url": "https://www.impact-digital.co.uk/computer-repair-service/seo/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Local SEO Guide 2026: How to Rank Your Business Locally on Google",
+          "url": "https://levelupleads.co.uk/local-seo-2026/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-0ce4144e",
+      "topic": "What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals",
+      "query": "What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals UK",
+      "researchedAt": "2026-09-26T19:41:55.328Z",
+      "learned": [
+        {
+          "insight": "UK gamers are switching to gaming PCs in 2026, driven by the desire for powerful performance and flexibility.",
+          "source": "https://www.awd-it.co.uk/gaming-news/Why-UK-Gamers-Are-Switching-to-Gaming-PCs-in-2026.html",
+          "confidence": "medium"
+        },
+        {
+          "insight": "The mid-tier gaming PC build (Ryzen 7 7700 + RTX 5060 Ti) is recommended for 1440p/60fps gaming with ray tracing on, suitable for most AAA games.",
+          "source": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Custom builds are recommended over self-builds for mid-range and above, offering better part matching and QA.",
+          "source": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "UK buyers prefer AMD CPUs and NVIDIA GPUs for gaming in 2026, with AMD offering better value in mid-range builds.",
+          "source": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
+          "confidence": "medium"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Custom Gaming PCs - PCSpecialist Custom PC",
+          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=M1VXMhiVd-0BopCES7YIIdp8QGGhqf1POd2QJJTjfOLqgTZXBVwm9j4ovirdOnZRLFyOBHIWzZUOrDT6KjcBtDGAsodu39uT2lyCxkH252lvSIbNeb0s6V6beMkTE573XUv-LBy7ayXUw7hlMB7R--_MV-4o2GvXzmmQfEbBkfM.R90AyY8juhVHn0e4jygDtg&rut=a2e5c9dddce88cf4bdf058df2c1a7fd96814a52cf3f2f8bfba6aa61cfb36eaca&u3=https://www.bing.com/aclick?ld=e8jwjy61dTGutTAWtrrVi-IDVUCUx4BdXzLJ8Sn4MtgxtcRs9dR19B5zFMXcSWbq7h-gcI7YaCANEavzPjRMtAcCXDxi0N23qppyTn2VdkP-atguK9GypZodPXBDDL4SBY7ZXXPOGgFGEPJX2xJgOsYu7iulsBzIH46CB0meej98IpHTU7ev1JBfidWU3fqGccR2lepGOH8k7jDhq7wBnehz2c98A&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY3VzdG9tLXBjJTJmJTNmdXRtX25ldHdvcmslM2RzJTI2bXNjbGtpZCUzZDVhYmE1NmUyMmRkNzE5NTFmNDgxM2M1YTMyMmQ3NDFhJTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkUE1heCUyNTdDJTI1MjBVSyUyNTdDU21hcnQlMjUyMFNob3BwaW5nJTI1N0NEZXNrdG9wLUcxODQwMDMyODYyNSUyNnV0bV90ZXJtJTNkd3d3LnBjc3BlY2lhbGlzdC5jby51ayUyNnV0bV9jb250ZW50JTNkRGVza3RvcCUyNTIwVjI&rlid=5aba56e22dd71951f4813c5a322d741a&vqd=4-285514416987956476300911159771308649060&iurl={1}IG=EA0D83FF9A894AFCB8B832E14F337EF7&CID=064C9F52C7D9685C36F488B2C6A2695F&ID=DevEx,5036.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Custom Build Computers - Cyberpower PCs UK",
+          "url": "https://duckduckgo.com/y.js?ad_domain=cyberpowersystem.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=YlEG2KScuReiP7VInyEehHuyzQHr7ByiQEMLDAFNOFbaD7DI4bbWtq0kjKzfQnJsSq8q0pxtL4CtykQIhpNfTSb-VWXnct1_ZXwSGfyAXukjDIIlFpxnsYQqlQrtM4EtF0q9CpJu85GiVdxYDQlMHlIBoI7IpT-5uer_EGAnBpU.tyVu35mOdwy8KJ5QEhtJHw&rut=809d507b136008b5af2ff2cd30799d03459db38f2cf41d60a5d18d560cd29b57&u3=https://www.bing.com/aclick?ld=e8GtWo4Kfa-S51tF-S7T5v-DVUCUzTe-s1eBLM2yaV0_VSAbUSx5EoIVsfJyjScQ07AkwVFMyEi7sIOVdl3QbQLLuObjfcHWGHmMaQcGO54f-nSITd-p85qUja5MGEJSJDpBn06pfyDxPbmj0gDN9p_j6r0RgziJ-SabmYBZAek313h_PeBOzW6Zcz9RrrWz-ZNpbZWjXaHKeKwJRk6RoVFYJNE-U&u=aHR0cHMlM2ElMmYlMmZtb25pdG9yLnBwY3Byb3RlY3QuY29tJTJmdjEuMCUyZnRlbXBsYXRlJTNmYWNjaWQlM2Q1YmJjYTcxYTlhYmYxMTYzYjk1ZjBiMTQlMjZrdyUzZGN5YmVyJTI1MjBwb3dlciUyNTIwcGMlMjUyMGdhbWluZyUyNTIwcGMlMjZtdCUzZGIlMjZudyUzZHMlMjZjcG4lM2QzODEwOTQzNjklMjZkZXZpJTNkYyUyNmRldm0lM2QlMjZsb2NwJTNkMTMxMjY5JTI2bG9jaSUzZDE4OCUyNnBsJTNkJTI2Y3IlM2QlMjZhZHAlM2QlMjZydWlkJTNkJTI2c2FkdCUzZCUyNnNtaWQlM2QlMjZzcGNoJTNkJTI2c3BpZCUzZCUyNnNwY28lM2QlMjZzcGxhJTNkJTI2c3BwaWQlM2QlMjZzc2NvJTNkJTI2dXJsJTNkaHR0cHMlMjUzQSUyNTJGJTI1MkZ3d3cuY3liZXJwb3dlcnN5c3RlbS5jby51ayUyNTJGJTI2bXNjbGtpZCUzZGY0NTE0YjAyY2YxYzE0YmQ0OWVlMjFiYWQwZTZhMDA0JTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkU2VhcmNoJTI1MjAlMjU3QyUyNTIwQnJhbmQlMjZ1dG1fdGVybSUzZGN5YmVyJTI1MjBwb3dlciUyNTIwcGMlMjUyMGdhbWluZyUyNTIwcGMlMjZ1dG1fY29udGVudCUzZEN5YmVycG93ZXI&rlid=f4514b02cf1c14bd49ee21bad0e6a004&vqd=4-251959601643261388490968982560198742000&iurl={1}IG=EA0D83FF9A894AFCB8B832E14F337EF7&CID=064C9F52C7D9685C36F488B2C6A2695F&ID=DevEx,5040.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Best Gaming PC 2026 | UK Builder Recommendations | PC Games Guide",
+          "url": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Gaming PC Buying Guide 2026: Cost, Picks & Mistakes",
+          "url": "https://hardvance.co.uk/gaming-pc-buying-guide-2026/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Why UK Gamers Are Switching to Gaming PCs in 2026 | AWD‑IT",
+          "url": "https://www.awd-it.co.uk/gaming-news/Why-UK-Gamers-Are-Switching-to-Gaming-PCs-in-2026.html",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Steam Machine vs Custom Gaming PC UK 2026 | Honest Comparison",
+          "url": "https://webuildtheperfectpcforyoultd.co.uk/blogs/gaming-pc-guides-advice/steam-machine-vs-custom-gaming-pc-uk-2026",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "How to Build a Gaming PC in 2026 | Complete UK Buyer&#x27;s Guide ...",
+          "url": "https://techfinderuk.com/blogs/gaming-guides/how-to-build-a-gaming-pc-in-2026-the-complete-uk-buyers-guide",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Best Gaming PC Builds 2026 — Budget Guide",
+          "url": "https://majorcustomcomputing.co.uk/best-gaming-pc-builds-2026/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-7484e002",
+      "topic": "Facebook and Instagram organic reach best practice for small brands in 2026",
+      "query": "Facebook and Instagram organic reach best practice for small brands in 2026 UK",
+      "researchedAt": "2026-09-25T17:04:58.619Z",
+      "learned": [
+        {
+          "insight": "Organic reach on Facebook and Instagram is now very small, with Facebook Pages averaging 0.15% engagement and Instagram around 0.48% in 2026, a 24% year-over-year drop. Growth comes from content good enough to be saved, shared, and re-serve",
+          "source": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Short-form video (Reels) is the primary discovery engine on Meta platforms, reaching more non-followers than static posts for accounts under 50,000 followers. A content mix should lean video-first for reach.",
+          "source": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Saves and shares are more important than likes for organic reach, as they signal to Meta that content is worth pushing to new people. Content should be planned around reasons for users to save or share it (e.g., checklists, comparisons).",
+          "source": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Consistency in posting beats high volume. A steady, sustainable posting cadence trains the algorithm and audience better than sporadic bursts.",
+          "source": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Organic content can serve as cheap research for paid ads; creative that performs well organically is likely to succeed in paid campaigns, creating a feedback loop.",
+          "source": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "confidence": "high"
+        },
+        {
+          "insight": "Facebook remains the largest platform in the UK with over 44 million users and is effective for B2C businesses targeting adults over 30. Facebook Groups are particularly valuable for building local customer communities.",
+          "source": "https://www.komtek.co.uk/blog/social-media-marketing-uk-2026.html",
+          "confidence": "high"
+        },
+        {
+          "insight": "Instagram is dominant for visually led businesses, with short-form video (Reels) driving significantly more reach than static images. If your work is visually appealing, Instagram should be a priority.",
+          "source": "https://www.komtek.co.uk/blog/social-media-marketing-uk-2026.html",
+          "confidence": "high"
+        },
+        {
+          "insight": "The content types that drive the most engagement for small businesses in 2026 include short-form video, before-and-after transformations, behind-the-scenes content, educational posts, and customer testimonials.",
+          "source": "https://www.komtek.co.uk/blog/social-media-marketing-uk-2026.html",
+          "confidence": "high"
+        },
+        {
+          "insight": "Meta platforms now prioritize 'meaningful dwell time,' tracking how long users spend interacting with content. A powerful 'hook' in every post is crucial to prevent users from swiping away quickly.",
+          "source": "https://www.manastudiokreatif.com/blog/facebook-and-instagram-organic-reach-percentage-guide-2026",
+          "confidence": "high"
+        },
+        {
+          "insight": "Private shares (e.g., via DM, WhatsApp, Messenger) are now the most heavily weighted behavior for reach calculations, signaling to Meta that content is truly helpful or valuable.",
+          "source": "https://www.manastudiokreatif.com/blog/facebook-and-instagram-organic-reach-percentage-guide-2026",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "2026 Guide to Social Media Best Practices for Facebook & Instagram",
+          "url": "https://therealsocialcompany.com/blog/2026-guide-social-media-best-practices-facebook-instagram",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Organic Facebook & Instagram Content Strategy 2026",
+          "url": "https://jetfuel.agency/organic-facebook-and-instagram-content-strategy-for-dtc-brands-in-2026/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Social Media Marketing for UK Small Businesses: What Actually Works in 2026",
+          "url": "https://www.komtek.co.uk/blog/social-media-marketing-uk-2026.html",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Facebook and Instagram Organic Reach Percentage Guide 2026",
+          "url": "https://www.manastudiokreatif.com/blog/facebook-and-instagram-organic-reach-percentage-guide-2026",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "The Secrets to Organic Reach in 2026 | Sprout Social",
+          "url": "https://sproutsocial.com/insights/organic-reach/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Organic Social Media Growth Hacks: A 101 Full UK Guide",
+          "url": "https://profiletree.com/organic-followers-social-media-growth-hacks/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Facebook Organic Reach: A Recovery Guide for SMEs",
+          "url": "https://profiletree.com/facebook-organic-reach/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Meta Organic Social Strategy: What 2026 Changed",
+          "url": "https://rbbcommunications.com/blog/meta-organic-social-media-strategy-2026/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-1ae0a5f1",
+      "topic": "Best free ways to grow a local UK PC repair and custom PC business, from home with zero budget",
+      "query": "Best free ways to grow a local UK PC repair and custom PC business, from home with zero budget UK",
+      "researchedAt": "2026-09-24T16:13:29.683Z",
+      "learned": [
+        {
+          "insight": "Computer repair is a profitable trade in the UK with a market worth approximately £4 billion in 2026, despite a slight contraction in commoditised, low-margin work.",
+          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "A skilled independent computer repair operator can generate £35,000 to £55,000 in their first full year by focusing on speed, trust, and professional systems.",
+          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "The B2B market is a significant growth lever for new computer repair businesses, with over 5.6 million small and medium businesses in the UK lacking in-house IT support.",
+          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "Local enterprise partnerships (LEPs) offer grants ranging from £5,000 to £100,000 to stimulate economic growth within specific regions.",
+          "source": "https://www.smallbusinessguide.co.uk/finance-tax/small-business-grants-uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "Running a business from home may require permission from your mortgage provider or landlord, and you may need separate insurance for your business.",
+          "source": "https://www.gov.uk/run-business-from-home",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How to Start a Computer Repair Business in the UK (2026 Guide)",
+          "url": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Small Business Grants UK: Complete Guide to Free Funding",
+          "url": "https://www.smallbusinessguide.co.uk/finance-tax/small-business-grants-uk",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Running a business from home - GOV.UK",
+          "url": "https://www.gov.uk/run-business-from-home",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "UK Grants For Computers - UK Small Business Startups and Funding",
+          "url": "https://www.ukstartups.org/uk-grants-for-computers/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "How to start a business with no money in the UK",
+          "url": "https://www.simplybusiness.co.uk/knowledge/starting-out/how-to-start-a-business-with-no-money/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "How to Find Free UK Small Business Advice - Business Forever",
+          "url": "https://businessforever.co.uk/how-to-find-free-uk-small-business-advice/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Tech For Good - Reboot Your Career: The Ultimate Blueprint for Opening ...",
+          "url": "https://www.techforgood.net/guestposts/reboot-your-career-the-ultimate-blueprint-for-opening-your-first-tech-repair-store",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Computer Repair Business Startup Checklist - Digi Extent",
+          "url": "https://digiextent.co.uk/computer-repair-business-startup-checklist/",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
+    {
+      "id": "wi-278025c1",
+      "topic": "Gaming GPU market right now: RTX 50-series and RX 9000 availability, street prices, demand",
+      "query": "Gaming GPU market right now: RTX 50-series and RX 9000 availability, street prices, demand UK",
+      "researchedAt": "2026-09-23T13:01:19.864Z",
+      "learned": [
+        {
+          "insight": "RTX 50 and RX 9000 GPUs are overpriced in the UK, with an average price gap of +31.1% vs MSRP.",
+          "source": "https://dropreference.com/en/benchmarks/gpu-crisis/uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "5 RTX 50 and RX 9000 models are expensive and rising in the UK market, indicating high pressure.",
+          "source": "https://dropreference.com/en/benchmarks/gpu-crisis/uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "The UK GPU market pressure index is 31/100, indicating moderate tension.",
+          "source": "https://dropreference.com/en/benchmarks/gpu-crisis/uk",
+          "confidence": "high"
+        },
+        {
+          "insight": "RTX 5070 and RX 9070 XT GPUs have seen significant price increases, with RTX 5070 rising from ~$480 to ~$900 in the UK.",
+          "source": "https://thepcenthusiast.com/gpu-prices-2026-rtx-50-rx-9000-price-increase/",
+          "confidence": "high"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Buy 50 Series Gpu Online - 50 Series Gpu Amazon",
+          "url": "https://duckduckgo.com/y.js?ad_domain=amazon.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=FbAeKVGocI95EJGWCq7E6fZPneGfNVP0DPiKBj0kgbK0hqlzGSbByY_WXyQ1KJy7WDUYy2p6RMVHR0Bh_arPrz04RCMzPId9aX5NQoQEA16LQZtROgtFxJnNTl7e7VxkR9caGiBskt6QoR2aFDU5hqwie6SBQy9HudpMVpxqWMQ.Vtmz8by5HSnnXFQUnqCsNQ&rut=874999c61d7352f7cd09ab653996a212c427efa13a6d7a60c1d8f3a82084ffa6&u3=https://www.bing.com/aclick?ld=e8PijLXsUKpRSA2pIGk6Q8AjVUCUy-lJqmnCMeUZw7ONytPgn5e0w6jIHhpDVPS_uSXA1DrQKIJUx1u2pBgEM-nJXN_S2zWpC3xNpyLg-65qtaFW5cahHteTdFuTKyjvNQCNtqj6Fyls_hO_ooBxM6kQl9lILPlJh5MlXK2xMoTfeVI_NrHEF1fBsK_QVdNMkb7agWXCkliyfibWpPJQ9J8QeXPFU&u=aHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvLnVrJTJmcyUyZiUzZmllJTNkVVRGOCUyNmtleXdvcmRzJTNkNTAlMmJzZXJpZXMlMmJncHUlMjZpbmRleCUzZGFwcyUyNnRhZyUzZG1oMGE5LTIxJTI2cmVmJTNkcGRfc2xfM3RqOXViM2Zqel9wJTI2YWRncnBpZCUzZDExODYzNzQ3NDEwODAzMDElMjZodmFkaWQlM2Q3NDE0ODY1MTU0MTQ1NSUyNmh2bmV0dyUzZHMlMjZodnFtdCUzZHAlMjZodmJtdCUzZGJwJTI2aHZkZXYlM2RjJTI2aHZsb2NpbnQlM2QxODglMjZodmxvY3BoeSUzZDE2MjUyMyUyNmh2dGFyZ2lkJTNka3dkLTc0MTQ4NjU1MTExMTE2JTNhbG9jLTE4OCUyNmh5ZGFkY3IlM2QxOTA3OV8yMzkzNjY2JTI2bWNpZCUzZGVkMjUzYzE0NDI2NDM5NTJhNWE0YjgzMjcyZDYzNGI1JTI2aHZvY2lqaWQlM2QxNDE0NzQzMTczMjg4NTkyNjUwMy0tJTI2aHZleHBsbiUzZDAlMjZnYiUzZDI&rlid=4dbaf389cca01628d601993a01dc2a0d&vqd=4-72382790200272155720687796882445846847&iurl={1}IG=1931F563A5A74646BD890169AF809150&CID=2064EFACAD7567AE07BDF871AC0E6669&ID=DevEx,5037.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Built to Order - Buy Now, Pay Later - Competitive Prices",
+          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=HcVbrRUpuizzuzQrXN5AnWm_qSEmGuVD_1LExVvOONiXDiDBxlVv5hvvqgDuaKtw2uGEmV3b-j1SBUGK2Vu1NprdwNSMKkOCTg8smNvXttObfR680FtO9iFgAdWjExyNLgwys4C0RJE6gf6dexmpImhzt0s5QWvh6wuhdpbksQQ.kYl8ru15l5ucmbC5m5kgPQ&rut=03fe5dc5647417621f0cea817e80256aab81fe1c42fb2b68e62f6332b60147ab&u3=https://www.bing.com/aclick?ld=e8zt75JY2b2c1okIsDseIaMDVUCUz3qcG6X7jPkMA-p9gQXSM16DZIn2cs8wWS32tb99SNuHsyFkp2XLqGlyqtRThK5KdbAjwbOURoyu7RIRVnL6yNAm7KoI21Fz7pmQpckb3FP5vnNm-EOMlrVdRuyQ3TroeQzGt3C4XkS0l5spBzYYOx1BMteKdvV6H0G-QGg_77lYa1ELT9phvtgNin5hAKWGQ&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY29tcHV0ZXJzLW5leHQtZGF5JTJmcGMlMmYlM2Z1dG1fbmV0d29yayUzZHMlMjZtc2Nsa2lkJTNkMzMyZmI5MzgxODI2MTJmMGI5MTlkMzhiZDU1YTZjYzclMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9tZWRpdW0lM2RjcGMlMjZ1dG1fY2FtcGFpZ24lM2RVSyUyNTdDR2FtaW5nJTI1MjBQQ3MlMjZ1dG1fdGVybSUzZHByZWJ1aWx0JTI1MjBnYW1pbmclMjUyMHBjJTI2dXRtX2NvbnRlbnQlM2RHYW1pbmclMjUyMFBDJTI1N0NQcmVCdWlsZA&rlid=332fb938182612f0b919d38bd55a6cc7&vqd=4-16753659993595161958348056265528403458&iurl={1}IG=1931F563A5A74646BD890169AF809150&CID=2064EFACAD7567AE07BDF871AC0E6669&ID=DevEx,5040.1",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU market RTX 50 & RX 9000: prices, trends & crisis",
+          "url": "https://dropreference.com/en/benchmarks/gpu-crisis/uk",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU crisis 2026: shortage, inflation and RTX 50 / RX 9000 prices by region",
+          "url": "https://dropreference.com/en/benchmarks/gpu-crisis",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU Prices Have Exploded - Here&#x27;s What RTX 50 and RX 9000 Graphics ...",
+          "url": "https://thepcenthusiast.com/gpu-prices-2026-rtx-50-rx-9000-price-increase/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Cards | NVIDIA RTX 50 Series & AMD RX 9000 Series - CCL",
+          "url": "https://www.cclonline.com/pc-components/graphics-cards/",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "GPU price tracking 2026 — Lowest price on every graphics card from ...",
+          "url": "https://www.tomshardware.com/pc-components/gpus/lowest-gpu-prices-tracking",
+          "engine": "duckduckgo"
+        },
+        {
+          "title": "Graphics Card (GPU) Price Chart 2026: RTX 5000 & RX 9000 Deals",
+          "url": "https://www.coolcomputing.com/gpu-price-chart.php",
+          "engine": "duckduckgo"
+        }
+      ],
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
+    },
     {
       "id": "wi-95052ce4",
       "topic": "Reddit Ads paid campaign is LIVE (owner-managed dashboard) - the paid advertising channel alongside organic social",
@@ -13,7 +514,7 @@
           "confidence": "high"
         },
         {
-          "insight": "Strategy implications: (1) point paid creative at proven conversion assets - the AI Builder (pctechguy.app) live quote, PCTG System Optimizer licence, and Crimson OS B2B; (2) every ad must carry an immediate CTA + Brand Brain voice (UK English, GBP, honest, no overselling, 100% 5-star); (3) quote defensible figures only (e.g. cheapest complete 1440p rig GBP 1,416.88 all-in anchored to the live catalog) - paid reach amplifies any invented claim, so verified facts are mandatory; (4) coordinate with the organic repost lane so paid and organic never look spammy together on the same subreddits.",
+          "insight": "Strategy implications: (1) point paid creative at proven conversion assets - the AI Builder (pctechguy.app) live quote, PCTG System Optimizer licence, and Crimson OS B2B; (2) every ad must carry an immediate CTA + Brand Brain voice (UK English, GBP, honest, no overselling, 100% 5-star); (3) quote defensible figures only (e.g. cheapest complete 1440p rig GBP 1,222.57 all-in anchored to the live catalog post-2026-09-27 v3 engine fix - MSI RTX 5060 VENTUS + Ultra 5 250K Plus; the v2 GBP 1,163.12 anchor retired because its CX550 550W PSU fails the new 850W 1440p floor, and the RTX 5050 build is 1080p-class so never quoted as 1440p) - paid reach amplifies any invented claim, so verified facts are mandatory; (4) coordinate with the organic repost lane so paid and organic never look spammy together on the same subreddits.",
           "source": "https://ads.reddit.com/account/jn9dg6uboub9/dashboard?context_business_id=6d389797-0daa-4ea3-bf76-016520ce9e85",
           "confidence": "high"
         },
@@ -93,7 +594,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-4f914fc8",
@@ -184,7 +685,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-ff4fa44b",
@@ -270,7 +771,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-1b924070",
@@ -326,7 +827,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-ad9607ca",
@@ -387,7 +888,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-e09d4672",
@@ -448,7 +949,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-38a2ffd3",
@@ -488,7 +989,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-7866ac41",
@@ -528,7 +1029,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-22a01aa0",
@@ -578,7 +1079,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-e190a290",
@@ -649,7 +1150,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-0f663313",
@@ -699,406 +1200,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-d5b3fb18",
-      "topic": "Zero-budget social media content ideas and formats for a custom gaming PC builder",
-      "query": "Zero-budget social media content ideas and formats for a custom gaming PC builder UK",
-      "researchedAt": "2026-09-16T14:29:31.192Z",
-      "learned": [],
-      "sources": [
-        {
-          "title": "Budget Friendly Social Media - contentgenerator.io",
-          "url": "https://contentgenerator.io/blog/budget-friendly-social-media",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "How to Create Engaging Social Media Content to Promote a Gaming ...",
-          "url": "https://www.gamingdeputy.com/how-to-create-engaging-social-media-content-to-promote-a-gaming-business/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "40 Creative Social Media Posts Examples You Can Steal in 2026",
-          "url": "https://piktochart.com/blog/creative-social-media-posts/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "50 Social Media Content Ideas for When You&#x27;re Stuck",
-          "url": "https://cross-post.app/blog/social-media-content-ideas",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "25 social media post ideas for UK brands",
-          "url": "https://sproutsocial.com/insights/social-media-post-ideas-uk/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "40 social media post ideas when you&#x27;re fresh out of inspiration",
-          "url": "https://blog.hootsuite.com/content-idea-cheat-sheet/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "23 Simple Gaming Video Ideas to Level-up Your Content in 2026",
-          "url": "https://uppbeat.io/blog/youtube/gaming-video-ideas",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "700+ Social Media Content Ideas for 2026 (By Niche)",
-          "url": "https://posteverywhere.ai/blog/social-media-content-ideas",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-823d9c36",
-      "topic": "Local SEO and Google reviews for a PC repair / custom PC shop: what actually ranks",
-      "query": "Local SEO and Google reviews for a PC repair / custom PC shop: what actually ranks UK",
-      "researchedAt": "2026-09-15T14:03:23.157Z",
-      "learned": [
-        {
-          "insight": "A complete Google Business Profile, steady reviews, consistent NAP on UK directories, postcode and high-street content, and local links from UK-relevant sources rank a UK business locally.",
-          "source": "https://www.nizamuddeen.com/uk/local-seo-for-uk-businesses-what-actually-ranks/",
-          "confidence": "high"
-        },
-        {
-          "insight": "Reviews are the second most influential ranking factor for local SEO, with businesses with 4.5+ stars and a consistent response strategy converting at higher rates.",
-          "source": "https://outpaceseo.com/article/local-seo-gbp/",
-          "confidence": "high"
-        },
-        {
-          "insight": "Review count, average star rating, review recency, review text relevance, and owner responses all contribute to local SEO rankings.",
-          "source": "https://localith.ai/blog/do-google-reviews-help-seo/",
-          "confidence": "high"
-        }
-      ],
-      "sources": [
-        {
-          "title": "Local SEO for UK Businesses: What Actually Ranks",
-          "url": "https://www.nizamuddeen.com/uk/local-seo-for-uk-businesses-what-actually-ranks/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Local SEO & Google Business Profile Guide 2026",
-          "url": "https://outpaceseo.com/article/local-seo-gbp/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Do Google Reviews Help SEO? What Improves Local Rankings",
-          "url": "https://localith.ai/blog/do-google-reviews-help-seo/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "How Google Reviews Impact Local SEO Rankings in 2026",
-          "url": "https://www.reviewscout.ai/blog/google-reviews-local-seo",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "How Google Reviews Impact Local SEO Rankings in 2026: Complete Guide ...",
-          "url": "https://www.greviews.org/blog/how-google-reviews-impact-local-seo-rankings-2026-complete-data",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "How Google Reviews Affect Local SEO (2026 Guide)",
-          "url": "https://reviewswall.com/blog/how-google-reviews-affect-local-seo/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Local SEO Guide for UK Small Businesses (2026) | Brambla",
-          "url": "https://www.brambla.co.uk/guides/local-seo-complete-guide/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Google Reviews & Local SEO: AI Ranking Guide",
-          "url": "https://agencydashboard.io/blog/google-reviews-seo",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-0ce4144e",
-      "topic": "What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals",
-      "query": "What UK buyers want from a custom gaming PC in 2026: specs, price points, demand signals UK",
-      "researchedAt": "2026-09-14T13:47:47.269Z",
-      "learned": [
-        {
-          "insight": "UK buyers prefer custom gaming PCs over pre-built ones for budgets above £2,000 due to better quality components and proper QA.",
-          "source": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
-          "confidence": "medium"
-        },
-        {
-          "insight": "The mid-tier custom gaming PC with an AMD Ryzen 7 7700 paired with an RTX 5060 Ti 16GB is recommended for most people in 2026.",
-          "source": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
-          "confidence": "high"
-        },
-        {
-          "insight": "GPU prices have shifted, with new RTX 50 series cards landing and older cards dropping in price, making it a good time to buy.",
-          "source": "https://majorcustomcomputing.co.uk/best-gaming-pc-builds-2026/",
-          "confidence": "medium"
-        },
-        {
-          "insight": "The RTX 5070 Ti with 16GB VRAM is a compelling option at £1,500-£2,000, offering a good balance for 1440p and entry-level 4K gaming.",
-          "source": "https://majorcustomcomputing.co.uk/best-gaming-pc-builds-2026/",
-          "confidence": "medium"
-        },
-        {
-          "insight": "UK gamers are switching to gaming PCs due to better performance and flexibility compared to consoles.",
-          "source": "https://www.awd-it.co.uk/gaming-news/Why-UK-Gamers-Are-Switching-to-Gaming-PCs-in-2026.html",
-          "confidence": "medium"
-        }
-      ],
-      "sources": [
-        {
-          "title": "Custom Gaming PCs - PCSpecialist Custom PC",
-          "url": "https://duckduckgo.com/y.js?ad_domain=pcspecialist.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=qeEcYsyvnhLJDHcXvrXLqTnJumISrmrqOq8dNKAzLW6aAlBUvX6QSkodbPV3C7dA7I0QQxEfMJFdpNPwTIQSD-MNE7q2gTMUOOr9S70V4orGtMWN4FCOh5l8-P2Y9nAERzQRF3ikqHatoJW0wopufpedIwtGB7qdHalvuybT2_g.uqYSbHq423uhq6HLWtKZ8Q&rut=b0601ce4402a9866aeafd61542397b46463bfcd8aa25bc25ca25a731bd7d156d&u3=https://www.bing.com/aclick?ld=e8hgfbSrtEzczniUscovv1FjVUCUwI0JT-kbwcf5HCXsmiJkp7JBb8qbqcjI855fabqOabcihpr1TcfOYpjOb8dzz73SIAS-tOFBVEo1pzQHNRLacID1cdOCFZFhc35KLoHh40tE5AetqbHQzcXI590i7CNhRZwvYPHuQVKzBfIoQFKx1PWN5JZtwa2ocKRN_IRVH-mMjhp1-1tiq7jT_u2K4xLWo&u=aHR0cHMlM2ElMmYlMmZ3d3cucGNzcGVjaWFsaXN0LmNvLnVrJTJmY3VzdG9tLXBjJTJmJTNmdXRtX25ldHdvcmslM2RzJTI2bXNjbGtpZCUzZDliNjY2NjZhZGE4MTE3YTAwMGEzMGNjZDIwNjdlNTg2JTI2dXRtX3NvdXJjZSUzZGJpbmclMjZ1dG1fbWVkaXVtJTNkY3BjJTI2dXRtX2NhbXBhaWduJTNkUE1heCUyNTdDJTI1MjBVSyUyNTdDU21hcnQlMjUyMFNob3BwaW5nJTI1N0NEZXNrdG9wLUcxODQwMDMyODYyNSUyNnV0bV90ZXJtJTNkd3d3LnBjc3BlY2lhbGlzdC5jby51ayUyNnV0bV9jb250ZW50JTNkRGVza3RvcCUyNTIwVjI&rlid=9b66666ada8117a000a30ccd2067e586&vqd=4-102618305088116518735491638265523906767&iurl={1}IG=8554B72ED31648F6BA47EF691683BAC3&CID=05154AB0A979690D28485D64A8026893&ID=DevEx,5036.1",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Pre-Built or Custom PCs! - Ready-to-Play Gaming PCs",
-          "url": "https://duckduckgo.com/y.js?ad_domain=inside-tech.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=l4ws8ayzY1mERAQjF2zHVycM3yMTUzMYIlBTBvLoy3ln0KyATkZEsSq6qBzrPiQHkMQZO2DSN270PRcZO6l_2JKHkfHHtOv3JAbSzaXEW6o25j9255UNerFDwzCxU37XsLolh4qiIKg3oOAD4_BoII4Av0VhvDo9WmER3-lwIco.sej-8v0cNJ66qk33xtR7Dg&rut=87799c6cc189dedf6aa4f3c2dcc8c825b4f1a98771ac7aa7850d44d7ae85eedb&u3=https://www.bing.com/aclick?ld=e8K7qJRd0rCoMb_uiWmQr_8DVUCUyQQFxH3nkCsU5qPHnaGcqm9W4JsZZeJkgcGmlqdxP_Vz2M5AEoBY81gwyJWhUz7GMaht7AvMtOWj7INRiL6RKwXcUaTddLc_MLt9HSjg774aBVkMmap5Hj1NeR0OBB-fg0ahwaRrFLAFhyUG-kgshhpLlD5RgMMCZultyJKo6N3MEm2-tvJsw005xHtoVEaqo&u=aHR0cHMlM2ElMmYlMmZtb25pdG9yLnBwY3Byb3RlY3QuY29tJTJmdjEuMCUyZnRlbXBsYXRlJTNmYWNjaWQlM2Q3NTIzJTI2a3clM2RpbnNpZGUtdGVjaC5jby51ayUyNm10JTNkYiUyNm53JTNkcyUyNmNwbiUzZDYwNTc1ODM2OCUyNmRldmklM2RjJTI2ZGV2bSUzZCUyNmxvY3AlM2Q0MDg3NyUyNmxvY2klM2QxODglMjZwbCUzZCUyNmNyJTNkJTI2YWRwJTNkJTI2cnVpZCUzZCUyNnNhZHQlM2QlMjZ1cmwlM2RodHRwcyUyNTNBJTI1MkYlMjUyRmluc2lkZS10ZWNoLmNvLnVrJTI1MkZnYW1pbmclMjUyRiUyNm1zY2xraWQlM2Q5MWY3ZjM1NDM4MDYxMzdmMGM0ODk5ZjNjMmUwYTVkZCUyNnV0bV9zb3VyY2UlM2RiaW5nJTI2dXRtX21lZGl1bSUzZGNwYyUyNnV0bV9jYW1wYWlnbiUzZFBlcmZvcm1hbmNlJTI1MjBNYXglMjUyMEdhbWluZyUyNnV0bV90ZXJtJTNkaW5zaWRlLXRlY2guY28udWslMjZ1dG1fY29udGVudCUzZEdhbWluZw&rlid=91f7f3543806137f0c4899f3c2e0a5dd&vqd=4-267986587786702268398844742132835878413&iurl={1}IG=8554B72ED31648F6BA47EF691683BAC3&CID=05154AB0A979690D28485D64A8026893&ID=DevEx,5040.1",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Best Gaming PC 2026 | UK Builder Recommendations | PC Games Guide",
-          "url": "https://pcgamesguide.co.uk/hardware/best-gaming-pc-2026/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Best Gaming PC Builds 2026 — Budget Guide",
-          "url": "https://majorcustomcomputing.co.uk/best-gaming-pc-builds-2026/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Why UK Gamers Are Switching to Gaming PCs in 2026 | AWD‑IT",
-          "url": "https://www.awd-it.co.uk/gaming-news/Why-UK-Gamers-Are-Switching-to-Gaming-PCs-in-2026.html",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "How to Build a Gaming PC in 2026: The Complete UK Buyer&#x27;s Guide",
-          "url": "https://techfinderuk.com/blogs/gaming-guides/how-to-build-a-gaming-pc-in-2026-the-complete-uk-buyers-guide",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Steam Machine vs Custom Gaming PC UK 2026 | Honest Comparison",
-          "url": "https://webuildtheperfectpcforyoultd.co.uk/blogs/gaming-pc-guides-advice/steam-machine-vs-custom-gaming-pc-uk-2026",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Prebuilt Gaming PC vs Custom Built PC - Which Is Better in 2026",
-          "url": "https://pcgamingcases.co.uk/blogs/news/prebuilt-gaming-pc-vs-custom-built-pc-which-is-better-in-2026",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-7484e002",
-      "topic": "Facebook and Instagram organic reach best practice for small brands in 2026",
-      "query": "Facebook and Instagram organic reach best practice for small brands in 2026 UK",
-      "researchedAt": "2026-09-11T18:52:41.256Z",
-      "learned": [],
-      "sources": [
-        {
-          "title": "2026 Guide to Social Media Best Practices for Facebook & Instagram",
-          "url": "https://therealsocialcompany.com/blog/2026-guide-social-media-best-practices-facebook-instagram",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "The Secrets to Organic Reach in 2026 | Sprout Social",
-          "url": "https://sproutsocial.com/insights/organic-reach/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Social Media Marketing for UK Small Businesses: What Actually Works in 2026",
-          "url": "https://www.komtek.co.uk/blog/social-media-marketing-uk-2026.html",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Facebook and Instagram Organic Reach Percentage Guide 2026",
-          "url": "https://www.manastudiokreatif.com/blog/facebook-and-instagram-organic-reach-percentage-guide-2026",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Organic Social Media Growth Hacks: A 101 Full UK Guide",
-          "url": "https://profiletree.com/organic-followers-social-media-growth-hacks/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Meta Organic Social Strategy: What 2026 Changed",
-          "url": "https://rbbcommunications.com/blog/meta-organic-social-media-strategy-2026/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Social Media Marketing UK Guide: Strategies for 2026 Success",
-          "url": "https://www.hummingbird.agency/social-media-marketing-uk/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Examples of organic reach strategies for 2026 - greediersocialmedia.co.uk",
-          "url": "https://greediersocialmedia.co.uk/examples-of-organic-reach-strategies-for-2026/",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-1ae0a5f1",
-      "topic": "Best free ways to grow a local UK PC repair and custom PC business, from home with zero budget",
-      "query": "Best free ways to grow a local UK PC repair and custom PC business, from home with zero budget UK",
-      "researchedAt": "2026-09-10T17:58:25.996Z",
-      "learned": [
-        {
-          "insight": "Computer repair is a profitable trade in the UK with a market worth approximately £4 billion in 2026, despite a slight contraction in commoditised, low-margin work.",
-          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
-          "confidence": "high"
-        },
-        {
-          "insight": "Skilled independent operators can generate £35,000 to £55,000 in their first full year by focusing on speed, trust, and professional systems.",
-          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
-          "confidence": "high"
-        },
-        {
-          "insight": "The B2B market is a significant growth lever for a new computer repair business, with over 5.6 million small and medium businesses in the UK lacking in-house IT support.",
-          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
-          "confidence": "high"
-        },
-        {
-          "insight": "There are no legal qualifications required to start a computer repair business in the UK, but CompTIA A+ certification and BTEC ICT Specialist qualification can be valuable for gaining client trust.",
-          "source": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
-          "confidence": "high"
-        },
-        {
-          "insight": "Local councils and Growth Hubs offer accessible funding for sole traders and unincorporated businesses, often backed by the UK Shared Prosperity Fund.",
-          "source": "https://subvention.co.uk/grants-for-sole-traders",
-          "confidence": "medium"
-        },
-        {
-          "insight": "Local Enterprise Partnerships (LEPs) provide regional funding and support for new businesses, which can be a valuable resource for a small UK PC repair business.",
-          "source": "https://subvention.co.uk/grants-for-sole-traders",
-          "confidence": "medium"
-        },
-        {
-          "insight": "Business incubators and accelerators offer cash grants, equity-free funding, or support packages for startups, which can be useful for a growing PC repair business.",
-          "source": "https://martintaggart.com/startup-grants-free-uk-funding-options-for-new-businesses/",
-          "confidence": "medium"
-        },
-        {
-          "insight": "Social enterprise and community startup grants are available for businesses that aim to create community value, which can be a unique selling point for a PC repair business.",
-          "source": "https://martintaggart.com/startup-grants-free-uk-funding-options-for-new-businesses/",
-          "confidence": "medium"
-        }
-      ],
-      "sources": [
-        {
-          "title": "How to Start a Computer Repair Business in the UK (2026 Guide)",
-          "url": "https://repairbook.co.uk/blog/how-to-start-a-computer-repair-business-uk",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Grants for Sole Traders: 87 Live UK Grants 2026",
-          "url": "https://subvention.co.uk/grants-for-sole-traders",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Startup Grants: Free UK Funding Options for New Businesses",
-          "url": "https://martintaggart.com/startup-grants-free-uk-funding-options-for-new-businesses/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Business Handbook — Start, Run and Grow Your UK Business",
-          "url": "https://www.businesshandbook.co.uk/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Get help and support for your business - GOV.UK",
-          "url": "https://www.gov.uk/get-business-support",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Grow your business - GOV.UK",
-          "url": "https://www.gov.uk/browse/business/grow-your-business",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Government Grants for UK Businesses in 2026 - capitalise.com",
-          "url": "https://capitalise.com/gb/insights/business-growth/government-grants-small-business",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Tech For Good - Reboot Your Career: The Ultimate Blueprint for Opening ...",
-          "url": "https://www.techforgood.net/guestposts/reboot-your-career-the-ultimate-blueprint-for-opening-your-first-tech-repair-store",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
-    },
-    {
-      "id": "wi-278025c1",
-      "topic": "Gaming GPU market right now: RTX 50-series and RX 9000 availability, street prices, demand",
-      "query": "Gaming GPU market right now: RTX 50-series and RX 9000 availability, street prices, demand UK",
-      "researchedAt": "2026-09-09T14:30:02.912Z",
-      "learned": [
-        {
-          "insight": "RTX 5070 and RX 9070 graphics cards are experiencing significant price increases in the UK, with RTX 5070 prices rising from around £480 to £800.",
-          "source": "https://thepcenthusiast.com/gpu-prices-2026-rtx-50-rx-9000-price-increase/",
-          "confidence": "high"
-        },
-        {
-          "insight": "The UK GPU market is under moderate pressure with an average price gap of +18.1% vs MSRP and a pressure index of 18/100, indicating some opportunities for buyers.",
-          "source": "https://dropreference.com/en/benchmarks/gpu-crisis",
-          "confidence": "high"
-        },
-        {
-          "insight": "Current UK GPU prices for RTX 50 and RX 9000 series are tracked and compared to historical data, showing price trends and opportunities for cost-effective purchases.",
-          "source": "https://gpupricehistory.com/uk",
-          "confidence": "high"
-        }
-      ],
-      "sources": [
-        {
-          "title": "Shop gaming computer graphics cards on Amazon - Low Prices on gaming computer graphics cards",
-          "url": "https://duckduckgo.com/y.js?ad_domain=amazon.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=AoQbPLeQddab7P6E4QPAfplWWic9mRJYgo7iEDsM4pjj_ctmKNqSURESDamCOKu8vZrJvAIDkR8goNrk7IN7P-zjDPQzucEI7MuhaJ1Sl5LL4_1C8NGA2B1i0CgXldtAE2KExWMelj5E_eUNaKlfKuaUvGfMN6g9f-tYSl1Zis0.cU3PduGPXV8u9J9zCqnGWA&rut=49ba9af359106487ef00952a2f13f505e4dbc973fa22cf07723d6afdd0e9b0e7&u3=https://www.bing.com/aclick?ld=e814-uMQjPt-1hdQTuph_DyjVUCUxFYbWxJhVDMhxKK6GJjuITYijnuoqHMeRc8eLfovNTHvKbkolX8SV21ed_c794g2RpvFy-nyHTLAKXbE-3iu_UNebRtver3bUSq59uf_rCMQk83Ff1CV_uBSXfkA-AzM88dY9TNcNO4scNBv57D3Oz-Ve_xpMOTffS-hH64T7_R2m_9Fm1f0dxFTMaQrYHWj4&u=aHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvLnVrJTJmcyUyZiUzZmllJTNkVVRGOCUyNmtleXdvcmRzJTNkZ2FtaW5nJTJiY29tcHV0ZXIlMmJncmFwaGljcyUyYmNhcmRzJTI2aW5kZXglM2RhcHMlMjZ0YWclM2RtaDBhOS0yMSUyNnJlZiUzZHBkX3NsXzFvMTJqejUzM3hfcCUyNmFkZ3JwaWQlM2QxMTc2NDc4MzM5OTM5ODEyJTI2aHZhZGlkJTNkNzM1MzAwOTYxMDIzNTQlMjZodm5ldHclM2RzJTI2aHZxbXQlM2RwJTI2aHZibXQlM2RicCUyNmh2ZGV2JTNkYyUyNmh2bG9jaW50JTNkMTg4JTI2aHZsb2NwaHklM2Q0MDg3NyUyNmh2dGFyZ2lkJTNka3dkLTczNTMwMDMwMTU1MzM3JTNhbG9jLTE4OCUyNmh5ZGFkY3IlM2QyMzg2MF8xODU3MDA4JTI2bWNpZCUzZDNkYzIyOWY3YjNmYTNkOGJhOWEwZmE2N2E0OTc0ZjJiJTI2aHZvY2lqaWQlM2Q2ODQxNzE2MjMyOTg4Nzk0MDc3LS0lMjZodmV4cGxuJTNkMCUyNmdiJTNkMg&rlid=057802280c361f199d806889616df775&vqd=4-92929147016669807035110898504384758478&iurl={1}IG=385D83E864934017B63EBA457466E4F6&CID=2A22BEFC76C4629029B9A93377CA6356&ID=DevEx,5037.1",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "GPU crisis 2026: shortage, inflation and RTX 50 / RX 9000 prices by region",
-          "url": "https://dropreference.com/en/benchmarks/gpu-crisis",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "GPU Prices Have Exploded - Here&#x27;s What RTX 50 and RX 9000 Graphics ...",
-          "url": "https://thepcenthusiast.com/gpu-prices-2026-rtx-50-rx-9000-price-increase/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "GPU Prices United Kingdom — RTX 5000 & RX 9000 Price History | GPU Prices",
-          "url": "https://gpupricehistory.com/uk",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "UK GPU Price Watch 2026: Lowest Current Deals Across Nvidia, AMD And ...",
-          "url": "https://www.businesslondonpress.com/technology/uk-gpu-price-watch-2026-lowest-current-deals-across-nvidia-amd-and-intel/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "Graphics Cards | NVIDIA RTX 50 Series & AMD RX 9000 Series - CCL",
-          "url": "https://www.cclonline.com/pc-components/graphics-cards/",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "GPU price tracking 2026 — Lowest price on every graphics card from ...",
-          "url": "https://www.tomshardware.com/pc-components/gpus/lowest-gpu-prices-tracking",
-          "engine": "duckduckgo"
-        },
-        {
-          "title": "GPU Price Tracker Europe — RTX 5070, RTX 5080, RX 9070 XT | PriceSquirrel",
-          "url": "https://www.pricesquirrel.com/gpus",
-          "engine": "duckduckgo"
-        }
-      ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-f24ac05f",
@@ -1133,7 +1235,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-ce42d623",
@@ -1199,7 +1301,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-09e73009",
@@ -1265,7 +1367,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-7066d360",
@@ -1305,7 +1407,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-00a5ae78",
@@ -1366,7 +1468,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-7b8f12a6",
@@ -1442,7 +1544,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     },
     {
       "id": "wi-5866995c",
@@ -1508,7 +1610,7 @@
           "engine": "duckduckgo"
         }
       ],
-      "note": "Collected by the Marketing Genie from live web search — improves its knowledgebase and marketing skills."
+      "note": "Collected by the Genie from live web search — improves its knowledgebase and marketing skills."
     }
   ]
 }

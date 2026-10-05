@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readRaw } from '@/lib/knowledge';
+import { readRaw, primeKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +17,10 @@ const DEFAULT_LIMIT = 300;
 const MAX_LIMIT = 2000;
 
 export async function GET(request) {
+  // Prime before reading, or this serves the bundled archive on a cold start -
+  // a plausible, complete-looking list of the Boss's marketing history that is
+  // not what he last added.
+  await primeKnowledge();
   const params = new URL(request.url).searchParams;
   const requested = Number(params.get('limit') || DEFAULT_LIMIT) || DEFAULT_LIMIT;
   const limit = Math.min(Math.max(1, requested), MAX_LIMIT);

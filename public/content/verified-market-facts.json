@@ -8,8 +8,8 @@
       "supporting": "UK market guide Aug 2026 (webuildtheperfectpcforyoultd.co.uk): 'strong 1080p card that stretches to 1440p in less demanding titles'; RTX 5060 8GB and Arc B580 12GB are its newer priced alternatives."
     },
     {
-      "claim": "A complete UK build pairing Intel Core Ultra 5 225F with RTX 3060 12GB costs around £1,119-£1,500 all-in depending on parts and margin. PCTechGuy's own live configurator quotes this exact pairing at £1,416.88 (floor, verified 2026-09-21) to £1,499.12 all-in (live quote 2026-09-22 at £1,100 budget). A £1,416.88 quote for this pairing is NOT 'suspiciously low' and NOT overpriced vs UK market.",
-      "supporting": "Live GET/ POST pctechguy.app/api/build/recommend (1440P gaming): Ultra 5 225F + Asus Dual RTX 3060 12GB, all-in £1,499.12. Competitor: Rival builds with RTX 3060 12GB start ~£1,119 (3-yr warranty); Scan sells Ultra 5 225F + RTX 5070 12GB at £1,349.99 (2-yr warranty)."
+      "claim": "A complete UK build pairing Intel Core Ultra 5 225F with RTX 3060 12GB costs around £1,050-£1,200 all-in in 2026 (rival 3060 12GB builds start £1,051-£1,162, some with 3-yr warranty). PCTechGuy's live configurator was quoting £1,416.88-£1,499.12 for this pairing before the 2026-09-27 engine fix — that was OVERPRICED (stale £319.99 GPU price + inflated ECC RAM pick + £14.99 case from a 2% case share). After the fix the engine quotes honest builds: £971.95 (Asus DUAL OC), £1,155.06 (Gigabyte WINDFORCE OC), £1,551.04 (RX 9070 XT) all-in. Do NOT quote the old £1,416.88 anchor.",
+      "supporting": "Engine re-test 2026-09-27 after fixes (case share 0.02->0.05, case floor £25 minimum in every pick path, Asus RTX 3060 V2 OC price corrected £319.99->£259.95 vs PriceSpy/AWD-IT/Amazon/Currys street). Competitor: 3060 12GB complete builds from £1,119 (3-yr warranty, webuildtheperfectpcforyoultd) / £1,051-£1,162 band."
     },
     {
       "claim": "The Intel Core Ultra 5 225F is a real Arrow Lake CPU (LGA 1851, 10 cores 6P+4E, up to 4.9GHz, 20MB cache, 65W base/121W turbo, no iGPU, ~£134-£180 street). It pairs naturally with B860/H810 boards and DDR5.",
@@ -26,9 +26,9 @@
     "referenceScan_ultra5_225f_rtx5070_12gb": "£1,349.99"
   },
   "pctgBuildFloor": {
-    "priceGbp": 1416.88,
-    "pairing": "Intel Core Ultra 5 225F + RTX 3060 12GB",
-    "positioning": "1080p ultra with 12GB VRAM headroom; lighter 1440p okay. NOT a top-tier 1440p/4K build.",
-    "verified": "2026-09-21 (floor) + 2026-09-22 (live engine quote £1,499.12 all-in)"
+    "priceGbp": 1222.57,
+    "pairing": "Intel Core Ultra 5 250K Plus + MSI GeForce RTX 5060 VENTUS 2X OC + 32GB DDR5 + 850W PSU + 240mm AIO",
+    "positioning": "Cheapest genuine 1440p-capable complete rig after 2026-09-27 v3 engine fix (PSU resolution floors 750/850/1000W + future-proof scoring + premium-look cases + AIO preference + £50 PSU-shroud case floor + GPU brand/model). RTX 5050 build (~£1,166) is 1080p-class - NOT quoted as 1440p. v2 anchor £1,163.12 (CX550 550W) retired: fails the new 850W 1440p floor. Starter 1080p-ultra tier £1,002.68 (RTX 3050 6GB + 750W) - honest as 1080p only.",
+    "verified": "2026-09-27 engine re-test v3 (budget-1050 anchor: MSI RTX 5060 VENTUS 2X OC + Montech AIR 100 ARGB + P850GM 850W + A13 AIO), plus 800/1100/1500/1800/1000/600 tiers re-run with PSU floors, 32GB DDR5, AIO, shroud cases, premium-look top tiers and GPU identities"
   }
 }

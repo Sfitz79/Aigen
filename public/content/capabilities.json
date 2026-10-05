@@ -1,8 +1,8 @@
 {
   "id": "capabilities",
-  "title": "Marketing Genie capabilities & available tools",
+  "title": "Genie capabilities & available tools",
   "kind": "capabilities",
-  "updatedAt": "2026-09-01T21:15:00.000Z",
+  "updatedAt": "2026-09-22T22:55:00.000Z",
   "summary": "Everything the Genie can build, generate, and post across the whole stack.",
   "capabilities": [
     "Write marketing copy, ads, product descriptions, social posts, blog articles, taglines and advert scripts in the brand voice.",
@@ -19,14 +19,21 @@
     "Model funding and cash-flow scenarios for the company, compare finance routes, and flag when a campaign or build plan is over-stretching the operating model.",
     "Build practical funnel, review capture and retention plans that improve conversion and customer lifetime value.",
     "Rank suppliers by price, in-stock status and suitability so the sales team can quote smarter and buy with more margin.",
-    "Report its own live capability status: which LLM, ComfyUI checkpoints, voiceover, and social channels are available right now."
+    "Report its own live capability status: which LLM, ComfyUI checkpoints, voiceover, and social channels are available right now.",
+    "Run real end-to-end QC verification across every owned product (Aigen, AI Builder, PCTG System Optimizer Pro/Crimson Core, Crimson OS landing, charity PCTG Optimizer): entry files, JSON validity, node --check / php -l syntax, Laravel artisan boot, structure/navigation and feature-set inventory, git state. Ships the Product Control dashboard (docs/product-qc.md) with a PASS/ISSUES verdict per product.",
+    "Autonomously IMPLEMENT approved R&D improvements as verified code changes across ALL products via the App Engineer: picks an un-implemented R&D finding, generates an exact patch, applies it to a real product file, backs it up first, verifies syntax (node --check / php -l) and (for Aigen) a full next build, and rolls back automatically on any failure. Patches are hard-gated: no require()/module.exports in ESM files, no new imports beyond what already exists in the file, no comments in appended blocks, no unsafe PHP calls, exact find-text for replaces, JSON never appended to."
   ],
   "models": [
-    "LLM: local Ollama or cloud model — copy, strategy, plans, scripts.",
-    "Image checkpoint (FLUX / SD) — AI images and posters.",
-    "Video checkpoint (Wan 2.1) + VAE — AI video clips.",
-    "Audio checkpoint (ACE-Step) — background music.",
-    "Kokoro voice (default bf_emma) or Fish Audio S2-pro — spoken voiceovers."
+    "LLM / text / writing / strategy: Google Gemini free tier (gemini-3.6-flash) — best free frontier-class writer + judge; auto-falls back to local Ollama qwen2.5:14b-instruct if offline.",
+    "Quality & integrity gates: Gemini as the judge (worker-integrity + Genie final review, heuristic floor 80 + LLM floor 60).",
+    "Image generation: ComfyUI checkpoint RealVisXL_V5.0_fp16.safetensors (SDXL photoreal, 28-step dpmpp_2m/karras) — best free photoreal PC-build visuals; FLUX fast workflow for Flux-compatible checkpoints.",
+    "Video generation: ComfyUI Wan 2.1 wan2.1_t2v_1.3B_bf16.safetensors text-to-video — best free short promo clips.",
+    "Audio / background music: ACE-Step ace_step_v1_3.5b.safetensors.",
+    "Voiceover / TTS: local Kokoro (20 voices, default bf_daniel/bf_emma) or Fish Audio S2-pro.",
+    "SEO: Gemini LLM + rutger model matrix in model-intel.json (bestFor per model; offline ranking fallback).",
+    "Storyboarding: Gemini LLM (script+storyboard tool) then ComfyUI for scene visuals.",
+    "Coding / app improvement: Gemini 3.6-flash or cloud fallback via llm.js; app-review auto-applies low/medium-risk fixes (self-improve job) with build-verified rollback; product-qc + app-engineer workforce jobs QC and patch all five products with verified syntax/build checks.",
+    "* AI Builder (pctechguy.app) build enrichment: Gemini gemini-3.6-flash — per-category weight refinement + rationale over the live catalog; 6h-cached; heuristic fallback on any failure. Shares the aigen free-tier key (20 req/min burst) but footprint is tiny (few calls/day)."
   ],
   "channels": [
     "Facebook page (pctechguyonline)",
@@ -46,6 +53,8 @@
     "If ComfyUI or the LLM is offline, tools that need them will fail — the Genie must say so and offer the next best step.",
     "Facebook/Instagram publishing requires the page token to include pages_manage_posts and instagram_content_publish scopes (reconnect in Settings if missing).",
     "Instagram posts require a public image URL.",
-    "WhatsApp requires the WHATSAPP_API_TOKEN / PHONE_NUMBER_ID / BUSINESS_ACCOUNT_ID settings before sending."
+    "WhatsApp requires the WHATSAPP_API_TOKEN / PHONE_NUMBER_ID / BUSINESS_ACCOUNT_ID settings before sending.",
+    "Autonomous code apply gates (both default ON as described): PCTG_ENGINEER_AUTO_APPLY=medium (App Engineer risk band) and PCPITSTOP_AUTO_APPLY=low (self-improve loop). Set to 'off' to make the Genie propose-only if ever needed.",
+    "Product roots for QC/engineering: aigen = this repo; AI Builder = C:/Users/simon/WebstormProjects/pc-builder (Laravel 12); Optimizer Pro/Crimson Core = C:/Users/simon/WebstormProjects/untitled1 (React+Vite+Express); Crimson OS landing = crimsoncore-os-advert (static); charity PCTG Optimizer = pcpitstop-system optimizer (Node stub). Backups for every auto-apply live in .local/product-patch-backups/."
   ]
 }

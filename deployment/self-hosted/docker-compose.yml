@@ -245,6 +245,13 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - aigen_generated:/app/public/generated
+      # MEASURED 2026-10-02: /app/.local was NOT mounted. It lives in the container
+      # layer, so every `docker compose up --build` DESTROYED it - crm.json,
+      # workforce.json, rd-scout.json, social-tokens.json, workers.json and the
+      # rest. That is why a rebuilt local studio reported "Leads: 0, workforce
+      # jobs: 0" while production had 39 leads and 22 job records. A rebuild
+      # silently deleting the CRM reads exactly like "the data was never there".
+      - aigen_local:/app/.local
     depends_on:
       - listmonk
       - matomo
@@ -282,3 +289,5 @@ volumes:
   linkstack_data:
   # Aigen
   aigen_generated:
+  # Added 2026-10-02 with the /app/.local mount above.
+  aigen_local:

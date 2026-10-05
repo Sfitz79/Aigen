@@ -101,4 +101,4 @@ Get-NetTCPConnection -State Listen -LocalPort 3000 -EA SilentlyContinue | ForEac
 ---
 
 **Updated**: 2026-09-06  
-**Maintained By**: Marketing Genie (COO)
+**Maintained By**: The Genie (COO)

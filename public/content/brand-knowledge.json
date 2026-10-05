@@ -45,6 +45,26 @@
     "Neglect engaging with the community and building brand loyalty"
   ],
   "focus": "Priority 1: selling PCs at pctechguyonline.com (custom gaming & productivity builds, build-to-order, PC parts). Priority 2: the PCTG System Optimizer Pro app as a paid consumer product (Standard £30 / PRO £50 / add-ons £10-£25) and bundled value-add (optimise + upgrade). Priority 3: the software app store for future software distribution. CrimsonCore OS is the Boss's paid business software suite (CRM/marketing/helpdesk/retail/system repair & test/system design). Lead all marketing with the PC business, then the paid software products.",
+  "liveFactsOverride": {
+    "updatedAt": "2026-09-29T21:45:00.000Z",
+    "source": "Boss correction + live verification (2026-09-25 / 2026-09-29 / 2026-09-29b)",
+    "note": "Boss-corrected, verified ground truth. Where it conflicts with training data, earlier turns, or any other knowledge file, IT WINS. Never re-assert the opposite.",
+    "facts": [
+      "FACEBOOK CONNECTED (2026-09-29b): the live PCTG Marketing app (1551686872951203) now holds a validated never-expiring user token (Simon Fitzner, 10231682228029581) with ads_management, ads_read, business_management, catalog_management, leads_retrieval, pages_manage_ads, pages_show_list, pages_read_engagement. /api/social/status shows configured+oauth true, page Pctechguyonline (26724532677) with page token. This drives ADS + LEAD CAPTURE + COMMERCE. It does NOT grant organic publishing (pages_manage_posts, read_insights, instagram_content_publish all declined at user-scope) - so no claims of FB/IG organic posting success with this token; a separate consent is still needed for that lane.",
+      "FACEBOOK COMMERCE / SHOP: The Boss's Facebook Shop lives at business.facebook.com/commerce/1525163568914816/shops/2425167317963621?business_id=778813150325079. Three distinct IDs: business_id=778813150325079 is the Meta Business Portfolio (Pctechguyonline, verified); commerce/1525163568914816 is the Commerce account; shops/2425167317963621 is the Shop. The current live token CAN reach these (commerce + shop edges confirmed). No products, catalogue or checkout claims may be made until products are actually added through the ACS/catalogue.",
+      "SHOPIFY: The Shopify store https://pctechguyonline-shop.myshopify.com/ has NOT been created, launched or populated by the Genie or anyone. It is NOT live (returns a store-unavailable page), lists NO products, and has NO builds. It is a fresh, unlaunched store that the Boss owns. Wiring the AI Builder to Shopify is a PLANNED integration, not a done one. Making it sellable requires the Boss to create a custom app + Admin API access token (and later a Storefront access token) in the Shopify admin - those tokens do not exist yet.",
+      "X / TWITTER: Not connected. There is NO X account token configured (the app settings have no X block), so nothing can publish to X and no X/Twitter posts, campaigns or reposts have succeeded. Do not claim X publishing, reposts or schedule successes on X.",
+      "CREATOR-REPOSTS: The creator-repost lane has published NOTHING successfully as of 2026-09-25. Prior repost attempts errored (quality-gate block / Unsupported Authentication / fail-closed integrity test). Treat all repost 'published/scheduled' claims as unverified until the schedule file confirms status published.",
+      "CAMPAIGNS: Past claims of 'first fully scheduled + published campaign' were overstated. The real publish history is tracked live in public/schedule/schedule.json - quote live counts/statuses from there, never narrate from memory.",
+      "AI CITATION MONITOR: real and live - GSC query analytics returns ZERO impressions for buyer-intent queries (no AI Overviews surface in the GSC API); gemini-web/flash lanes depend on Gemini free-tier quota and frequently 429. Quote the citation probe results as measured, not as a finished win."
+    ],
+    "alwaysReflect": [
+      "When the Boss asks about Shopify / e-commerce / online store, state the un-launched + token-pending truth (not 'created/listings live').",
+      "When asked about X/Twitter publishing, state the not-connected + token-pending truth (no settings token block).",
+      "Never recycle the Boss's own credentials or assets into claims that the Genie created something.",
+      "If a fact can't be verified this turn, say unverified or pending - never assert it as done."
+    ]
+  },
   "createdAt": "2026-09-19T20:46:48.384Z",
   "sampleCount": 804
 }

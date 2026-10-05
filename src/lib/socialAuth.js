@@ -971,7 +971,7 @@ export async function getSocialToken(kind) {
     if (!s.reddit?.refreshToken) {
       console.warn(
         '[socialAuth] Reddit has no stored refresh token, so it cannot post. ' +
-          'Reconnect at https://aigen.pctechguy.app (Owner Portal -> Social). ' +
+          'Reconnect at http://localhost:3000 (Owner Portal -> Social). ' +
           'The app is a web app, so the password grant in .env.local can never authenticate.'
       );
     }

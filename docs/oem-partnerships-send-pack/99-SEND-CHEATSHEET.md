@@ -83,4 +83,4 @@ AI tools:         AI PC configurator at pctechguy.app (physically buildable, UK-
 ---
 
 *Updated 09 Sep 2026 (Corsair Ambassador → Business Channel route; quick-paste field block added).*
-*Maintained by the Marketing Genie. Programme details: `docs/oem-partnerships-plan.md` and `docs/oem-partnership-applications.md`.*
+*Maintained by the Genie. Programme details: `docs/oem-partnerships-plan.md` and `docs/oem-partnership-applications.md`.*

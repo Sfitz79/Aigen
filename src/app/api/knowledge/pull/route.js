@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { CONFIG } from '@/lib/config';
-import { pullSite, pullFacebook, pullInstagram, pullTikTok, pullYouTube, pullLocalAds, pullLocalHistory, pullProjects, mergeRaw } from '@/lib/knowledge';
+import { pullSite, pullFacebook, pullInstagram, pullTikTok, pullYouTube, pullLocalAds, pullLocalHistory, pullProjects, mergeRaw, primeKnowledge, flushKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +17,10 @@ async function run(name, fn) {
 }
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   const body = await request.json().catch(() => ({}));
   const source = String(body.source || 'all').toLowerCase();
   const want = (s) => (source === 'all' ? body[s] !== false : source === s);
@@ -45,10 +49,19 @@ export async function POST(request) {
   let merge = null;
   if (results.some((r) => r.ok)) merge = mergeRaw([...remote, ...capped]);
 
+  // Await the durable write. This is the route that pulls live website, Facebook,
+  // Instagram and TikTok content into the Brand Brain, and mergeRaw() ends in
+  // writeRaw() - which QUEUES the durable write and returns. Without this flush the
+  // Boss sees "merged: added 47" in the response, the archive grows, and every
+  // one of those entries is gone on the next cold start. The pull cost real API
+  // calls and real time; losing it silently is the worst possible outcome.
+  const persisted = await flushKnowledge();
+
   return NextResponse.json({
     ok: results.some((r) => r.ok),
     results,
     merged: merge || { total: 0, added: 0 },
+    persisted,
     localDir: results.find((r) => r.source === 'ads')?.error ? undefined : CONFIG.marketingDir,
   });
 }

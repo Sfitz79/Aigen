@@ -8,6 +8,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,28 +53,50 @@ const jsWalkDirs = ['src', 'scripts'].filter((d) => fs.existsSync(path.join(root
 const jsFiles = [];
 for (const d of jsWalkDirs) jsFiles.push(...walk(path.join(root, d), [], new Set(['.js', '.mjs'])));
 let jsOk = 0;
-for (const f of jsFiles) {
-  const src = fs.readFileSync(f, 'utf8');
-  if (/line truncated to \d+ chars/.test(src)) {
-    fail(`${path.relative(root, f)} — Read-tool truncation marker baked into file`);
-    continue;
-  }
+// Parse WITHOUT executing, using the same parser family Next itself compiles with
+// (Babel, bundled inside next). This used to be:
+//
+//     try { new Function(src) } catch { import('data:text/javascript;base64,...'); jsOk++; }
+//
+// and that "validation" was worthless for two separate reasons:
+//   1. `import()` returns a PROMISE. It never throws synchronously, so the inner catch
+//      was dead code and jsOk++ ran unconditionally. Every file that failed the real
+//      parse was still counted, so "322/322 scripts parse cleanly" was an
+//      unconditional green rather than a measurement.
+//   2. A data: URL module still EVALUATES. Importing one ran application code:
+//      src/lib/__probe.mjs and src/lib/__truth_probe.mjs executed and printed output
+//      AFTER the gate's verdict. A quality gate that can run your app (start servers,
+//      write files, call process.exit) is not a gate.
+// Babel parses JSX, so React .js files are checked properly instead of being skipped.
+const babelParse = (() => {
   try {
-    new Function(src.replace(/^\ufeff/, ''));
-    jsOk++;
-  } catch (e) {
-    // .js files here are ESM but contain extensionless imports that break `new Function`
-    // only at parse? No — imports are valid ESM syntax, but `new Function` only accepts
-    // script body, so fall back to a dedicated ESM parse via dynamic data URL import.
+    const mod = createRequire(path.join(root, 'package.json'))('next/dist/compiled/babel/parser');
+    const parse = mod.parse || (mod.default && mod.default.parse);
+    return typeof parse === 'function' ? parse : null;
+  } catch {
+    return null;
+  }
+})();
+const babelOpts = { sourceType: 'module', plugins: ['jsx', 'typescript', 'classProperties', 'topLevelAwait', 'importAttributes', 'explicitResourceManagement'] };
+if (!babelParse) {
+  fail('cannot load a syntax parser (next/dist/compiled/babel/parser) - this section CANNOT validate anything, so it is failing closed rather than reporting a green it did not earn');
+} else {
+  for (const f of jsFiles) {
+    const src = fs.readFileSync(f, 'utf8');
+    if (/line truncated to \d+ chars/.test(src)) {
+      fail(`${path.relative(root, f)} — Read-tool truncation marker baked into file`);
+      continue;
+    }
     try {
-      import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+      babelParse(src.replace(/^\ufeff/, ''), babelOpts);
       jsOk++;
-    } catch {
-      fail(`${path.relative(root, f)} — ${e.message}`);
+    } catch (e) {
+      const first = String((e && e.message) || 'syntax error').split('\n')[0].trim();
+      fail(`${path.relative(root, f)} — ${first}`);
     }
   }
 }
-passOk(`${jsOk}/${jsFiles.length} scripts parse cleanly`);
+if (babelParse) passOk(`${jsOk}/${jsFiles.length} scripts parse cleanly`);
 
 console.log('\n=== 3. Outreach quality gate ===');
 const statePath = path.join(root, '.local/outreach.json');
@@ -717,5 +741,358 @@ console.log('\n=== 9. The brand kit survives a cold start ===');
   else passOk(`brand-kit route awaits flushBrandKit on ${flushes} success path(s)`);
 }
 
+console.log('\n=== 10. The publish queue and calendar survive a cold start ===');
+{
+  // schedule.js and calendar.js were the two loudest casualties of writing runtime
+  // state into public/. The schedule is 139 KB of live customer-facing queue:
+  // on Vercel the write threw EROFS and the READ fell back to the bundled copy,
+  // so production served the committed queue and every new post evaporated. A
+  // scheduled post that silently does not exist is a missed publish.
+  //
+  // The trap that follows a makeDurable migration is always the same: readLocal
+  // pointing only at dataFile(), which is EMPTY on a cold start. For the schedule
+  // that failure is invisible and expensive - an empty queue makes the health
+  // checks and every "nothing scheduled" recommendation agree with each other.
+  for (const [file, key, bundled, readFn] of [
+    ['src/lib/schedule.js', 'schedule', 'BUNDLED_SCHEDULE_FILE', 'readArrayFile'],
+    ['src/lib/calendar.js', 'calendar', 'BUNDLED_CAL_FILE', 'readEventsFile'],
+  ]) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+
+    if (!new RegExp(`makeDurable\\(\\{[\\s\\S]*?key:\\s*'${key}'`).test(src)) {
+      fail(`${file} does not use makeDurable with key ${key} - it will EROFS on Vercel`);
+    } else {
+      passOk(`${file} is on the durable store (key ${key})`);
+    }
+
+    // A cold start must not answer from an empty /tmp. The bundled copy has to be
+    // reachable from readLocal, or prime() seeds [] and the Boss's queue is
+    // replaced by an empty document on the very first write.
+    if (!new RegExp(`${bundled}`).test(src) || !new RegExp(`${readFn}\\([^)]*${bundled}`).test(src)) {
+      fail(`${file} readLocal does not fall back to the bundled copy - a cold start returns an empty ${key} and the next write persists that emptiness`);
+    } else {
+      passOk(`${file} read falls back to the bundled copy, never to an empty seed`);
+    }
+  }
+
+  // Prime before read / flush after write, per route. A handler that reads
+  // unprimed silently serves the committed file, which is worse than an error:
+  // it looks correct.
+  //
+  // Counted PER HANDLER, not per file. A file-wide match passed while the
+  // mutation harness removed primeSchedule() from the first handler - the check
+  // stayed green with two of four handlers reading the bundled queue. Verified by
+  // scripts/mutate-queue-guards.mjs, which is how the hole was found.
+  // Matched at STATEMENT level, not call level. The first version required the
+  // call to be the argument directly, so `await Promise.all([primeSchedule(),
+  // primeCalendar()])` did not match and the check failed on correct code - which
+  // is how you train people to ignore a guard.
+  const PRIME_RE = /await\s+[^;\n]*primeSchedule\(\)/;
+  const FLUSH_RE = /await\s+[^;\n]*flushSchedule\(\)/;
+
+  const handlerBodies = (src) => {
+    // Split on exported async handlers. Cheap, but it is a split - so it is
+    // asserted rather than trusted: if this finds no handlers, the counts below
+    // are zero and the check fails loudly instead of passing vacuously.
+    const marks = [...src.matchAll(/export\s+async\s+function\s+([A-Z]+)\s*\(/g)];
+    return marks.map((m, i) => ({
+      name: m[1],
+      body: src.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : src.length),
+    }));
+  };
+
+  const primeTargets = [
+    ['src/app/api/schedule/route.js', 4],
+    ['src/app/api/dashboard/route.js', 1],
+    ['src/app/api/ops/route.js', 1],
+    ['src/app/api/owner/route.js', 1],
+    ['src/app/api/genie/chat/route.js', 1],
+    ['src/app/api/calendar/route.js', 2],
+  ];
+  for (const [f, min] of primeTargets) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    const hs = handlerBodies(src);
+    if (!hs.length) {
+      fail(`${f}: no exported handlers found - the section 10 parser needs updating, its counts would be vacuous`);
+      continue;
+    }
+    const bad = hs.filter((h) => !PRIME_RE.test(h.body)).map((h) => h.name);
+    if (bad.length) {
+      fail(`${f}: handler(s) ${bad.join(', ')} do not await primeSchedule() - they read the bundled queue and present it as the Boss's live one`);
+    } else {
+      passOk(`${f} primes the queue in all ${hs.length} handler(s)${hs.length < min ? ` (expected >= ${min} - is a handler missing?)` : ''}`);
+    }
+  }
+
+  // Every mutating path must await the flush. A fire-and-forget write on Vercel
+  // dies with the response, and the Boss is told the post is scheduled.
+  for (const f of ['src/app/api/schedule/route.js', 'src/app/api/calendar/route.js', 'src/app/api/boss-inbox/route.js']) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    if (!FLUSH_RE.test(src)) {
+      fail(`${f} mutates the queue but never awaits flushSchedule() - the write only reaches /tmp`);
+    } else {
+      passOk(`${f} awaits flushSchedule() on its mutating paths`);
+    }
+  }
+
+  // /api/schedule has three mutating handlers (POST, DELETE, PATCH). All three
+  // must flush; a file-wide match passed with PATCH's flush removed.
+  {
+    const src = fs.readFileSync(path.join(root, 'src/app/api/schedule/route.js'), 'utf8');
+    const hs = handlerBodies(src);
+    const mutating = hs.filter((h) => h.name !== 'GET');
+    const bad = mutating.filter((h) => !FLUSH_RE.test(h.body)).map((h) => h.name);
+    if (bad.length) {
+      fail(`/api/schedule: mutating handler(s) ${bad.join(', ')} do not await flushSchedule() - the write only reaches /tmp`);
+    } else {
+      passOk(`/api/schedule flushes in all ${mutating.length} mutating handler(s)`);
+    }
+  }
+
+  // The two job-driven mutators. A workforce tick reports ok and the Boss has a
+  // "scheduled" post; the queue change only existed in that instance's /tmp.
+  // FIXED 2026-10-04. This guard used to demand that workforce.js itself call
+  // primeSchedule()/flushSchedule() twice each. That assertion was a PROXY, and
+  // the proxy was wrong: workforce.js never touches the queue directly - it calls
+  // runAutoCampaign() and scheduleCreatorReposts() in autoPilot.js. Those were
+  // reached from three places (the auto-pilot tick, the genieTools manual
+  // campaign tool, and the two workforce jobs) and only the tick primed, so the
+  // jobs read the BUNDLED queue and persisted it over the Boss's real one.
+  // A previous session's notes recorded this work as done; the guard was the only
+  // thing that noticed it had not been.
+  //
+  // The invariant is now asserted where it actually lives: inside the two
+  // exported autoPilot entry points. Demanding the calls at a call site instead
+  // would only buy a green tick by putting decorative no-ops in workforce.js.
+  const ap = fs.readFileSync(path.join(root, 'src/lib/autoPilot.js'), 'utf8');
+  // handlerBodies() matches capitalised route handlers only ([A-Z]+), so these two
+  // lowerCamel entry points need their own slice - from the export marker to the
+  // next export, which is the same shape handlerBodies produces.
+  const apEntry = (name) => {
+    const re = new RegExp(`export\\s+async\\s+function\\s+${name}\\s*\\(`);
+    const m = ap.match(re);
+    if (!m) return null;
+    const rest = ap.slice(m.index + 1);
+    const next = rest.search(/\nexport\s+(async\s+)?function\s+\w/);
+    return { name, body: next === -1 ? ap.slice(m.index) : ap.slice(m.index, m.index + 1 + next) };
+  };
+  for (const want of ['runAutoCampaign', 'scheduleCreatorReposts']) {
+    const entry = apEntry(want);
+    if (!entry) {
+      fail(`autoPilot.js has no exported ${want}() to check - it is the only path to the schedule queue for a workforce job`);
+    } else if (!PRIME_RE.test(entry.body)) {
+      fail(`autoPilot ${want}() does not await primeSchedule() - it reads the bundled queue and persists it over the Boss's real one`);
+    } else if (!FLUSH_RE.test(entry.body)) {
+      fail(`autoPilot ${want}() does not await flushSchedule() - it would report success and lose the posts it just queued`);
+    } else {
+      passOk(`autoPilot ${want}() primes and flushes the queue (covers the workforce job AND the manual tool)`);
+    }
+  }
+
+  // Approving a draft writes TWO stores. Flushing only the inbox is the exact
+  // shape of the bug above, one level deeper: the draft says approved, the
+  // scheduled entry never existed.
+  const inbox = fs.readFileSync(path.join(root, 'src/app/api/boss-inbox/route.js'), 'utf8');
+  if (!/flushInbox\(\)[^\)]*flushSchedule\(\)|flushSchedule\(\)[^\)]*flushInbox\(\)/.test(inbox)) {
+    fail('boss-inbox PATCH does not flush BOTH the inbox and the schedule - an approved draft would never publish');
+  } else {
+    passOk('boss-inbox flushes the inbox and the schedule together on approval');
+  }
+}
+
+console.log('\n=== 11. The Brand Brain survives a cold start ===');
+{
+  /*
+   * knowledge.js is the highest-value state in the app: every generator, the
+   * brand-proofing layer, the QC gate and the Genie's own briefing read from it.
+   * It is not a cache - it is the input the reputation claim rests on.
+   *
+   * Same cold-start trap as the queue and the brand kit, and the reason this
+   * section exists separately: an unprimed read returns the BUNDLED copy, which
+   * is a real file, so nothing throws and the value looks plausible. If the first
+   * write persists that empty document, the archive is gone and the Genie can no
+   * longer tell what it has already published.
+   */
+  const src = fs.readFileSync(path.join(root, 'src/lib/knowledge.js'), 'utf8');
+
+  for (const key of ['knowledge-raw', 'knowledge-brief', 'knowledge-brief-manual']) {
+    if (!new RegExp(`makeDurable\\(\\{[\\s\\S]*?key:\\s*'${key}'`).test(src)) {
+      fail(`knowledge.js does not use makeDurable with key ${key} - the Brand Brain will EROFS on Vercel, or read empty`);
+    }
+  }
+  if (!/key:\s*'knowledge-raw'[\s\S]*?key:\s*'knowledge-brief'[\s\S]*?key:\s*'knowledge-brief-manual'/.test(src)) {
+    fail('the three Brand Brain stores are not declared as literal keys - a factory or a variable key hides them from every check that exists');
+  } else {
+    passOk('all 3 Brand Brain stores are on the durable store, with literal keys');
+  }
+
+  // The bundled fallback, per store. This is the half that matters.
+  for (const [local, bundled] of [['RAW_LOCAL', 'RAW_FILE'], ['BRIEF_LOCAL', 'BRIEF_FILE'], ['MANUAL_BRAIN_LOCAL', 'MANUAL_BRAIN_FILE']]) {
+    if (!new RegExp(`readJsonDoc\\(${local}, null\\) \\?\\? readJsonDoc\\(${bundled}`).test(src)) {
+      fail(`knowledge.js readLocal does not fall back to the bundled copy - a cold start returns an empty Brand Brain and the next write persists that emptiness`);
+    }
+  }
+  passOk('every Brand Brain read falls back to its bundled copy, never to a bare default');
+
+  if (!/export async function primeKnowledge\(\)/.test(src) || !/export async function flushKnowledge\(\)/.test(src)) {
+    fail('knowledge.js does not export primeKnowledge() and flushKnowledge() - callers cannot prime or flush the Brand Brain');
+  } else {
+    passOk('primeKnowledge() and flushKnowledge() are exported');
+  }
+
+  // Thirteen routes read the Brand Brain. Each must prime; the two that mutate it
+  // by name must also flush.
+  const READERS = [
+    'src/app/api/alerts/route.js', 'src/app/api/calendar/route.js',
+    'src/app/api/competitor/analyze/route.js', 'src/app/api/content/analyze/route.js',
+    'src/app/api/dashboard/route.js', 'src/app/api/generate-landing/route.js',
+    'src/app/api/generate-text/route.js', 'src/app/api/genie/chat/route.js',
+    'src/app/api/knowledge/analyze/route.js', 'src/app/api/knowledge/manual/route.js',
+    'src/app/api/knowledge/pull/route.js', 'src/app/api/knowledge/raw/route.js',
+    'src/app/api/knowledge/status/route.js', 'src/app/api/leads/draft/route.js',
+    'src/app/api/market/analyze/route.js', 'src/app/api/reviews/request/route.js',
+    'src/app/api/social/analyze/route.js',
+  ];
+  const notPrimed = [];
+  for (const f of READERS) {
+    const r = fs.readFileSync(path.join(root, f), 'utf8');
+    if (!/await\s+primeKnowledge\s*\(/.test(r)) notPrimed.push(f);
+  }
+  if (notPrimed.length) {
+    fail(`${notPrimed.length} route(s) read the Brand Brain without awaiting primeKnowledge(): ${notPrimed.join(', ')} - they will serve the bundled archive as if it were live`);
+  } else {
+    passOk(`all ${READERS.length} Brand Brain readers prime before reading`);
+  }
+
+  // The writers. knowledge/pull was the one that mattered: it pulls live website,
+  // Facebook, Instagram and TikTok content, and mergeRaw() ends in writeRaw(),
+  // which QUEUES the durable write. It reported "merged: added 47" and lost every
+  // one of them on the next cold start.
+  for (const f of ['src/app/api/knowledge/pull/route.js', 'src/app/api/knowledge/analyze/route.js']) {
+    const r = fs.readFileSync(path.join(root, f), 'utf8');
+    if (!/await\s+flushKnowledge\s*\(/.test(r)) {
+      fail(`${f} mutates the Brand Brain but never awaits flushKnowledge() - the write is queued, not saved, and dies with the response`);
+    }
+  }
+  passOk('the Brand Brain mutating routes await flushKnowledge()');
+
+  // knowledge/manual routes six mutating returns through one helper. Six
+  // separate flush calls is six chances to forget the seventh.
+  const manual = fs.readFileSync(path.join(root, 'src/app/api/knowledge/manual/route.js'), 'utf8');
+  if (!/await\s+flushKnowledge\s*\(/.test(manual) || !/persisted\(\{ ok: true/.test(manual)) {
+    fail('knowledge/manual no longer flushes through its persisted() helper - every mutating return must report the durable outcome');
+  } else {
+    passOk('knowledge/manual flushes through its persisted() helper on every mutating return');
+  }
+}
+
+  console.log('\n=== 12. The model router is actually reachable, and points at models that exist ===');
+  {
+    // Both halves of this guard exist because the defect was INVISIBLE for weeks:
+    // the Genie looked configured, the profiles looked sensible, and the studio
+    // reported a model - while every call quietly ran on the smallest model in the
+    // library. Nothing errored, so nothing was logged, so nothing looked wrong.
+    //
+    // PART 1 - reachability. llm.js used to call the Ollama provider as
+    //   `model: model || CONFIG.fallbackModel || CONFIG.ollamaModel`
+    // and config.js gives BOTH of those a non-empty default, so the expression was
+    // always truthy. resolveModel() treats any explicit model as a deliberate
+    // choice and returns early, so the VRAM gate, the 27b->9b downgrade map and
+    // the whole TASK_PROFILES table were dead code - display-only. Measured
+    // consequence: with the Gemini key 429ing, `research` ran qwen2.5:7b-instruct
+    // at 7b speed while the UI claimed a 27b reasoning model.
+    const llm = fs.readFileSync(path.join(root, 'src/lib/llm.js'), 'utf8');
+    const bypasses = [...llm.matchAll(/model:\s*model\s*\|\|\s*CONFIG\.(fallbackModel|ollamaModel)/g)];
+    if (bypasses.length) {
+      fail(`llm.js passes model || CONFIG.${bypasses[0][1]} into the Ollama provider ${bypasses.length}x - that is always truthy, so the VRAM gate and TASK_PROFILES never run and every task falls back to the smallest model`);
+    } else {
+      passOk('llm.js passes only the CALLER\'s model to Ollama, so the task profile + measured VRAM decide');
+    }
+
+    // The streaming path had its own copy of the same defect and never went near
+    // resolveModel() at all - it read CONFIG.ollamaModel directly, so it had no
+    // VRAM gate and no task routing even when the non-streaming path was fixed.
+    if (!/streamCallOllama\([^)]*\btask\b/.test(llm)) {
+      fail('streamCallOllama() does not receive `task` - the streaming path bypasses the model router entirely (no VRAM gate, no task profile)');
+    } else if (!/resolveModel\(task, model\)/.test(llm)) {
+      fail('streamCallOllama() does not call resolveModel() - the streaming path is not routed');
+    } else {
+      passOk('the streaming path routes through resolveModel() like the non-streaming one');
+    }
+
+    // A silent provider swap changes the answer, so it must be announced (rule 5).
+    if (!/announceProviderSwap/.test(llm)) {
+      fail('llm.js has no provider-swap announcement - falling back from Gemini to Ollama changes the model and currently logs nothing');
+    } else {
+      passOk('a provider swap is announced by name rather than silently changing the model');
+    }
+
+    // PART 2 - the profiles must point at models that EXIST. The second-opinion
+    // lane pointed at 'gpt-oss:20b' while that model was not pulled, so it could
+    // never have run: it would have failed with "model not found" rather than
+    // giving a second opinion. Verified against the live Ollama when it is
+    // reachable. When it is NOT reachable the check says so out loud rather than
+    // passing vacuously - a silent skip is how this class of hole survives.
+    const router = fs.readFileSync(path.join(root, 'src/lib/modelRouter.js'), 'utf8');
+    const named = [...new Set([...router.matchAll(/model:\s*'([^']+)'/g)].map((m) => m[1]))];
+    const ollamaUrl = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
+    let pulled = null;
+    try {
+      // Synchronous on purpose: this gate is a fully offline sync script, and an
+      // `await` here would let later output sit in a buffer that the old process.exit()
+      // then threw away. curl.exe ships with Windows 10+ and with macOS.
+      const body = execFileSync('curl.exe', ['-s', '--max-time', '4', `${ollamaUrl}/api/tags`], {
+        encoding: 'utf8',
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      const parsed = JSON.parse(body);
+      if (parsed && Array.isArray(parsed.models)) pulled = parsed.models.map((m) => m.name);
+    } catch { /* handled below */ }
+    if (!pulled) {
+      console.log(`  ~ SKIPPED the pulled-model half: Ollama is not reachable at ${ollamaUrl} - the ${named.length} model(s) named in TASK_PROFILES were NOT verified to exist`);
+    } else {
+      // Match EXACTLY. An earlier version of this check fell back to comparing the
+      // family prefix ("qwen3.5:99b" counted as present because "qwen3.5:9b" was),
+      // which made the check unable to fail for the most likely real mistake:
+      // naming a tag that does not exist. Only ':latest' may resolve to any tag.
+      const isPresent = (m) => {
+        if (pulled.includes(m)) return true;
+        const fam = m.split(':')[0];
+        if (m.endsWith(':latest')) return pulled.some((p) => p === fam || p.startsWith(`${fam}:`));
+        return pulled.some((p) => p === fam);
+      };
+      const missing = named.filter((m) => !isPresent(m));
+      if (missing.length) {
+        fail(`TASK_PROFILES names model(s) that are not pulled: ${missing.join(', ')} - those lanes fail with "model not found" instead of running`);
+      } else {
+        passOk(`all ${named.length} model(s) named in TASK_PROFILES are pulled and available`);
+      }
+    }
+
+    // The VRAM gate is a promise about quality, so it must not be a magic number
+    // that green-lights a model too big to load. Assert the floor is a real
+    // number and that the big model is actually in the downgrade map, so a
+    // profile can never request a model with no defined safe fallback.
+    const map = /const\s+DOWNGRADE\s*=\s*\{([^}]*)\}/.exec(router);
+    const bigModels = named.filter((m) => ['ceo', 'analytics', 'research', 'review'].some((t) => new RegExp(`${t}:\\s*\\{[^}]*model:\\s*'${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`).test(router)));
+    if (!map) {
+      fail('modelRouter.js has no DOWNGRADE map - a big model with VRAM headroom has no defined safe fallback');
+    } else {
+      const undef = bigModels.filter((m) => !new RegExp(`['"\`]?${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]?\\s*:`).test(map[1]));
+      if (undef.length) {
+        fail(`big reasoning model(s) ${undef.join(', ')} have no entry in DOWNGRADE - when VRAM is short they have no announced fallback`);
+      } else {
+        passOk(`every big reasoning model (${bigModels.join(', ')}) has a defined downgrade target`);
+      }
+    }
+  }
+
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
-process.exit(failures === 0 ? 0 : 1);
+
+// Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
+// `npm run check`, every CI run, every redirect to a file) process.exit() kills the
+// process before Node flushes the buffered write, so the final verdict - the one line
+// that says whether the gate passed - was silently DISCARDED. The gate looked like it
+// had no verdict at all. process.exitCode lets Node flush and exit naturally.
+process.exitCode = failures === 0 ? 0 : 1;

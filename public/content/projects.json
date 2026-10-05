@@ -2,7 +2,7 @@
   "id": "projects",
   "title": "The Boss's product & project ecosystem",
   "kind": "projects",
-  "updatedAt": "2026-08-14T00:00:00.000Z",
+  "updatedAt": "2026-09-22T22:55:00.000Z",
   "mission": "Priority 1 is selling PCs at pctechguyonline.com (custom gaming & productivity builds, PC parts). Priority 2 is the PCTG System Optimizer Pro app — a consumer PC optimizer sold as a PAID SERVICE (Standard £30 / PRO £50, plus £10 add-ons). Priority 3 is the software app store for future distribution. CrimsonCore OS is the Boss's emerging PAID business software suite (CRM/marketing/helpdesk/retail/system test & repair/system design). All marketing, campaigns and effort should favour this order unless the Boss says otherwise.",
   "priorities": [
     { "rank": 1, "label": "CORE BUSINESS", "name": "pctechguyonline.com — selling PCs", "why": "This is the business: custom gaming & productivity PCs, parts, build-to-order. Most leads, content and campaigns exist to sell PCs." },
@@ -53,7 +53,7 @@
       ],
       "differentiators": ["sold as licensed paid software with real tiers", "machine-bound + verified activation keys", "free bundled value-add with PC builds ('optimise + upgrade')", "single Boss-owned product"],
       "marketingAngle": "Position as the Boss's own software product. Bundle as a free/paid add-on with new PC builds ('optimise + upgrade') and sell the paid tiers direct via PayPal. Use as recurring, non-PC-dependent revenue and a credibility story for the software app store.",
-      "knowledgeSource": "C:/Users/simon/WebstormProjects/pctg-system optimizer (indexed via PROJECT_DIRS pull)"
+      "knowledgeSource": "C:/Users/simon/WebstormProjects/untitled1 (the real Optimizer Pro / Crimson Core React+Vite+Express suite — 28 modules incl OEM build wizard, MSP fleet management, InsightSphere; the /pctg-system optimizer and /pcpitstop-system optimizer dirs are 36-byte stubs). QC + engineering: watched by the product-qc and app-engineer workforce jobs via src/lib/productControl.js."
     },
     {
       "name": "Software app store",
@@ -90,7 +90,8 @@
       "kind": "community interest company (separate legal entity)",
       "status": "live as its own CIC; embedded here as knowledge + validation layer",
       "what": "A SEPARATE CIC company started by pctechguyonline to offer FREE PC repairs to local residents. The ONLY shared link is that the same director runs both companies. Repair work is CONTRACTED from PCPitstop to pctechguyonline, so PCPitstop is effectively a third-party customer and referral source — never market or position the two as one brand. Inside this app, PCPitstop also serves as the knowledge + self-proofing layer: it proofs information, checks every module works, proposes improvements, applies approved low-risk changes automatically, and self-heals (backup + rollback).",
-      "integration": "pcpitstopUrl / pcpitstopDir settings feed its data; app_health self-tests all modules; pcpitstop_brief returns a proofing + improvement report; the PCPitstop engine (lib/pcpitstop) persists reports, generates improvement patches, applies them with backups, and re-runs health checks after every change"
+      "integration": "pcpitstopUrl / pcpitstopDir settings feed its data; app_health self-tests all modules; pcpitstop_brief returns a proofing + improvement report; the PCPitstop engine (lib/pcpitstop) persists reports, generates improvement patches, applies them with backups, and re-runs health checks after every change",
+      "charityOptimizer": "The free charity edition of the PCTG System Optimizer (C:/Users/simon/WebstormProjects/pcpitstop-system optimizer, Node stub, 0 features inventoried as of 2026-09-22) is tracked + QC'd by the product-qc job and scouted by rdScout (app:pcpitstop) for build-out ideas. Goal: free PC care/diagnostics for users who cannot pay."
     }
   ]
 }

@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { generateText, extractJson } from '@/lib/llm';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   const body = await request.json().catch(() => ({}));
   const buildName = String(body.buildName || 'your new PC').trim();
   const customerName = String(body.customerName || '').trim();

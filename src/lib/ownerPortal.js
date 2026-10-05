@@ -119,7 +119,7 @@ export function writeOwnerState(st) {
  */
 export const APP_HEALTH_TARGETS = [
   // The studio this portal lives in - if this is down, nothing else matters.
-  { id: 'aigen', name: 'Aigen Studio', url: 'https://aigen.pctechguy.app/', hint: 'Marketing & Operations Suite (this portal)' },
+  { id: 'aigen', name: 'Aigen Studio', url: 'http://localhost:3000/', hint: 'Marketing & Operations Suite (this portal)' },
   // Core products, on the canonical branded subdomains
   { id: 'aiBuilder', name: 'AI Builder', url: 'https://pctechguy.app/builder', hint: 'Custom PC configurator (pctechguy.app/builder)' },
   { id: 'pctgOptimizer', name: 'PCTG System Optimizer', url: 'https://pctgoptimizer.pctechguy.app/', hint: 'Consumer PC optimizer' },

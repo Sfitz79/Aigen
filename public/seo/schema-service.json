@@ -1,12 +1,41 @@
 {
   "@context": "https://schema.org",
   "@type": "Service",
-  "name": "PC Pitstop - Free Labour PC Repair",
+  "name": "PC Pitstop — Free Labour PC Repair",
+  "serviceType": "Community PC repair service (free labour)",
+  "description": "PC Pitstop is our community repair service. We provide free labour to local Bristol residents in the BS9, BS10 and BS11 postcodes, so the parts cost is all you pay. We are a registered Community Interest Company and run this alongside our commercial PC building and repair work.",
   "provider": {
-    "@type": "LocalBusiness",
-    "name": "PCTechGuyOnline"
+    "@id": "https://pctechguyonline.com/#organization"
   },
-  "areaServed": ["BS9", "BS10", "BS11"],
-  "serviceType": "PC Repair and Diagnostics",
-  "description": "Community PC repair service offering free labour for local residents in BS9-BS11."
+  "areaServed": [
+    {
+      "@type": "PostalAddress",
+      "addressLocality": "Bristol",
+      "addressRegion": "England",
+      "addressCountry": "GB",
+      "postalCode": "BS9"
+    },
+    {
+      "@type": "PostalAddress",
+      "addressLocality": "Bristol",
+      "addressRegion": "England",
+      "addressCountry": "GB",
+      "postalCode": "BS10"
+    },
+    {
+      "@type": "PostalAddress",
+      "addressLocality": "Bristol",
+      "addressRegion": "England",
+      "addressCountry": "GB",
+      "postalCode": "BS11"
+    }
+  ],
+  "availableChannel": {
+    "@type": "ServiceChannel",
+    "serviceUrl": "https://www.facebook.com/profile.php?id=61592060917804",
+    "servicePhone": {
+      "@type": "ContactPoint",
+      "telephone": "+447933101083"
+    }
+  }
 }

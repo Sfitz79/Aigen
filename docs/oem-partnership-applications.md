@@ -1,6 +1,6 @@
 # OEM Partnership Applications — Ready-to-Send Copy
 
-**Owner:** Marketing Genie (COO) · **Date:** 2026-09-08 · **Status:** DRAFT — verify programme URLs at send time.
+**Owner:** The Genie (COO) · **Date:** 2026-09-08 · **Status:** DRAFT — verify programme URLs at send time.
 **Rule:** Nobody claims a partnership before approval. Log every send in `.local/partnerships.json` (status=sent).
 
 ---
@@ -141,4 +141,4 @@ builds we already ship, then climb tiers as volume grows. Ask MSI UK for the sys
 
 ---
 
-*Maintained by the Marketing Genie. Full programme details: `docs/oem-partnerships-plan.md`.*
+*Maintained by the Genie. Full programme details: `docs/oem-partnerships-plan.md`.*

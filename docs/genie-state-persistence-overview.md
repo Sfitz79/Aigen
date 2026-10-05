@@ -1,8 +1,8 @@
-# Marketing Genie State Persistence System
+# Genie State Persistence System
 
 ## Overview
 
-The Marketing Genie now has a complete state persistence system that ensures it remembers everything across sessions/restarts. When the app/server restarts, the Genie will:
+The Genie now has a complete state persistence system that ensures it remembers everything across sessions/restarts. When the app/server restarts, the Genie will:
 
 1. **Start with its state brief already injected** — `docs/genie-state-brief.md` is auto-loaded into the system prompt via the `instructions` array in `opencode.json`, so every session begins knowing session status, current focus, queued tasks, blockers, and standing mandates.
 2. **Read any needed detail** from `docs/genie-state.json` (structured) and `docs/genie-session.md` (narrative).
@@ -72,7 +72,7 @@ The Marketing Genie now has a complete state persistence system that ensures it 
 - Checklist for session start/during/end
 - Troubleshooting guide
 
-### 5. `.opencode/agents/marketing-genie.md`
+### 5. `.opencode/agents/genie.md`
 **Purpose**: Agent instructions with state persistence protocol
 
 **Contains**:
@@ -301,5 +301,5 @@ If you encounter issues with the state persistence system:
 ---
 
 **Created**: 2026-09-04  
-**Maintained By**: Marketing Genie (COO)  
+**Maintained By**: The Genie (COO)  
 **Version**: 1.0.0

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { generateText } from '@/lib/llm';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 import { marketContext } from '@/lib/market';
 
 const PERSONA = `You are the senior marketing manager at pctechguyonline.com, a UK PC retailer that builds custom gaming and productivity PCs.
@@ -46,6 +46,10 @@ const AD_FORMAT_GUIDES = {
 };
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   try {
     const { prompt, type = 'marketing', model, platform = '', adFormat = '' } = await request.json();
     if (!prompt) return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });

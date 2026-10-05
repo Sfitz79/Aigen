@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import { CONFIG, dataFile } from './config';
 import path from 'node:path';
-import { readSchedule, writeSchedule, runDue } from './schedule';
+import { readSchedule, writeSchedule, runDue, primeSchedule, flushSchedule } from './schedule';
 import { publishPost, readPublished } from './publisher';
 import { socialAuthStatus } from './socialAuth';
 import { readMarket } from './market';
 import { readCompetitorItems } from './competitor';
 import { readItems } from './content';
-import { upcomingEvents } from './calendar';
+import { upcomingEvents, primeCalendar } from './calendar';
 import { readRaw } from './knowledge';
 import { fetchBuilderBuild } from './leadReplies';
 import { absolutizeMedia } from './mediaUrl';
@@ -217,7 +217,26 @@ function countPendingSoon(hours = 96) {
   return readSchedule().filter((s) => s.status === 'pending' && new Date(s.scheduledFor).getTime() <= cutoff).length;
 }
 
+// FIXED 2026-10-04. This function and scheduleCreatorReposts below were reached
+// from THREE places - runAutoPilot (which primes at entry), the genieTools manual
+// campaign tool, and the two workforce jobs - but only runAutoPilot primed the
+// schedule store. Unprimed, readSchedule() returns the BUNDLED public/ copy (a
+// real file, so nothing throws) and the next write persists that copy over the
+// Boss's real queue, then reports success. This is the same destructive
+// cold-start bug /api/schedule/tick had, reached through a different door. Fixing
+// it in the function rather than at the call sites: three call sites means three
+// chances to forget the fourth.
 export async function runAutoCampaign({ force = false, publishNow = true } = {}) {
+  await primeSchedule();
+  try {
+    return await runAutoCampaignInner({ force, publishNow });
+  } finally {
+    const persisted = await flushSchedule();
+    if (!persisted?.ok) console.error(`[auto-pilot] auto-campaign schedule flush failed - ${persisted?.error || 'unknown'}`);
+  }
+}
+
+async function runAutoCampaignInner({ force = false, publishNow = true } = {}) {
   const st = readState();
   const enabled = String(CONFIG.autoPublishEnabled ?? '1') !== '0';
   const intervalHours = Math.max(1, Number(CONFIG.autoCampaignIntervalHours) || 48);
@@ -384,7 +403,20 @@ function writeReposted(map) {
  * time just like every other production. Runs inside the heavy window, light
  * on GPU.
  */
+// Same reasoning as runAutoCampaign above: reached directly by the workforce job
+// and by the auto-pilot tick, and only the tick was priming. Queued reposts are
+// real content the Boss believes are scheduled.
 export async function scheduleCreatorReposts({ limit = 2 } = {}) {
+  await primeSchedule();
+  try {
+    return await scheduleCreatorRepostsInner({ limit });
+  } finally {
+    const persisted = await flushSchedule();
+    if (!persisted?.ok) console.error(`[auto-pilot] creator-repost schedule flush failed - ${persisted?.error || 'unknown'}`);
+  }
+}
+
+async function scheduleCreatorRepostsInner({ limit = 2 } = {}) {
   if (String(CONFIG.creatorRepostEnabled ?? '1') === '0') return { ran: false, reason: 'creator reposts disabled (CREATOR_REPOST_ENABLED=0)' };
   const { readCreatorFeed, fetchCreatorFeeds, buildCreditPost } = await import('./creatorFeeds');
   let feed = readCreatorFeed();
@@ -501,6 +533,10 @@ export async function runAutoPilot({ force = false } = {}) {
   busy = true;
   const started = Date.now();
   try {
+    // Prime first. runDue() and the campaign/repost passes all read and write the
+    // queue; unprimed they would work against the bundled copy and then flush it
+    // to the database, overwriting the real queue with the committed one.
+    await Promise.all([primeSchedule(), primeCalendar()]);
     const tick = await runDue();
     let campaign = null;
     try {
@@ -514,6 +550,11 @@ export async function runAutoPilot({ force = false } = {}) {
     } catch (e) {
       reposts = { ran: false, error: String(e?.message || e).slice(0, 200) };
     }
+    // The campaign and repost passes both push into the queue after runDue()
+    // already flushed, so the whole run needs one final flush. Without it the
+    // autopilot reports ok:true with publishedTotal rising while every post it
+    // just created is lost on the next cold start.
+    const persisted = await flushSchedule();
     const st = readState();
     st.lastRunAt = new Date().toISOString();
     writeState(st);
@@ -524,6 +565,7 @@ export async function runAutoPilot({ force = false } = {}) {
       publishedDue: tick.processed,
       campaign,
       reposts,
+      persisted,
       publishedTotal: pubOrder.length,
     };
   } catch (e) {

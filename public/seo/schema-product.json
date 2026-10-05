@@ -1,17 +1,118 @@
 {
+  "_comment": "TEMPLATE — NOT PUBLISHABLE AS-IS. The previous version of this file carried a FABRICATED price of 999.00 attached to a FABRICATED url (/custom-gaming-pc) that does not exist. That is exactly the kind of invented commercial claim the brand mandate forbids, and an AI answer engine that scraped it would repeat a price we cannot honour. Every REPLACE_ME below MUST be filled from the live catalogue at build time. If a value cannot be resolved from the live product record, OMIT the field — never guess.",
+  "_deploy": "One Product node PER live product page, inlined as <script type=\"application/ld+json\">. Generate it server-side from the same data source that renders the product page, so the price in the markup can never drift from the price on screen. See docs/zero-visibility-action-plan.md action A4.",
+  "_criticalBugThisFixes": "As of 2026-09-25 the live shop returns ZERO GBP prices in server-rendered HTML on /shop/ols/products and on product detail pages — the storefront is client-side rendered. GPTBot / ClaudeBot / PerplexityBot and most AI grounding crawlers do not execute JavaScript, so there is currently nothing for an AI engine to read, price-anchor to, or cite. Server-rendering the price is the single highest-impact technical fix in the whole plan.",
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Custom Gaming PC Build",
-  "brand": "PCTechGuyOnline",
-  "image": "https://pctechguyonline.com/assets/builds/custom-gaming-pc.jpg",
-  "description": "High-performance custom gaming PC built for streaming, esports, and high FPS gaming.",
-  "sku": "PCG-001",
+  "name": "REPLACE_ME: exact product name from catalogue",
+  "sku": "REPLACE_ME: product SKU",
+  "url": "REPLACE_ME: absolute canonical URL of this product page",
+  "description": "REPLACE_ME: 1-2 sentence description built ONLY from the real spec sheet. State what it is and who it suits. Do not claim performance the parts do not deliver.",
+  "image": [
+    "REPLACE_ME: absolute URL of the product image"
+  ],
+  "brand": {
+    "@type": "Brand",
+    "name": "PCTechGuy Online"
+  },
+  "manufacturer": {
+    "@id": "https://pctechguyonline.com/#organization"
+  },
   "category": "Gaming PC",
   "offers": {
     "@type": "Offer",
+    "url": "REPLACE_ME: absolute canonical URL of this product page",
     "priceCurrency": "GBP",
-    "price": "999.00",
+    "price": "REPLACE_ME: live price as a bare number string, e.g. 1416.88 — no pound sign, no thousands separator, no VAT suffix",
+    "priceValidUntil": "REPLACE_ME or OMIT: ISO date the price is next reviewed. Component prices move; a stale priceValidUntil on a gaming PC is a fast route to a customer complaint.",
     "availability": "https://schema.org/InStock",
-    "url": "https://pctechguyonline.com/custom-gaming-pc"
-  }
+    "itemCondition": "https://schema.org/NewCondition",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "priceCurrency": "GBP",
+      "valueAddedTaxIncluded": true
+    },
+    "seller": {
+      "@id": "https://pctechguyonline.com/#organization"
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0",
+        "currency": "GBP"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "GB"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": 0,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 1,
+          "maxValue": 2,
+          "unitCode": "DAY"
+        }
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "GB",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": "REPLACE_ME: exact number of days from the live returns policy page — do not assume"
+    }
+  },
+  "aggregateRating": {
+    "_guard": "ONLY emit this if a REAL, countable rating exists for THIS exact product and you can cite the source and count. A site-wide Trustpilot score is NOT a product aggregateRating — publishing a site-level number as a product rating is a false structured-data claim and Google can issue a manual action for it. If the product has no individual reviews, OMIT the whole aggregateRating object and do not add an empty one.",
+    "@type": "AggregateRating",
+    "ratingValue": "REPLACE_ME",
+    "reviewCount": "REPLACE_ME",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "additionalProperty": [
+    {
+      "_guard": "Emit ONLY for parts actually fitted in this build, with the exact catalogue model string. A 9800X3D claim on a 5600X build is a spec hallucination and is the fastest way to lose a 5-star reputation.",
+      "@type": "PropertyValue",
+      "name": "CPU",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "GPU",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Memory",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Storage",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Storage type",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "PSU",
+      "value": "REPLACE_ME"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Warranty",
+      "value": "REPLACE_ME: exact warranty length from the live /warranty page"
+    }
+  ]
 }

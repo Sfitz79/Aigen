@@ -57,7 +57,7 @@ See `deployment/self-hosted/README.md` for full deployment guide.
 - **Replaces:** Mailchimp, ConvertKit
 - **Why:** Single binary, lightweight, unlimited subscribers, no per-contact pricing
 - **Setup:** Run `docker compose exec listmonk ./listmonk --install` then open http://localhost:9000
-- **Integration:** Marketing Genie drafts newsletter → pushed to Listmonk campaign queue
+- **Integration:** The Genie drafts newsletter → pushed to Listmonk campaign queue
 
 ### Activepieces — Workflow Automation
 - **Replaces:** Zapier, Make, IFTTT
@@ -182,7 +182,7 @@ Before exposing any service publicly:
 - cporter202/API-mega-list: https://github.com/cporter202/API-mega-list
 - cporter202/scraping-apis-for-devs: https://github.com/cporter202/scraping-apis-for-devs
 
-## Tool Discovery Sources (for Marketing Genie)
+## Tool Discovery Sources (for the Genie)
 
 Scan these to find open-source tools that improve both the app and the business:
 

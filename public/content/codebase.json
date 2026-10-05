@@ -2,7 +2,7 @@
   "id": "codebase",
   "title": "How this marketing app (aigen-studio) is built — coding knowledge",
   "kind": "codebase",
-  "updatedAt": "2026-08-30T00:00:00.000Z",
+  "updatedAt": "2026-09-22T22:55:00.000Z",
   "stack": {
     "framework": "Next.js 14.2 (App Router, React 18)",
     "language": "JavaScript (ESM, src/)",
@@ -64,7 +64,10 @@
     "src/lib/genieTools.js — the Genie's tool catalog and dispatcher (runGenieTool).",
     "src/lib/pcpitstop.js — self-improvement engine: proofing, patch application with backup/rollback, build verification.",
     "src/lib/appReview.js — app self-review: generates improvement suggestions via LLM, applies via pcpitstop.js.",
-    "src/lib/genieSelf.js — background self-improvement loop: refreshes model knowledge, researches web, runs app_review with auto-apply."
+    "src/lib/genieSelf.js — background self-improvement loop: refreshes model knowledge, researches web, runs app_review with auto-apply.",
+    "src/lib/productControl.js — Product Control & Engineering layer (BUILT 2026-09-22): registers all five products (aigen, pc-builder/Laravel, untitled1/Optimizer-Pro-Crimson-Core, crimsoncore-os-advert, pcpitstop-system optimizer), runProductQc() real per-stack e2e/QC checks, runAllProductQc() (workforce product-qc job), runAppEngineer() autonomous R&D→code with backup/verify/rollback + patch gate.",
+    "src/lib/workforce.js — the workforce clock + JOB_DEFS (21 jobs incl. product-qc + app-engineer Engineering jobs; dept field on every job).",
+    "src/lib/rdScout.js — 24/7 R&D scout; rotates market-gap + app:aigen/optimizer/crimson/builder/pcpitstop; stamps 'product' on every finding so the App Engineer knows which repo to patch."
   ],
   "apiPattern": "Each route is src/app/api/<path>/route.js exporting GET/POST. Routes call the lib modules directly; they never share business logic inline.",
   "howToExtend": {
@@ -91,6 +94,25 @@
     "fileNaming": "Lib files: camelCase.js. Components: PascalCase.js. API routes: route.js in named directories.",
     "availablePackages": "ONLY use packages already in package.json: next, react, react-dom, lucide-react, recharts, styled-components, node-forge. Do NOT add new dependencies.",
     "safeTargets": "Safe to modify: src/components/*.js, src/lib/*.js, src/app/api/*/route.js. NEVER modify: .env.*, package.json, next.config.mjs, middleware.js, server.js."
+  },
+  "engineeringWorkforce": {
+    "built": "2026-09-22",
+    "jobs": [
+      "product-qc — real e2e/QC sweeps of ALL five products every 6-8h (all modes): entry files, JSON validity, node --check / php -l syntax (JSX files auto-skipped — node cannot parse JSX), Laravel artisan boot, structure/navigation + feature inventory, git state. Reports to docs/product-qc.md (dashboard) + .local/product-qc.json.",
+      "app-engineer — autonomous R&D→code every 4-6h (idle/active only; never during gaming to avoid surprise writes): takes the top un-implemented S/M-effort R&D finding per product, generates an exact patch, applies via safe-path gate, backs up, verifies, rolls back on failure."
+    ],
+    "patchGuards": "Auto-apply refuses any patch that: targets a file outside the product's safe roots, appends to .json (would break parse), uses require()/module.exports in an ESM file, introduces an import not already used in that file, contains comments (// or /* */), uses unsafe PHP calls (eval/shell_exec/passthru/exec), has a missing/non-matching find-text for replaces, exceeds 2500 characters, or is a no-op (block already present).",
+    "verificationLadder": "Touched .js/.mjs must pass node --check; .php must pass php -l; .json must re-parse; Aigen (nextjs) additionally requires a full npm run build. Any failure → automatic restore from the backup taken before the patch.",
+    "refusalRotation": "A refused/skipped finding is stamped engineerRefusedAtMs and is not retried for 24h, so the engineer rotates to the next candidate instead of looping on one dead-end.",
+    "configGates": "PCTG_ENGINEER_AUTO_APPLY (default medium, off = report-only) gates the App Engineer; PCPITSTOP_AUTO_APPLY (default low, off = report-only) gates the self-improve loop's auto-apply. Both reuse backup + verified-build + health-regression rollback.",
+    "state": ".local/product-qc.json (per-product last run + history), .local/app-engineer.json (implementation log), .local/product-patch-backups/<product>/ (pre-patch backups for manual restore).",
+    "productRoots": {
+      "aigen": "this repo (Next.js)",
+      "builder": "C:/Users/simon/WebstormProjects/pc-builder (Laravel 12 + Blade, artisan boots 12.65)",
+      "optimizer": "C:/Users/simon/WebstormProjects/untitled1 (React+Vite+Express — Optimizer Pro / Crimson Core, 28 modules incl OEM/MSP/InsightSphere)",
+      "crimson": "C:/Users/simon/WebstormProjects/crimsoncore-os-advert (static landing)",
+      "pcpitstop": "C:/Users/simon/WebstormProjects/pcpitstop-system optimizer (charity Node stub)"
+    }
   },
   "developmentGuide": "A comprehensive development guide is available at public/content/app-development-guide.md — read it before suggesting any code changes.",
   "notes": [

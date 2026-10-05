@@ -233,7 +233,14 @@ Rules:
 async function collectFindings(agendaKey, query) {
   const results = await webSearch(query, { maxResults: 8 });
   const prompt = buildPrompt({ agendaKey, product: productFor(agendaKey), query, results });
-  const raw = String(await generateText({ system: RDSCOUT_SYSTEM, prompt, json: true, temperature: 0.4, maxTokens: 1600 }));
+  // FIXED 2026-10-04: the budget was 1600 tokens for up to 5 findings, each with a
+  // title, a reason and a concrete action. Measured usage on a clean Gemini call
+  // was 685 tokens (43% of the ceiling) and ~600 on the 7b local fallback, so the
+  // headroom was thin - and a cut-off reply arrives as truncated JSON, which
+  // extractJson cannot parse and which was reported to the operator as "the model
+  // did not return parseable JSON". 4000 gives ~6x the observed usage. The scout
+  // truncates each field to 400 chars itself, so a larger budget cannot bloat state.
+  const raw = String(await generateText({ system: RDSCOUT_SYSTEM, prompt, json: true, temperature: 0.4, maxTokens: 4000 }));
   const parsed = extractJson(raw);
   const arr = parsed && Array.isArray(parsed.findings) ? parsed.findings : [];
   // A model handed an empty evidence base is being asked to produce findings
@@ -262,10 +269,30 @@ async function collectFindings(agendaKey, query) {
   //   modelFindings how many it proposed BEFORE the completeness filter
   //   droppedByFilter how many it proposed that were missing title/why/action
   const parseFailed = !parsed || !Array.isArray(parsed.findings);
+  if (parseFailed) {
+    // "Did not return parseable JSON" is the least useful sentence in this file
+    // and it is what the operator actually saw. Keep a trace of the raw reply so
+    // the cause is knowable next time instead of guessed at. The usual cause is a
+    // reply that was cut off mid-object by the output-token ceiling, which leaves
+    // an unterminated string and no closing brace - hence reporting the length and
+    // the tail, not just the verdict.
+    const trace = dataFile('rd-scout-raw.txt');
+    try {
+      fs.mkdirSync(path.dirname(trace), { recursive: true });
+      const prev = fs.existsSync(trace) ? fs.readFileSync(trace, 'utf8').slice(0, 4000) + '\n---\n' : '';
+      fs.writeFileSync(trace, `${new Date().toISOString()} ${agendaKey} "${query}" len=${raw.length}\n${raw.slice(0, 2000)}\n${prev}`, 'utf8');
+    } catch (err) {
+      console.warn(`[rd-scout] could not write raw-reply trace - ${err?.code || 'ERR'}: ${err?.message || err}`);
+    }
+    console.warn(
+      `[rd-scout] unparseable reply for "${query}" (agenda ${agendaKey}, ${raw.length} chars, opens with ${JSON.stringify(raw.slice(0, 60))}) - ` +
+        'a reply cut off by the output-token ceiling is the usual cause; trace kept at rd-scout-raw.txt',
+    );
+  }
   if (findings.length !== arr.length) {
     console.warn(`[rd-scout] dropped ${arr.length - findings.length}/${arr.length} finding(s) missing title/why/action`);
   }
-  return { findings, searched: Array.isArray(results) ? results.length : 0, modelFindings: arr.length, droppedByFilter: arr.length - findings.length, parseFailed };
+  return { findings, searched: Array.isArray(results) ? results.length : 0, modelFindings: arr.length, droppedByFilter: arr.length - findings.length, parseFailed, rawChars: raw.length };
 }
 
 function queryFor(agendaKey, runCount) {
@@ -494,10 +521,33 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
   return { ok: false, error: `App engineer did not apply "${finding.title}": ${result?.note || 'no verified patch produced'}` };
 }
 
-export async function runRdScout() {
+export async function runRdScout({ agenda = null } = {}) {
+  // Prime first. readState() below is a SYNCHRONOUS read, and unprimed it returns
+  // the per-instance copy - which on Vercel is empty on a cold start. The run
+  // would then increment runCount on an empty document, choose an agenda from
+  // nothing, and flush that emptiness back to the database, wiping the real
+  // scout history. It reads and writes the same store, so the flush further down
+  // is only safe once this has happened.
+  await primeScout();
   const st = readState();
   const runCount = Number(st.runCount || 0);
-  const { key: agendaKey, nextIndex } = pickAgenda(st);
+
+  // FIXED 2026-10-04. `runRdScout` took no parameters at all, so the callers
+  // that pass a chosen agenda (`rdScoutTool({ agenda })`) had it silently
+  // dropped and the rotation ran anyway. An explicitly requested agenda now
+  // wins; anything unrecognised falls back to the rotation rather than failing,
+  // and the rotation pointer still advances so the loop is never wedged.
+  const rotation = pickAgenda(st);
+  let agendaKey = rotation.key;
+  if (agenda) {
+    const wanted = String(agenda).trim();
+    const normalised = wanted.startsWith('app:') || wanted === 'market-gap'
+      ? wanted
+      : PRODUCTS[wanted] ? `app:${wanted}` : wanted;
+    if (AGENDA.includes(normalised)) agendaKey = normalised;
+    else console.warn(`[rd-scout] requested agenda "${wanted}" is not a known agenda (${AGENDA.join(', ')}) - using the rotation instead`);
+  }
+  const nextIndex = rotation.nextIndex;
   const query = queryFor(agendaKey, runCount);
 
   // How much material the scout actually had to work from. Without this, "0 new
@@ -509,6 +559,7 @@ export async function runRdScout() {
   let modelFindings = 0;
   let droppedByFilter = 0;
   let parseFailed = false;
+  let rawChars = 0;
   let findings = [];
   let collectError = null;
   try {
@@ -518,6 +569,7 @@ export async function runRdScout() {
     modelFindings = collected.modelFindings;
     droppedByFilter = collected.droppedByFilter;
     parseFailed = collected.parseFailed;
+    rawChars = collected.rawChars || 0;
   } catch (err) {
     collectError = String(err?.message || err).slice(0, 300);
   }
@@ -562,17 +614,25 @@ export async function runRdScout() {
   // worked" failure this whole exercise exists to eliminate.
   const durable = await flushScout();
   const persisted = saved.ok && durable.ok;
-  if (!persisted) {
-    parts.push(`WARNING: this run was NOT durably saved (${saved.error || durable.error || 'unknown'}) - it will be lost`);
-  }
 
+  // `label` and `parts` are declared BEFORE the persisted check on purpose. They
+  // used to be declared after it, so the `!persisted` branch below touched
+  // `parts` while it was still in its temporal dead zone and threw
+  // `ReferenceError: Cannot access 'parts' before initialization`. That made the
+  // ONE path meant to report an honest "this run was not saved" the path that
+  // crashed instead - and it crashed with an opaque JS internal error rather
+  // than the warning the author had written. Verified by isolating the pattern:
+  // persisted=true returned normally, persisted=false threw.
   const label = agendaKey === 'market-gap' ? 'market-gap scouting' : `${agendaKey.replace('app:', 'app ')} deep-dive`;
 
   // The note is the only thing a human reads. It has to name the real outcome,
   // and it must not claim success when the run could not be recorded.
   const parts = [`R&D scout: ${label}`];
+  if (!persisted) {
+    parts.push(`WARNING: this run was NOT durably saved (${saved.error || durable.error || 'unknown'}) - it will be lost`);
+  }
   if (collectError) parts.push(`FAILED to research - ${collectError}`);
-  else if (parseFailed) parts.push('the model did not return parseable JSON, so nothing could be read');
+  else if (parseFailed) parts.push(`the reply did not parse as JSON (${rawChars} chars; usually cut off by the output-token ceiling - raw reply kept in rd-scout-raw.txt)`);
   else if (!searched) parts.push('no search results came back, so there was nothing to analyse');
   else if (droppedByFilter) parts.push(`model proposed ${modelFindings}, ${droppedByFilter} discarded for missing title/why/action, ${fresh.length} new`);
   else if (fresh.length) parts.push(`${fresh.length} new finding(s), ${merged.length} on file`);
@@ -589,6 +649,7 @@ export async function runRdScout() {
     modelFindings,
     droppedByFilter,
     parseFailed,
+    ...(parseFailed ? { rawChars } : {}),
     generated: fresh.length,
     total: merged.length,
     persisted,
@@ -729,6 +790,13 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
 export function readRdScout() {
   return readState();
 }
+
+/**
+ * Synchronous, so it cannot prime. Callers that only READ must await
+ * primeScout() first, or they get the per-instance copy - which on Vercel is empty
+ * on a cold start, and reads as "the scout has never run" rather than as an error.
+ * This exists as a name so that mistake has somewhere obvious to be written down.
+ */
 
 export function rdScoutContext() {
   try {

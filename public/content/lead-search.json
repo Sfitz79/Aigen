@@ -323,15 +323,15 @@
     "minAiScore": 50
   },
   "lastRun": {
-    "at": "2026-09-20T18:37:19.258Z",
-    "scanned": 105,
+    "at": "2026-09-29T13:26:26.573Z",
+    "scanned": 50,
     "filed": 0,
     "bySource": {
       "rss": {
         "enabled": true,
-        "scanned": 105,
-        "candidates": 0,
-        "titleRejected": 63
+        "scanned": 50,
+        "candidates": 13,
+        "titleRejected": 23
       },
       "reddit": {
         "enabled": true,

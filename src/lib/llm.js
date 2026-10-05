@@ -608,8 +608,16 @@ async function* streamCallGemini(endpoint, key, model, { system, prompt, json, n
   }
 }
 
-async function* streamCallOllama({ system, prompt, model, temperature, maxTokens }, signal) {
-  const modelName = model || CONFIG.ollamaModel;
+async function* streamCallOllama({ system, prompt, model, temperature, maxTokens, task }, signal) {
+    // FIXED 2026-10-05. This was `model || CONFIG.ollamaModel` - a flat pick straight
+    // from env, bypassing resolveModel entirely, so the streaming path had no VRAM gate
+    // and no task routing at all. It now resolves the same way the non-streaming path
+    // does, and announces a VRAM downgrade for the same reason (rule 5).
+    const profile = resolveModel(task, model);
+    if (profile.downgraded) {
+      console.warn(`[llm] task=${profile.task} DOWNGRADED (stream): ${profile.downgradeReason}`);
+    }
+    const modelName = profile.model;
   const messages = [];
   if (system) messages.push({ role: 'system', content: system });
   if (prompt) messages.push({ role: 'user', content: prompt });
@@ -722,7 +730,10 @@ export async function* streamText({ system, prompt, model, json = false, noThink
     },
     gateway: () => streamCallOpenAICompatible(CONFIG.aiGatewayUrl, CONFIG.aiGatewayKey, CONFIG.aiGatewayModel, { system, prompt, temperature, maxTokens }, signal),
     cloud: () => streamCallOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, { system, prompt, temperature, maxTokens }, signal),
-    ollama: () => streamCallOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, temperature, maxTokens }, signal),
+    // Same defect and same fix as generateText's ollama entry above - see the comment
+  // there. The streaming path routed the same always-truthy explicit model, so a
+  // streamed scout run bypassed the VRAM gate in exactly the same way.
+  ollama: () => streamCallOllama({ system, prompt, model, temperature, maxTokens, task }, signal),
   });
 
   const failures = [];
@@ -731,7 +742,7 @@ export async function* streamText({ system, prompt, model, json = false, noThink
     let yielded = 0;
     try {
       for await (const chunk of entry.run()) { yielded++; yield chunk; }
-      if (yielded > 0) return;
+      if (yielded > 0) { announceProviderSwap(provider, entry.id, failures); return; }
       // An empty stream is a failure, not a success. Treating it as success is
       // how a broken provider ends up looking like a working one.
       failures.push(`${entry.id} returned an empty stream`);
@@ -740,7 +751,10 @@ export async function* streamText({ system, prompt, model, json = false, noThink
       failures.push(describeFailure(entry, err));
       // Bytes already went to the client - switching provider now would splice
       // two different answers together mid-stream. Stop and surface the fault.
-      if (yielded > 0) return;
+      // Silently ending the stream would hand the client a truncated answer that
+      // looks complete, so the truncation is announced even though it can't be
+      // thrown (rule 5).
+      if (yielded > 0) { console.warn(`[llm] TRUNCATED: provider '${entry.id}' failed after ${yielded} chunk(s) (${describeFailure(entry, err)}) - the client got an incomplete answer`); return; }
     }
   }
   throw new Error(`All LLM providers failed -> ${failures.join(' | ')}`);
@@ -768,6 +782,19 @@ export function llmProviderInfo() {
   return { ...base, model: CONFIG.ollamaModel, label: 'Local Ollama' };
 }
 
+// FIXED 2026-10-05 (rule 5: silent fallbacks must announce). The provider chain
+// fell through to a backup in silence. GEMINI_API_KEY is configured and the free
+// tier was returning HTTP 429, so scout and marketing runs were being served by
+// the local fallback model while looking identical to a Gemini answer - a
+// silent swap between providers changes the answer, so it is announced by name.
+// Only fires on an actual swap: the preferred provider succeeding logs nothing.
+function announceProviderSwap(preferred, winner, failures) {
+  const p = preferred === 'ai-gateway' ? 'gateway' : preferred;
+  if (!winner || winner === p) return;
+  const why = failures.length ? failures.join(' | ') : 'no reason recorded';
+  console.warn(`[llm] DOWNGRADED: provider '${p}' unusable (${why}) -> this answer came from '${winner}'. Different model, different quality - do not treat it as a ${p} result.`);
+}
+
 export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal, task, jsonSchema }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
   const entries = buildChain(provider, {
@@ -778,7 +805,18 @@ export async function generateText({ system, prompt, model, json = false, noThin
     },
     gateway: () => callOpenAICompatible(CONFIG.aiGatewayUrl, CONFIG.aiGatewayKey, CONFIG.aiGatewayModel, { system, prompt, json, temperature, maxTokens }),
     cloud: () => callOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, model || CONFIG.cloudModel, { system, prompt, json, temperature, maxTokens }),
-    ollama: () => callOllama({ system, prompt, model: model || CONFIG.fallbackModel || CONFIG.ollamaModel, json, temperature, maxTokens, signal , task, jsonSchema}),
+    // FIXED 2026-10-05. This passed `model || CONFIG.fallbackModel || CONFIG.ollamaModel`,
+    // which is ALWAYS truthy - config.js gives both of those a non-empty code default
+    // (qwen2.5:14b-instruct). resolveModel() treats any explicit model as a deliberate
+    // choice and short-circuits, so the 16GB-VRAM gate, the qwen3.5:27b -> 9b DOWNGRADE
+    // map and TASK_PROFILES routing were unreachable on EVERY real call path: with the
+    // free-tier Gemini key returning 429, a research/ceo task that was configured for
+    // qwen3.5:27b silently ran qwen2.5:7b-instruct (OLLAMA_FALLBACK_MODEL), the smallest
+    // model in the library, and logged nothing. The router was display-only.
+    // Now only a model the CALLER asked for counts as explicit; otherwise the task
+    // profile + measured VRAM decide. Inside Docker nvidia-smi is absent, so free VRAM
+    // is unknown and it fails closed to qwen3.5:9b WITH a logged reason (rule 6).
+    ollama: () => callOllama({ system, prompt, model, json, temperature, maxTokens, signal , task, jsonSchema}),
   });
 
   const failures = [];
@@ -786,7 +824,7 @@ export async function generateText({ system, prompt, model, json = false, noThin
     if (!entry.run) { failures.push(describeFailure({ ...entry, skip: true })); continue; }
     try {
       const out = await entry.run();
-      if (out != null && String(out).trim() !== '') return out;
+      if (out != null && String(out).trim() !== '') { announceProviderSwap(provider, entry.id, failures); return out; }
       failures.push(`${entry.id} returned empty output`);
     } catch (err) {
       if (isAbort(err, signal)) throw err;

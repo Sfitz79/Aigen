@@ -2,10 +2,20 @@ import { NextResponse } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONFIG } from '@/lib/config';
+import { readRuntimeJson, writeRuntimeJson, writableDir } from '@/lib/runtimeStore';
 
-const META_FILE = path.join(process.cwd(), 'public', 'generated', 'metadata.json');
-function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch { return {}; } }
-function writeMeta(meta) { try { fs.writeFileSync(META_FILE, JSON.stringify(meta, null, 2)); } catch {} }
+/*
+ * Saved ComfyUI output. Both writes used to target public/generated/, which is
+ * READ-ONLY on Vercel, so this route could only ever work locally.
+ *
+ * The metadata write was the worse of the two: it sat inside `try { ... } catch {}`,
+ * so EROFS was swallowed and the route answered `{ url, name }` as though the
+ * prompt had been recorded. A silent catch that turns a failure into a success is
+ * the single most expensive shape of bug in this codebase.
+ */
+const META_PARTS = ['public', 'generated', 'metadata.json'];
+function readMeta() { return readRuntimeJson(META_PARTS, {}) || {}; }
+function writeMeta(meta) { writeRuntimeJson(META_PARTS, meta); }
 
 export async function POST(request) {
   let filename, subfolder = '', type = 'output', prompt = '';
@@ -36,14 +46,24 @@ export async function POST(request) {
 
     const ext = (filename.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/gi, '');
     const outName = `genie-${Date.now()}-${path.basename(filename)}`;
-    const dir = path.join(process.cwd(), 'public', 'generated');
-    fs.mkdirSync(dir, { recursive: true });
+    // writableDir mirrors to /tmp on Vercel instead of the read-only bundle.
+    const dir = writableDir('public', 'generated');
     fs.writeFileSync(path.join(dir, outName), buf);
 
     if (prompt) {
       const meta = readMeta();
       meta[outName] = { prompt: String(prompt).slice(0, 500), createdAt: Date.now() };
-      writeMeta(meta);
+      // No longer swallowed. If the prompt cannot be recorded the Boss should be
+      // told, because "saved" with a silently missing prompt loses the provenance
+      // of every generated asset - which is what makes a rebuild reproducible.
+      try {
+        writeMeta(meta);
+      } catch (err) {
+        return NextResponse.json(
+          { error: `File saved but its prompt metadata could not be written: ${String(err?.message || err).slice(0, 160)}` },
+          { status: 500 },
+        );
+      }
     }
 
     return NextResponse.json({ url: `/generated/${encodeURIComponent(outName)}`, name: outName });

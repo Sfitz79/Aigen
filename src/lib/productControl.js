@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { dataFile, CONFIG } from './config.js';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { builtinModules } from 'node:module';
 import { promisify } from 'node:util';
 import { generateText, extractJson } from './llm.js';
 
@@ -496,6 +497,85 @@ function rollback(backupPath, file) {
   }
 }
 
+const NODE_BUILTINS = new Set(builtinModules.flatMap((m) => [m, `node:${m}`]));
+
+const RESOLVE_SUFFIXES = ['', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '/index.js', '/index.jsx', '/index.ts', '/index.tsx'];
+
+function resolvesToFile(absPath) {
+  return RESOLVE_SUFFIXES.some((suffix) => {
+    try {
+      return fs.existsSync(absPath + suffix) && fs.statSync(absPath + suffix).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
+function readInstalledDeps(product) {
+  const out = new Set();
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(product.root, 'package.json'), 'utf8'));
+    for (const group of [pkg.dependencies, pkg.devDependencies, pkg.peerDependencies, pkg.optionalDependencies]) {
+      for (const name of Object.keys(group || {})) out.add(name);
+    }
+  } catch {}
+  return out;
+}
+
+/**
+ * FIXED 2026-10-04. The previous rule was:
+ *
+ *   for each import specifier in the patch:
+ *     if the file does not already contain `from '<spec>'` -> refuse
+ *
+ * A brand-new import is BY DEFINITION not already in the file, so the rule
+ * refused every import the engineer added - which is most real feature work. It
+ * also gave the wrong reason, so the operator could not tell a hallucinated
+ * package from a legitimate one.
+ *
+ * Measured refusal this replaced:
+ *   Patch refused for Aigen Studio: Refused: new import '@aigen/react'
+ *   not already used in the file
+ * (@aigen/react does not exist - the model invented it - but the same rule would
+ * equally have refused `usehooks-ts`, `recharts`, or a new local component, all
+ * of which are real.)
+ *
+ * The intent was obviously "do not invent dependencies". Check that instead:
+ * node builtins, anything in package.json, and relative or `@/`-aliased paths
+ * that resolve to a file that actually exists are all allowed. Only an unknown
+ * bare specifier is refused, and the reason now names the real problem.
+ */
+function checkImportSpecifiers(specs, product, targetFile) {
+  if (!specs.length) return { ok: true };
+  const deps = readInstalledDeps(product);
+  const dir = path.dirname(path.join(product.root, String(targetFile || '').replace(/\\/g, '/')));
+  for (const spec of specs) {
+    if (spec.startsWith('@/')) {
+      if (!resolvesToFile(path.join(product.root, 'src', spec.slice(2)))) {
+        return { ok: false, reason: `aliased import '${spec}' does not resolve to a real file under src/ - the model invented it` };
+      }
+      continue;
+    }
+    if (spec.startsWith('.')) {
+      if (!resolvesToFile(path.resolve(dir, spec))) {
+        return { ok: false, reason: `relative import '${spec}' does not resolve to a real file next to ${path.basename(String(targetFile || 'the target file'))} - the model invented it` };
+      }
+      continue;
+    }
+    if (spec.startsWith('/') || spec.startsWith('$')) continue; // absolute / runtime-resolved, left to the bundler
+    if (NODE_BUILTINS.has(spec)) continue;
+    if (deps.has(spec)) continue;
+    // Subpath import such as `lucide-react/dist/cjs/icons/x`.
+    const pkgName = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+    if (deps.has(pkgName)) continue;
+    return {
+      ok: false,
+      reason: `import '${spec}' is not installed - it is not in package.json, not a node builtin, and not a resolvable relative/aliased path. The model invented it.`,
+    };
+  }
+  return { ok: true };
+}
+
 function patchSanityCheck(product, patch, fileContent) {
   const block = patch.action === 'append' ? String(patch.text || '') : String(patch.replace || '');
   if (block.length > 2500) {
@@ -512,11 +592,8 @@ function patchSanityCheck(product, patch, fileContent) {
       return { ok: false, reason: 'block uses require()/module.exports in an ESM file' };
     }
     const importRefs = [...block.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
-    for (const spec of importRefs) {
-      if (!fileContent.includes(`from '${spec}'`) && !fileContent.includes(`from "${spec}"`)) {
-        return { ok: false, reason: `new import '${spec}' not already used in the file` };
-      }
-    }
+    const importVerdict = checkImportSpecifiers(importRefs, product, patch.file);
+    if (!importVerdict.ok) return importVerdict;
 // Semantic guard: for weak-stack products (node-stub etc.) the only
     // verification is `node --check`, which misses undeclared identifiers.
     // Refuse blocks that reference variables never declared anywhere in the
@@ -683,12 +760,45 @@ async function buildImplementation(product, finding) {
   // So the retry now offers short AREA names instead, and resolves the model's
   // choice to a real path in code. The model loses the ability to name a file at
   // all, which removes the failure mode rather than retrying against it.
-  const areaList = [...new Set(
-    sample.map((f) => {
-      const m = f.match(/src\/app\/api\/([^/]+)/);
-      return m ? m[1] : f;
-    }),
-  )].sort().join('\n');
+  const normRel = (s) => String(s || '').replace(/\\/g, '/').replace(/^\.\//, '');
+  // FIXED 2026-10-04. The area-shortening regex only matched Next.js
+  // `src/app/api/<area>`. Every other stack therefore got its FULL PATHS back in
+  // the "short area names" list, so the 2026-10-03 fix silently did nothing for
+  // AI Builder and the model was back to guessing paths - exactly what that fix
+  // was written to eliminate. Measured refusal:
+  //   AI Builder: area "controllers/BuildsController.php" is not one of the
+  //   offered areas
+  // Derive a short area for ANY stack now: the Next.js api segment when there is
+  // one, otherwise the containing directory (app/Http/Controllers,
+  // resources/views, routes, database/seeders, src/components, ...).
+  const areaNameFor = (f) => {
+    const rel = normRel(f);
+    const api = rel.match(/src\/app\/api\/([^/]+)/);
+    if (api) return api[1];
+    const dir = path.posix.dirname(rel);
+    if (dir && dir !== '.' && dir !== '/') return dir;
+    return rel;
+  };
+  const areaNames = [...new Set(sample.map(areaNameFor))].sort();
+  const areaList = areaNames.join('\n');
+
+  // Resolve an area back to ONE real offered file. The previous resolver used
+  // `f.includes('/' + chosen)` plus a catch-all `f.includes(chosen)`: it cannot
+  // match a directory area (files begin `app/`, not `/app/`) and it happily
+  // matched an arbitrary file for any short substring. This one fails closed.
+  const pickFileForArea = (chosen) => {
+    const c = normRel(chosen).toLowerCase();
+    if (!c) return '';
+    const offered = sample.map(normRel);
+    let hit = offered.find((f) => f.toLowerCase() === c);
+    if (hit) return hit;
+    hit = offered.find((f) => f.toLowerCase().startsWith(c + '/'));
+    if (hit) return hit;
+    hit = offered.find((f) => f.toLowerCase().split('/').includes(c));
+    if (hit) return hit;
+    const subs = offered.filter((f) => f.toLowerCase().includes(c));
+    return subs.length === 1 ? subs[0] : '';
+  };
   excerptScored.sort((a, b) => b.score - a.score);
   const excerptFiles = excerptScored.slice(0, 3).map((s) => s.f);
   const excerpts = [];
@@ -766,10 +876,12 @@ raw = String(
           `CRITICAL: you may NOT write a "file" path. You pick an AREA from the list and the system resolves the real file for you. ` +
           `Attempting to name a file path is what caused previous failures. ` +
           `Rules: NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code - plain code/markup only), ` +
-          `no require/import unless already used, keep under 2500 chars, ` +
+          `keep under 2500 chars, ` +
           `${badFile}do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
-          `Available areas (pick exactly one string from this list):\n${areaList}\n` +
-          `Finding: ${finding.title} - ${finding.action}`,
+          `The change to implement is: ${finding.title} - ${finding.action}\n` +
+          `Available areas - the "area" value MUST be one of these ${areaNames.length} strings, copied EXACTLY:\n${areaList}\n` +
+          `For example a valid "area" value is "${areaNames[0] || ''}". ` +
+          `NEVER put the finding title, the change description or any sentence in "area" - putting prose there is what caused the previous refusal.`,
         prompt: 'Emit the append-only JSON patch now.',
         json: true,
         temperature: 0.2,
@@ -782,13 +894,53 @@ raw = String(
     // gets to name a file, which is what made it invent paths in the first place.
     if (parsed && !parsed.file && parsed.area) {
       const chosen = String(parsed.area).trim();
-      const hit = sample.find((f) => f === chosen)
-        || sample.find((f) => f.includes(`/${chosen}/`) || f.includes(`/${chosen}`))
-        || sample.find((f) => f.toLowerCase().includes(chosen.toLowerCase()));
+      let hit = pickFileForArea(chosen);
+      // Recovery. The model sometimes pastes its whole brief into "area".
+      // Measured: area "Finding: Enhance compatibility checking - Expand the
+      // compatibility checker to include more detailed checks and provide more
+      // user-friendly error messages." If exactly ONE offered area appears
+      // inside what it sent, use that rather than discarding a perfectly good
+      // patch - and only on a single unambiguous match, so we never guess.
+      if (!hit) {
+        const lower = chosen.toLowerCase();
+        const embedded = areaNames.filter((a) => lower.includes(String(a).toLowerCase()));
+        if (embedded.length === 1) hit = pickFileForArea(embedded[0]);
+      }
       if (hit) {
         parsed = { ...parsed, file: hit };
+        if (normRel(chosen).toLowerCase() !== areaNameFor(hit).toLowerCase()) {
+          console.warn(`[app-engineer] area "${chosen.slice(0, 80)}" did not match; recovered to "${areaNameFor(hit)}" -> ${hit}`);
+        }
       } else {
-        parsed = { ...parsed, skipReason: `area "${chosen}" is not one of the offered areas` };
+        // Last resort before discarding a good patch: ask for the area ALONE, in a
+        // tiny constrained call. The failure is a formatting failure - the model
+        // put prose where a short token belonged - so isolating the one decision
+        // is a far easier task than re-asking for the whole patch. Measured
+        // failure this covers: area "Finding: Enhance compatibility checking -
+        // Expand the compatibility checker to include more detailed checks...".
+        // This still fails CLOSED: if the repair does not return an exact offered
+        // area, the attempt is skipped rather than guessed at.
+        let repaired = '';
+        try {
+          const fix = String(await generateText({
+            system: 'You return one option from a list, copied EXACTLY. You never explain.',
+            prompt: `Reply with ONLY one of these ${areaNames.length} strings, character-for-character, with no quotes, no punctuation and no other text:\n${areaList}`,
+            json: false,
+            temperature: 0,
+            maxTokens: 64,
+          }));
+          repaired = String(fix).trim().replace(/^["'`]|["'`]$/g, '').split('\n')[0].trim();
+        } catch (err) {
+          console.warn(`[app-engineer] area repair call failed - ${String(err?.message || err).slice(0, 120)}`);
+        }
+        const repairedHit = pickFileForArea(repaired);
+        if (repairedHit) {
+          console.warn(`[app-engineer] area "${chosen.slice(0, 80)}" unusable; repaired to "${repaired}" -> ${repairedHit}`);
+          parsed = { ...parsed, file: repairedHit };
+        } else {
+          const preview = areaNames.slice(0, 8).join(', ') + (areaNames.length > 8 ? ', ...' : '');
+          parsed = { ...parsed, skipReason: `area "${chosen.slice(0, 80)}" is not one of the ${areaNames.length} offered areas (${preview})` };
+        }
       }
     }
   }

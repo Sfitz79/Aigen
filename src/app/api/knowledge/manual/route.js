@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import path from 'path';
-import { addManualEntry, removeManualEntry, readManualBrain } from '@/lib/knowledge';
+import { addManualEntry, removeManualEntry, readManualBrain, primeKnowledge, flushKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,12 +66,28 @@ async function fetchUrlContent(url) {
   }
 }
 
+/**
+ * Wrap a success response with the durable-write outcome.
+ *
+ * Every mutating branch of this route used to return as soon as it had written the
+ * local file, so on Vercel a manual entry was accepted, shown in the UI, and gone
+ * on the next cold start. A helper rather than six separate flush calls because
+ * six call sites is six chances to forget the seventh - which is exactly how this
+ * route lost the other five stores.
+ */
+async function persisted(body, status) {
+  const saved = await flushKnowledge();
+  return NextResponse.json({ ...body, persisted: saved }, status ? { status } : undefined);
+}
+
 export async function GET() {
+  await primeKnowledge();
   const entries = readManualBrain();
   return NextResponse.json({ entries });
 }
 
 export async function POST(request) {
+  await primeKnowledge();
   try {
     const contentType = request.headers.get('content-type') || '';
 
@@ -122,7 +138,7 @@ export async function POST(request) {
         added.push(entry);
       }
 
-      return NextResponse.json({ ok: true, entries: added });
+      return persisted({ ok: true, entries: added });
     }
 
     const body = await request.json();
@@ -137,7 +153,7 @@ export async function POST(request) {
         content: fetchedContent,
         description: description || '',
       });
-      return NextResponse.json({ ok: true, entry });
+      return persisted({ ok: true, entry });
     }
 
     if (type === 'text') {
@@ -147,7 +163,7 @@ export async function POST(request) {
         content: content || '',
         description: description || '',
       });
-      return NextResponse.json({ ok: true, entry });
+      return persisted({ ok: true, entry });
     }
 
     if (type === 'folder' && content) {
@@ -157,7 +173,7 @@ export async function POST(request) {
         content,
         description: description || '',
       });
-      return NextResponse.json({ ok: true, entry });
+      return persisted({ ok: true, entry });
     }
 
     return NextResponse.json({ error: 'Invalid request. Send multipart/form-data with files, or JSON with type=url|text|folder.' }, { status: 400 });
@@ -167,13 +183,14 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
+  await primeKnowledge();
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Missing id parameter.' }, { status: 400 });
     const removed = removeManualEntry(id);
     if (!removed) return NextResponse.json({ error: 'Entry not found.' }, { status: 404 });
-    return NextResponse.json({ ok: true });
+    return persisted({ ok: true });
   } catch (error) {
     return NextResponse.json({ error: `Delete failed: ${error.message}` }, { status: 500 });
   }

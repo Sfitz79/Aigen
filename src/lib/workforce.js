@@ -1225,12 +1225,20 @@ export async function runSingleJob(jobId) {
   });
 
   return {
-    ok: true,
+    // FIXED 2026-10-04. This returned `ok: true` even when the job itself had
+    // failed or crashed (rec.status === 'error'), and even when the run could not
+    // be saved. The panel treats `ok: false` as "show the error", so a crashed
+    // job came back as a success and the panel just reloaded - the button spun,
+    // nothing visibly failed, and the card silently went to status 'error'.
+    // `ok` now means "the request completed AND the job succeeded"; `status` and
+    // `lastNote` still describe the job exactly as before.
+    ok: rec.status !== 'error' && persisted.ok,
     jobId,
     status: rec.status,
     result,
     lastNote: rec.lastNote,
     persisted: persisted.ok,
+    ...(rec.status === 'error' ? { error: result?.error || rec.lastNote || 'Job failed' } : {}),
     ...(persisted.ok ? {} : { persistenceError: persisted.error }),
   };
 }

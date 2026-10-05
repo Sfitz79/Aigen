@@ -1,4 +1,4 @@
-# Marketing Genie State Update Helpers
+# Genie State Update Helpers
 
 ## Quick Reference
 
@@ -176,4 +176,4 @@ $state | ConvertTo-Json -Depth 10 | Set-Content "docs\genie-state.json"
 ---
 
 **Last Updated**: 2026-09-04  
-**Maintained By**: Marketing Genie (COO)
+**Maintained By**: The Genie (COO)

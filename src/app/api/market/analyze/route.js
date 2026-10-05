@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { generateText, extractJson } from '@/lib/llm';
 import { readMarket, writeMarket } from '@/lib/market';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   const m = readMarket();
   const items = (m.items || []).slice(0, 40);
   if (items.length === 0) {

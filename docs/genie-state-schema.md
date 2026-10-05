@@ -1,8 +1,8 @@
-# Marketing Genie State Persistence Schema
+# Genie State Persistence Schema
 
 ## Overview
 
-The Marketing Genie maintains persistent state across sessions/restarts using `docs/genie-state.json`. This ensures the Genie remembers what it was doing, where it left off, and can seamlessly continue work after any interruption.
+The Genie maintains persistent state across sessions/restarts using `docs/genie-state.json`. This ensures the Genie remembers what it was doing, where it left off, and can seamlessly continue work after any interruption.
 
 ## File Location
 
@@ -318,4 +318,4 @@ On restart, the Genie should:
 
 **Last Updated**: 2026-09-04  
 **Schema Version**: 1.0.0  
-**Maintained By**: Marketing Genie (COO)
+**Maintained By**: The Genie (COO)

@@ -22,9 +22,19 @@ const ON_VERCEL = process.env.VERCEL === '1';
  *
  * That means a value written during one warm lambda is visible to later reads
  * in the same instance, and a cold start still sees the shipped seed.
+ *
+ * AIGEN_DATA_DIR NOW APPLIES HERE TOO. The serverless root used to be a literal
+ * '/tmp/aigen-local/runtime', which meant the override moved every dataFile() and
+ * every durable store but NOT the runtime mirror - a partial override. That is
+ * worse than useless: a test that sets AIGEN_DATA_DIR to sandbox a cold start
+ * believes it has isolated every write path, and has not, so a test can pass for
+ * a reason that has nothing to do with the behaviour under test. This module is
+ * imported by scripts/verify-erofs-routes.mjs precisely to exercise it, so the
+ * inconsistency was discovered by a test trying to use it and being fooled.
  */
 function runtimeRoot() {
-  return ON_VERCEL ? '/tmp/aigen-local/runtime' : dataFile('runtime');
+  if (ON_VERCEL) return path.join(dataFile('runtime'));
+  return dataFile('runtime');
 }
 
 function bundlePath(parts) {

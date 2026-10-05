@@ -1,4 +1,4 @@
-# Marketing Genie State Persistence - Implementation Summary
+# Genie State Persistence - Implementation Summary
 
 ## What Was Created
 
@@ -49,7 +49,7 @@
 - Checklists
 - Troubleshooting
 
-### 5. Agent Instructions: `.opencode/agents/marketing-genie.md`
+### 5. Agent Instructions: `.opencode/agents/genie.md`
 **Purpose**: Agent configuration with state persistence protocol
 
 **Contains**:
@@ -132,7 +132,7 @@ C:\Users\simon\WebstormProjects\aigen\
 │   └── self-hosted-tools.md          (Existing)
 └── .opencode/
     └── agents/
-        └── marketing-genie.md        (Agent instructions)
+        └── genie.md                 (Agent instructions)
 ```
 
 ## Next Steps
@@ -193,5 +193,5 @@ If you encounter issues:
 ---
 
 **Created**: 2026-09-04  
-**Maintained By**: Marketing Genie (COO)  
+**Maintained By**: The Genie (COO)  
 **Version**: 1.0.0

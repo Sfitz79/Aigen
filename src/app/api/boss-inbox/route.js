@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { readInbox, openDrafts, approveDraft, dismissDraft, queueDraft, updateDraftText, updateDraftPlatforms, allDrafts, primeInbox, flushInbox } from '@/lib/bossInbox';
+import { primeSchedule, flushSchedule } from '@/lib/schedule';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  await primeInbox();
+  await Promise.all([primeInbox(), primeSchedule()]);
   const list = readInbox().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   return NextResponse.json({ drafts: list, open: openDrafts().length });
 }
@@ -15,7 +16,7 @@ export async function GET() {
 // DELETE { id }                       — dismiss a draft
 export async function PATCH(request) {
   const body = await request.json().catch(() => ({}));
-  await primeInbox();
+  await Promise.all([primeInbox(), primeSchedule()]);
   try {
     if (typeof body.message === 'string') {
       const updated = updateDraftText(body.id, body.message);
@@ -33,8 +34,18 @@ export async function PATCH(request) {
     if (!entry) {
       return NextResponse.json({ error: 'Draft not found or not awaiting approval.' }, { status: 404 });
     }
-    const saved = await flushInbox();
-    return NextResponse.json({ ok: true, scheduled: entry, drafts: readInbox(), durable: saved.ok });
+    // Approving a draft writes TWO stores: the inbox (status approved) and the
+    // schedule (the real pending post). Flushing only the inbox is how a Boss gets
+    // "approved, scheduled for 19:40" and then nothing publishes - the queue entry
+    // existed only in the instance's /tmp.
+    const [saved, queued] = await Promise.all([flushInbox(), flushSchedule()]);
+    return NextResponse.json({
+      ok: true,
+      scheduled: entry,
+      drafts: readInbox(),
+      durable: saved.ok && queued.ok,
+      persisted: { inbox: saved, schedule: queued },
+    });
   } catch (err) {
     return NextResponse.json({ error: String(err?.message || err) }, { status: 400 });
   }

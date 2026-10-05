@@ -29,11 +29,37 @@ import { readState, writeState, isDurable } from './store.js';
  * If durable storage is not configured, prime() is a no-op and flush() resolves
  * immediately, so local dev and self-hosted need no database and no changes.
  *
+ * THE COLD-START TRAP, which this comment exists to prevent repeating.
+ * readLocal must fall back to the BUNDLED copy of the document, not just to
+ * dataFile(). On Vercel the whole per-instance directory is empty on a cold start,
+ * so a readLocal pointed only at dataFile() returns null, prime() falls through to
+ * seed(), and if seed() is a bare default the Boss's real data is replaced by that
+ * default on the very next write - with nothing thrown and no error surfaced. It
+ * happened once already: brandKit returned brandKitDefaults(), quietly turning 41
+ * real assets into 3 empty taglines while the QC gate still reported ok.
+ * Every call site is pinned by scripts/check.mjs and exercised for real by
+ * scripts/verify-queue-coldstart.mjs, which asserts the cold read returns the
+ * bundled bytes.
+ *
  * The local file is still written even when Neon is active. That is deliberate:
  * it keeps a warm instance fast and means a Neon outage degrades to "running on
  * the last local copy" rather than to an empty app. It is NOT a substitute - the
  * local file is what gets wiped on a cold start - so flush() failures are logged
  * loudly and surfaced by /api/health/storage.
+ */
+/**
+ * Build a durable store around an existing synchronous read/write pair.
+ *
+ * @param {object} opts
+ * @param {string} opts.key Document key in the durable store.
+ * @param {() => any} [opts.readLocal] Synchronous local reader. Called only when
+ *   the cache is cold, so it MUST be able to answer from something that is not
+ *   per-instance state - see the cold-start warning below.
+ * @param {(value: any) => void} [opts.writeLocal] Best-effort local writer.
+ * @param {any | (() => any)} [opts.seed] Value (or factory) used when neither the
+ *   database nor readLocal has an answer. Typed as `any` rather than `null`
+ *   because the default is null and an inferred `null` type made every legitimate
+ *   `seed: () => [...]` look like a type error.
  */
 export function makeDurable({ key, readLocal, writeLocal, seed = null }) {
   let cache;

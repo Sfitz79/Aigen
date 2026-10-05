@@ -1,6 +1,6 @@
 # Crimson OS B2B Outreach Plan
 
-**Owner:** Marketing Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
+**Owner:** The Genie (COO) · **Date:** 2026-09-08 · **Status:** ACTIVE
 **Product:** CrimsonCore OS — AI-powered PC optimization + business platform for SMBs and IT providers.
 **Positioning note:** B2B vertical of the brand — business voice, feature-led, no gamer slang.
 

@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { generateText, extractJson } from '@/lib/llm';
-import { readRaw, readBrief, writeBrief } from '@/lib/knowledge';
+import { readRaw, readBrief, writeBrief, primeKnowledge, flushKnowledge } from '@/lib/knowledge';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
+  // Prime before reading. Unprimed, readRaw() answers from the per-instance copy -
+  // empty on a Vercel cold start - so this route would rebuild the brief from zero
+  // samples and refuse with "Only 0 marketing sample(s) stored" while the Boss's
+  // whole archive sat in the database.
+  await primeKnowledge();
   const all = readRaw();
   const MARKET_CHANNELS = new Set(['website', 'facebook', 'instagram', 'ad', 'history', 'video', 'product', 'project']);
   const entries = all.filter((e) => MARKET_CHANNELS.has(e.channel) && (e.text || '').trim().length >= 20);
@@ -40,7 +45,10 @@ Reply with ONLY valid JSON in this exact shape:
     const prev = readBrief();
     const out = { ...brief, focus: brief.focus || prev?.focus || '', createdAt: new Date().toISOString(), sampleCount: entries.length };
     writeBrief(out);
-    return NextResponse.json({ ok: true, brief: out });
+    // Await the durable write. A regenerated brief that is lost on the next cold
+    // start leaves the Brand Brain serving the previous one, with no error.
+    const persisted = await flushKnowledge();
+    return NextResponse.json({ ok: true, brief: out, persisted });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { generateText, extractJson } from '@/lib/llm';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 import { marketContext } from '@/lib/market';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,10 @@ function esc(s) {
 }
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
   const body = await request.json().catch(() => ({}));
   const prompt = String(body.prompt || '').trim();
   if (!prompt) return NextResponse.json({ error: 'Describe the campaign / build to land.' }, { status: 400 });

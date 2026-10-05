@@ -417,11 +417,23 @@ async function webSearchTool({ query, maxResults = 10 } = {}) {
 async function rdScoutTool({ agenda = null } = {}) {
   const result = await runRdScout({ agenda });
   const st = readRdScout();
+  // FIXED 2026-10-04. This returned `ok: true` unconditionally, so a scout run
+  // that reported status:'error' (unparseable model JSON, failed research, or a
+  // run that could not be saved) was handed back to the agent/chat layer as a
+  // success - the exact silent-degradation pattern the state-file work exists to
+  // eliminate. It also read `result.findingsCount`, which runRdScout has never
+  // set (it sets `generated`), so the summary sentence always said "Found
+  // undefined new actionable finding(s)".
+  const ok = result?.status !== 'error';
+  const total = st.findings?.length || 0;
+  const parts = [`R&D scout ran for ${result.agenda}: ${result.generated} new finding(s), ${total} in the R&D catalogue.`];
+  if (!ok) parts.push(`FAILED: ${result.researchError || result.persistError || (result.parseFailed ? 'the model did not return parseable JSON' : 'see note')}.`);
+  parts.push(result.note || '');
   return {
-    ok: true,
+    ok,
     ...result,
-    totalFindings: (st.findings || []).length,
-    text: `R&D market gap and product scout completed for ${result.agenda}. Found ${result.findingsCount} new actionable finding(s) (total ${st.findings?.length || 0} in R&D catalogue).`,
+    totalFindings: total,
+    text: parts.join(' '),
   };
 }
 

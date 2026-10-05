@@ -3,26 +3,19 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { generateText, extractJson, extractJsonBatch, streamText } from '@/lib/llm';
 import { CONFIG, getDomains, getPrimaryDomain, dataFile } from '@/lib/config';
-import {
-  brandContext,
-  capabilitiesContext,
-  projectsContext,
-  codebaseContext,
-  pcpitstopContext,
-  marketingBrainContext,
-  schedulePipelineContext,
-  competitorMatrixContext,
-  marketingPlaybookContext,
-  readRaw,
-} from '@/lib/knowledge';
+import { brandContext, capabilitiesContext, projectsContext, codebaseContext, pcpitstopContext, marketingBrainContext, schedulePipelineContext, competitorMatrixContext, marketingPlaybookContext, readRaw, primeKnowledge } from '@/lib/knowledge';
 import { marketContext, readMarket } from '@/lib/market';
 import { readCompetitorItems } from '@/lib/competitor';
 import { leadsSummary } from '@/lib/leads';
-import { readSchedule } from '@/lib/schedule';
+import { readSchedule, primeSchedule } from '@/lib/schedule';
 import { GENIE_TOOLS, genieSystemHeader, runGenieTool, appHealth } from '@/lib/genieTools';
 import { primeCrm, flushCrm } from '@/lib/crm';
-import { modelIntelContext } from '@/lib/modelIntel';
-import { webIntelContext } from '@/lib/webIntel';
+// modelIntel / webIntel are deliberately NOT imported here.
+// They were 32,851 characters (23% of the prompt) of static reference data that
+// was resent on every single message and used on almost none. Both are reachable
+// on demand as tools: `model_knowledge`, `web_research`, `knowledge_base`.
+// Re-adding either import without also adding a tool call re-inflates the prompt,
+// which scripts/verify-context-budget.mjs will fail on.
 import { workforceContext } from '@/lib/workers';
 import { orgContext } from '@/lib/orgHierarchy.js';
 import { readRdScout, rdScoutContext } from '@/lib/rdScout';
@@ -258,15 +251,38 @@ function liveFactsContext() {
   }
 }
 
-function fullContext(role = 'ceo') {
-  const langLine =
-    CONFIG.language === 'en-US'
-      ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
-      : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
-  const now = new Date();
-  const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
-  return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader()}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${modelIntelContext()}${webIntelContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}`;
-}
+  function fullContext(role = 'ceo') {
+    const langLine =
+      CONFIG.language === 'en-US'
+        ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
+        : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
+    const now = new Date();
+    const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
+
+    // TRIMMED 2026-10-02. MEASURED, not guessed: this prompt was 140,554
+    // characters (~35k tokens). Every tool-using turn failed with
+    //   Cloud API 413: Request too large ... TPM: Limit 8000, Requested 32561
+    // and the chat fell back to a generic "I hit an error mid-thought", because
+    // the whole context was resent on every single message whether the
+    // conversation needed it or not.
+    //
+    // Two changes, both measured with scripts/measure-context.mjs:
+    //   1. genieSystemHeader({compact:true}) - the tool list drops from full
+    //      prose for all 78 tools (24,126 chars) to name + params + a capped
+    //      one-liner. Nothing became uncallable.
+    //   2. modelIntelContext() and webIntelContext() are DROPPED from the prompt
+    //      because both are already reachable on demand as tools -
+    //      `model_knowledge` and `web_research`/`knowledge_base`. They were
+    //      32,851 characters (23%) of pure reference data that the model read on
+    //      every turn and used on almost none.
+    //
+    // brandContext() is KEPT in full and deliberately not trimmed: it carries the
+    // 5-star reputation rules and the UK voice. Cutting brand rules to save
+    // tokens would trade the thing that protects revenue for the thing that
+    // spends it.
+    return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader({ compact: true })}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}\n\nREFERENCE DATA IS ON DEMAND: do not claim you lack knowledge you can fetch — call model_knowledge for models/providers, web_research or knowledge_base for market and web facts, and open_file or list_files for the codebase.`;
+  }
+
 
 async function liveSnapshot() {
   const [health, leads] = await Promise.all([appHealth(), Promise.resolve(leadsSummary())]);
@@ -317,8 +333,17 @@ async function welcomeBriefing(role = 'ceo') {
 }
 
 export async function POST(request) {
-  try {
-    const body = await request.json().catch(() => ({}));
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
+    try {
+      // The chat tool dispatcher can schedule posts (createPostsAndSchedule /
+      // schedule_posts) and its briefing reads the queue. Prime here so the tools
+      // extend the Boss's real queue rather than a bundled copy. The tools
+      // themselves flush their own writes.
+      await primeSchedule();
+      const body = await request.json().catch(() => ({}));
     const role = body.agent === 'marketing_master' || body.target === 'marketing' || body.role === 'marketing' ? 'marketing' : 'ceo';
 
     if (body.welcome) {

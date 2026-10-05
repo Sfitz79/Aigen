@@ -1,12 +1,20 @@
 import { NextResponse } from 'next/server';
-import { upcomingEvents, readEvents, writeEvents } from '@/lib/calendar';
+import { upcomingEvents, readEvents, writeEvents, primeCalendar, flushCalendar } from '@/lib/calendar';
 import { generateText, extractJson } from '@/lib/llm';
-import { brandContext } from '@/lib/knowledge';
+import { brandContext, primeKnowledge } from '@/lib/knowledge';
 import { createPostsAndSchedule } from '@/lib/genieTools';
+import { primeSchedule, flushSchedule } from '@/lib/schedule';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
+  // Prime before reading: without this the read falls through to the bundled
+  // events.json, so the Boss's saved calendar would be whatever was committed.
+  await Promise.all([primeCalendar(), primeSchedule()]);
   const upcoming = upcomingEvents();
   return NextResponse.json({ upcoming, all: readEvents() });
 }
@@ -21,6 +29,11 @@ function withTimeout(promise, ms, message) {
 }
 
 export async function POST(request) {
+  // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
+  // answer from the bundled copy, so this route would quietly report committed
+  // content as the Boss's live state.
+  await primeKnowledge();
+  await Promise.all([primeCalendar(), primeSchedule()]);
   const body = await request.json().catch(() => ({}));
   const event = body.eventId ? readEvents().find((e) => e.id === body.eventId) : null;
   const target = event || body.event;
@@ -68,12 +81,18 @@ Plan the ${target.name} (${target.type}) campaign. Reply with ONLY JSON:
     }
 
     const draftedCount = drafted.length;
+    // createPostsAndSchedule() writes the publish queue, so this route mutates
+    // the schedule even though it never touches the calendar itself. Prime before
+    // and flush after, or the queued posts exist only in /tmp.
+    const persisted = await flushSchedule();
+    if (!persisted.ok) scheduledError = scheduledError || `Scheduled but not saved: ${persisted.error}`;
     return NextResponse.json({
       event: target.name,
       ...parsed,
       implemented: scheduled.length > 0 || draftedCount > 0,
       scheduled,
       scheduledError,
+      persisted,
       drafted,
       note: scheduled.length
         ? `Campaign implemented: ${scheduled.length} on-brand posts are now queued in the scheduler, spaced 48h apart from ${new Date(scheduled[0].scheduledFor).toLocaleString('en-GB')} — they will auto-publish to Facebook + Instagram at their times.`

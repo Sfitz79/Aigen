@@ -63,8 +63,14 @@ export async function POST(request) {
 
     if (targetJob) {
       const result = await runSingleJob(targetJob);
+      // A job that failed or could not be saved must NOT come back as a success.
+      // Returning 200 + ok:true here is what made a crashed "Run now" look like
+      // nothing had happened; the panel only renders a failure when ok is false.
       if (!result.ok) {
-        return NextResponse.json({ ok: false, error: result.error || 'Job failed' }, { status: 400 });
+        return NextResponse.json(
+          { ...result, ok: false, error: result.error || result.persistenceError || `Job ${targetJob} failed` },
+          { status: 400 },
+        );
       }
       return NextResponse.json(result);
     }

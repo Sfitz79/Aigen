@@ -1,27 +1,30 @@
 import { NextResponse } from 'next/server';
-import fs from 'node:fs';
-import path from 'node:path';
 import { CONFIG } from '@/lib/config';
 import { gscQuery, ga4Report, lastNDays, googleStatus } from '@/lib/google';
 import { getPageSpeed } from '@/lib/pagespeed';
 import { getSocialToken } from '@/lib/socialAuth';
+import { readRuntimeJson, writeRuntimeJson } from '@/lib/runtimeStore';
 
 export const dynamic = 'force-dynamic';
 
-const CACHE_FILE = path.join(process.cwd(), 'public', 'analytics', 'overview.json');
-const HISTORY_FILE = path.join(process.cwd(), 'public', 'analytics', 'history.json');
+/*
+ * The GSC/GA4 cache and its history lived in public/analytics/, which is
+ * READ-ONLY on Vercel. Both writes threw EROFS there, so every refresh failed
+ * while the route still returned the committed numbers - which is the worst
+ * combination available: stale data presented as current, with no error.
+ *
+ * Routed through runtimeStore. The bundled files remain the SEED and the local
+ * write target, so local behaviour and every existing script are unchanged.
+ */
+const CACHE_PARTS = ['public', 'analytics', 'overview.json'];
+const HISTORY_PARTS = ['public', 'analytics', 'history.json'];
 
 function readCache() {
-  try {
-    return JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-  } catch {
-    return null;
-  }
+  return readRuntimeJson(CACHE_PARTS, null);
 }
 
 function writeCache(data) {
-  fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
-  fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2), 'utf8');
+  writeRuntimeJson(CACHE_PARTS, data);
 }
 
 function prevPeriod(period, days) {
@@ -34,17 +37,12 @@ function prevPeriod(period, days) {
 }
 
 function readHistory() {
-  try {
-    const d = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
-    return Array.isArray(d) ? d : [];
-  } catch {
-    return [];
-  }
+  const d = readRuntimeJson(HISTORY_PARTS, []);
+  return Array.isArray(d) ? d : [];
 }
 
 function writeHistory(h) {
-  fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
-  fs.writeFileSync(HISTORY_FILE, JSON.stringify(h.slice(-120), null, 2), 'utf8');
+  writeRuntimeJson(HISTORY_PARTS, h.slice(-120));
 }
 
 export async function GET(request) {
