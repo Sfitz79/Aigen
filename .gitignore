@@ -68,3 +68,11 @@ public/leads/
 # X OAuth 1.0a user credentials supplied as a plaintext file - NEVER track.
 Access Token*.txt
 *access token*.txt
+
+# Cloudflare zone API token for pctechguyonline.com. Grants DNS edit on a live
+# domain: anyone with it can repoint pctechguyonline.com, its mail, and every
+# verification TXT record. It was dropped into the repo root on 2026-10-06 to let
+# the agent do DNS work unattended. Move it to .env.local if it is needed again.
+cfzoneapi.txt
+*cloudflare*api*.txt
+*cf*token*.txt
