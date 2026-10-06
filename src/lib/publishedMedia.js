@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { dataFile } from './config.js';
 
 /**
  * The publish registry: which media may be served publicly, and where it lives.
@@ -23,15 +24,30 @@ import path from 'node:path';
 const VIDEO_EXT = new Set(['.mp4', '.m4v', '.mov', '.webm']);
 
 /**
- * Where the registry lives. On Vercel /tmp is ephemeral, which is acceptable
- * HERE and only here: losing it means previously-minted media links stop resolving
- * (fail-closed, 404), not that anything leaks. The videos themselves live in
- * Blob, so a redeploy does not lose the media - only the ability to look it up.
+ * Where the registry lives. On Vercel the data dir is ephemeral, which is
+ * acceptable HERE and only here: losing it means previously-minted media links stop
+ * resolving (fail-closed, 404), not that anything leaks. The videos themselves live
+ * in Blob, so a redeploy does not lose the media - only the ability to look it up.
+ *
+ * WHY dataFile() AND NOT A HAND-ROLLED PATH. This used to build its own:
+ *
+ *   path.join(process.cwd(), '.local', 'published-media.json')   // local
+ *   path.join('/tmp/aigen-local', 'published-media.json')        // VERCEL
+ *
+ * Two problems, and the second is the one that bites. The Vercel branch was a
+ * LITERAL '/tmp/aigen-local' instead of calling config.dataDir(), which is the exact
+ * partial-override trap documented in src/lib/runtimeStore.js: setting
+ * AIGEN_DATA_DIR moved every dataFile() and every durable store in the app, but NOT
+ * this one. A sandboxed cold-start test would therefore believe it had isolated every
+ * write path, and had not - so it could pass for a reason that had nothing to do with
+ * the behaviour under test. The local branch also addressed runtime state through
+ * process.cwd(), which is the read-only /var/task on Vercel and is the last remaining
+ * node scripts/check.mjs failure.
+ *
+ * dataFile() resolves both correctly and honours the override.
  */
 function registryPath() {
-  const local = path.join(process.cwd(), '.local', 'published-media.json');
-  if (process.env.VERCEL) return path.join('/tmp/aigen-local', 'published-media.json');
-  return local;
+  return dataFile('published-media.json');
 }
 
 function readRegistry() {
