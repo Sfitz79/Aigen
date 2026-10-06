@@ -9,7 +9,7 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-06T07:01:16.134Z
+- **State last written:** 2026-10-06T07:09:39.219Z
 
 ## Current Focus
 - **Task:** ANALYTICS STALENESS + CHART FIX LIVE in aigen_app. SOCIAL METRICS FIXED - Instagram was returning nothing while 118 followers/152 media sat available and discarded; TikTok and X now state their real blockers instead of a vague "pending permissions". Total followers 84 -> 202. AWAITING OWNER ACTION on two social credentials (TikTok user.info scope, X user token + credits).

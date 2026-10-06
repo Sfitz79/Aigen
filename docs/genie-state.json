@@ -10,13 +10,15 @@
       "id": "tiktok-user-info-scope",
       "priority": "high",
       "status": "blocked-on-owner",
-      "title": "OWNER ACTION, ~2 min. TikTok profile metrics fail with 401 scope_not_authorized (\"The user did not authorize the scope required for completing this request\"). The token is VALID until 2026-10-06T17:21Z but was granted without user.info, because TikTok only asks for publishing scopes at consent. Fix: Settings -> Social -> disconnect TikTok, reconnect, and accept the \"User Info\" permission. No code change needed. MEASURED 2026-10-06: the collector was POSTing to /v2/user/info/ which is GET-only, so it returned 404 \"Unsupported path(Janus)\" and the real 401 was hidden; corrected to GET and the true scope error now surfaces."
+      "title": "OWNER ACTION, ~2 min, COSTS NOTHING. TikTok needs NO credits and NO payment - the Content Posting API is free. Our only TikTok problem is a MISSING SCOPE: 401 scope_not_authorized, \"The user did not authorize the scope required for completing this request.\" The token is valid until 2026-10-06T17:21Z but was granted without user.info, because TikTok only requests publishing scopes at consent. Fix: Settings -> Social -> disconnect TikTok, reconnect, tick \"User Info\". Do not confuse this with X - TikTok costs nothing. (Collector was also POSTing to the GET-only /v2/user/info/, returning 404 \"Unsupported path(Janus)\" and hiding the real 401; fixed to GET.)",
+      "costsMoney": false
     },
     {
       "id": "x-connect",
       "priority": "high",
       "status": "blocked-on-owner",
-      "title": "OWNER ACTION, two items. (1) Top up X API credits. (2) Complete the OAuth 2.0 USER connect in Studio -> Social -> X. MEASURED 2026-10-06: X_API_TOKEN is an APP-ONLY token and /2/users/me returns 403 \"Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint. Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context].\" So X profile metrics are impossible with the current credential - not a retry or config issue. The app supports OAuth 2.0 user connect (xConsentUrl + PKCE) and xPublish deliberately refuses app-only AAAA tokens. Do NOT implement OAuth 1.0a signing: the supplied 1.0a credentials failed verification and it is deprecated."
+      "title": "OWNER ACTION, two items, IN THIS ORDER - and credits ALONE WILL NOT UNLOCK POSTING. (1) Top up X API credits. (2) Complete the OAuth 2.0 USER connect. Both are required; the user token is the harder blocker. WHY CREDITS: X scrapped the free tier in Feb 2026 and moved everyone to prepaid pay-per-use credits, so every call draws down a balance. MEASURED on our own X_API_TOKEN (2026-10-06): /2/tweets/search/recent -> 402 \"credits depleted\"; /2/users/by/username/PCTG_UK -> 402 \"credits depleted\"; /2/users/me -> 403 \"Application-Only is forbidden for this endpoint\"; POST /2/tweets -> 403 same (auth is checked before credits). COSTS (docs.x.com, per-request/per-resource): Post create $0.015; Post create WITH A URL $0.200; Post read $0.005/resource; User read $0.010/resource; Owned reads of your own data $0.001/resource. New signups got $0.10 free and legacy-free users a one-time $10 voucher - both may be spent/expired by now. BUDGET WATCH: a link post costs 13x a text-only post ($0.20 vs $0.015), and our marketing is link-heavy, so ~50 link posts/month is ~$10 and ~50 text posts is under $1. Recommend a small prepaid block (~$10-25) with a HARD monthly spending limit and auto-recharge OFF, so a runaway loop cannot bill us. Do NOT implement OAuth 1.0a signing - the supplied 1.0a credentials failed verification and it is deprecated.",
+      "costsMoney": true
     },
     {
       "id": "instagram-insights-scope",
@@ -215,7 +217,7 @@
     "status": "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
     "lastActivity": "2026-10-05T18:29:09.000Z"
   },
-  "lastUpdated": "2026-10-06T07:01:16.134Z",
+  "lastUpdated": "2026-10-06T07:09:39.219Z",
   "proofs": [
     "verify-tiktok-ux.mjs 134 passed / 0 failed",
     "verify-tiktok-webhook.mjs 29 passed / 0 failed",
@@ -239,6 +241,9 @@
     "SOCIAL (measured with the container's own tokens): IG /me 200 + account 200 -> 118 followers, 152 media; TT GET /v2/user/info/ 401 scope_not_authorized; X /2/users/me 403 application-only forbidden",
     "SOCIAL LIVE after fix: facebook 84, instagram 118/152/13 engagements, threads @pctechguyonline 25+, x+tiktok exact blocker text; TOTAL FOLLOWERS 202 (was 84)",
     "NaN regression caught and fixed: Threads mediaCount \"25+\" now renders as \"25+\"",
-    "Leads 39 and agents 21 intact after 3 rebuilds; dashboard freshness asOf 07:00:30Z stale=false"
+    "Leads 39 and agents 21 intact after 3 rebuilds; dashboard freshness asOf 07:00:30Z stale=false",
+    "X PRICING researched from docs.x.com 2026-10-06: free tier discontinued Feb 2026, prepaid pay-per-use only. Post create $0.015, with-URL $0.200, post read $0.005/res, user read $0.010/res, owned reads $0.001/res",
+    "X measured on our token: search + user-by-username = 402 \"credits depleted\"; users/me and POST /2/tweets = 403 application-only forbidden (auth checked before credits). No post was created - the write probe used an intentionally invalid body.",
+    "TikTok confirmed to need NO credits: only a missing user.info scope, which is free to grant at consent"
   ]
 }
