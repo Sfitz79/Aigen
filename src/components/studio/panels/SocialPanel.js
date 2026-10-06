@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
-import { enabledOnly } from '@/lib/platformAvailability';
+import { enabledOnly, publishEnabledOnly, publishingDisabledPlatforms } from '@/lib/platformAvailability';
 import {
   Loader2, ExternalLink, Share2, RefreshCw, Sparkles, Pencil, Trash2,
   Send, FileSpreadsheet, Search, Mail, Users,
@@ -702,11 +702,21 @@ export default function SocialPanel() {
         <div className="grid sm:grid-cols-2 gap-3">
           <input value={groupId} onChange={(e) => setGroupId(e.target.value)} placeholder="Facebook group ID (for group posts)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {enabledOnly(SOCIAL_PLATFORMS).map((platform) => (
+<div className="flex flex-wrap gap-2">
+          {/* publishEnabledOnly, not enabledOnly: X stays in the CONNECT cards
+              above because we still use it for lead generation, but it must not
+              be offered as a publishing target - every X post is billed and a
+              link post costs $0.200. Hiding it here is the difference between
+              "you chose not to" and "the app offered you a bill". */}
+          {publishEnabledOnly(SOCIAL_PLATFORMS).map((platform) => (
             <PlatformChip key={platform.id} id={platform.id} label={platform.label} needsGroup={platform.needsGroup} selected={platforms.includes(platform.id)} onToggle={togglePlatform} />
           ))}
         </div>
+        {publishingDisabledPlatforms().length > 0 && (
+          <p className="text-[11px] text-[var(--pctg-muted)]">
+            Publishing is switched off for {publishingDisabledPlatforms().join(', ')} — still used for lead generation, but X bills every post (a link post is $0.200), so the posting lane is off. You can still tick it in a saved draft; it will report the reason instead of failing at the API.
+          </p>
+        )}
         <div className="flex items-center gap-3">
           {/* BOSS OVERRIDE (CEO decision, 2026-10-05). The integrity test is a machine
               opinion; on a post the Boss wrote by hand he outranks it. One control, not

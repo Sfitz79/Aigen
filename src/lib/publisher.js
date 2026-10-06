@@ -6,7 +6,7 @@ import { CONFIG, dataFile } from './config';
 import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore';
 import { pushPublishEvent, distributePost } from './socialPipeline';
 import { gateProduction, qualityGateEnabled } from './qualityGate';
-import { isPlatformEnabled, disabledPlatforms } from './platformAvailability';
+import { isPlatformEnabled, disabledPlatforms, publishingBlockedReason, isPublishingEnabled } from './platformAvailability';
 
 // published.json is MUTABLE runtime state (recordPublished appends to it), so it
 // must live in a writable dir. process.cwd() (/var/task) is READ-ONLY on Vercel
@@ -144,11 +144,16 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
     // whatever the provider says, which reads as "LinkedIn is broken" rather than
     // "LinkedIn is switched off" - and a scheduled post aimed at a disabled
     // platform would look identical to a genuine integration failure every day.
-    if (!isPlatformEnabled(label)) {
+    //
+    // publishingBlockedReason() also covers the PUBLISHING-only case (X, kept for
+    // lead generation but not for posting), so both kinds of "don't post here"
+    // produce one honest message instead of a provider error.
+    const blockedReason = publishingBlockedReason(label);
+    if (blockedReason) {
       results.push({
         platform: label,
         ok: false,
-        error: `${label} is switched off in this project, so this leg was not attempted. It has no credentials configured. Re-enable it in src/lib/platformAvailability.js when it is ready.`,
+        error: blockedReason,
         platformDisabled: true,
       });
       continue;
