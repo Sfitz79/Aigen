@@ -1,48 +1,52 @@
 {
   "currentFocus": {
-    "task": "ANALYTICS STALENESS + CHART FIX LIVE in aigen_app. SOCIAL METRICS FIXED - Instagram was returning nothing while 118 followers/152 media sat available and discarded; TikTok and X now state their real blockers instead of a vague \"pending permissions\". Total followers 84 -> 202. AWAITING OWNER ACTION on two social credentials (TikTok user.info scope, X user token + credits).",
+    "task": "DASHBOARD/SEO/AEO LIVE + CHART FIXED + SOCIAL METRICS FIXED, all deployed to aigen_app. Instagram now reads 118 followers / 152 media (was silently discarding live data); TikTok and X state their real blockers; X publishing switched off, lead-gen only. Total followers 84 -> 202. WAITING ON ONE OWNER ACTION: the GoDaddy nameserver switch for pctechguyonline.com, which unlocks the tunnel and then the aigen.pctechguy.app -> localhost proxy the Boss wants.",
     "project": "aigen",
     "priority": "high",
-    "notes": "DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. Vercel project aigen is a SEPARATE full deployment, not a proxy. src/ is baked into the image, so rebuild + `up -d --no-deps aigen` or the change is invisible locally. See activeTasks local-deploy-runbook. ANALYTICS: dashboard had been reading a COMMITTED FILE (period 2026-08-30..2026-09-29, written 2026-09-29 14:06) so numbers could never change; only the SEO tab called Google and it wrote its cache to read-only public/ on Vercel. New src/lib/seoOverview.js is one shared live fetch, 30-min TTL, cached in BOTH runtimeStore and durable Blob, window anchored to yesterday because GSC lags 2-3 days, and a failed refresh returns cached data flagged stale:true with a reason. Chart: 30 labels unthinned in a 620px plot plus font-size in a scaled viewBox being USER UNITS not CSS px (and globals.css:84 redefining .text-[10px] to 13px); now 8 labels counter-scaled, verified painting exactly 10.00 CSS px at 1440/1024/768. SOCIAL: three platforms shared one misleading message. Instagram asked for baseline + nested media insights in ONE request; the insights expansion 4xxd the whole call and `if (!acct.error)` with no else produced null - 118 followers and 152 posts discarded. Split into a proven baseline plus independent enrichment. TikTok POSTed to a GET-only endpoint (404 \"Unsupported path(Janus)\") masking a real 401 scope_not_authorized. X is app-only so /2/users/me is 403 by design. Also fixed a NaN regression I introduced: Threads mediaCount is the string \"25+\" and Number() on it rendered NaN; replaced with a renderValue helper. GENERAL LESSON recorded three times over: a swallowed error plus a plausible UI string is worse than an ugly one, because it sends the Boss to debug the wrong thing."
+    "notes": "DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. src/ is baked into the image, so rebuild plus up -d --no-deps is required or changes are invisible. DO NOT advise deploying to Vercel for code changes - withdrawn, flagged wrong three times. aigen.pctechguy.app is meant to become a PROXY to the local app, not a separate copy. MEASURED CONSTRAINT: pctechguy.app is not in the Cloudflare account and is on Vercel nameservers, so it can never CNAME to the tunnel; the fix is a Vercel-side reverse proxy to studio.pctechguyonline.com once the tunnel is live. ANALYTICS: the dashboard had been reading a COMMITTED FILE so its numbers could never move; it now uses one shared live fetch (src/lib/seoOverview.js) with a TTL and a durable Blob cache, window anchored to yesterday because GSC lags 2-3 days, and a failed refresh returns cached data flagged stale:true with a reason. CHART: 30 unthinned labels in a 620px plot, and font-size inside a scaled viewBox is USER UNITS not CSS px, compounded by globals.css:84 redefining .text-[10px] to 13px; now 8 labels counter-scaled, painting exactly 10.00 CSS px at 1440/1024/768. SOCIAL: Instagram asked for baseline plus nested media insights in ONE call, the insights expansion 4xxd everything, and if (!acct.error) with no else produced null - discarding 118 followers; split into a proven baseline plus independent enrichment. TikTok POSTed to a GET-only endpoint, masking a real 401. X is app-only so profile metrics are 403 by design. Fixed a NaN regression I introduced: Threads mediaCount is the string 25+ and Number() on it rendered NaN; added renderValue(). DNS: cloudflared tunnel login completed and cert.pem saved; route dns registered all three hostnames; the zone is verified complete at 19 records; deleted the comfiui typo and three dead CNAMEs (pcbuilder, reviews, pctg_optimizer_pro) after confirming they returned NXDOMAIN at GoDaddy; cfzoneapi.txt gitignored because it grants DNS edit on a live domain. GENERAL LESSON: a swallowed error plus a plausible UI string sends the Boss to debug the wrong thing - seen four times now."
   },
   "activeTasks": [
+    {
+      "id": "dns-nameserver-switch",
+      "priority": "high",
+      "status": "blocked-on-owner",
+      "title": "THE ONE OUTSTANDING ACTION. GoDaddy -> pctechguyonline.com -> Nameservers -> Set nameservers -> Custom, paste lamar.ns.cloudflare.com and treasure.ns.cloudflare.com. Cloudflare already holds a complete, verified copy (19 records: apex A, www CNAME, MX priorities 0/10 matching GoDaddy exactly, SPF, DMARC, autodiscover, 1x google-site-verification, 3x tiktok-developers-site-verification, and tunnel CNAMEs for comfyui/ollama/studio). info@pctechguyonline.com mail is safe because MX records and priorities were compared field-by-field against live GoDaddy. Cannot be automated: nameservers live at the registrar and no GoDaddy credentials exist on this machine. DO NOT re-explain the mechanics - the Boss has been given it step by step and knows."
+    },
+    {
+      "id": "aigen-proxy-to-localhost",
+      "priority": "high",
+      "status": "blocked-on-dns-switch",
+      "title": "DESIRED END STATE, explicit instruction: aigen.pctechguy.app must behave as a PROXY to the locally-running app, not an independent Vercel copy. DO NOT advise deploy-prod for code changes - that advice is WITHDRAWN and was flagged as wrong three times in one session. HARD CONSTRAINT measured 2026-10-06: pctechguy.app is NOT in the Cloudflare account and its authoritative nameservers are ns1/ns2.vercel-dns.com, so it can never CNAME to a cfargotunnel.com target - the tunnel only serves hostnames whose DNS is Cloudflare-managed and proxied. WORKING ROUTE needing no DNS change on pctechguy.app: make the Vercel deployment a reverse proxy forwarding every request to https://studio.pctechguyonline.com, which the tunnel resolves to localhost:3000. Then Vercel never needs redeploying for code changes again. BLOCKED until the nameserver switch completes and the tunnel is verified live. TRADE-OFF to state plainly once built: if the Boss machine is off or asleep, aigen.pctechguy.app will error rather than serve a stale copy."
+    },
     {
       "id": "tiktok-user-info-scope",
       "priority": "high",
       "status": "blocked-on-owner",
-      "title": "OWNER ACTION, ~2 min, COSTS NOTHING. TikTok needs NO credits and NO payment - the Content Posting API is free. Our only TikTok problem is a MISSING SCOPE: 401 scope_not_authorized, \"The user did not authorize the scope required for completing this request.\" The token is valid until 2026-10-06T17:21Z but was granted without user.info, because TikTok only requests publishing scopes at consent. Fix: Settings -> Social -> disconnect TikTok, reconnect, tick \"User Info\". Do not confuse this with X - TikTok costs nothing. (Collector was also POSTing to the GET-only /v2/user/info/, returning 404 \"Unsupported path(Janus)\" and hiding the real 401; fixed to GET.)",
-      "costsMoney": false
+      "title": "OWNER ACTION, about 2 min, COSTS NOTHING. TikTok needs NO credits - the Content Posting API is free. Only problem is a MISSING SCOPE: 401 scope_not_authorized. Token is valid until 2026-10-06T17:21Z but was granted without user.info because TikTok only requests publishing scopes at consent. Fix: Settings -> Social -> disconnect TikTok, reconnect, tick User Info. The collector was also POSTing to the GET-only /v2/user/info/ (404 Unsupported path Janus) which hid the real 401; fixed to GET."
     },
     {
       "id": "x-connect",
       "priority": "high",
       "status": "blocked-on-owner",
-      "title": "OWNER ACTION, two items, IN THIS ORDER - and credits ALONE WILL NOT UNLOCK POSTING. (1) Top up X API credits. (2) Complete the OAuth 2.0 USER connect. Both are required; the user token is the harder blocker. WHY CREDITS: X scrapped the free tier in Feb 2026 and moved everyone to prepaid pay-per-use credits, so every call draws down a balance. MEASURED on our own X_API_TOKEN (2026-10-06): /2/tweets/search/recent -> 402 \"credits depleted\"; /2/users/by/username/PCTG_UK -> 402 \"credits depleted\"; /2/users/me -> 403 \"Application-Only is forbidden for this endpoint\"; POST /2/tweets -> 403 same (auth is checked before credits). COSTS (docs.x.com, per-request/per-resource): Post create $0.015; Post create WITH A URL $0.200; Post read $0.005/resource; User read $0.010/resource; Owned reads of your own data $0.001/resource. New signups got $0.10 free and legacy-free users a one-time $10 voucher - both may be spent/expired by now. BUDGET WATCH: a link post costs 13x a text-only post ($0.20 vs $0.015), and our marketing is link-heavy, so ~50 link posts/month is ~$10 and ~50 text posts is under $1. Recommend a small prepaid block (~$10-25) with a HARD monthly spending limit and auto-recharge OFF, so a runaway loop cannot bill us. Do NOT implement OAuth 1.0a signing - the supplied 1.0a credentials failed verification and it is deprecated.",
-      "costsMoney": true
-    },
-    {
-      "id": "instagram-insights-scope",
-      "priority": "low",
-      "status": "optional",
-      "title": "OPTIONAL. Instagram now reports 118 followers / 152 media / 13 engagements correctly, but reach and impressions are null because the token cannot read media insights. The card says so honestly rather than showing zeros. Adding instagram_manage_insights would enable them; not worth a reconnect unless reach/impressions are actually needed."
+      "title": "X is now LEAD GENERATION ONLY - publishing is switched off by decision (PUBLISHING_DISABLED_PLATFORMS=x in src/lib/platformAvailability.js). So the posting goal is withdrawn; only reads matter, which are cheap (0.005 per post read). Remaining owner items: (1) top up X API credits - reads currently return 402 credits depleted; (2) a USER-context token, since X_API_TOKEN is app-only and /2/users/me is 403 by design. Do NOT implement OAuth 1.0a signing; the supplied 1.0a credentials failed verification and it is deprecated."
     },
     {
       "id": "local-deploy-runbook",
       "priority": "high",
       "status": "active",
-      "title": "LOCAL DEPLOY RUNBOOK (measured, used 3x on 2026-10-06). The Boss runs the app as Docker container aigen_app on :3000/:3443. src/ is BAKED INTO THE IMAGE, not mounted - only /app/.local and /app/public/generated are volumes - so code changes are invisible until the image is rebuilt. To ship: docker compose -f deployment/self-hosted/docker-compose.yml build aigen, then docker compose -f deployment/self-hosted/docker-compose.yml up -d --no-deps aigen. Always --no-deps. NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). Wait ~45-60s for healthy. VERIFY AFTER EVERY DEPLOY: /api/leads must still be 39 and /api/agents 21 - a non-mounted .local silently zeroes the CRM. Note the build and the up -d must be run as separate commands; chaining with \"if ($?)\" after a piped build can skip the restart (this bit me once, container stayed 10h stale). Vercel project aigen is a SEPARATE real deployment (aliases aigen.pctechguy.app, social.pctechguy.app, studio.pctechguyonline.com), NOT a proxy to localhost - deploying there does not change what the Boss sees locally."
+      "title": "LOCAL DEPLOY RUNBOOK. The Boss runs the app as Docker container aigen_app on :3000/:3443. src/ is BAKED INTO THE IMAGE, not mounted - only /app/.local and /app/public/generated are volumes - so code changes are invisible until the image is rebuilt. To ship: docker compose -f deployment/self-hosted/docker-compose.yml build aigen, then docker compose -f deployment/self-hosted/docker-compose.yml up -d --no-deps aigen. Run build and up as SEPARATE commands - chaining with if ($?) after a piped build can skip the restart. Always --no-deps. NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). Verify after every deploy: /api/leads must be 39 and /api/agents 21, else a non-mounted .local silently zeroed the CRM."
     },
     {
       "id": "pagespeed-quota",
       "priority": "medium",
       "status": "known-debt",
-      "title": "PageSpeed API daily quota exhausted (errors.pagespeed: \"Quota exceeded ... Queries per day\"). Reported honestly in the payload rather than hidden, but the PageSpeed field is empty until the quota resets or a key with quota is added."
+      "title": "PageSpeed daily quota exhausted (Quota exceeded, Queries per day). Reported honestly in the payload; the field is empty until the quota resets or a key with quota is added."
     },
     {
       "id": "published-media-erofs",
       "priority": "medium",
       "status": "known-debt",
-      "title": "src/lib/publishedMedia.js uses process.cwd()/.local, which is read-only on Vercel. This is the ONLY remaining node scripts/check.mjs failure and is pre-existing. Use dataDir()/dataFile() from src/lib/config.js."
+      "title": "src/lib/publishedMedia.js uses process.cwd()/.local, read-only on Vercel. The ONLY remaining node scripts/check.mjs failure. Use dataDir()/dataFile() from src/lib/config.js."
     }
   ],
   "queuedTasks": [
@@ -217,7 +221,7 @@
     "status": "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
     "lastActivity": "2026-10-05T18:29:09.000Z"
   },
-  "lastUpdated": "2026-10-06T07:09:39.219Z",
+  "lastUpdated": "2026-10-06T08:36:39.393Z",
   "proofs": [
     "verify-tiktok-ux.mjs 134 passed / 0 failed",
     "verify-tiktok-webhook.mjs 29 passed / 0 failed",
@@ -244,6 +248,10 @@
     "Leads 39 and agents 21 intact after 3 rebuilds; dashboard freshness asOf 07:00:30Z stale=false",
     "X PRICING researched from docs.x.com 2026-10-06: free tier discontinued Feb 2026, prepaid pay-per-use only. Post create $0.015, with-URL $0.200, post read $0.005/res, user read $0.010/res, owned reads $0.001/res",
     "X measured on our token: search + user-by-username = 402 \"credits depleted\"; users/me and POST /2/tweets = 403 application-only forbidden (auth checked before credits). No post was created - the write probe used an intentionally invalid body.",
-    "TikTok confirmed to need NO credits: only a missing user.info scope, which is free to grant at consent"
+    "TikTok confirmed to need NO credits: only a missing user.info scope, which is free to grant at consent",
+    "CLOUDFLARE: pctechguyonline.com zone type=full, nameservers lamar/treasure assigned, 19 records verified complete (MX priorities 0/10 match live GoDaddy exactly)",
+    "EMAIL SAFETY: GoDaddy live MX (smtp.secureserver.net p0, mailstore1.secureserver.net p10) compared field-by-field against the Cloudflare copy - identical, info@pctechguyonline.com unaffected",
+    "DNS CLEANUP: deleted comfiui typo plus pcbuilder/reviews/pctg_optimizer_pro dead CNAMEs, all confirmed NXDOMAIN at GoDaddy before deletion",
+    "HARD CONSTRAINT measured: pctechguy.app is NOT in Cloudflare and is on ns1/ns2.vercel-dns.com, so it can never CNAME to a tunnel target"
   ]
 }

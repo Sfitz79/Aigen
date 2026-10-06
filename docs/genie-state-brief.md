@@ -9,13 +9,13 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-06T07:09:39.219Z
+- **State last written:** 2026-10-06T08:36:39.393Z
 
 ## Current Focus
-- **Task:** ANALYTICS STALENESS + CHART FIX LIVE in aigen_app. SOCIAL METRICS FIXED - Instagram was returning nothing while 118 followers/152 media sat available and discarded; TikTok and X now state their real blockers instead of a vague "pending permissions". Total followers 84 -> 202. AWAITING OWNER ACTION on two social credentials (TikTok user.info scope, X user token + credits).
+- **Task:** DASHBOARD/SEO/AEO LIVE + CHART FIXED + SOCIAL METRICS FIXED, all deployed to aigen_app. Instagram now reads 118 followers / 152 media (was silently discarding live data); TikTok and X state their real blockers; X publishing switched off, lead-gen only. Total followers 84 -> 202. WAITING ON ONE OWNER ACTION: the GoDaddy nameserver switch for pctechguyonline.com, which unlocks the tunnel and then the aigen.pctechguy.app -> localhost proxy the Boss wants.
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. Vercel project aigen is a SEPARATE full deployment, not a proxy. src/ is baked into the image, so rebuild + `up -d --no-deps aigen` or the change is invisible locally. See activeTasks local-deploy-runbook. ANALYTICS: dashb...
+- **Notes:** DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. src/ is baked into the image, so rebuild plus up -d --no-deps is required or changes are invisible. DO NOT advise deploying to Vercel for code changes - withdrawn, flagged wrong three times. aigen.pctechguy.app is meant to...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -54,7 +54,8 @@
 ## Active Tasks
 - **** (high)
 - **** (high)
-- **** (low)
+- **** (high)
+- **** (high)
 - **** (high)
 - **** (medium)
 - **** (medium)
