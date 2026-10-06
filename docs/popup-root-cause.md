@@ -63,13 +63,57 @@ popup count proportionally.
 `opencode.json` exposes no shell or git-path setting that would suppress this, and the fix
 is not in the aigen app.
 
-## The permanent fix, and its trade-off
+## The permanent fix — DONE, 2026-10-06
 
-A GUI-subsystem shim placed ahead of `git.exe` on `PATH`: it spawns the real git with
-`CreateNoWindow`, passes stdio through, and never allocates a console. That eliminates the
-entire class, including WebStorm's own VCS flashes.
+Boss approved. Installed and verified.
 
-**Not done unilaterally, because it is machine-wide.** It changes how *every* program on
-the host invokes git, and a buggy shim breaks git for WebStorm, the IDE's version control,
-and every other tool. It wants a backup of the real git path and a test before it is left
-in place. That is a decision worth making deliberately.
+**What was built** — `scripts/GitNoWindowShim.cs`, a GUI-subsystem (WinExe) launcher that
+forwards every call to the real git with `CreateNoWindow`, so no console is ever
+allocated. Compiled to `C:\ProgramData\git-nowindow\git.exe` and that directory is first
+on the machine `PATH`.
+
+**Why PATH and not replacing `git.exe`** — `C:\Program Files\Git\cmd` is on the *machine*
+PATH, which always beats a user PATH entry, so a user-level shim could never win. And
+renaming git's own binary in place would break its DLL discovery, since git locates its
+install root from its own executable path. A separate directory first on the machine PATH
+solves both, and reverses by deleting one PATH entry.
+
+### Two real bugs the tests caught before it went live
+
+**1. Output was silently lost.** The first version let git inherit the handles. Exit codes
+were correct but **stdout and stderr were empty**, and stdin was never forwarded — a
+`git hash-object --stdin` call hung forever. Cause: a console-subsystem child that is not
+explicitly redirected allocates its own console and writes there, which a windowless
+parent cannot see. Fixed by redirecting all three streams and pumping them byte-for-byte
+on separate threads (`ReadToEnd` would risk deadlocking on large output).
+
+**2. stdin deadlocked.** Even after pumping, git's stdin was only closed *after*
+`WaitForExit` — which is exactly what `WaitForExit` was waiting for. Fixed by closing
+stdin on the pump thread the moment the caller's input ends.
+
+Neither would have been visible from a casual manual test. Both are covered by
+`scripts/verify-git-nowindow-shim.mjs`, which compares shim against stock git for stdout,
+stderr, exit code, argument quoting and stdin.
+
+### Verified
+
+| Test | Result |
+|---|---|
+| `--version`, `rev-parse`, `log`, `status` | stdout/stderr/exit identical to stock git |
+| Argument quoting incl. spaces and quotes | identical |
+| Non-zero exit codes (`rev-parse --verify`, `cat-file`) | propagated exactly |
+| stdin (`hash-object --stdin`) | passes |
+| Large output | **167 KB byte-identical** |
+| Resolves first in a fresh PATH | `C:\ProgramData\git-nowindow\git.exe` |
+| Stock git | untouched at `C:\Program Files\Git\cmd\git.exe` |
+
+### One thing the Boss must do
+
+**Restart WebStorm.** The machine PATH change only reaches newly started processes, and
+WebStorm — and therefore opencode — still holds the old environment. Until it is
+restarted the popups will continue, and that is expected, not a failure of the fix.
+
+### Rollback
+
+`C:\ProgramData\git-nowindow\ROLLBACK.txt` — remove one PATH entry. No Git for Windows
+file was moved, renamed or modified.
