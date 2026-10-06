@@ -1,0 +1,6 @@
+# Local tunnel runtime state — paths are relative to THIS directory.
+# Nothing here belongs in git: the log is a live stream and the URL file changes
+# every time the tunnel restarts.
+local-studio-url.txt
+local-studio-tunnel.log
+.cloudflared-quick/

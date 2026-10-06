@@ -176,6 +176,53 @@ function isTikTokVerifier(pathname, userAgent) {
 }
 
 export async function proxy(request) {
+  /*
+   * REMOTE-MODE PROXY (Boss instruction, 2026-10-06).
+   *
+   * "aigen.pctechguy.app should just be a proxy seeding its data from localhost."
+   *
+   * Historically the Vercel deployment at this hostname was an INDEPENDENT copy of
+   * the app. That is what caused the two-weeks-of-stale-numbers problem: the public
+   * host ran whatever was deployed there, and the Boss ran a Docker container on
+   * localhost. Two truths, one product. It also meant every code change had to be
+   * deployed twice, which is not a workflow anyone can hold in their head.
+   *
+   * So when LOCAL_STUDIO_PROXY_URL is set, this deployment stops being a copy and
+   * becomes a FORWARDER: every request is rewritten to the local studio reached
+   * through the Cloudflare tunnel, and the local app answers with its own live
+   * data. Deploy once, and code changes only ever happen locally again.
+   *
+   * WHY IT IS HERE, FIRST, BEFORE THE AUTH GATE. The local studio authenticates for
+   * itself. If this gate ran first, the Vercel copy would reject requests with its
+   * own cookie rules before the request ever reached the app that owns the
+   * session, and every login would fail against a machine that is perfectly able
+   * to authenticate it.
+   *
+   * WHY THE TARGET IS AN ENV VAR. A quick-tunnel hostname changes whenever the
+   * tunnel restarts. Baking the URL into the build would make a tunnel restart
+   * look exactly like a broken deployment. Reading it at request time means a
+   * restart needs an env update, not a rebuild of this file.
+   *
+   * HONEST FAILURE. If the tunnel or the local machine is down, the Boss gets an
+   * error from the edge rather than a stale snapshot of the app pretending to be
+   * current. That is the intended trade: a visible failure beats a plausible lie.
+   */
+  const proxyTarget = process.env.LOCAL_STUDIO_PROXY_URL;
+  if (proxyTarget) {
+    try {
+      const target = new URL(proxyTarget);
+      const incoming = new URL(request.url);
+      // Preserve path and query so OAuth callbacks, asset paths and API calls all
+      // arrive at the origin exactly as the browser asked for them.
+      return NextResponse.rewrite(new URL(`${target.pathname.replace(/\/$/, '')}${incoming.pathname}${incoming.search}`, target.origin));
+    } catch (err) {
+      // A malformed target must not silently fall through to the auth gate, which
+      // would serve a login page and look like a working-but-locked studio.
+      console.error(`[proxy] LOCAL_STUDIO_PROXY_URL is set but unusable (${proxyTarget}): ${err?.message || err}`);
+      return new NextResponse('This studio is temporarily unavailable: the local origin is not configured correctly.', { status: 502 });
+    }
+  }
+
   const password = process.env.AUTH_PASSWORD;
   // Auth not configured: preserve current behaviour and do not pretend to be
   // secured. /api/config reports authEnabled:false so this is visible.
