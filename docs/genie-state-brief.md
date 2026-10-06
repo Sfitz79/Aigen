@@ -9,13 +9,13 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-05T21:21:21.972Z
+- **State last written:** 2026-10-06T07:01:16.134Z
 
 ## Current Focus
-- **Task:** ANALYTICS STALENESS + CHART FIX SHIPPED LOCALLY AND TO VERCEL. The Boss runs the app as the Docker container aigen_app on :3000, NOT Vercel. Fixed there by rebuilding the image (docker compose build aigen + up -d --no-deps aigen), since src/ is baked into the image, not mounted. Remaining known debt: publishedMedia.js EROFS, and PageSpeed daily quota is exhausted so that one field reports an error.
+- **Task:** ANALYTICS STALENESS + CHART FIX LIVE in aigen_app. SOCIAL METRICS FIXED - Instagram was returning nothing while 118 followers/152 media sat available and discarded; TikTok and X now state their real blockers instead of a vague "pending permissions". Total followers 84 -> 202. AWAITING OWNER ACTION on two social credentials (TikTok user.info scope, X user token + credits).
 - **Project:** aigen
 - **Priority:** high
-- **Notes:** DEPLOY REALITY, measured not assumed - I got this wrong twice before getting it right. (1) The Boss runs the app as the Docker container aigen_app, published on :3000/:3443 from deployment/self-hosted/docker-compose.yml. (2) Vercel is NOT a proxy to localhost: vercel.json has no rewrites and next.co...
+- **Notes:** DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. Vercel project aigen is a SEPARATE full deployment, not a proxy. src/ is baked into the image, so rebuild + `up -d --no-deps aigen` or the change is invisible locally. See activeTasks local-deploy-runbook. ANALYTICS: dashb...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -54,9 +54,10 @@
 ## Active Tasks
 - **** (high)
 - **** (high)
-- **** (medium)
-- **** (medium)
+- **** (low)
 - **** (high)
+- **** (medium)
+- **** (medium)
 
 ## Queued Tasks (open)
 1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it.

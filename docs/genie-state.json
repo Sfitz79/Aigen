@@ -1,40 +1,46 @@
 {
   "currentFocus": {
-    "task": "ANALYTICS STALENESS + CHART FIX SHIPPED LOCALLY AND TO VERCEL. The Boss runs the app as the Docker container aigen_app on :3000, NOT Vercel. Fixed there by rebuilding the image (docker compose build aigen + up -d --no-deps aigen), since src/ is baked into the image, not mounted. Remaining known debt: publishedMedia.js EROFS, and PageSpeed daily quota is exhausted so that one field reports an error.",
+    "task": "ANALYTICS STALENESS + CHART FIX LIVE in aigen_app. SOCIAL METRICS FIXED - Instagram was returning nothing while 118 followers/152 media sat available and discarded; TikTok and X now state their real blockers instead of a vague \"pending permissions\". Total followers 84 -> 202. AWAITING OWNER ACTION on two social credentials (TikTok user.info scope, X user token + credits).",
     "project": "aigen",
     "priority": "high",
-    "notes": "DEPLOY REALITY, measured not assumed - I got this wrong twice before getting it right. (1) The Boss runs the app as the Docker container aigen_app, published on :3000/:3443 from deployment/self-hosted/docker-compose.yml. (2) Vercel is NOT a proxy to localhost: vercel.json has no rewrites and next.config.mjs has exactly one (serving /tik_tok_verify.html/ locally). The Vercel project aigen is an independent full Next.js deployment aliased to aigen.pctechguy.app, social.pctechguy.app and studio.pctechguyonline.com. Deploying there does NOT change what the Boss sees locally. (3) The container mounts only two volumes, /app/.local and /app/public/generated - src/ is BAKED INTO THE IMAGE at build time, so code changes are invisible until the image is rebuilt. The image was built 19:50, the fix committed 21:30, and it contained zero freshness references and no seoOverview.js. That is exactly why the dashboard kept looking frozen: the container old dashboard code was reading an overview.json that something else had rewritten. (4) The rebuild is safe only because /app/.local is the named volume self-hosted_aigen_local; the compose file documents that when it was NOT mounted, every rebuild destroyed crm.json/workforce.json/social-tokens.json and the studio reported Leads: 0. Post-rebuild verified: 39 leads (the documented production baseline), 21 agents, dashboard freshness asOf 21:12:48Z stale=false, seo/overview window 2026-09-05..2026-10-04 with 9 clicks / 84 impressions / 23 sessions. (5) Use --no-deps on the app service and NEVER touch ngrok: the tunnel URL is publicBaseUrl and killing it breaks OAuth callbacks and media. ANALYTICS FIX: the dashboard was reading a COMMITTED FILE so its numbers could never change - period 2026-08-30..2026-09-29, last written 2026-09-29 14:06, while the 30s poll re-read the same git bytes. Only the SEO tab ever called Google, and it wrote its cache to read-only public/ on Vercel (EROFS). New src/lib/seoOverview.js is one shared live fetch with a 30-min TTL and a cache in BOTH runtimeStore and the durable Blob store. Window anchored to yesterday because GSC lags 2-3 days. Failed refresh returns cached data flagged stale:true with a reason - fail loud, never a silent fallback. CHART: 30 labels with no thinning in a 620px plot (Boss DOM sample x=62.96 = ~21px spacing vs ~33-unit labels) and font-size in a width=100% scaled viewBox is USER UNITS not CSS px, compounded by globals.css:84 redefining .text-[10px] to 13px. Now 8 labels, counter-scaled via ResizeObserver, verified painting exactly 10.00 CSS px at 1440/1024/768 with 0 overlaps."
+    "notes": "DEPLOY REALITY: the Boss runs the app as Docker container aigen_app on :3000. Vercel project aigen is a SEPARATE full deployment, not a proxy. src/ is baked into the image, so rebuild + `up -d --no-deps aigen` or the change is invisible locally. See activeTasks local-deploy-runbook. ANALYTICS: dashboard had been reading a COMMITTED FILE (period 2026-08-30..2026-09-29, written 2026-09-29 14:06) so numbers could never change; only the SEO tab called Google and it wrote its cache to read-only public/ on Vercel. New src/lib/seoOverview.js is one shared live fetch, 30-min TTL, cached in BOTH runtimeStore and durable Blob, window anchored to yesterday because GSC lags 2-3 days, and a failed refresh returns cached data flagged stale:true with a reason. Chart: 30 labels unthinned in a 620px plot plus font-size in a scaled viewBox being USER UNITS not CSS px (and globals.css:84 redefining .text-[10px] to 13px); now 8 labels counter-scaled, verified painting exactly 10.00 CSS px at 1440/1024/768. SOCIAL: three platforms shared one misleading message. Instagram asked for baseline + nested media insights in ONE request; the insights expansion 4xxd the whole call and `if (!acct.error)` with no else produced null - 118 followers and 152 posts discarded. Split into a proven baseline plus independent enrichment. TikTok POSTed to a GET-only endpoint (404 \"Unsupported path(Janus)\") masking a real 401 scope_not_authorized. X is app-only so /2/users/me is 403 by design. Also fixed a NaN regression I introduced: Threads mediaCount is the string \"25+\" and Number() on it rendered NaN; replaced with a renderValue helper. GENERAL LESSON recorded three times over: a swallowed error plus a plausible UI string is worse than an ugly one, because it sends the Boss to debug the wrong thing."
   },
   "activeTasks": [
     {
-      "id": "analytics-deploy",
+      "id": "tiktok-user-info-scope",
       "priority": "high",
-      "status": "done",
-      "title": "DONE locally (Docker image rebuilt + container restarted, 39 leads and 21 agents intact, dashboard fresh, chart verified) AND on Vercel (aigen-hs344cclx-pctg, Ready, /api/health 200). Remember: the Boss runs aigen_app on :3000; Vercel is a separate real deployment, not a proxy. Deploying to Vercel does not update what he sees locally."
+      "status": "blocked-on-owner",
+      "title": "OWNER ACTION, ~2 min. TikTok profile metrics fail with 401 scope_not_authorized (\"The user did not authorize the scope required for completing this request\"). The token is VALID until 2026-10-06T17:21Z but was granted without user.info, because TikTok only asks for publishing scopes at consent. Fix: Settings -> Social -> disconnect TikTok, reconnect, and accept the \"User Info\" permission. No code change needed. MEASURED 2026-10-06: the collector was POSTing to /v2/user/info/ which is GET-only, so it returned 404 \"Unsupported path(Janus)\" and the real 401 was hidden; corrected to GET and the true scope error now surfaces."
+    },
+    {
+      "id": "x-connect",
+      "priority": "high",
+      "status": "blocked-on-owner",
+      "title": "OWNER ACTION, two items. (1) Top up X API credits. (2) Complete the OAuth 2.0 USER connect in Studio -> Social -> X. MEASURED 2026-10-06: X_API_TOKEN is an APP-ONLY token and /2/users/me returns 403 \"Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint. Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context].\" So X profile metrics are impossible with the current credential - not a retry or config issue. The app supports OAuth 2.0 user connect (xConsentUrl + PKCE) and xPublish deliberately refuses app-only AAAA tokens. Do NOT implement OAuth 1.0a signing: the supplied 1.0a credentials failed verification and it is deprecated."
+    },
+    {
+      "id": "instagram-insights-scope",
+      "priority": "low",
+      "status": "optional",
+      "title": "OPTIONAL. Instagram now reports 118 followers / 152 media / 13 engagements correctly, but reach and impressions are null because the token cannot read media insights. The card says so honestly rather than showing zeros. Adding instagram_manage_insights would enable them; not worth a reconnect unless reach/impressions are actually needed."
     },
     {
       "id": "local-deploy-runbook",
       "priority": "high",
-      "status": "new",
-      "title": "WRITE THE LOCAL DEPLOY RUNBOOK so this is not rediscovered. To ship code changes to what the Boss actually runs: docker compose -f deployment/self-hosted/docker-compose.yml build aigen, then up -d --no-deps aigen. Always --no-deps, and NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). Expect ~2-4 min. Verify afterwards with /api/leads (must stay 39) and /api/agents (must stay 21) - a non-mounted .local would silently zero the CRM."
+      "status": "active",
+      "title": "LOCAL DEPLOY RUNBOOK (measured, used 3x on 2026-10-06). The Boss runs the app as Docker container aigen_app on :3000/:3443. src/ is BAKED INTO THE IMAGE, not mounted - only /app/.local and /app/public/generated are volumes - so code changes are invisible until the image is rebuilt. To ship: docker compose -f deployment/self-hosted/docker-compose.yml build aigen, then docker compose -f deployment/self-hosted/docker-compose.yml up -d --no-deps aigen. Always --no-deps. NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). Wait ~45-60s for healthy. VERIFY AFTER EVERY DEPLOY: /api/leads must still be 39 and /api/agents 21 - a non-mounted .local silently zeroes the CRM. Note the build and the up -d must be run as separate commands; chaining with \"if ($?)\" after a piped build can skip the restart (this bit me once, container stayed 10h stale). Vercel project aigen is a SEPARATE real deployment (aliases aigen.pctechguy.app, social.pctechguy.app, studio.pctechguyonline.com), NOT a proxy to localhost - deploying there does not change what the Boss sees locally."
     },
     {
       "id": "pagespeed-quota",
       "priority": "medium",
       "status": "known-debt",
-      "title": "PageSpeed API daily quota is exhausted (errors.pagespeed: \"Quota exceeded ... Queries per day\"). It is reported honestly in the payload rather than hidden, but the PageSpeed field on the SEO tab is empty until the quota resets or a key with quota is added."
+      "title": "PageSpeed API daily quota exhausted (errors.pagespeed: \"Quota exceeded ... Queries per day\"). Reported honestly in the payload rather than hidden, but the PageSpeed field is empty until the quota resets or a key with quota is added."
     },
     {
       "id": "published-media-erofs",
       "priority": "medium",
       "status": "known-debt",
       "title": "src/lib/publishedMedia.js uses process.cwd()/.local, which is read-only on Vercel. This is the ONLY remaining node scripts/check.mjs failure and is pre-existing. Use dataDir()/dataFile() from src/lib/config.js."
-    },
-    {
-      "id": "x-connect",
-      "priority": "high",
-      "status": "blocked-on-owner",
-      "title": "X needs TWO owner items. (1) Top up X API credits - a public read returned 402 credits depleted, which is billing, not config. (2) Complete OAuth 2.0 user connect in Studio -> Social -> X. The app supports it (xConsentUrl + PKCE) and xPublish deliberately refuses app-only AAAA tokens with a clear message. Do NOT implement OAuth 1.0a signing: the supplied 1.0a credentials failed verification and it is a deprecated path."
     }
   ],
   "queuedTasks": [
@@ -209,7 +215,7 @@
     "status": "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
     "lastActivity": "2026-10-05T18:29:09.000Z"
   },
-  "lastUpdated": "2026-10-05T21:21:21.972Z",
+  "lastUpdated": "2026-10-06T07:01:16.134Z",
   "proofs": [
     "verify-tiktok-ux.mjs 134 passed / 0 failed",
     "verify-tiktok-webhook.mjs 29 passed / 0 failed",
@@ -229,6 +235,10 @@
     "LOCAL DATA INTACT after rebuild: /api/leads 39 (documented production baseline), /api/agents 21",
     "LOCAL LIVE: /api/dashboard freshness asOf 2026-10-05T21:12:48Z stale=false period 2026-09-05..2026-10-04, gsc 9 clicks / 84 impressions / 29 dates, ga4 85 views / 23 sessions / 5 sources",
     "CHART re-verified against the LIVE CONTAINER at 1440/1024/768: 8 labels, 0 overlaps, exactly 10.00 CSS px painted at each width",
-    "VERCEL: c4f7bb7 deployed to production as aigen-hs344cclx-pctg, Ready, /api/health 200; BLOB_STORE_ID + BLOB_READ_WRITE_TOKEN confirmed set so the durable analytics cache engages"
+    "VERCEL: c4f7bb7 deployed to production as aigen-hs344cclx-pctg, Ready, /api/health 200; BLOB_STORE_ID + BLOB_READ_WRITE_TOKEN confirmed set so the durable analytics cache engages",
+    "SOCIAL (measured with the container's own tokens): IG /me 200 + account 200 -> 118 followers, 152 media; TT GET /v2/user/info/ 401 scope_not_authorized; X /2/users/me 403 application-only forbidden",
+    "SOCIAL LIVE after fix: facebook 84, instagram 118/152/13 engagements, threads @pctechguyonline 25+, x+tiktok exact blocker text; TOTAL FOLLOWERS 202 (was 84)",
+    "NaN regression caught and fixed: Threads mediaCount \"25+\" now renders as \"25+\"",
+    "Leads 39 and agents 21 intact after 3 rebuilds; dashboard freshness asOf 07:00:30Z stale=false"
   ]
 }
