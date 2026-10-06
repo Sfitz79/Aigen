@@ -9,7 +9,7 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-06T13:24:23.745Z
+- **State last written:** 2026-10-06T13:58:18.855Z
 
 ## Current Focus
 - **Task:** DASHBOARD/SEO/AEO LIVE + CHART FIXED + SOCIAL METRICS FIXED, all deployed to aigen_app. Instagram now reads 118 followers / 152 media (was silently discarding live data); TikTok and X state their real blockers; X publishing switched off, lead-gen only. Total followers 84 -> 202. WAITING ON ONE OWNER ACTION: the GoDaddy nameserver switch for pctechguyonline.com, which unlocks the tunnel and then the aigen.pctechguy.app -> localhost proxy the Boss wants.
@@ -52,7 +52,7 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
-- **** (medium)
+- **** (high)
 - **** (high)
 - **** (high)
 - **** (high)

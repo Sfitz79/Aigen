@@ -7,10 +7,10 @@
   },
   "activeTasks": [
     {
-      "id": "popup-shim",
-      "priority": "medium",
-      "status": "ready-when-approved",
-      "title": "CONSOLE POPUPS ARE ROOT-CAUSED (see docs/popup-root-cause.md). Not the aigen app: Boss types a prompt -> WebStorm ACP runs opencode.exe -> opencode shells out to git.exe -> git is a console-subsystem binary and WebStorm is a GUI app, so Windows allocates a console and conhost.exe flashes. Measured from scripts/watch-console-popups.ps1: 32,271 CONSOLE events, 21,554 spawned directly by opencode.exe (pid 22932, confirmed as WebStorm2026.2 acp-agents opencode.exe acp). Ruled out: /api/agents/run execFile without windowsHide (runs in the Linux container), SocialPanel window.open (OAuth only), OwnerPortal window.confirm (click-only). PARTIAL FIX AVAILABLE NOW: batch git calls, since each invocation is one flash - do this without being asked. PERMANENT FIX NOT DONE DELIBERATELY: a GUI-subsystem git shim ahead of git.exe on PATH that spawns the real git with CreateNoWindow and passes stdio through. It is machine-wide and a buggy shim would break git for WebStorm and every other tool, so it needs the Boss to approve and a backup of the real git path first. Ask once, do not re-raise."
+      "id": "popup-shim-restart",
+      "priority": "high",
+      "status": "blocked-on-owner",
+      "title": "GIT SHIM INSTALLED AND VERIFIED - Boss must RESTART WEBSTORM for it to take effect. The shim (C:\\ProgramData\\git-nowindow\\git.exe, first on machine PATH) only reaches newly started processes; WebStorm and therefore opencode still hold the old environment, so popups WILL continue until it is restarted. That is expected, not a failure. Do not re-diagnose the popups before the restart happens. Verified: stdout/stderr/exit identical to stock git, argument quoting, stdin, 167KB output byte-identical; stock git untouched. Rollback: C:\\ProgramData\\git-nowindow\\ROLLBACK.txt removes one PATH entry. Two bugs were caught by testing before install - inherited handles lost all output and deadlocked stdin; both fixed by explicit byte pumping. Regression tests: scripts/verify-git-nowindow-shim.mjs and scripts/verify-git-nowindow-install.mjs."
     },
     {
       "id": "dns-nameserver-switch",
@@ -227,7 +227,7 @@
     "status": "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
     "lastActivity": "2026-10-05T18:29:09.000Z"
   },
-  "lastUpdated": "2026-10-06T13:24:23.745Z",
+  "lastUpdated": "2026-10-06T13:58:18.855Z",
   "proofs": [
     "verify-tiktok-ux.mjs 134 passed / 0 failed",
     "verify-tiktok-webhook.mjs 29 passed / 0 failed",
@@ -259,6 +259,7 @@
     "EMAIL SAFETY: GoDaddy live MX (smtp.secureserver.net p0, mailstore1.secureserver.net p10) compared field-by-field against the Cloudflare copy - identical, info@pctechguyonline.com unaffected",
     "DNS CLEANUP: deleted comfiui typo plus pcbuilder/reviews/pctg_optimizer_pro dead CNAMEs, all confirmed NXDOMAIN at GoDaddy before deletion",
     "HARD CONSTRAINT measured: pctechguy.app is NOT in Cloudflare and is on ns1/ns2.vercel-dns.com, so it can never CNAME to a tunnel target",
-    "POPUPS ROOT-CAUSED from watch-console-popups.ps1 log: conhost chain is git.exe <- opencode.exe (WebStorm2026.2 acp agent, pid 22932) <- webstorm64.exe. 32,271 CONSOLE events, 21,554 directly spawned by opencode.exe"
+    "POPUPS ROOT-CAUSED from watch-console-popups.ps1 log: conhost chain is git.exe <- opencode.exe (WebStorm2026.2 acp agent, pid 22932) <- webstorm64.exe. 32,271 CONSOLE events, 21,554 directly spawned by opencode.exe",
+    "GIT SHIM: built WinExe shim, installed first on machine PATH, verified identical to stock git for stdout/stderr/exit/quoting/stdin and 167KB output; stock git untouched; awaiting WebStorm restart to take effect"
   ]
 }
