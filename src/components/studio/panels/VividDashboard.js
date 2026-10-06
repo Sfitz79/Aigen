@@ -819,6 +819,47 @@ function renderAssetCard(p) {
   // that plainly rather than showing a dash that reads as a broken card.
   const note = p.platform === 'threads' && p.account ? p.account.metricsNote : null;
 
+  /*
+   * "Connected — metrics pending permissions" was a GUESS, and a wrong one.
+   *
+   * MEASURED 2026-10-06: Instagram, TikTok and X all showed it. The actual causes
+   * were three different things:
+   *   - Instagram: the account read WORKS (118 followers, 152 posts) but one
+   *     over-stuffed request was rejected, discarding real data.
+   *   - TikTok:   the endpoint was called with the wrong HTTP method, and the
+   *     token genuinely lacks the user.info scope.
+   *   - X:        profile metrics are impossible with an app-only token at all.
+   *
+   * A card that says "pending permissions" when the truth is "broken request",
+   * "wrong scope" or "impossible with this credential" sends the Boss to debug the
+   * wrong thing. So the real, platform-specific reason is shown instead, and a
+   * blocked platform says what actually unblocks it.
+   */
+  const reason = p.error
+    ? (p.fix ? `${p.error} — ${p.fix}` : p.error)
+    : (p.account?.reachNote || null);
+
+  /*
+   * Render a metric value without inventing one and without printing NaN.
+   *
+   * REGRESSION FOUND 2026-10-06 in my own Threads work: `Number(value)` on a
+   * non-numeric value yields NaN, and Threads' media count is the string "25+"
+   * (a full page means "at least 25", so I deliberately do not claim a total).
+   * That rendered "NaN" on the live card. The rule below is the general fix, so a
+   * future non-numeric metric cannot produce NaN either:
+   *   - a real number  -> formatted with separators
+   *   - a numeric string -> parsed and formatted
+   *   - anything else  -> shown verbatim as text, never coerced
+   */
+  const renderValue = (v) => {
+    if (v == null) return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v.toLocaleString() : '—';
+    if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) {
+      return Number(v).toLocaleString();
+    }
+    return String(v);
+  };
+
   return (
     <div key={p.platform} className="rounded-lg border border-[var(--pctg-border)] p-4">
       <div className="flex items-center gap-2">
@@ -830,17 +871,28 @@ function renderAssetCard(p) {
         {first && first[1] != null && (
           <div>
             <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{first[0]}</div>
-            <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(first[1]).toLocaleString()}</div>
+            <div className="text-xl font-semibold text-[var(--pctg-text)]">{renderValue(first[1])}</div>
           </div>
         )}
         {second && second[1] != null && (
           <div>
             <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{second[0]}</div>
-            <div className="text-xl font-semibold text-[var(--pctg-text)]">{Number(second[1]).toLocaleString()}</div>
+            <div className="text-xl font-semibold text-[var(--pctg-text)] break-words">{renderValue(second[1])}</div>
           </div>
         )}
-        {!(first && first[1] != null) && !(second && second[1] != null) && (
-          <div className="text-xs text-[var(--pctg-muted)]">Connected — metrics pending permissions.</div>
+        {note && (
+          <div className="text-[11px] text-[var(--pctg-muted)] mt-2 leading-relaxed">{note}</div>
+        )}
+        {reason && (
+          <div
+            className={`text-[11px] mt-2 leading-relaxed break-words ${p.blocked ? 'text-amber-400' : 'text-[var(--pctg-muted)]'}`}
+            title={reason}
+          >
+            {reason}
+          </div>
+        )}
+        {!(first && first[1] != null) && !(second && second[1] != null) && !note && !reason && (
+          <div className="text-xs text-[var(--pctg-muted)]">Connected, but this platform returned no readable metrics.</div>
         )}
       </div>
     </div>

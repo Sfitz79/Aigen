@@ -248,7 +248,81 @@ rebuilt studio reported "Leads: 0, workforce jobs: 0". Post-rebuild verification
 The chart fix was then re-verified **against the live container** — same 8 labels, 0
 overlaps, exactly 10.00 CSS px at 1440/1024/768.
 
-### Also shipped to Vercel
+### "Connected — metrics pending permissions" on TikTok / Instagram / X (2026-10-06)
+
+The Boss reported three platforms all showing that exact string. It was a **guess**, and
+a wrong one — three different root causes behind one vague sentence.
+
+### Measured, by calling each API with the container's own real token
+
+Probing from inside `aigen_app` (so the tokens and scopes are genuinely the live ones):
+
+```
+[IG] /me       -> 200 {"id":"26724532677","username":"pctechguyonline"}
+[IG] account   -> 200 {"id":"17841401906536772","followers_count":118,"media_count":152}
+
+[TT] POST /v2/user/info/  -> 404 "Unsupported path(Janus)"
+[TT] GET  /v2/user/info/  -> 401 {"error":{"code":"scope_not_authorized",
+        "message":"The user did not authorize the scope required for completing this request."}}
+
+[X] /2/users/me (app-only token) -> 403 "Authenticating with OAuth 2.0 Application-Only is
+     forbidden for this endpoint. Supported authentication types are [OAuth 1.0a User Context,
+     OAuth 2.0 User Context]."
+```
+
+### 1. Instagram — real data was being thrown away
+
+It asked for everything in ONE request, including a nested
+`media.limit(25){...insights.metric(impressions,reach,...)}` expansion the token cannot
+read. That expansion 4xx'd, the whole request failed, and the code did
+`if (!acct.error) {...}` with no `else` — so it produced `account: null` and the card
+showed "pending permissions".
+
+**118 followers and 152 posts were available the entire time** and were discarded.
+
+Fixed by splitting it: the baseline read (`id,username,followers_count,media_count`) is
+proven to work and can no longer be taken down by the optional insights expansion.
+Reach/impressions are enrichment and are reported as unavailable rather than fabricated.
+**118 followers / 152 media / 12 likes / 1 comment across the 25 most recent posts.**
+
+### 2. TikTok — wrong HTTP method, masking a real scope error
+
+It POSTed to `/v2/user/info/`, which is GET-only, so every call 404'd and `catch {}`
+discarded it. Corrected to GET, the genuine answer appears: the token is valid (expires
+2026-10-06T17:21Z) but was granted **without `user.info`**, because TikTok only asks for
+publishing scopes at consent. So this one genuinely is a permissions gap — but it needed
+the right method to be visible at all, and the card now says *"Reconnect TikTok in
+Settings -> Social and accept the 'User Info' permission"*.
+
+### 3. X — impossible with the current credential
+
+Profile metrics require a **user-context** token; `X_API_TOKEN` is app-only, so this is
+403 by design and no retry or config change fixes it. The card now states that and names
+both blockers (user token + API credits). This is the existing `x-connect` blocked item,
+not a new bug.
+
+### A regression I introduced and caught
+
+Adding Threads surfaced `NaN` on the live card: its media count is the string `"25+"` (a
+full page means *at least* 25, so a total is deliberately not claimed) and the card did
+`Number(first[1]).toLocaleString()`. Replaced with a `renderValue()` helper that formats
+numbers, parses numeric strings, and renders anything else verbatim — never coerces to
+NaN. Verified rendering `25+`.
+
+### Result on the live container
+
+| Platform | Before | After |
+|---|---|---|
+| Facebook | 84 followers, 2 views | unchanged |
+| **Instagram** | **dead card** | **118 followers, 152 media, 13 engagements** |
+| Threads | new | `@pctechguyonline`, 25+ threads |
+| X | "pending permissions" | exact 403 + what unblocks it |
+| TikTok | "pending permissions" | exact 401 + reconnect instruction |
+| **Total followers** | **84** | **202** |
+
+`/api/leads` still 39, `/api/agents` still 21, dashboard still fresh.
+Evidence: `docs/evidence/social-assets-cards.png`.
+
 
 `c4f7bb7` was deployed to production as `aigen-hs344cclx-pctg` (Ready, `/api/health` 200).
 That was reached for before the local-vs-Vercel distinction was established. It was

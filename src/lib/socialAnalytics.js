@@ -77,26 +77,81 @@ async function collectFacebook(days) {
   return out;
 }
 
-async function collectInstagram(days) {
+/**
+ * Instagram — TWO requests, not one.
+ *
+ * MEASURED 2026-10-06. This asked for everything in a single call:
+ *
+ *   /{id}?fields=...,media.limit(25){id,caption,...,insights.metric(impressions,reach,...)}
+ *
+ * and then did `if (!acct.error)` and nothing else. That nested insights expansion
+ * needs permissions the current token does not carry, so the WHOLE request 4xx'd
+ * and the code silently produced `account: null` — discarding data that was
+ * available the entire time. Proven by calling the API directly with the same
+ * token:
+ *
+ *   GET /{id}?fields=id,username,followers_count,media_count   -> 200
+ *   {"id":"17841401906536772","followers_count":118,"media_count":152,...}
+ *
+ * So 118 followers and 152 posts were being thrown away and the dashboard showed
+ * "Connected — metrics pending permissions", which is not merely unhelpful, it is
+ * a false statement about the cause.
+ *
+ * Now the identity/baseline request stands alone and its failure cannot take the
+ * rich media metrics down with it. Reach/impressions are enrichment: if the token
+ * cannot read them, the card still shows real followers and post counts and says
+ * why the rest is missing.
+ */
+async function collectInstagram() {
   const ig = await getSocialToken('instagram');
   if (!ig.token || !ig.accountId) return { configured: false, platform: 'instagram' };
   const out = { configured: true, platform: 'instagram', label: 'Instagram', account: null };
 
+  // Baseline: proven to work with the current token. Never let this be skipped.
   try {
-    const acct = await fbGraph(`/${ig.accountId}?fields=id,username,followers_count,media_count,media.limit(25){id,caption,timestamp,like_count,comments_count,insights.metric(impressions,reach,likes,comments,shares,saved,views)}`, ig.token);
-    if (!acct.error) {
-      const latest = (acct.media?.data || []).slice(0, 25);
+    const acct = await fbGraph(
+      `/${ig.accountId}?fields=id,username,followers_count,media_count`,
+      ig.token,
+    );
+    if (acct?.error) {
+      out.error = `${acct.error.message || 'Instagram account read failed'}${acct.error.code ? ` (code ${acct.error.code})` : ''}`;
+    } else {
       out.account = {
         username: acct.username || '',
         followers: acct.followers_count ?? null,
         mediaCount: acct.media_count ?? null,
-        totalReach: latest.reduce((a, m) => a + (m.insights?.data?.find((i) => i.name === 'reach')?.values?.[0]?.value || 0), 0),
-        totalImpressions: latest.reduce((a, m) => a + (m.insights?.data?.find((i) => i.name === 'impressions')?.values?.[0]?.value || 0), 0),
-        totalLikes: latest.reduce((a, m) => a + (m.like_count || 0), 0),
-        totalComments: latest.reduce((a, m) => a + (m.comments_count || 0), 0),
+        totalReach: null,
+        totalImpressions: null,
+        totalLikes: null,
+        totalComments: null,
       };
     }
-  } catch {}
+  } catch (err) {
+    out.error = String(err?.message || err);
+  }
+
+  // Enrichment: independent, and its failure is reported rather than hidden.
+  if (out.account) {
+    try {
+      const media = await fbGraph(
+        `/${ig.accountId}/media?fields=id,like_count,comments_count&limit=25`,
+        ig.token,
+      );
+      if (media?.error) {
+        out.account.reachNote = `Media metrics unavailable: ${media.error.message || 'not authorised for this token'}`;
+      } else {
+        const items = media.data || [];
+        out.account.totalLikes = items.reduce((a, m) => a + (m.like_count || 0), 0);
+        out.account.totalComments = items.reduce((a, m) => a + (m.comments_count || 0), 0);
+        out.account.recentMediaCount = items.length;
+        out.account.reachNote = items.length
+          ? `Likes/comments from the ${items.length} most recent posts (Instagram does not expose reach or impressions to this token).`
+          : 'No recent media returned.';
+      }
+    } catch (err) {
+      out.account.reachNote = `Media metrics unavailable: ${String(err?.message || err)}`;
+    }
+  }
 
   return out;
 }
@@ -121,8 +176,37 @@ async function collectX() {
         following: u.public_metrics?.following_count ?? null,
         tweets: u.public_metrics?.tweet_count ?? null,
       };
+    } else {
+      /*
+       * MEASURED 2026-10-06. With the app-only X_API_TOKEN this endpoint returns:
+       *
+       *   HTTP 403 "Authenticating with OAuth 2.0 Application-Only is forbidden for
+       *   this endpoint. Supported authentication types are [OAuth 1.0a User Context,
+       *   OAuth 2.0 User Context]."
+       *
+       * That is not a permissions mix-up and it is not something a retry fixes. X
+       * profile metrics REQUIRE a user-context token, so the honest report is that
+       * no user token exists yet. The old `catch {}` plus the UI's generic
+       * "metrics pending permissions" turned a definite, explainable state into a
+       * vague one that read like a temporary hiccup.
+       *
+       * So the reason is named, and the fix is stated. This is the same blocked item
+       * already tracked as `x-connect`: top up X API credits AND complete the OAuth
+       * 2.0 user connect. Neither is a code change.
+       */
+      const detail = me?.detail || me?.title || me?.[0]?.detail || `HTTP ${meRes.status}`;
+      out.error = String(detail).slice(0, 220);
+      if (meRes.status === 403 && /application-only/i.test(String(detail))) {
+        out.fix = 'X needs a USER token, not the app-only token. Complete the X connect in Settings -> Social. X API credits must also be topped up.';
+        out.blocked = true;
+      } else if (meRes.status === 402) {
+        out.fix = 'X API credits are depleted (402). Top up the X developer account.';
+        out.blocked = true;
+      }
     }
-  } catch {}
+  } catch (err) {
+    out.error = String(err?.message || err);
+  }
 
   return out;
 }
@@ -170,19 +254,51 @@ async function collectLinkedIn() {
   return out;
 }
 
+/**
+ * TikTok.
+ *
+ * MEASURED 2026-10-06. Two bugs, one masking the other.
+ *
+ * 1. It POSTed to /v2/user/info/. That path is GET-only, so every call returned
+ *    404 "Unsupported path(Janus)" — which the old `catch {}` threw away. The
+ *    endpoint was never being reached.
+ * 2. Once corrected to GET, the real answer appears:
+ *      HTTP 401 {"error":{"code":"scope_not_authorized",
+ *        "message":"The user did not authorize the scope required for completing this request."}}
+ *
+ *    The token is valid (it expires 2026-10-06T17:21Z) but was granted WITHOUT the
+ *    user.info scope, because TikTok only asks for publishing scopes at consent.
+ *
+ * So TikTok genuinely is a permissions gap — but the app was reporting it as a 404
+ * against a URL it should never have called, and the UI then guessed at the reason.
+ * Both the correct method and the real reason are now surfaced, so the fix is
+ * "reconnect TikTok and accept User Info", which is actionable.
+ */
 async function collectTikTok() {
   const tt = await getSocialToken('tiktok');
   if (!tt.token) return { configured: false, platform: 'tiktok' };
   const out = { configured: true, platform: 'tiktok', label: 'TikTok', account: null };
 
   try {
-    const res = await fetch(`${TT_API}/user/info/?fields=open_id,union_id,display_name,follower_count,like_count,video_count`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${tt.token}`, 'Content-Type': 'application/json; charset=UTF-8' },
-      body: '{}',
+    const fields = 'open_id,union_id,display_name,follower_count,like_count,video_count';
+    // GET, not POST. POST returns 404 "Unsupported path(Janus)" and hides the
+    // real scope error behind it.
+    const res = await fetch(`${TT_API}/user/info/?fields=${fields}`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${tt.token}` },
       signal: AbortSignal.timeout(20000),
     });
     const d = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const msg = d?.error?.message || `HTTP ${res.status}`;
+      out.error = msg;
+      if (d?.error?.code === 'scope_not_authorized' || res.status === 401) {
+        out.fix = 'Reconnect TikTok in Settings -> Social and accept the "User Info" permission. The current token can publish but cannot read profile stats.';
+      }
+      return out;
+    }
+
     const u = d.data?.user;
     if (u) {
       out.account = {
@@ -191,8 +307,12 @@ async function collectTikTok() {
         likes: u.like_count ?? null,
         videos: u.video_count ?? null,
       };
+    } else {
+      out.error = 'TikTok returned no user object.';
     }
-  } catch {}
+  } catch (err) {
+    out.error = String(err?.message || err);
+  }
 
   return out;
 }
@@ -283,7 +403,7 @@ function sourceRow({ id, label, visits = null, impressions = null, clicks = null
 export async function collectAllSocialAnalytics(days = 30) {
   const [facebook, instagram, x, youtube, linkedin, tiktok, threads, ga4, gsc] = await Promise.all([
     collectFacebook(days).catch((e) => ({ configured: false, platform: 'facebook', error: e.message })),
-    collectInstagram(days).catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
+    collectInstagram().catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
     collectX().catch((e) => ({ configured: false, platform: 'x', error: e.message })),
     collectYouTube().catch((e) => ({ configured: false, platform: 'youtube', error: e.message })),
     collectLinkedIn().catch((e) => ({ configured: false, platform: 'linkedin', error: e.message })),
