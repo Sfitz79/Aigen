@@ -126,3 +126,58 @@ not been proven and should not be claimed as working.
 Once the Boss moves `pctechguyonline.com` to Cloudflare nameservers, the named tunnel
 gives stable hostnames and the quick tunnel can be retired. That is the better end state;
 this is what could be built without a registrar login.
+
+---
+
+## 7. Moving DNS to Cloudflare — the two traps, both hit on 2026-10-06
+
+### Trap 1: a tunnel does not re-register itself when DNS appears
+
+`comfyui.pctechguyonline.com` returned **404** through the tunnel while `studio` and
+`ollama` worked on the *same tunnel process*, from the *same config.yml*. Direct to
+`localhost:8189` the same path returned **401**.
+
+cloudflared had been started hours before those DNS records existed, so its published
+application list was stale for that one hostname. **Restarting the tunnel process fixed
+it instantly** — 404 became 401.
+
+**Rule:** after adding a hostname to a tunnel, restart the tunnel process. A 404 from a
+tunnel whose sibling hostnames work is a stale registration, not a misconfiguration.
+
+### Trap 2: "proxied" parking records take the website down
+
+Those same apex records were `proxied=true` — invisible while GoDaddy was authoritative,
+because the browser connected straight to GoDaddy. The moment Cloudflare became
+authoritative, Cloudflare had to dial GoDaddy's **parking** servers itself and could not:
+`www.pctechguyonline.com` returned **522 connection timed out to origin**.
+
+**I had told the Boss the website would not go down. It did, briefly.** The field-by-field
+record comparison I did beforehand checked that the *records existed in Cloudflare*. It did
+not check that proxying them was appropriate for a host Cloudflare cannot reach.
+
+**Fix:** set the apex `A` and `www` CNAME to **DNS-only**. They point at GoDaddy parking
+IPs, so Cloudflare proxying bought nothing and cost availability.
+
+**Rule:** moving a zone between providers is not a DNS-swap. A record that was inert under
+the old provider can become load-bearing, or fatal, under the new one. Audit **proxy flags**,
+not just record presence. And never promise an outcome I have not verified for the *new*
+configuration — I had verified "the records are all present" and reported that as "your
+site will be fine".
+
+**Left proxied deliberately:** only the three tunnel hostnames, because that is the only way
+a hostname reaches cloudflared at all.
+
+### Final verified state
+
+| Check | Result |
+|---|---|
+| `pctechguyonline.com` | 200 |
+| `www.pctechguyonline.com` | 301 → apex → 200 |
+| `studio.pctechguyonline.com` | 307 — matches `localhost:3000` |
+| `ollama.pctechguyonline.com/api/tags` | 401 — matches `localhost:11435` |
+| `comfyui.pctechguyonline.com/system_stats` | 401 — matches `localhost:8189` |
+| `aigen.pctechguy.app` | 307, `cf-ray` present = proxied to the local studio |
+| MX | `0 smtp.secureserver.net` / `10 mailstore1.secureserver.net`, never proxied |
+
+**`401` is the correct success state** for the two GPU proxies: they fail closed, so an
+unauthenticated request must be refused.
