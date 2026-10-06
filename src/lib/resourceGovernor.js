@@ -103,6 +103,26 @@ Write-Output "DONE_${action}"
 `;
 
 async function runPs(action) {
+  // The governor manipulates the WINDOWS desktop resource APIs: Win32_Priority-
+  // Class lowering and, on NVIDIA, `nvidia-smi -lgc`. None of that exists in
+  // the Linux container aigen runs in, and measured 2026-10-06 the attempt
+  // produced "spawn powershell.exe ENOENT".
+  //
+  // So on a non-Windows host this returns an explicit, honest "cannot do this
+  // here" instead of throwing. It does NOT pretend to have throttled anything.
+  // The caller must not record a successful engagement it did not perform -
+  // that would leave the governor state claiming the Boss's machine is clamped
+  // when nothing was ever touched.
+  if (process.platform !== 'win32') {
+    return {
+      ok: false,
+      unsupported: true,
+      snapshot: null,
+      gpu: null,
+      raw: `governor unsupported on ${process.platform}: it drives Windows desktop APIs (Win32 priority classes, nvidia-smi -lgc) which do not exist in this container`,
+    };
+  }
+
   const script = PS_TEMPLATE(action);
   const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', script], {
     timeout: 15000,
@@ -123,7 +143,25 @@ export async function engageGamingGovernor() {
   const prev = readGovernorState();
   if (prev.active) return { ok: true, note: 'Already engaged — nothing to change.', active: true };
   const r = await runPs('engage');
-  const st = { active: true, engagedAt: new Date().toISOString(), releasedAt: null, note: r.ok ? 'Gaming detected — worker + inference stack throttled.' : 'Engage partially failed: ' + r.raw, snapshot: r.snapshot ? JSON.parse(r.snapshot.replace(/^SNAPSHOT_JSON /, '')) : null, gpu: r.gpu };
+
+  // Unsupported platform: say so and record NOTHING.
+  //
+  // The previous version wrote `active: true` regardless of whether the clamp
+  // had actually happened. That is the worst possible outcome - it claims the
+  // Boss's machine is throttled when nothing was touched, and every later read
+  // of that state trusts the claim.
+  if (r.unsupported) {
+    return { ok: false, unsupported: true, active: false, note: r.raw };
+  }
+
+  const st = {
+    active: true,
+    engagedAt: new Date().toISOString(),
+    releasedAt: null,
+    note: r.ok ? 'Gaming detected — worker + inference stack throttled.' : 'Engage partially failed: ' + r.raw,
+    snapshot: r.snapshot ? JSON.parse(r.snapshot.replace(/^SNAPSHOT_JSON /, '')) : null,
+    gpu: r.gpu,
+  };
   writeState(st);
   return { ok: r.ok, note: st.note, active: true, gpu: r.gpu };
 }
@@ -132,6 +170,13 @@ export async function releaseGamingGovernor() {
   const prev = readGovernorState();
   if (!prev.active) return { ok: true, note: 'Nothing to release.', active: false };
   const r = await runPs('release');
+
+  // Same reasoning in reverse: if we never engaged, there is nothing to release
+  // and the state should simply be left alone rather than rewritten.
+  if (r.unsupported) {
+    return { ok: true, unsupported: true, active: false, note: r.raw };
+  }
+
   const st = { active: false, engagedAt: prev.engagedAt, releasedAt: new Date().toISOString(), note: r.ok ? 'Gaming ended — resources restored to Normal / full affinity.' : 'Release partial: ' + r.raw, snapshot: null, gpu: r.gpu };
   writeState(st);
   return { ok: r.ok, note: st.note, active: false, gpu: r.gpu };

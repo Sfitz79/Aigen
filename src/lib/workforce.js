@@ -1,7 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { readLeads, parseLeadRow, updateLead } from './leads';
 import { runKeywordSearch } from './leadSearch';
 import { fetchMarketItems, writeMarket } from './market';
@@ -29,8 +27,6 @@ import { dataFile } from './config';
 import { makeDurable } from './durable.js';
 import { recordEvent } from './store.js';
 
-const execFileAsync = promisify(execFile);
-
 // These are MUTABLE runtime state. process.cwd() (/var/task) is READ-ONLY on
 // Vercel serverless, so writing here threw EROFS and made /api/workforce 500.
 // dataFile() routes to /tmp/aigen-local on Vercel and .local locally.
@@ -41,76 +37,24 @@ const PLAN_FILE = () => dataFile('workforce-plan.md');
 // lock left by a process that died mid-run, and is retried on the next tick.
 const STALE_RUN_MS = 60 * 60 * 1000; // 1 hour  heavy ComfyUI jobs can run for minutes.
 
-/* ------------------------------------------------------------------ */
-/* System probe (Windows)                                              */
-/* ------------------------------------------------------------------ */
+/**
+ * The real probe lives in systemProbe.js.
+ *
+ * It used to live here as a single PowerShell script calling Win32_CimInstance
+ * and user32.dll, which cannot work in the Linux container aigen runs in -
+ * measured 2026-10-06 as "spawn powershell.exe ENOENT", silently cached as a
+ * set of zeros, and made the governor believe the machine was permanently
+ * idle. It now branches on process.platform, and a total failure reports
+ * ok:false rather than looking like a healthy idle box.
+ *
+ * @see ./systemProbe.js
+ */
+import { probeSystem as probeSystemImpl } from './systemProbe.js';
 
-const PROBE_SCRIPT = [
-  "$ErrorActionPreference='SilentlyContinue'",
-  '$cpu = [int][math]::Round((Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average, 0)',
-  '$os = Get-CimInstance Win32_OperatingSystem',
-  '$totGB = [math]::Round($os.TotalVisibleMemorySize/1MB, 2)',
-  '$freeGB = [math]::Round($os.FreePhysicalMemory/1MB, 2)',
-  '$uptimeMin = [int](New-TimeSpan -Start $os.LastBootUpTime -End (Get-Date)).TotalMinutes',
-  '$top = Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 | ForEach-Object { @{ name = $_.ProcessName; cpu = [math]::Round($_.CPU, 1); memMB = [math]::Round($_.WorkingSet64/1MB, 1) } }',
-  '$sig = \'[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr hWnd, out int pid);\'',
-  'Add-Type -MemberDefinition $sig -Name U32 -Namespace Native -ErrorAction SilentlyContinue',
-  '$fg = [IntPtr]::Zero',
-  '$fpid = 0',
-  "try { $fg = [Native.U32]::GetForegroundWindow(); if ($fg -ne [IntPtr]::Zero) { [void][Native.U32]::GetWindowThreadProcessId($fg, [ref]$fpid) } } catch {}",
-  "$fname = ''",
-  "if ($fpid -gt 0) { $fname = (Get-Process -Id $fpid -ErrorAction SilentlyContinue).ProcessName }",
-  '$gpu = $null',
-  'if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {',
-  "  $line = (& nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1)",
-  '  if ($line) { $parts = $line -split \',\'; $gpu = @{ utilPct = [int]$parts[0].Trim(); memUsedMB = [int]$parts[1].Trim(); memTotalMB = [int]$parts[2].Trim(); tempC = [int]$parts[3].Trim() } }',
-  '}',
-  '[pscustomobject]@{ cpuPct = $cpu; ramUsedGB = [math]::Round($totGB - $freeGB, 2); ramTotalGB = $totGB; uptimeMin = $uptimeMin; top = @($top); foreground = $fname; gpu = $gpu } | ConvertTo-Json -Compress -Depth 4',
-].join('\n');
+export { resetProbeCache, hasForegroundCapability } from './systemProbe.js';
 
-let lastProbePromise = null;
-let lastProbeAt = 0;
-
-export async function probeSystem({ noCache = false } = {}) {
-  const now = Date.now();
-  if (!noCache && lastProbePromise && now - lastProbeAt < 15000) return lastProbePromise;
-
-  lastProbeAt = now;
-  lastProbePromise = (async () => {
-    try {
-      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PROBE_SCRIPT], {
-        timeout: 15000,
-        windowsHide: true,
-        maxBuffer: 1024 * 1024,
-      });
-      const raw = String(stdout || '').trim();
-      const parsed = JSON.parse(raw);
-      return {
-        cpuPct: Math.max(0, Math.min(100, Number(parsed.cpuPct) || 0)),
-        ramUsedGB: Number(parsed.ramUsedGB) || 0,
-        ramTotalGB: Number(parsed.ramTotalGB) || 0,
-        uptimeMin: Number(parsed.uptimeMin) || 0,
-        top: Array.isArray(parsed.top) ? parsed.top : [],
-        foreground: String(parsed.foreground || ''),
-        gpu: parsed.gpu || null,
-        at: now,
-      };
-    } catch (error) {
-      return {
-        cpuPct: 0,
-        ramUsedGB: 0,
-        ramTotalGB: 0,
-        uptimeMin: 0,
-        top: [],
-        foreground: '',
-        gpu: null,
-        error: String(error?.message || error).slice(0, 200),
-        at: now,
-      };
-    }
-  })();
-
-  return lastProbePromise;
+export async function probeSystem(opts = {}) {
+  return probeSystemImpl(opts);
 }
 
 /* ------------------------------------------------------------------ */
@@ -202,10 +146,32 @@ export function decideMode(probe, prevMode, streak, now = new Date()) {
       reason: `unattended window ${String(w.startHour).padStart(2, '0')}:00-${String(w.endHour).padStart(2, '0')}:00 - full throughput, no throttling`,
     };
   }
+  // A PROBE THAT FAILED IS NOT AN IDLE MACHINE. Fail closed.
+  //
+  // Measured 2026-10-06: inside the Linux container the probe could not spawn
+  // powershell.exe, the old catch returned zeros, and `cpu < 15` turned "I could
+  // not measure anything" into "the machine is quiet". The workforce then sat in
+  // idle indefinitely and every mode-based decision downstream was made on
+  // invented numbers.
+  //
+  // Unknown must never be treated as idle. When the probe did not run, the only
+  // honest answer is 'active' - the machine is presumed busy - so the governor
+  // throttles rather than letting the Boss get throttled mid-game, and the mode
+  // reason states plainly that this is ignorance rather than a measurement.
+  if (probe.ok === false || probe.stale === true || probe.cpuPct == null) {
+    return {
+      mode: 'active',
+      reason: `system probe unavailable (${probe.error || 'no reading'}) - assuming busy, not idle`,
+    };
+  }
+
   const fg = String(probe.foreground || '').toLowerCase();
   const topNames = (probe.top || []).map((t) => String(t.name || '').toLowerCase());
 
-  if (isGameProcess(fg)) {
+  // Foreground detection only exists on a Windows desktop session. Where it is
+  // unsupported it is null, and the game-process branch below still works via
+  // `top`, so gaming is still detected - just by process name rather than focus.
+  if (fg && isGameProcess(fg)) {
     return { mode: 'gaming', reason: `foreground app '${fg}' is a game / launcher` };
   }
   const hotGame = topNames.find((n) => isGameProcess(n) && !n.startsWith('steamwebhelper'));
@@ -947,7 +913,14 @@ export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
     // Before ANY read. Without this the tick reads the wiped local file, sees {},
     // and writes that back - destroying the job history it was about to extend.
     await primeWorkforce();
-    const probe = await probeSystem();
+    // noCache on every tick, deliberately. The shared probe cache has a 15s TTL
+    // and the tick itself runs at a 60s cadence, so a cached value could be up to
+    // a full tick stale - and while it was cached, a FAILED probe was served to
+    // every decision in this function. Measured 2026-10-06: the probe had been
+    // failing with "spawn powershell.exe ENOENT" inside the Linux container, yet
+    // the tick reported "CPU at 0% - quiet" and sat in idle indefinitely, because
+    // a total failure used to be indistinguishable from a genuinely idle machine.
+    const probe = await probeSystem({ noCache: true });
     const st = readState();
     const prevMode = st.mode || 'idle';
     const streak = Number(st.modeStreak || 0);

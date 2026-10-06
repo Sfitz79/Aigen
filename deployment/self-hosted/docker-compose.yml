@@ -241,6 +241,21 @@ services:
       - MIXPOST_URL=http://mixpost:80
       - MATOMO_URL=http://matomo:80
       - LISTMONK_URL=http://listmonk:9000
+      # THE OWNER'S TIMEZONE. Measured 2026-10-06: the container ran with TZ
+      # EMPTY and reported UTC (offset 0) while the Boss is on Europe/London.
+      #
+      # A `TZ=Europe/London` already existed in this file, but on the
+      # LINKSTACK service - a copy-paste misplacement, so this service never
+      # received one. Every server-side timestamp (workforce history, owner
+      # briefs, schedule windows, auto-campaign 00:00-06:00 content gating) was
+      # therefore an hour behind the Boss's wall clock.
+      #
+      # TZ alone is NOT sufficient: the image ships no tzdata, so there is no
+      # /usr/share/zoneinfo/Europe/London to resolve against and Node silently
+      # falls back to UTC. Verified - setting process.env.TZ by hand resolves
+      # correctly (offset -60), but only because Node has its own ICU data. The
+      # tzdata package is therefore also installed in the Dockerfile.
+      - TZ=Europe/London
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

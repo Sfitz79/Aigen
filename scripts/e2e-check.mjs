@@ -1,5 +1,20 @@
 async function runE2E() {
-  const base = process.env.E2E_BASE || 'https://aigen.pctechguy.app';
+  /**
+ * LOCAL BY DEFAULT.
+ *
+ * MEASURED 2026-10-06: this defaulted to https://aigen.pctechguy.app, a public
+ * tunnel. When the tunnel was down the whole check reported "0/17 pages, 0/7
+ * APIs" - which reads as a dead application, and is in fact a dead TUNNEL. The
+ * container serving the app was healthy the entire time.
+ *
+ * That is a test measuring someone else's uptime while claiming to measure the
+ * product. Aigen is a LOCAL app (the deployed products are pc-builder, PCTG
+ * Optimizer and Crimson OS), so the local origin is the correct default and
+ * the tunnel is an explicit choice via E2E_BASE.
+ *
+ * Override with E2E_BASE=https://aigen.pctechguy.app to test the tunnel.
+ */
+const base = process.env.E2E_BASE || 'http://localhost:3000';
 
   /**
    * Session cookie, so this checks the API layer the way a signed-in operator

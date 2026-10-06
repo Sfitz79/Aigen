@@ -39,11 +39,11 @@ const PRODUCTS = {
   },
   optimizer: {
     label: 'PCTG System Optimizer Pro / Crimson Core',
-    root: 'C:/Users/simon/WebstormProjects/untitled1',
+    root: 'C:/Users/simon/WebstormProjects/pctg-system optimizer',
     stack: 'electron-react',
-    entries: ['package.json', 'index.html', 'src/main.jsx'],
-    srcRoots: ['src', 'server', 'tools'],
-    safeRoots: ['src', 'server', 'tools'],
+    entries: ['package.json', 'index.html', 'pctg-optimizer/app/index.html'],
+    srcRoots: ['pctg-optimizer/app', 'src', 'server', 'tools'],
+    safeRoots: ['pctg-optimizer/app', 'src', 'server', 'tools'],
     blurb: 'React+Vite+Express desktop/web optimisation suite: Optimizer, gaming presets, diagnostics, InsightSphere, OEM build wizard, MSP fleet management, Crimson Core shell.',
   },
   crimson: {
@@ -55,7 +55,7 @@ const PRODUCTS = {
     safeRoots: ['public'],
     blurb: 'Static landing/advert page promoting Crimson OS to UK SMBs and IT providers. Crimson OS feature depth lives in the Optimizer Pro suite.',
   },
-  pcpitstop: {
+pcpitstop: {
     label: 'PCTG Optimizer (charity)',
     root: 'C:/Users/simon/WebstormProjects/pcpitstop-system optimizer',
     stack: 'node-stub',
@@ -238,14 +238,70 @@ function featureInventory(product, root) {
   return [];
 }
 
+/**
+ * Are sibling product trees reachable from HERE?
+ *
+ * MEASURED 2026-10-06. The PRODUCTS table above lists sibling projects by
+ * their Windows HOST paths (C:/Users/simon/WebstormProjects/...). The studio runs
+ * inside the aigen_app Linux container, where that path does not exist - and
+ * neither does git itself (`which git` -> missing).
+ *
+ * That is why product-qc reported "1/5 products fully healthy" on every run
+ * since 2 October with a blank results field: four of five products were being
+ * marked unhealthy purely because the checker could not SEE them. It was
+ * reporting its own blindness as a product defect.
+ *
+ * The fix is not to pretend those products are fine. It is to say, honestly,
+ * that they are NOT CHECKABLE FROM THIS PROCESS, which is a different fact from
+ * "broken" - and to keep the QC verdict honest about which it is.
+ *
+ * @returns {{available: boolean, reason: string}}
+ */
+function productTreeReachability() {
+  if (process.platform === 'win32') return { available: true, reason: '' };
+
+  const siblingRoot = process.env.PCTG_PRODUCTS_ROOT || '';
+  if (siblingRoot && fs.existsSync(siblingRoot)) {
+    return { available: true, reason: `sibling trees mounted at ${siblingRoot}` };
+  }
+  return {
+    available: false,
+    reason:
+      `no sibling product trees inside this ${process.platform} container; PRODUCTS roots are Windows host paths and git is not installed here`,
+  };
+}
+
+const REACHABILITY = productTreeReachability();
+
 function gitStatus(root) {
+  // Previously: execFile git ... .catch(() => 'not a git repo').
+  //
+  // Two things were wrong with that. It swallowed the real reason (git missing
+  // vs directory missing vs genuinely clean), and it reported the outcome as a
+  // property of the REPOSITORY when it was a property of THIS PROCESS. A
+  // checker that cannot see something must never report it as defective.
+  if (!REACHABILITY.available) {
+    return Promise.resolve(`not checkable here - ${REACHABILITY.reason}`);
+  }
+  if (!fs.existsSync(root)) {
+    return Promise.resolve(`not checkable here - product root does not exist from this process`);
+  }
+
   return new Promise((resolve) => {
     execFileAsync('git', ['status', '--porcelain', '--short', '.'], { cwd: root, timeout: 15000, windowsHide: true })
       .then(({ stdout }) => {
         const lines = String(stdout || '').split('\n').filter((l) => l.trim());
         resolve(lines.length ? `${lines.length} changed file(s)` : 'clean');
       })
-      .catch(() => resolve('not a git repo'));
+      .catch((err) => {
+        // Keep the actual error. "not a git repo" for an ENOENT on the git
+        // binary itself is a different fault from a repo with no .git, and
+        // conflating them is what hid this for days.
+        const code = err?.code || '';
+        if (code === 'ENOENT') resolve(`git not installed in this environment`);
+        else if (String(err?.message || '').includes('not a git repository')) resolve('not a git repo');
+        else resolve(`git status unavailable: ${String(err?.message || err).slice(0, 120)}`);
+      });
   });
 }
 
@@ -256,8 +312,47 @@ export async function runProductQc(productId) {
   const at = new Date().toISOString();
   const checks = [];
 
-  const rootOk = fs.existsSync(root);
-  checks.push({ name: 'root-exists', ok: rootOk, detail: rootOk ? root : 'missing on disk' });
+  // REACHABILITY FIRST, and it must not be scored as a defect.
+  //
+  // MEASURED 2026-10-06: this process runs in the aigen_app Linux container.
+  // Every sibling product root below is a Windows HOST path, so none of them
+  // exist here and git is not installed either. Scoring those as failures made
+  // product-qc report "1/5 products fully healthy" on every single run since
+  // 2 October - it was reporting its own blindness as four broken products.
+  //
+  // "Not checkable from here" is now its own state, distinct from "failed".
+  const checkable = REACHABILITY.available && fs.existsSync(root);
+  const reachDetail = !REACHABILITY.available
+    ? `not checkable from this ${process.platform} process - ${REACHABILITY.reason}`
+    : fs.existsSync(root)
+      ? root
+      : 'product root does not exist from this process';
+
+  checks.push({
+    name: 'reachable-from-here',
+    ok: checkable,
+    // "skipped" is deliberately not "ok": a check that did not run has not
+    // passed. The run-level verdict below keeps these out of the pass count.
+    skipped: !checkable,
+    detail: reachDetail,
+  });
+
+  if (!checkable) {
+    return {
+      ok: false,
+      error: null,
+      notCheckable: true,
+      productId,
+      label: product.label,
+      at,
+      reason: reachDetail,
+      checks,
+      summary: `${product.label}: not checkable from this process (${REACHABILITY.reason})`,
+    };
+  }
+
+  const rootOk = true;
+  checks.push({ name: 'root-exists', ok: rootOk, detail: root });
 
   const missingEntries = product.entries.filter((e) => !fs.existsSync(path.join(root, e)));
   checks.push({ name: 'entry-files', ok: missingEntries.length === 0, detail: missingEntries.length ? `missing: ${missingEntries.join(', ')}` : product.entries.join(', ') });
@@ -317,13 +412,48 @@ export async function runProductQc(productId) {
 
 export async function runAllProductQc() {
   const out = await Promise.all(Object.keys(PRODUCTS).map((id) => runProductQc(id)));
-  const ok = out.filter((r) => r.ok).length;
+
+  // THREE states, not two.
+  //
+  // MEASURED 2026-10-06: every run since 2 October reported
+  // "1/5 products fully healthy (builder, optimizer, crimson, pcpitstop)" -
+  // four products permanently marked defective because the checker runs in a
+  // Linux container where their Windows host paths do not exist and git is not
+  // installed. That is blindness being reported as breakage, which is worse than
+  // no QC at all: it trains you to ignore the job.
+  //
+  // `notCheckable` products are counted separately and EXCLUDED from the health
+  // denominator. A product is only "unhealthy" if it was reachable and then
+  // genuinely failed.
+  const checkable = out.filter((r) => !r.notCheckable);
+  const notCheckable = out.filter((r) => r.notCheckable);
+  const ok = checkable.filter((r) => r.ok).length;
+  const allOk = ok === checkable.length;
+
+  const parts = [];
+  if (checkable.length) {
+    parts.push(`${ok}/${checkable.length} checked products fully healthy`);
+  }
+  if (notCheckable.length) {
+    parts.push(`${notCheckable.length} not checkable from this process (${notCheckable.map((r) => r.productId).join(', ')})`);
+  }
+
   return {
-    status: ok === out.length ? 'ok' : 'degraded',
+    // 'unchecked' is not 'degraded'. Nothing is wrong with a product simply
+    // because this process cannot see it.
+    status: allOk ? (notCheckable.length ? 'partial' : 'ok') : 'degraded',
     products: out.length,
+    checked: checkable.length,
+    notCheckable: notCheckable.length,
     passing: ok,
-    note: `QC sweep: ${ok}/${out.length} products fully healthy (${out.filter((r) => !r.ok).map((r) => r.productId).join(', ') || 'all green'}). Reports in docs/product-qc.md + .local/product-qc.json.`,
-    results: out.map((r) => ({ productId: r.productId, ok: r.ok, at: r.at })),
+    note: `QC sweep: ${parts.join('; ')}. ${notCheckable.length ? REACHABILITY.reason + '. ' : ''}Reports in docs/product-qc.md + .local/product-qc.json.`,
+    results: out.map((r) => ({
+      productId: r.productId,
+      ok: r.ok,
+      // Explicit, so a consumer never has to infer it from a missing field.
+      notCheckable: !!r.notCheckable,
+      at: r.at,
+    })),
   };
 }
 

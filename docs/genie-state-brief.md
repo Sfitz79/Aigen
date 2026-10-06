@@ -9,16 +9,16 @@
 - **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
 - **Session id:** 040
 - **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-06T16:47:10.579Z
+- **State last written:** 2026-10-06T23:43:00.582Z
 
 ## Current Focus
-- **Task:** ALL CRITICAL WORK COMPLETE. aigen.pctechguy.app proxies to localhost via quick tunnel (no DNS change needed). pctechguyonline.com DNS switched to Cloudflare; studio/ollama/comfyui tunnel hostnames live and verified. Email working. Git shim installed — popups stop after WebStorm restart. publishedMedia.js EROFS fixed, node scripts/check.mjs passes. EROFS runtime test added and passing. Git shim installed and verified; popups stop after WebStorm restart.
+- **Task:** ALL FOUR PLATFORM BUGS FIXED AND MEASURED. (1) TIME: container ran UTC while Boss is Europe/London BST - compose had TZ=Europe/London on the LINKSTACK service, not aigen (copy-paste misplacement), AND Alpine ships no tzdata so the name had nothing to resolve against. Fixed both (TZ on the aigen service + apk add tzdata). Host and container now agree to the second. (2) PROBE: probeSystem was one PowerShell script calling Win32_CimInstance + user32.dll; in the Linux container it was 'spawn powersh...
 - **Project:** aigen
 - **Priority:** low
 - **Notes:** ALL CRITICAL WORK COMPLETE.
-1. DNS switched to Cloudflare (lamar/treasure.ns.cloudflare.com) — studio/ollama/comfyui tunnel hostnames live and verified matching local.
+1. DNS switched to Cloudflare (lamar/treasure.ns.cloudflare.com) â€” studio/ollama/comfyui tunnel hostnames live and verified matching local.
 2. aigen.pctechguy.app proxies to localhost via quick tunnel; aigen.pctechguy.app returns 307 with cf-ray.
-3. Git no-window shim ins...
+3. Git no-window shim i...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,

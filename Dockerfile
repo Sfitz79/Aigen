@@ -47,6 +47,18 @@ ENV HOST=0.0.0.0
 ENV PORT=3000
 ENV HTTPS_PORT=3443
 
+# tzdata - REQUIRED for TZ to mean anything.
+#
+# Measured 2026-10-06: the container had TZ declared in compose but empty at
+# runtime, and /usr/share/zoneinfo did not exist at all. Alpine ships no tzdata,
+# so Node could not resolve Europe/London and fell back to UTC - every
+# server-side timestamp was an hour behind the owner's wall clock, and the
+# 00:00-06:00 content window in auto-campaign fired an hour early.
+#
+# A timezone in the environment is only a NAME. Without the zone database there
+# is nothing to resolve it against, so this is not optional decoration.
+RUN apk add --no-cache tzdata
+
 # The app uses a custom server (server.js) with self-signed certs and auto-pilot.
 # It launches Ollama/ComfyUI locally via .env.local backends; on a server those
 # must point at reachable endpoints (see deployment/.env.example).
