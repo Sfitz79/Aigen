@@ -76,3 +76,12 @@ Access Token*.txt
 cfzoneapi.txt
 *cloudflare*api*.txt
 *cf*token*.txt
+
+# PayPal REST API credentials, supplied 2026-10-07 as "pp details.txt" to
+# resolve the PAYPAL_CLIENT_ID deploy-preflight warning on pc-builder. Live
+# client id + secret for a money-handling account: anyone with them can create
+# and capture payments. NEVER track. Wired into pc-builder's .env and Vercel
+# production env; the source file must not be committed.
+pp details.txt
+pp*.txt
+*paypal*.txt

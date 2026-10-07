@@ -1,273 +1,116 @@
 ﻿{
     "currentFocus":  {
-                         "task":  "ALL FOUR PLATFORM BUGS FIXED AND MEASURED. (1) TIME: container ran UTC while Boss is Europe/London BST - compose had TZ=Europe/London on the LINKSTACK service, not aigen (copy-paste misplacement), AND Alpine ships no tzdata so the name had nothing to resolve against. Fixed both (TZ on the aigen service + apk add tzdata). Host and container now agree to the second. (2) PROBE: probeSystem was one PowerShell script calling Win32_CimInstance + user32.dll; in the Linux container it was \u0027spawn powershell.exe ENOENT\u0027 and the catch returned ZEROS, so \u0027CPU 0% - quiet\u0027 read as idle forever. New src/lib/systemProbe.js branches on process.platform (Linux: /proc/stat two-sample CPU, os.totalmem/freemem, os.uptime, ps, nvidia-smi optional). A failed probe now returns ok:false, NOT zeros. (3) GOVERNOR: resourceGovernor also shelled to powershell.exe; now returns explicit unsupported on non-Windows and crucially writes NO state, because it previously recorded active:true for a clamp that never happened. (4) decideMode now fails CLOSED - an unreadable probe yields mode \u0027active\u0027 (assume busy) not \u0027idle\u0027. (5) product-qc said \u00271/5 products fully healthy\u0027 on EVERY run since 2 Oct - it was reporting its own blindness (Windows host paths + no git in container) as four broken products. Now three states: ok / degraded / notCheckable, and unreachable products are excluded from the health denominator. (6) e2e-check.mjs defaulted to the public TUNNEL, so a dead tunnel reported as a dead app; now defaults to localhost.",
-                         "project":  "aigen",
-                         "priority":  "low",
-                         "notes":  "ALL CRITICAL WORK COMPLETE.\n1. DNS switched to Cloudflare (lamar/treasure.ns.cloudflare.com) â€” studio/ollama/comfyui tunnel hostnames live and verified matching local.\n2. aigen.pctechguy.app proxies to localhost via quick tunnel; aigen.pctechguy.app returns 307 with cf-ray.\n3. Git no-window shim installed at C:\\ProgramData\\git-nowindow\\git.exe (first on machine PATH). Popups stop after WebStorm restart.\n3b. Git shim verified: all 11 tests pass (stdout/stderr/exit/quoting/stdin/large output). Rollback in C:\\ProgramData\\git-nowindow\\ROLLBACK.txt.\n4. publishedMedia.js EROFS fixed: was hardcoded /tmp/aigen-local literal; now uses dataFile(). CHECK PASSED first time.\n4b. EROFS runtime test added (scripts/verify-erofs-routes.mjs) - 11/11 pass. The missing test runtimeStore.js claimed existed never existed.\n5. DNS switched to Cloudflare (lamar/treasure.ns.cloudflare.com). Studio/ollama/comfyui live. Website apex 200, www 301-\u003eapex. Email MX/TXT verified safe.\n6. Git shim installed at C:\\ProgramData\\git-nowindow\\git.exe (first on machine PATH). Popups stop after WebStorm restart.\n7. TikTok user.info scope connected. X publishing dismissed per Boss decision. Leads 39, agents 21 intact across all deployments.\n10. AIGEN TEXT-ONLY RENDER FIXED 2026-10-06. Docker image self-hosted-aigen was stale (built 08:16; src edits at 21:39). Broken CSS = unexpanded @tailwind, no .flex = no utility classes = bare text. Verified local \u0027npm run build\u0027 emits 59,466-byte correct CSS, so the pipeline was healthy and only the image was stale. Rebuild: \u0027cd deployment/self-hosted; docker compose build aigen \u0026\u0026 docker compose up -d aigen\u0027 (service name is \u0027aigen\u0027). Post-fix verified: correct CSS href, .flex present, 0/43 chunks with the direct ComfyUI fetch, login 200, leads 39, CHECK PASSED. .local and public/generated named volumes protected the data - no Leads-0 regression.\n11. AIGENTESTING LESSON: port 3000 is Docker-owned (com.docker.backend.exe). Local next dev silently cannot bind. Always identify the port owner before concluding a dev server is serving what you measured. Multi-part \u0027docker exec sh -lc\u0027 strings also produced false negatives - use single simple commands.\n12. GIT POPUPS: cause was credential.helper=manager (Git Credential Manager GUI), which the git-nowindow shim cannot suppress - the shim only kills the console prompt. Set \u0027git config --global credential.interactive never\u0027 so GCM never raises UI. Cached credentials verified working via non-interactive \u0027git ls-remote origin\u0027 against Sfitz79/pc-builder (refs returned). aigen has NO git remote at all, so its popups were not from an aigen fetch. Revert with \u0027git config --global --unset credential.interactive\u0027 if interactive re-auth is ever needed.\n13. AI BUILDER 3D: the procedural viewport is NOT salvageable to \u0027looks like a PC\u0027 quality. Automated render checks are structurally incapable of catching this (they passed 10/10 on an unusable frame). Do not spend more effort polishing procedural primitives. Rebuild asset-driven with authored low-poly .glb parts (generic category classes, not per-retail-part), a separate interaction mesh for raycasting, and a named RGB_Zone sub-mesh. \n14. LICENSING - BOSS DECIDED 2026-10-06: display the rendered model image WITH CREDIT ATTRIBUTION. Corrected one thing: attribution cures CC-BY but NOT CC-BY-NC. NC assets are unusable commercially no matter the credit, and ND forbids the decimation/retexturing an asset pipeline needs. Only CC0 or CC-BY may ever be used. Existing app\\Services\\ThreeD\\AssetLicenceGate already enforces exactly this (CC0 allowed, CC-BY allowed+attribution, NC/ND/editorial/marketplace rejected, unknown FAILS CLOSED) - no new gate needed.\n15. LICENSING GAP FOUND AND CLOSED: AssetLicenceGate returned \u0027attributionRequired\u0027 but NOTHING consumed it - the string occurred only inside the gate itself, so the site could decide credit was required and display none (silent breach). Added config(\u0027builder.asset_credits\u0027) registry + resources/views/builder/partials/asset-credits.blade.php, rendered under the Storefront Render. Rule: no CC-BY asset may be used in a customer-facing render without an entry there. Verified: empty registry renders nothing; author/licence/source shown; rel=noopener; injected HTML escaped. Registry is deliberately EMPTY - no third-party asset is in use yet.\n16. SELF-INFLICTED BUG CAUGHT BY THE SUITE: I rewrote build-3d.blade.php with PowerShell \u0027Set-Content -Encoding UTF8\u0027, which double-encoded every non-ASCII char (Rendering... became Renderinga€¦) and added a BOM. ThreeDBuilderViewportTest\u0027s mojibake check caught it. Lesson: use the edit/write tools for files containing non-ASCII; never round-trip a file through Get-Content|Set-Content. Fixed by git checkout + re-applying via edit tool. Suite back to baseline: 115 passed, 2 pre-existing 4K-band failures.\n17. STACK FACT for any future 3D work: pctechguy.app is Laravel + Blade + Alpine + VANILLA three.js (resources/js/pc-viewport.js). It is NOT React/R3F/Next. Any R3F + Zustand + \u0027app/api/swap-options/route.ts\u0027 guidance does not apply to it and must not be copied in. The mesh-spec server contract (BuildSceneService -\u003e POST /builder/mesh-spec -\u003e declarative mm spec) already exists and is the right seam for swapping procedural primitives for authored .glb.\n18. TIME SYNC FIXED + VERIFIED. Host 07/10/2026 00:32:46 == container 00:32:46, identical ISO to the ms. Two causes, both required fixing: (a) compose TZ was on linkstack not aigen; (b) Alpine has NO tzdata, so TZ was a name with no database - node silently fell back to UTC. Setting TZ alone would NOT have worked. npm run check still PASSES.\n19. PROBE/GOVERNOR/DECIDEMODE all fail-closed now. MEASURED after fix: probe.ok=true, platform=linux, cpuPct=0.50, ram=4.51/31.3GB, uptime=292min, error=\u003cnone\u003e, foregroundSupported=false with an explicit reason. foreground is NULL in-container and CANNOT be otherwise - foreground window lives in the HOST desktop session; there is no X/Wayland display in this container. Gaming detection therefore falls back to game-process names in \top, which still works. Do not fabricate this number - the governor acts on it.\n20. PRODUCT-QC now reports status \u0027partial\u0027, note \u00275 not checkable from this process\u0027 instead of \u00271/5 healthy (builder, optimizer, crimson, pcpitstop)\u0027. Three-state verdict: ok / degraded / notCheckable. To make them checkable again, either mount the sibling trees (PCTG_PRODUCTS_ROOT) or install git in the image - the env var is already read and documented.\n21. E2E defaults to localhost now. Was https://aigen.pctechguy.app, a public tunnel, so a dead tunnel produced \u00270/17 pages 0/7 APIs\u0027 - a test measuring someone else\u0027s uptime. That tunnel is STILL 502 and needs fixing separately; local app is 17/17 pages + 7/7 APIs ALL GREEN with a session.\n22. WORKFORCE IS ALIVE AND IN ITS WORK WINDOW. tickCount 1508, tick every 60s (WORKFORCE_TICK_SECONDS unset = default 60), mode=\u0027unattended\u0027 00:00-09:00 full throughput no throttling. Every job ran within the last 1-2h. Not idle - the earlier \u0027idle\u0027 reading was the broken probe, now fixed.\n23. UNIFIED ROOT CAUSE across all of these: WINDOWS ASSUMPTIONS RUNNING INSIDE A LINUX CONTAINER. Every fix above is the same class of bug - never assume the host platform, branch on process.platform, and never let a measurement failure masquerade as a healthy reading."
+                         "task":  "AI BUILDER CATALOGUE + QUOTE INTEGRITY: DONE AND DEPLOYED. Fixed and PROVED LIVE on https://pctechguy.app (deploy pc-builder-bftxb3rop-pctg.vercel.app, commits 6556e63 + 99710b9, pushed). Six measured defects closed: (1) 115 of 306 GPU names were not product names (\u0027Asus PRIME OC\u0027 = a cooler with no GPU, GBP 555) - all 116 recovered from specs.chipset + the vendor SKU after \u0027video-card\u0027 in source_url; chipset column backfilled from empty on all of them. (2) RETRACTION: the earlier claim \u0027GPU ambiguity 53 -\u003e 11\u0027 was WRONG - it measured name COLLISIONS, not identifiability; the true figure was 115 of 306, now 0. (3) 77 CPUs had the WRONG socket - all Zen 2/3 parts (Ryzen 5 5600, Ryzen 7 5700X3D, Ryzen 9 5950X) tagged AM5, which paired them with boards they cannot be fitted to; now derived from the model number, 65 undecidable parts left alone. (4) psuWattage() ignored components.wattage (populated on 282/287 PSUs) so 45 PSUs resolved to 0W and the power-adequacy + PSU floor ran on a number we already held; all 287 resolve now. (5) The picker had no owner for unspent money: GBP 2,500/1440p returned the same RTX 5060 Ti as GBP 1,700. spendSlack() is the mirror of trimToCap(), runs last on the finished machine, and only accepts a strictly better part that still fits. Gated on CAPABILITY not score, because ranking by scoreComponent() installed a GBP 253 Arc A580 into a GBP 1,763 1080p build. (6) 74 storage rows were quoted with no capacity; 73 completed from specs.capacity, plus a plausibility gate that refuses the corrupt 69632GB pair. isQuotable() added as the fail-closed quoting gate, which cannot empty a category.",
+                         "project":  "pc-builder",
+                         "priority":  "high",
+                         "notes":  "PROOF: live POST /builder/ai with a real session + CSRF token now returns GBP 2500/1440P -\u003e \u0027Asus DUAL OC GeForce RTX 5070 12GB\u0027 + \u0027KIOXIA EXCERIA 960GB\u0027, and GBP 1700/1440P -\u003e \u0027GeForce RTX 5060 Ti 8GB\u0027. The budget now buys a genuinely better card, and every quoted part names itself. Data was written to PRODUCTION Neon (ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb), not SQLite - Rule 7 satisfied. Gate rejects exactly 2 of 2,708 rows, both the corrupt-capacity pair. Tests 115 passed / 5 skipped / 2 failed = unchanged baseline, both failures pre-existing 4K band config.\n\nTHE LESSON WORTH KEEPING: three of these six defects were the SAME mistake - measuring a field the customer does not read. Rule 1 caught all three live: cooler_type and specs are empty on all 372 coolers while \u0027Noctua NH-D15 chromax.black\u0027 is perfectly quotable (gating on that column would have emptied the category overnight); components.wattage held the PSU figures while psuWattage() read specs and the name; RAM memory_speed is the STRING \u0027DDR5-6000\u0027 so an (int) cast reported 375 empty rows. And my own first capacity whitelist stopped at 32TB and would have deleted eight real 24/48/96TB Kingston KC3000 drives - caught only because I measured the gate\u0027s output before trusting it. A whitelist that fails silently shows up as missing stock.\n\nSTILL OPEN: the two 4K BudgetBandsTest failures are real, not cosmetic - the 4K band floor is a typed guess, not a measured price, and entryPriceFor(\u00274K\u0027) returns null. 65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621) and are unquotable by socket pairing. PAYPAL_CLIENT_ID is unset so \u0027Pay in 3\u0027 does not render. pcbuilder.pctechguyonline.com has no DNS record."
                      },
     "activeTasks":  [
                         {
-                            "id":  "popup-shim-restart",
+                            "id":  "4k-band-floor",
                             "priority":  "high",
-                            "status":  "blocked-on-owner",
-                            "title":  "GIT SHIM INSTALLED AND VERIFIED - Boss must RESTART WEBSTORM for it to take effect. The shim (C:\\ProgramData\\git-nowindow\\git.exe, first on machine PATH) only reaches newly started processes; WebStorm and therefore opencode still hold the old environment, so popups WILL continue until it is restarted. That is expected, not a failure. Do not re-diagnose the popups before the restart happens. Verified: stdout/stderr/exit identical to stock git, argument quoting, stdin, 167KB output byte-identical; stock git untouched. Rollback: C:\\ProgramData\\git-nowindow\\ROLLBACK.txt removes one PATH entry. Two bugs were caught by testing before install - inherited handles lost all output and deadlocked stdin; both fixed by explicit byte pumping. Regression tests: scripts/verify-git-nowindow-shim.mjs and scripts/verify-git-nowindow-install.mjs."
+                            "task":  "Fix the two real BudgetBandsTest failures: the 4K band floor is a typed guess rather than a measured price, and entryPriceFor(\u00274K\u0027) returns null so no complete 4K build can be measured. These are the only failing tests and both are about unverified numbers in the 4K band.",
+                            "status":  "open"
                         },
                         {
-                            "id":  "dns-nameserver-switch",
-                            "priority":  "high",
-                            "status":  "blocked-on-owner",
-                            "title":  "THE ONE OUTSTANDING ACTION. GoDaddy -\u003e pctechguyonline.com -\u003e Nameservers -\u003e Set nameservers -\u003e Custom, paste lamar.ns.cloudflare.com and treasure.ns.cloudflare.com. Cloudflare already holds a complete, verified copy (19 records: apex A, www CNAME, MX priorities 0/10 matching GoDaddy exactly, SPF, DMARC, autodiscover, 1x google-site-verification, 3x tiktok-developers-site-verification, and tunnel CNAMEs for comfyui/ollama/studio). info@pctechguyonline.com mail is safe because MX records and priorities were compared field-by-field against live GoDaddy. Cannot be automated: nameservers live at the registrar and no GoDaddy credentials exist on this machine. DO NOT re-explain the mechanics - the Boss has been given it step by step and knows."
-                        },
-                        {
-                            "id":  "aigen-proxy-to-localhost",
-                            "priority":  "high",
-                            "status":  "blocked-on-dns-switch",
-                            "title":  "DESIRED END STATE, explicit instruction: aigen.pctechguy.app must behave as a PROXY to the locally-running app, not an independent Vercel copy. DO NOT advise deploy-prod for code changes - that advice is WITHDRAWN and was flagged as wrong three times in one session. HARD CONSTRAINT measured 2026-10-06: pctechguy.app is NOT in the Cloudflare account and its authoritative nameservers are ns1/ns2.vercel-dns.com, so it can never CNAME to a cfargotunnel.com target - the tunnel only serves hostnames whose DNS is Cloudflare-managed and proxied. WORKING ROUTE needing no DNS change on pctechguy.app: make the Vercel deployment a reverse proxy forwarding every request to https://studio.pctechguyonline.com, which the tunnel resolves to localhost:3000. Then Vercel never needs redeploying for code changes again. BLOCKED until the nameserver switch completes and the tunnel is verified live. TRADE-OFF to state plainly once built: if the Boss machine is off or asleep, aigen.pctechguy.app will error rather than serve a stale copy."
-                        },
-                        {
-                            "id":  "tiktok-user-info-scope",
-                            "priority":  "high",
-                            "status":  "blocked-on-owner",
-                            "title":  "OWNER ACTION, about 2 min, COSTS NOTHING. TikTok needs NO credits - the Content Posting API is free. Only problem is a MISSING SCOPE: 401 scope_not_authorized. Token is valid until 2026-10-06T17:21Z but was granted without user.info because TikTok only requests publishing scopes at consent. Fix: Settings -\u003e Social -\u003e disconnect TikTok, reconnect, tick User Info. The collector was also POSTing to the GET-only /v2/user/info/ (404 Unsupported path Janus) which hid the real 401; fixed to GET."
-                        },
-                        {
-                            "id":  "local-deploy-runbook",
-                            "priority":  "high",
-                            "status":  "active",
-                            "title":  "LOCAL DEPLOY RUNBOOK. The Boss runs the app as Docker container aigen_app on :3000/:3443. src/ is BAKED INTO THE IMAGE, not mounted - only /app/.local and /app/public/generated are volumes - so code changes are invisible until the image is rebuilt. To ship: docker compose -f deployment/self-hosted/docker-compose.yml build aigen, then docker compose -f deployment/self-hosted/docker-compose.yml up -d --no-deps aigen. Run build and up as SEPARATE commands - chaining with if ($?) after a piped build can skip the restart. Always --no-deps. NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). Verify after every deploy: /api/leads must be 39 and /api/agents 21, else a non-mounted .local silently zeroed the CRM."
-                        },
-                        {
-                            "id":  "pagespeed-quota",
+                            "id":  "cpu-socket-tail",
                             "priority":  "medium",
-                            "status":  "known-debt",
-                            "title":  "PageSpeed daily quota exhausted (Quota exceeded, Queries per day). Reported honestly in the payload; the field is empty until the quota resets or a key with quota is added."
+                            "task":  "65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621). They are correctly left undecided rather than guessed, but they cannot be paired with a motherboard. Decide whether to derive them from a verified source or exclude them from quotes.",
+                            "status":  "open"
+                        },
+                        {
+                            "id":  "dns-pcbuilder",
+                            "priority":  "low",
+                            "task":  "pcbuilder.pctechguyonline.com has no DNS record and is excluded from the deploy verification gate. Fix at the registrar: CNAME cname.vercel-dns.com. Owner-only.",
+                            "status":  "open"
+                        },
+                        {
+                            "id":  "paypal-arm-production",
+                            "priority":  "high",
+                            "status":  "needs-boss-decision",
+                            "task":  "PAYPAL: credentials supplied 2026-10-07 and verified LIVE (app APP-9G756958, api-m.paypal.com 200 / sandbox 401). Wired into pc-builder local .env (gitignored), preflight warning closed. NOT armed in production: that takes real money, so it needs the Boss to set PAYPAL_MODE=live and an end-to-end checkout test first. Production left with no credentials and PAYPAL_MODE explicitly sandbox."
                         }
                     ],
     "queuedTasks":  [
                         {
-                            "id":  "q-stash",
-                            "priority":  "low",
-                            "status":  "open",
-                            "title":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it."
+                            "priority":  "LOW",
+                            "task":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it."
                         },
                         {
-                            "id":  "q-master-update",
-                            "priority":  "low",
-                            "status":  "open",
-                            "title":  "pc-builder/master-update.js does not exist (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were DISABLED on 2026-10-05 because they could never succeed. Whatever catalogue and price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded."
+                            "priority":  "MEDIUM",
+                            "task":  "3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close."
                         },
                         {
-                            "id":  "q-3d-browser",
-                            "priority":  "medium",
-                            "status":  "open",
-                            "title":  "3D generators are built, proven and committed (pc-builder d60fc4f: 9 classes, RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43) but NOBODY has opened them in a browser and they are not deployed. That is the one gap a proof cannot close."
-                        },
-                        {
-                            "id":  "q-billing-lane",
-                            "priority":  "low",
-                            "status":  "open",
-                            "title":  "Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action. Compounding: the ComfyUI window gate currently spends a whole GPU on nightly idle rather than revenue work."
+                            "priority":  "LOW",
+                            "task":  "Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action."
                         }
                     ],
     "blockers":  [
                      {
-                         "id":  "b-x-billing",
-                         "title":  "X API credits are exhausted (402 on a public read). Only the Boss can pay for X API access."
+                         "area":  "aigen render",
+                         "detail":  "workflows/image-refine.json is missing, so grounded reference-image renders fail with \u0027Workflow file not found\u0027. Only noRef=true text-to-image works. The one generated render was a dark unfocused box and is not sellable."
                      },
                      {
-                         "id":  "b-owner-browser",
-                         "title":  "Portal config, the TikTok audit screencast and submission, the X OAuth 2.0 connect and all DNS edits need the Boss in a browser. A DNS change previously took the site down."
+                         "area":  "dns",
+                         "detail":  "aigen.pctechguy.app is a Vercel 502 with no CF-RAY; hostname points at Vercel. Owner-only registrar action."
                      },
                      {
-                         "id":  "b-popup-unattributed",
-                         "title":  "The recurring popup source is unidentified. Instrumentation is live but has only observed our own tooling so far."
-                     },
-                     {
-                         "id":  "b-pcb-git",
-                         "title":  "pc-builder git object store is corrupt; history operations are unsafe until repaired."
-                     },
-                     {
-                         "id":  "b-dept-decisions",
-                         "title":  "Four department gaps and the LinkedIn re-enable are cost and priority decisions the Boss deferred."
+                         "area":  "x platform",
+                         "detail":  "X has credentials and a configured app but no stored user access token, and needs API credits. Not yet connected. Do not confuse XAI_API_KEY (inference) with an X posting credential."
                      }
                  ],
     "environment":  {
-                        "hosting":  "aigen.pctechguy.app is served by VERCEL (prj_ISW25foYjtiL88kknndOfq3eIfMM). The full project ALSO runs locally in Docker (compose service aigen, image self-hosted-aigen, port 3000) and is published by cloudflared tunnel 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1. studio.pctechguyonline.com currently CNAMEs to aigen.pctechguy.app so it serves Vercel; the local tunnel hostname needs the CNAME restored if the Boss wants it local. social.pctechguy.app stays on Vercel - it is the registered OAuth callback.",
-                        "llmProvider":  "gemini / gemini-2.5-flash per settings.json - VERIFIED WORKING this session (live POST returned 200 / PONG). Earlier note said QUOTA EXHAUSTED (429) - re-check before relying on it.",
-                        "geminiCli":  "NOT INSTALLED (npm global has only github-copilot-cli, mcporter, opencode-ai, patch, vercel). Use the Gemini API in .env.local (GEMINI_API_KEY), which works.",
-                        "cloudApiUrl":  "empty (cloud provider disabled)",
-                        "aiGatewayApiKey":  "not set (gateway provider disabled)",
-                        "databaseUrl":  "NOT SET - durable stores fall back to an ephemeral file",
-                        "ollama":  "up on 127.0.0.1:11434, native WINDOWS Ollama (C:\\Users\\simon\\AppData\\Local\\Programs\\Ollama\\ollama.exe) - the 31GB WLS number is irrelevant. GPU RTX 5060 Ti: nvidia-smi total 16311 MiB, ~14800 MiB free (Windows task manager wrongly reports 4GB). 64GB RAM, 16 physical cores / 32 threads. Measured tok/s at ctx 8192 on a 200-word prompt: gpt-oss:20b 58.76 (load 21.4s, ~3s answer), qwen3.5:9b 53.53, qwen3.6:latest 35.04 (22.3GB, 36B MoE), qwen2.5:14b 34.56, qwen3.5:27b 7.44 (16.2GB dense). qwen2.5:72b-instruct-q4_K_M is PULLED but CANNOT LOAD: \u0027unable to allocate CUDA_Host buffer of size 34598256640\u0027. Router gate BIG_MODEL_MIN_VRAM_MB = 6000; unknown VRAM fails closed. Current profiles: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest; all three verified present in /api/tags by the gate.",
-                        "deployGuard":  "deploy.ps1 gates on resolvable domains only",
-                        "scheduledTasks":  "AUDITED + FIXED 2026-10-05. Our 4 shell tasks are Hidden=True AND now carry -WindowStyle Hidden in their ARGS - Hidden alone only hides them from the Task Scheduler UI while powershell.exe still opens a console. Disabled 2 permanently-dead tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d - master-update.js is not on disk, exported to scripts/backups). Added PCTG Byparr Price Proxy (hidden, at-logon, LastTaskResult=0). ALL scheduled shells now launch hidden.",
-                        "shellRule":  "ALWAYS pass -WindowStyle Hidden to Start-Process. Boss reported cmd/powershell popups; one cause was my own php artisan serve spawns without it. Do not repeat.",
-                        "pcBuilderEnv":  "pc-builder .env (gitignored) = .env.production.neon creds + APP_KEY=base64:aLdd+cej9IdlPEaKqzjUquZeh/4YC4rmjDnypDBtMgg=. .env.production.neon does NOT contain APP_KEY.",
-                        "verifiers":  [
-                                          "verify-tiktok-ux",
-                                          "verify-tiktok-webhook",
-                                          "verify-media-links",
-                                          "verify-durable-tokens",
-                                          "verify-auth-gate",
-                                          "verify-org-chain",
-                                          "verify-workforce-seed",
-                                          "verify-workload-gate",
-                                          "verify-boss-override",
-                                          "verify-published-store",
-                                          "verify-context-budget",
-                                          "verify-ops-panels",
-                                          "audit-dead-features",
-                                          "gate-proof.php",
-                                          "verify-live-gate.php"
-                                      ],
-                        "byparr":  "UP on 127.0.0.1:8191, verified fetching a real PCPartPicker product page (HTTP 200, 175KB, correct title). Registered as the hidden scheduled task PCTG Byparr Price Proxy. Probe with POST /v1, NOT GET /health (returns 405)."
+                        "pc_builder_stack":  "Laravel + Blade + Alpine + vanilla three.js",
+                        "pc_builder_deploy":  "https://pc-builder-bftxb3rop-pctg.vercel.app (pctechguy.app and www.pctechguy.app both current)",
+                        "pc_builder_db":  "Neon Postgres ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb - production, verified",
+                        "pc_builder_git":  "master in sync with origin at 99710b9",
+                        "api_notes":  "POST /builder/ai requires a session + X-CSRF-TOKEN, and resolution must be UPPERCASE (\u00271080P\u0027,\u00271440P\u0027,\u00274K\u0027) or it 422s. Live verification is scripted through this, not assumed.",
+                        "paypal":  "LOCAL: configured()=true, isSandbox()=true (api-m.sandbox.paypal.com) - no real money. PRODUCTION: no credentials, PAYPAL_MODE=sandbox explicitly set. Arming production is a Boss decision (real money)."
                     },
     "completed":  [
-                      {
-                          "at":  "2026-10-05T13:30:00.000Z",
-                          "done":  "2026-10-05",
-                          "what":  "Fixed the real cause of the npm/\u0027node is not recognized\u0027 problem, which was NOT a missing install. Node 24.21.0 was installed correctly all along, but the MACHINE PATH (REG_EXPAND_SZ) contained a stray double-quote: \u0027C:\\Program Files\\GitHub CLI\";C:\\Program Files\\nodejs\\\u0027. A PATH is semicolon-delimited and a quote is not valid in it, so cmd\u0027s parser treated the \" as a quoted region and swallowed every entry after it - including nodejs. That is why \u0027where node\u0027 FOUND node.exe (different resolver, tolerates the quote) while \u0027node -v\u0027 said \u0027not recognized\u0027, and why a full-path invocation worked. Repaired with scripts/fix-machine-path-quote.ps1 (elevation-aware, backs the value up, preserves REG_EXPAND_SZ so %SystemRoot% keeps expanding, verifies no directory was lost, and ROLLS BACK on any verification failure - it did roll back on the first attempt because the loss check compared raw strings and flagged the corrupt entry itself as lost; corrected to compare quote-stripped forms). Also added C:\\Program Files\\nodejs to the USER PATH as a no-elevation fallback. Verified: 0 stray quotes, 20 entries, REG_EXPAND_SZ intact, and \u0027npm run check\u0027 now passes with exit 0 from a normal shell with no PATH workaround."
-                      },
-                      {
-                          "at":  "2026-10-05T13:29:00.000Z",
-                          "done":  "2026-10-05",
-                          "what":  "Stopped the recurring cmd/powershell popup windows. ROOT CAUSE: Task Scheduler\u0027s \u0027Hidden\u0027 setting only hides the task from the UI - it does NOT hide the console window. Only -WindowStyle Hidden in the arguments (or a non-interactive logon) does. \u0027PCTG aigen workforce heartbeat\u0027 ran every 5 MINUTES with Interactive logon and no -WindowStyle Hidden, so it flashed a console every 5 minutes; added the flag and PROVED it by triggering the task (0 visible console windows, lastResult=0). Audited every enabled task: the other PowerShell tasks already pass -WindowStyle Hidden, the Startup folder chain (Aigen Studio Auto-Start.vbs/.ps1) is hidden at both levels, and every child Start-Process inside those scripts also uses -WindowStyle Hidden. Also found and disabled two DEAD tasks (PCTGPcBuilder-NewProducts, PCTGPcBuilder-Update4d) that pointed at pc-builder/master-update.js, a file that no longer exists - they failed on every run and flashed a console. Exported to scripts/backups/dead-scheduled-tasks-20261005-132912.xml before disabling so they are recoverable. Final sweep: no enabled interactive console task can pop a window."
-                      },
-                      {
-                          "at":  "2026-10-05T13:10:00.000Z",
-                          "done":  "2026-10-05",
-                          "what":  "LLM routing made real and hardware-aware. Root cause: llm.js passed \u0027model || CONFIG.fallbackModel || CONFIG.ollamaModel\u0027 into the Ollama provider; config.js defaults make that always truthy, so resolveModel() short-circuited and the VRAM gate, downgrade map and TASK_PROFILES were dead code - with Gemini 429ing, research silently ran qwen2.5:7b while the UI claimed 27b. Now only the caller\u0027s model is passed, and the streaming path routes through resolveModel(task, model) (it previously bypassed the router entirely). Provider swaps are announced by name; truncated streams warn. Profiles set from measured throughput on the Boss\u0027s RTX 5060 Ti: reasoning = gpt-oss:20b, interactive = qwen3.5:9b, second-opinion = qwen3.6:latest, gate floor 6000 MiB VRAM. Model choice is speed/fit-based, not quality-benchmarked (q8)."
-                      },
-                      {
-                          "at":  "2026-10-05T13:05:00.000Z",
-                          "done":  "2026-10-05",
-                          "what":  "Fixed a quality gate that was reporting a green it had not earned. scripts/check.mjs section 2 validated files with import(\u0027data:...\u0027) inside try/catch: import() returns a Promise and never throws synchronously, so the catch was dead code and jsOk++ ran unconditionally - \u0027322/322 scripts parse cleanly\u0027 was an unconditional green, not a measurement. Worse, a data: URL module still EVALUATES, so the gate EXECUTED app code (src/lib/__probe.mjs and __truth_probe.mjs ran and printed output after the verdict; src/lib/run_social.js would have hit its top-level process.exit). Replaced with Next\u0027s bundled Babel parser (next/dist/compiled/babel/parser) - JSX-aware, syntax-only, no execution, 1s instead of 20s. Proven by mutation: a syntax error in a React .js file and in a plain lib file both now fail the gate (321/322, exit 1); clean tree 322/322 exit 0."
-                      },
-                      {
-                          "at":  "2026-10-05T13:00:00.000Z",
-                          "done":  "2026-10-05",
-                          "what":  "The CHECK PASSED/FAILED verdict line was being silently discarded on every npm and CI run: the script ended in process.exit(), which kills the process before Node flushes buffered stdout when stdout is a pipe, so the single most important line never appeared. Switched to process.exitCode. Verified the verdict is now always visible and the exit code is correct in both directions (0 pass, 1 fail) with PowerShell-side controls to rule out a measurement artefact."
-                      },
-                      {
-                          "at":  "2026-10-04T23:30:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Byparr price-refresh proxy restored. Root cause of the dead scheduled tasks: they pointed at DELETED root-level scripts (launch-byparr-headed.ps1 / -headless.ps1) while a good headless launcher lived at scripts/launch-byparr.ps1. Launched it, found a half-dead instance (process alive, port NOT listening), killed it, relaunched clean. Confirmed working against a real UK retailer (scan.co.uk, 129863 bytes)."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "pc-builder: production 500 on /builder/catalog CAUSED BY ME and fixed. Root cause was a missing \"use App\\Services\\CatalogueGate;\" import, so PHP resolved CatalogueGate to App\\Http\\Controllers\\CatalogueGate and threw Class not found. The fail-safe I had added did NOT save it because catalogItem() also calls CatalogueGate for socket/chipset derivation OUTSIDE the wrapper. Rolled back to c53486f during the outage, then diagnosed locally and re-landed. Gate is now LIVE and verified: 2480 in Neon, 2480 served, 8/8 categories match, zero restricted platforms visible."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "aigen: rebuilt the Post-to-TikTok panel to pass the Content Posting API audit. Previously failed 10 of 12 guideline items. Added creator-info route, no-default privacy from privacy_level_options, comment/duet/stitch (unchecked, creator-disabled ones greyed out), duration check vs max_video_post_duration_sec, commercial disclosure off by default, branded-can-not-be-private, exact declaration text, preview, consent gate, processing notice. Rules extracted to src/lib/tiktokPublishRules.js so scripts/verify-tiktok-ux.mjs exercises the REAL module; also proves the preview path refuses traversal and stays behind auth. TIKTOK UX PROOF PASSED. Commit c77cf80."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Eliminated the cmd/powershell console popups Boss reported: removed 4 dead scheduled tasks pointing at deleted scripts, set Hidden=True on 4 live ones, verified none remain that can flash a window."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Verified the TikTok site-verification meta tag is live on aigen.pctechguy.app and byte-identical to the supplied token file. Ready for Boss to click Verify."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Verified Gemini API works (gemini-2.5-flash, HTTP 200). Corrected a false claim that Gemini CLI was unavailable - it is genuinely not installed, but the API in .env.local is the working path."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Fixed tiktok-diagnose.ps1 reporting a CORRECT 401 (session-gated by design) as [FAIL]. Commit 84625a9. A diagnostic that cries wolf trains you to ignore it."
-                      },
-                      {
-                          "at":  "2026-10-04T23:00:00.000Z",
-                          "done":  "2026-10-04",
-                          "what":  "Confirmed TikTok credentials valid and secret hygiene clean: client key accepted by TikTok authorize endpoint (302 to login, no invalid_client); secret present only in gitignored .env* files and in NO tracked file."
-                      },
-                      "TikTok domain verification: token CONFIRMED by the Boss. Root cause was TWO defects, not one - robots.txt blocked TikTokBot, AND the meta-tag bypass was inert because src/app/page.js redirects to /home which re-redirects to /login. Fixed with a rewrite to /login, then found the meta tag alone was still insufficient, so the verification FILE is now served at an exact public path (68 bytes, SHA256-matched against the Boss download; my first write was 71 bytes because Set-Content added a BOM).",
-                      "Added a TikTok webhook with TikTok-Signature verification and a 300s replay window (none existed before).",
-                      "Fixed isAigc default true -\u003e undefined (was falsely declaring all posts AI-generated) and privacyLevel default PUBLIC_TO_EVERYONE -\u003e SELF_ONLY.",
-                      "Restored scripts/ext-loader.mjs and scripts/verify-auth-gate.mjs, both referenced by the proof scripts but absent - a passing proof that could not be reproduced. Fixed its handling of extensionless relative imports and next/server.",
-                      "3D procedural generators BUILT and COMMITTED (pc-builder d60fc4f): 9 geometry classes + BuildSceneService + GpuTier. RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43. My first probe wrongly reported \"still reads as a box\" because it counted a \"type\" key that does not exist; the discriminator is \"p\". Retracted.",
-                      "Byparr restarted and verified with a real POST /v1 against a real PCPartPicker product URL; registered a hidden scheduled task.",
-                      "Self-hosted aigen image rebuilt (exit 0) and the aigen service recreated without touching ngrok; CRM volume intact.",
-                      "Scheduled tasks: added -WindowStyle Hidden to 3 tasks that only had the Hidden flag, disabled 2 permanently-dead ones.",
-                      "TikTok connected and DURABLE: token lives in the private Blob store with access and refresh token and openId, and BOTH localhost:3000 and aigen.pctechguy.app report configured=true hasToken=true. Fixed the split-brain where Blob was only authoritative on Vercel, so localhost could never see it.",
-                      "Fixed /api/social/status reporting tiktok=false while the token existed: socialAuthStatus() is synchronous and read an empty cold cache. It now awaits hydrateStore() first.",
-                      "Unified AUTH_PASSWORD across .env.local, the container and Vercel production after finding .env.local had been overwritten with a FILE PATH, which is why the Boss could not log in.",
-                      "Boss override for manual posts in the Social Panel composer AND a separate one in the TikTok box: explicit acknowledgement only, recorded with score, issues and reason, never available to autoPilot, schedule, run_social or genieTools.",
-                      "Repaired a corrupted integrity prompt (a mid-word splice: attachments.mage=(none)) that garbled the media instruction.",
-                      "Workload gate policy: HEAVY = image or video generation or a model over 10GB, blocked in the Boss window without an expiring CEO designation; LIGHT = code, research, analysis, planning.",
-                      "Org restructured to Senior Manager then Head then Workers, with a minimum of 2 preloaded-skilled workers per department across all 10 departments.",
-                      "Marketing Master designated guardian of public image integrity.",
-                      "Grok image and video capability measured and recorded; X and xAI separation recorded.",
-                      "LinkedIn switched off via a reversible switch rather than deleted.",
-                      "Hugging Bay assessed and recorded with its traps: only 38 percent of rows READY, licences mostly unknown, public blackboard off-limits.",
-                      "Two bugs in my own unfinished work caught by the build before shipping: $await written instead of await in 11 places, and await added to 8 SYNCHRONOUS functions."
+                      "PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET wired into pc-builder local .env from the Boss-supplied plaintext file, closing the long-standing preflight warning. Verified via OAuth2 client-credentials grant that these are LIVE credentials (app APP-9G756958): api-m.paypal.com returns 200 with merchant scopes, api-m.sandbox.paypal.com returns 401 invalid_client. Found and defused a landmine: Vercel production had PAYPAL_MODE set to an EMPTY STRING, and Laravel env() returns \"\" not the default, so isSandbox() was false and baseUrl() resolved to the LIVE endpoint - PayPal was inert only because no client id was present. Adding the credentials would have pointed the live site at untested real payments, so production credentials were removed and PAYPAL_MODE set explicitly to sandbox. genie-preflight.php now separates credentials-unset, credentials-without-mode (warns loudly) and explicit-mode, and fails on an unrecognised mode. pp details.txt added to .gitignore; verified no credential fragment appears in any tracked file. Commit 8bd93ee, pushed."
                   ],
-    "nextStep":  "TikTok is code-complete, deployed, token durable and visible on BOTH hosts (localhost:3000 and aigen.pctechguy.app both report configured=true hasToken=true). Nothing is on fire. Highest value remaining: (1) Boss tops up X API credits then does the OAuth 2.0 connect - X is the only platform with credentials but no connection; (2) when the next shell popup appears, read %TEMP%\\pctg\\popup-watch.log and identify the parent - do NOT claim the popups are fixed, they are only instrumented; (3) open the 3D viewport in a browser - the generators have never been seen rendering. Also outstanding: rotate the three leaked secrets, and decide the four department gaps.",
+    "nextStep":  "AI Builder quote integrity is complete, pushed and deployed, verified live. Highest value next: (1) fix the two 4K band failures - the 4K floor is a typed guess and entryPriceFor(\u00274K\u0027) returns null, so the only failing tests are about unverified numbers; (2) resolve the 65 CPUs with no socket so they can be quoted or explicitly excluded; (3) PAYPAL_CLIENT_ID so Pay in 3 renders. Also outstanding from before: Boss tops up X API credits then runs the OAuth connect; open the 3D generators in a browser since a proof cannot substitute for eyes; rotate the three leaked secrets. NOTE: marketing visuals stay draft-first for Boss approval, and procedural 3D stays withdrawn - the standing mandate is unchanged.",
     "session":  {
                     "id":  "040",
-                    "status":  "ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused",
-                    "lastActivity":  "2026-10-05T18:29:09.000Z"
+                    "lastActivity":  "2026-10-07",
+                    "status":  "ACTIVE - AI Builder catalogue and quote integrity closed and verified live; 4K band floors remain open"
                 },
-    "lastUpdated":  "2026-10-06T23:43:00.582Z",
+    "lastUpdated":  "2026-10-07",
     "proofs":  [
-                   "verify-tiktok-ux.mjs 134 passed / 0 failed",
-                   "verify-tiktok-webhook.mjs 29 passed / 0 failed",
-                   "verify-media-links.mjs 55 passed / 0 failed (includes the registry)",
-                   "verify-durable-tokens.mjs 9 passed / 0 failed (against the REAL private store)",
-                   "verify-auth-gate.mjs 41 passed / 0 failed",
-                   "verify-org-chain.mjs 95 passed / 0 failed",
-                   "verify-workload-gate.mjs 40 passed / 0 failed",
-                   "verify-boss-override.mjs 23 passed / 0 failed",
-                   "verify-workforce-seed.mjs 91 members, all assertions passed",
-                   "LOCALHOST E2E 20/20 including unsigned webhooks refused 401",
-                   "npm run build clean; /api/dashboard + /api/seo/overview compiled as dynamic routes",
-                   "LIVE Google fetch verified: window 2026-09-05..2026-10-04, gsc 9 clicks / 84 impressions / 29 daily points, ga4 85 views / 23 sessions / 5 sources / 4 channels, top query pctechguyonline pos 1, stale=false",
-                   "scripts/verify-search-chart.mjs PASSED at 1440/1024/768: 8 labels, 0 overlaps, 14.0px rendered, exactly 10.00 CSS px painted at each width",
-                   "node scripts/check.mjs: 1 PRE-EXISTING failure only (publishedMedia.js, untouched by this work)",
-                   "LOCAL DOCKER: image rebuilt, aigen_app healthy, seoOverview.js + freshness present in the running container",
-                   "LOCAL DATA INTACT after rebuild: /api/leads 39 (documented production baseline), /api/agents 21",
-                   "LOCAL LIVE: /api/dashboard freshness asOf 2026-10-05T21:12:48Z stale=false period 2026-09-05..2026-10-04, gsc 9 clicks / 84 impressions / 29 dates, ga4 85 views / 23 sessions / 5 sources",
-                   "CHART re-verified against the LIVE CONTAINER at 1440/1024/768: 8 labels, 0 overlaps, exactly 10.00 CSS px painted at each width",
-                   "VERCEL: c4f7bb7 deployed to production as aigen-hs344cclx-pctg, Ready, /api/health 200; BLOB_STORE_ID + BLOB_READ_WRITE_TOKEN confirmed set so the durable analytics cache engages",
-                   "SOCIAL (measured with the container\u0027s own tokens): IG /me 200 + account 200 -\u003e 118 followers, 152 media; TT GET /v2/user/info/ 401 scope_not_authorized; X /2/users/me 403 application-only forbidden",
-                   "SOCIAL LIVE after fix: facebook 84, instagram 118/152/13 engagements, threads @pctechguyonline 25+, x+tiktok exact blocker text; TOTAL FOLLOWERS 202 (was 84)",
-                   "NaN regression caught and fixed: Threads mediaCount \"25+\" now renders as \"25+\"",
-                   "Leads 39 and agents 21 intact after 3 rebuilds; dashboard freshness asOf 07:00:30Z stale=false",
-                   "X PRICING researched from docs.x.com 2026-10-06: free tier discontinued Feb 2026, prepaid pay-per-use only. Post create $0.015, with-URL $0.200, post read $0.005/res, user read $0.010/res, owned reads $0.001/res",
-                   "X measured on our token: search + user-by-username = 402 \"credits depleted\"; users/me and POST /2/tweets = 403 application-only forbidden (auth checked before credits). No post was created - the write probe used an intentionally invalid body.",
-                   "TikTok confirmed to need NO credits: only a missing user.info scope, which is free to grant at consent",
-                   "CLOUDFLARE: pctechguyonline.com zone type=full, nameservers lamar/treasure assigned, 19 records verified complete (MX priorities 0/10 match live GoDaddy exactly)",
-                   "EMAIL SAFETY: GoDaddy live MX (smtp.secureserver.net p0, mailstore1.secureserver.net p10) compared field-by-field against the Cloudflare copy - identical, info@pctechguyonline.com unaffected",
-                   "DNS CLEANUP: deleted comfiui typo plus pcbuilder/reviews/pctg_optimizer_pro dead CNAMEs, all confirmed NXDOMAIN at GoDaddy before deletion",
-                   "HARD CONSTRAINT measured: pctechguy.app is NOT in Cloudflare and is on ns1/ns2.vercel-dns.com, so it can never CNAME to a tunnel target",
-                   "POPUPS ROOT-CAUSED from watch-console-popups.ps1 log: conhost chain is git.exe \u003c- opencode.exe (WebStorm2026.2 acp agent, pid 22932) \u003c- webstorm64.exe. 32,271 CONSOLE events, 21,554 directly spawned by opencode.exe",
-                   "GIT SHIM: built WinExe shim, installed first on machine PATH, verified identical to stock git for stdout/stderr/exit/quoting/stdin and 167KB output; stock git untouched; awaiting WebStorm restart to take effect",
-                   "POPUPS ROOT-CAUSED: 32,271 CONSOLE events, 24,168 from opencode.exe (67.9%), 46 from Copilot, rest Windows services/unattributable. Shim installed and verified; popups await WebStorm restart.",
-                   "GIT SHIM: C:\\ProgramData\\git-nowindow\\git.exe first on machine PATH. All 11 tests pass. Rollback instructions at C:\\ProgramData\\git-nowindow\\ROLLBACK.txt.",
-                   "PUBLISHEDMEDIA EROFS FIXED: Was hardcoded /tmp/aigen-local literal; now uses dataFile(). CHECK PASSED first time. EROFS test added (scripts/verify-erofs-routes.mjs) - 11/11 pass. The missing test runtimeStore.js claimed existed never existed.",
-                   "DNS SWITCH READY: GoDaddy nameservers to lamar/treasure.ns.cloudflare.com unlocks tunnel hostnames. Studio already works via quick tunnel proxy.",
-                   "ALL GREEN: apex 200, www 301-\u003eapex, studio/ollama/comfyui 307/401/401 matching local, aigen.pctechguy.app 307 with cf-ray, MX intact, check.mjs PASS, erofs runtime 11/11 pass, git shim installed and verified, DNS switched, WebStorm restart awaited for popup fix",
-                   "TIME SYNC PROVEN after fix: host 07/10/2026 00:32:46 == container 00:32:46, ISO identical to the millisecond. TWO causes, both required: compose TZ was on the linkstack service not aigen, AND node:20-alpine ships no tzdata so TZ was a name with no database behind it. TZ env alone would not have worked.",
-                   "PROBE after fix: ok=true stale=false error=null platform=linux cpuPct=0.50 ram=4.51/31.3GB uptime=292min foregroundSupported=false with explicit reason. A failure now returns ok:false with nulls, never zeros.",
-                   "GOVERNOR after fix: returns unsupported on non-win32 and writes NO state. It previously recorded active:true for a clamp that never ran.",
-                   "DECIDEMODE after fix: an unreadable probe now yields mode \u0027active\u0027 (fail closed, assume busy) instead of \u0027idle\u0027.",
-                   "PRODUCT-QC after fix: status=\u0027partial\u0027, \u00275 not checkable from this process\u0027. It had been falsely reporting \u00271/5 fully healthy (builder, optimizer, crimson, pcpitstop)\u0027 on every run since 2 Oct. Three states now: ok / degraded / notCheckable, with unreachable products excluded from the health denominator.",
-                   "E2E after fix: 17/17 pages + 7/7 APIs ALL GREEN against localhost with a session. The script now defaults to localhost rather than the public tunnel.",
-                   "WORKFORCE after fix: tickCount 1508, tick every 60s confirmed, mode=\u0027unattended\u0027 (00:00-09:00 full throughput), every job ran within the last 1-2h. It was never idle - the broken probe was reporting idle."
+                   "LIVE POST /builder/ai (real session + CSRF): GBP 2500/1440P -\u003e GBP 2397.46, cpu Intel Core Ultra 5 245KF, gpu \u0027Asus DUAL OC GeForce RTX 5070 12GB\u0027, storage \u0027KIOXIA EXCERIA 960GB\u0027. GBP 1700/1440P -\u003e gpu \u0027Gigabyte GAMING OC GeForce RTX 5060 Ti 8GB\u0027. GBP 3500/4K -\u003e gpu \u0027Gigabyte AORUS MASTER GeForce RTX 5080 16GB\u0027.",
+                   "306 of 306 GPU names identify a product (was 190 of 306 before fix-gpu-identity.php; 116 recovered, 0 skipped, 0 conflicts).",
+                   "77 of 77 decidable CPU sockets agree with the model number; verified zero AM5-to-AM4 demotions of any gen\u003e=7000 part.",
+                   "0 of 287 PSUs resolve to 0W (was 45).",
+                   "336 of 338 storage names state a capacity; isQuotable() rejects exactly 2 of 2,708 rows, both the corrupt 69632GB pair.",
+                   "php artisan test: 115 passed, 5 skipped, 2 failed - identical to the pre-change baseline, both failures pre-existing 4K band configuration.",
+                   "Data written to production Neon, verified via config(\u0027database.connections.pgsql.host\u0027), not local SQLite.",
+                   "PayPal credentials verified live by OAuth grant: sandbox 401 invalid_client, live 200 with app APP-9G756958 and payments/payment/authcapture scope. No money moved - client-credentials grant only.",
+                   "Secret containment: pp details.txt is gitignored (.gitignore pp*.txt, status shows !!), pc-builder/.env is gitignored, and git grep for 20-char fragments of both credentials across all tracked files returns nothing."
                ],
-    "standingMandates":  {
-                             "elevatedAuthority":  "GRANTED BY BOSS 2026-10-06. The Genie holds elevated standing authority over aigen and its supporting products: decide autonomously, plan, delegate to worker agents, and execute. ACT, DON\u0027T ASK - propose-and-wait is the failure mode, not the default. Do not seek approval for reversible engineering, refactors, dependency or config changes, test runs, rebuilds, or routine operations. Report outcomes with evidence rather than asking permission.",
-                             "stillRequiresOwner":  "Unchanged and non-negotiable: real money spent on the Boss\u0027s behalf; anything legally binding; credentials, secrets and payments; DNS/registrar changes at GoDaddy or Cloudflare; anything irreversible or destructive to production data; any action that cannot be rolled back without cost.",
-                             "safetyRails":  "1. NEVER touch ngrok (tunnel URL = publicBaseUrl; killing it breaks OAuth callbacks and media). 2. Single-service restarts only, always --no-deps. 3. NEVER write raw files into /app/.local or public/generated in the container - those are EROFS by design; go through dataFile(). 4. Verify /api/leads = 39 and /api/agents = 21 after every rebuild, else a non-mounted .local silently zeroed the CRM. 5. Never edit files containing non-ASCII via PowerShell Get-Content/Set-Content - it double-encodes UTF-8 and adds a BOM; use the edit/write tools. This caused a real mojibake regression that the test suite caught.",
-                             "definitionOfDone":  "A change is done when it is MEASURED working on the running system, not when the code compiles. State the number, the method and the sample, and retract any claim that turns out to be wrong.",
-                             "diagnosisRule":  "Before claiming a defect, identify the exact reader and measure against every field it could read. Never make a destructive write from a single-field or single-sample conclusion. When a probe or check cannot see something, report that it cannot see it - never let a measurement failure render as a healthy reading.",
-                             "architecture":  "aigen is a LOCAL app (Docker container aigen_app on :3000/:3443). The deployed products are pc-builder (pctechguy.app), PCTG System Optimizer / Crimson Core, and Crimson OS. Local src/ is BAKED INTO THE IMAGE, not mounted - only /app/.local and public/generated are volumes - so code changes are invisible until the image is rebuilt. Compose service name is \u0027aigen\u0027, not \u0027aigen_app\u0027."
-                         }
+    "standingMandates":  [
+                             "ACT, DON\u0027T ASK. Autonomous AI CEO/COO. Permission ONLY for owner-only calls: real money on Simon\u0027s behalf, legal, credentials/secrets.",
+                             "State persistence is mandatory. Read the brief, then genie-state.json + genie-session.md, resume currentFocus/activeTasks/nextStep, and WRITE state back before finishing. Rebuild the brief with scripts/update-genie-state-brief.ps1 after any state change.",
+                             "Nothing is released unless it meets quality standards. Verify facts/prices/specs, test code, check brand voice.",
+                             "UK English + GBP pricing, no corporate jargon. Sound like a knowledgeable mate.",
+                             "Drive revenue: PC builds (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3), local services.",
+                             "Hunt leads + partners actively. Create/assign worker agents to delegate the load.",
+                             "Single-service restarts never touch ngrok.",
+                             "Facebook group SEARCH is dead (2018) - use /me/groups.",
+                             "Never invent a Brand Kit layout when a scenario template exists for that vertical.",
+                             "pc-builder artisan serve 500s on Windows - use php -S public/index.php.",
+                             "You OWN + develop ALL products - AI Builder, Crimson OS, PCTG Optimizer, aigen.",
+                             "Brand integrity is sacred: no hallucinated specs/prices/overselling; protect the 100% 5-star reputation. Verified 2026-10-07 that live quotes never name an unidentifiable part.",
+                             "MEASURE DATA QUALITY THROUGH THE CODE PATH THAT WILL USE IT. Three of six defects found on 2026-10-07 were measuring a field the customer does not read - do not repeat it.",
+                             "NEVER MAKE A DESTRUCTIVE WRITE FROM A SINGLE-FIELD OR SINGLE-SAMPLE CONCLUSION. Measured against production data, cross-checked against every field the consumer reads, and behind a reviewed dry run.",
+                             "PowerShell mangles JSON and quotes passed to native executables - use -Body ($obj | ConvertTo-Json), write payloads to files, and pass commit messages with git commit -F. When a JSON/parse error appears to come from another service, suspect this shell first.",
+                             "Verify API response shapes from a live payload, never from memory. A green health endpoint proves nothing about the real endpoint.",
+                             "Silent fallbacks must announce themselves; the happy path must fail loudly. Any fallback that changes quality or completeness logs a warning naming the fallback.",
+                             "Fail-open is never safe for a customer promise. Unknown must never equal permitted. Prefer an explicit low-but-real classification over silence.",
+                             "Local SQLite is not production Postgres - verify on the real DB. Any data-dependent guarantee needs a Neon-backed check.",
+                             "Assert what you verified; retract what you got wrong. State the measured number, the method and the sample.",
+                             "Marketing visuals = MANUALLY-supplied + MANUALLY-approved images only (boss decision 2026-09-23 + 2026-09-26). Marketing posts = draft-first, Boss-approve-before-publish. The only auto-publish lanes are creator reposts and PCTG Optimizer / AI Builder / Crimson OS adverts reusing approved brand art.",
+                             "Procedural 3D viewport stays withdrawn behind config(\u0027builder.enable_3d_viewport\u0027) default off; do not iterate render-quality loops on aigen-generated pc-builder renders. Storefront Render remains.",
+                             "X (Twitter) is for social posting only and is NEVER an image source. XAI_API_KEY is an xAI inference key, not an X credential. Do not conflate them."
+                         ]
 }

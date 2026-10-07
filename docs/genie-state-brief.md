@@ -6,19 +6,16 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** ACTIVE - TikTok connected and DURABLE on both hosts; X blocked on API credits + user token; LinkedIn switched off at Boss request; popups instrumented but not root-caused
+- **Status:** ACTIVE - AI Builder catalogue and quote integrity closed and verified live; 4K band floors remain open
 - **Session id:** 040
-- **Last activity (state file):** 2026-10-05T18:29:09.000Z
-- **State last written:** 2026-10-06T23:43:00.582Z
+- **Last activity (state file):** 2026-10-07
+- **State last written:** 2026-10-07
 
 ## Current Focus
-- **Task:** ALL FOUR PLATFORM BUGS FIXED AND MEASURED. (1) TIME: container ran UTC while Boss is Europe/London BST - compose had TZ=Europe/London on the LINKSTACK service, not aigen (copy-paste misplacement), AND Alpine ships no tzdata so the name had nothing to resolve against. Fixed both (TZ on the aigen service + apk add tzdata). Host and container now agree to the second. (2) PROBE: probeSystem was one PowerShell script calling Win32_CimInstance + user32.dll; in the Linux container it was 'spawn powersh...
-- **Project:** aigen
-- **Priority:** low
-- **Notes:** ALL CRITICAL WORK COMPLETE.
-1. DNS switched to Cloudflare (lamar/treasure.ns.cloudflare.com) â€” studio/ollama/comfyui tunnel hostnames live and verified matching local.
-2. aigen.pctechguy.app proxies to localhost via quick tunnel; aigen.pctechguy.app returns 307 with cf-ray.
-3. Git no-window shim i...
+- **Task:** AI BUILDER CATALOGUE + QUOTE INTEGRITY: DONE AND DEPLOYED. Fixed and PROVED LIVE on https://pctechguy.app (deploy pc-builder-bftxb3rop-pctg.vercel.app, commits 6556e63 + 99710b9, pushed). Six measured defects closed: (1) 115 of 306 GPU names were not product names ('Asus PRIME OC' = a cooler with no GPU, GBP 555) - all 116 recovered from specs.chipset + the vendor SKU after 'video-card' in source_url; chipset column backfilled from empty on all of them. (2) RETRACTION: the earlier claim 'GPU amb...
+- **Project:** pc-builder
+- **Priority:** high
+- **Notes:** PROOF: live POST /builder/ai with a real session + CSRF token now returns GBP 2500/1440P -> 'Asus DUAL OC GeForce RTX 5070 12GB' + 'KIOXIA EXCERIA 960GB', and GBP 1700/1440P -> 'GeForce RTX 5060 Ti 8GB'. The budget now buys a genuinely better card, and every quoted part names itself. Data was writte...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -55,18 +52,15 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
-- **** (high)
-- **** (high)
-- **** (high)
-- **** (high)
-- **** (high)
-- **** (medium)
+- **Fix the two real BudgetBandsTest failures: the 4K band floor is a typed guess rather than a measured price, and entryPriceFor('4K') returns null so no complete 4K build can be measured. These are the only failing tests and both are about unverified numbers in the 4K band.** (high)
+- **65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621). They are correctly left undecided rather than guessed, but they cannot be paired with a motherboard. Decide whether to derive them from a verified source or exclude them from quotes.** (medium)
+- **pcbuilder.pctechguyonline.com has no DNS record and is excluded from the deploy verification gate. Fix at the registrar: CNAME cname.vercel-dns.com. Owner-only.** (low)
+- **PAYPAL: credentials supplied 2026-10-07 and verified LIVE (app APP-9G756958, api-m.paypal.com 200 / sandbox 401). Wired into pc-builder local .env (gitignored), preflight warning closed. NOT armed in production: that takes real money, so it needs the Boss to set PAYPAL_MODE=live and an end-to-end checkout test first. Production left with no credentials and PAYPAL_MODE explicitly sandbox.** (high)
 
 ## Queued Tasks (open)
 1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it.
-2. **LOW** - pc-builder/master-update.js does not exist (the untracked JS data pipeline is gone). PCTGPcBuilder-NewProducts and PCTGPcBuilder-Update4d were DISABLED on 2026-10-05 because they could never succeed. Whatever catalogue and price refresh they owned has been stale since at least 28 Sep. Rebuild or confirm superseded.
-3. **MEDIUM** - 3D generators are built, proven and committed (pc-builder d60fc4f: 9 classes, RTX 5080 = 43 meshes, 4060 = 38, 3060 = 43) but NOBODY has opened them in a browser and they are not deployed. That is the one gap a proof cannot close.
-4. **LOW** - Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action. Compounding: the ComfyUI window gate currently spends a whole GPU on nightly idle rather than revenue work.
+2. **MEDIUM** - 3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close.
+3. **LOW** - Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action.
 
 ## Environment
 ## Recent Completed (latest first)
