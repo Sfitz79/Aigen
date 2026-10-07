@@ -86,6 +86,47 @@ internal static class NoWindowShim
         FreeConsole();
     }
 
+    [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern uint GetModuleFileNameW(IntPtr hModule, System.Text.StringBuilder lpFilename, int nSize);
+
+    // Resolve our OWN executable path from the loader, NOT from argv[0].
+    //
+    // THIS WAS A REAL BUG, caught in production use. GetCommandLineArgs()[0] is
+    // only the full path when the caller passed one. When cmd.exe runs
+    // `powershell -File ...` it passes lpApplicationName = NULL and a bare
+    // command name, so argv[0] is literally "powershell" with NO extension and
+    // the ShimNames comparison failed - producing
+    //   "NoWindowShim: no mapping or real binary not found for powershell -> null"
+    // and exiting 127. The git path happened to survive because Node's
+    // spawnSync always passes an absolute path, which is why every earlier test
+    // passed while a plain `cmd /c powershell ...` broke.
+    //
+    // GetModuleFileName(NULL) asks the loader what image is actually running, so
+    // it is correct no matter how the process was created.
+    private static string MyImageName()
+    {
+        StringBuilder buf = new StringBuilder(1024);
+        uint n = GetModuleFileNameW(IntPtr.Zero, buf, buf.Capacity);
+        if (n > 0 && n < buf.Capacity)
+        {
+            string p = buf.ToString();
+            string leaf = Path.GetFileName(p);
+            if (!string.IsNullOrEmpty(leaf)) return leaf.ToLowerInvariant();
+        }
+
+        // Last resort. Still better than argv[0]: Process resolves the real image.
+        try
+        {
+            string p = Process.GetCurrentProcess().MainModule.FileName;
+            string leaf = Path.GetFileName(p);
+            if (!string.IsNullOrEmpty(leaf)) return leaf.ToLowerInvariant();
+        }
+        catch { }
+
+        // Then argv[0], which at least works when the caller passed a full path.
+        return Path.GetFileName(Environment.GetCommandLineArgs()[0]).ToLowerInvariant();
+    }
+
     private static string[] ShimNames = new string[]
     {
         "cmd.exe",
@@ -173,7 +214,7 @@ internal static class NoWindowShim
 
     private static int Main(string[] args)
     {
-        string myName = Path.GetFileName(Environment.GetCommandLineArgs()[0]).ToLowerInvariant();
+        string myName = MyImageName();
 
         string real = null;
         for (int i = 0; i < ShimNames.Length; i++)

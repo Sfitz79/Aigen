@@ -1,116 +1,145 @@
-﻿{
-    "currentFocus":  {
-                         "task":  "AI BUILDER CATALOGUE + QUOTE INTEGRITY: DONE AND DEPLOYED. Fixed and PROVED LIVE on https://pctechguy.app (deploy pc-builder-bftxb3rop-pctg.vercel.app, commits 6556e63 + 99710b9, pushed). Six measured defects closed: (1) 115 of 306 GPU names were not product names (\u0027Asus PRIME OC\u0027 = a cooler with no GPU, GBP 555) - all 116 recovered from specs.chipset + the vendor SKU after \u0027video-card\u0027 in source_url; chipset column backfilled from empty on all of them. (2) RETRACTION: the earlier claim \u0027GPU ambiguity 53 -\u003e 11\u0027 was WRONG - it measured name COLLISIONS, not identifiability; the true figure was 115 of 306, now 0. (3) 77 CPUs had the WRONG socket - all Zen 2/3 parts (Ryzen 5 5600, Ryzen 7 5700X3D, Ryzen 9 5950X) tagged AM5, which paired them with boards they cannot be fitted to; now derived from the model number, 65 undecidable parts left alone. (4) psuWattage() ignored components.wattage (populated on 282/287 PSUs) so 45 PSUs resolved to 0W and the power-adequacy + PSU floor ran on a number we already held; all 287 resolve now. (5) The picker had no owner for unspent money: GBP 2,500/1440p returned the same RTX 5060 Ti as GBP 1,700. spendSlack() is the mirror of trimToCap(), runs last on the finished machine, and only accepts a strictly better part that still fits. Gated on CAPABILITY not score, because ranking by scoreComponent() installed a GBP 253 Arc A580 into a GBP 1,763 1080p build. (6) 74 storage rows were quoted with no capacity; 73 completed from specs.capacity, plus a plausibility gate that refuses the corrupt 69632GB pair. isQuotable() added as the fail-closed quoting gate, which cannot empty a category.",
-                         "project":  "pc-builder",
-                         "priority":  "high",
-                         "notes":  "PROOF: live POST /builder/ai with a real session + CSRF token now returns GBP 2500/1440P -\u003e \u0027Asus DUAL OC GeForce RTX 5070 12GB\u0027 + \u0027KIOXIA EXCERIA 960GB\u0027, and GBP 1700/1440P -\u003e \u0027GeForce RTX 5060 Ti 8GB\u0027. The budget now buys a genuinely better card, and every quoted part names itself. Data was written to PRODUCTION Neon (ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb), not SQLite - Rule 7 satisfied. Gate rejects exactly 2 of 2,708 rows, both the corrupt-capacity pair. Tests 115 passed / 5 skipped / 2 failed = unchanged baseline, both failures pre-existing 4K band config.\n\nTHE LESSON WORTH KEEPING: three of these six defects were the SAME mistake - measuring a field the customer does not read. Rule 1 caught all three live: cooler_type and specs are empty on all 372 coolers while \u0027Noctua NH-D15 chromax.black\u0027 is perfectly quotable (gating on that column would have emptied the category overnight); components.wattage held the PSU figures while psuWattage() read specs and the name; RAM memory_speed is the STRING \u0027DDR5-6000\u0027 so an (int) cast reported 375 empty rows. And my own first capacity whitelist stopped at 32TB and would have deleted eight real 24/48/96TB Kingston KC3000 drives - caught only because I measured the gate\u0027s output before trusting it. A whitelist that fails silently shows up as missing stock.\n\nSTILL OPEN: the two 4K BudgetBandsTest failures are real, not cosmetic - the 4K band floor is a typed guess, not a measured price, and entryPriceFor(\u00274K\u0027) returns null. 65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621) and are unquotable by socket pairing. PAYPAL_CLIENT_ID is unset so \u0027Pay in 3\u0027 does not render. pcbuilder.pctechguyonline.com has no DNS record."
-                     },
-    "activeTasks":  [
-                        {
-                            "id":  "4k-band-floor",
-                            "priority":  "high",
-                            "task":  "Fix the two real BudgetBandsTest failures: the 4K band floor is a typed guess rather than a measured price, and entryPriceFor(\u00274K\u0027) returns null so no complete 4K build can be measured. These are the only failing tests and both are about unverified numbers in the 4K band.",
-                            "status":  "open"
-                        },
-                        {
-                            "id":  "cpu-socket-tail",
-                            "priority":  "medium",
-                            "task":  "65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621). They are correctly left undecided rather than guessed, but they cannot be paired with a motherboard. Decide whether to derive them from a verified source or exclude them from quotes.",
-                            "status":  "open"
-                        },
-                        {
-                            "id":  "dns-pcbuilder",
-                            "priority":  "low",
-                            "task":  "pcbuilder.pctechguyonline.com has no DNS record and is excluded from the deploy verification gate. Fix at the registrar: CNAME cname.vercel-dns.com. Owner-only.",
-                            "status":  "open"
-                        },
-                        {
-                            "id":  "paypal-arm-production",
-                            "priority":  "high",
-                            "status":  "needs-boss-decision",
-                            "task":  "PAYPAL: credentials supplied 2026-10-07 and verified LIVE (app APP-9G756958, api-m.paypal.com 200 / sandbox 401). Wired into pc-builder local .env (gitignored), preflight warning closed. NOT armed in production: that takes real money, so it needs the Boss to set PAYPAL_MODE=live and an end-to-end checkout test first. Production left with no credentials and PAYPAL_MODE explicitly sandbox."
-                        }
-                    ],
-    "queuedTasks":  [
-                        {
-                            "priority":  "LOW",
-                            "task":  "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it."
-                        },
-                        {
-                            "priority":  "MEDIUM",
-                            "task":  "3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close."
-                        },
-                        {
-                            "priority":  "LOW",
-                            "task":  "Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action."
-                        }
-                    ],
-    "blockers":  [
-                     {
-                         "area":  "aigen render",
-                         "detail":  "workflows/image-refine.json is missing, so grounded reference-image renders fail with \u0027Workflow file not found\u0027. Only noRef=true text-to-image works. The one generated render was a dark unfocused box and is not sellable."
-                     },
-                     {
-                         "area":  "dns",
-                         "detail":  "aigen.pctechguy.app is a Vercel 502 with no CF-RAY; hostname points at Vercel. Owner-only registrar action."
-                     },
-                     {
-                         "area":  "x platform",
-                         "detail":  "X has credentials and a configured app but no stored user access token, and needs API credits. Not yet connected. Do not confuse XAI_API_KEY (inference) with an X posting credential."
-                     }
-                 ],
-    "environment":  {
-                        "pc_builder_stack":  "Laravel + Blade + Alpine + vanilla three.js",
-                        "pc_builder_deploy":  "https://pc-builder-bftxb3rop-pctg.vercel.app (pctechguy.app and www.pctechguy.app both current)",
-                        "pc_builder_db":  "Neon Postgres ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb - production, verified",
-                        "pc_builder_git":  "master in sync with origin at 99710b9",
-                        "api_notes":  "POST /builder/ai requires a session + X-CSRF-TOKEN, and resolution must be UPPERCASE (\u00271080P\u0027,\u00271440P\u0027,\u00274K\u0027) or it 422s. Live verification is scripted through this, not assumed.",
-                        "paypal":  "LOCAL: configured()=true, isSandbox()=true (api-m.sandbox.paypal.com) - no real money. PRODUCTION: no credentials, PAYPAL_MODE=sandbox explicitly set. Arming production is a Boss decision (real money)."
-                    },
-    "completed":  [
-                      "PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET wired into pc-builder local .env from the Boss-supplied plaintext file, closing the long-standing preflight warning. Verified via OAuth2 client-credentials grant that these are LIVE credentials (app APP-9G756958): api-m.paypal.com returns 200 with merchant scopes, api-m.sandbox.paypal.com returns 401 invalid_client. Found and defused a landmine: Vercel production had PAYPAL_MODE set to an EMPTY STRING, and Laravel env() returns \"\" not the default, so isSandbox() was false and baseUrl() resolved to the LIVE endpoint - PayPal was inert only because no client id was present. Adding the credentials would have pointed the live site at untested real payments, so production credentials were removed and PAYPAL_MODE set explicitly to sandbox. genie-preflight.php now separates credentials-unset, credentials-without-mode (warns loudly) and explicit-mode, and fails on an unrecognised mode. pp details.txt added to .gitignore; verified no credential fragment appears in any tracked file. Commit 8bd93ee, pushed."
-                  ],
-    "nextStep":  "AI Builder quote integrity is complete, pushed and deployed, verified live. Highest value next: (1) fix the two 4K band failures - the 4K floor is a typed guess and entryPriceFor(\u00274K\u0027) returns null, so the only failing tests are about unverified numbers; (2) resolve the 65 CPUs with no socket so they can be quoted or explicitly excluded; (3) PAYPAL_CLIENT_ID so Pay in 3 renders. Also outstanding from before: Boss tops up X API credits then runs the OAuth connect; open the 3D generators in a browser since a proof cannot substitute for eyes; rotate the three leaked secrets. NOTE: marketing visuals stay draft-first for Boss approval, and procedural 3D stays withdrawn - the standing mandate is unchanged.",
-    "session":  {
-                    "id":  "040",
-                    "lastActivity":  "2026-10-07",
-                    "status":  "ACTIVE - AI Builder catalogue and quote integrity closed and verified live; 4K band floors remain open"
-                },
-    "lastUpdated":  "2026-10-07",
-    "proofs":  [
-                   "LIVE POST /builder/ai (real session + CSRF): GBP 2500/1440P -\u003e GBP 2397.46, cpu Intel Core Ultra 5 245KF, gpu \u0027Asus DUAL OC GeForce RTX 5070 12GB\u0027, storage \u0027KIOXIA EXCERIA 960GB\u0027. GBP 1700/1440P -\u003e gpu \u0027Gigabyte GAMING OC GeForce RTX 5060 Ti 8GB\u0027. GBP 3500/4K -\u003e gpu \u0027Gigabyte AORUS MASTER GeForce RTX 5080 16GB\u0027.",
-                   "306 of 306 GPU names identify a product (was 190 of 306 before fix-gpu-identity.php; 116 recovered, 0 skipped, 0 conflicts).",
-                   "77 of 77 decidable CPU sockets agree with the model number; verified zero AM5-to-AM4 demotions of any gen\u003e=7000 part.",
-                   "0 of 287 PSUs resolve to 0W (was 45).",
-                   "336 of 338 storage names state a capacity; isQuotable() rejects exactly 2 of 2,708 rows, both the corrupt 69632GB pair.",
-                   "php artisan test: 115 passed, 5 skipped, 2 failed - identical to the pre-change baseline, both failures pre-existing 4K band configuration.",
-                   "Data written to production Neon, verified via config(\u0027database.connections.pgsql.host\u0027), not local SQLite.",
-                   "PayPal credentials verified live by OAuth grant: sandbox 401 invalid_client, live 200 with app APP-9G756958 and payments/payment/authcapture scope. No money moved - client-credentials grant only.",
-                   "Secret containment: pp details.txt is gitignored (.gitignore pp*.txt, status shows !!), pc-builder/.env is gitignored, and git grep for 20-char fragments of both credentials across all tracked files returns nothing."
-               ],
-    "standingMandates":  [
-                             "ACT, DON\u0027T ASK. Autonomous AI CEO/COO. Permission ONLY for owner-only calls: real money on Simon\u0027s behalf, legal, credentials/secrets.",
-                             "State persistence is mandatory. Read the brief, then genie-state.json + genie-session.md, resume currentFocus/activeTasks/nextStep, and WRITE state back before finishing. Rebuild the brief with scripts/update-genie-state-brief.ps1 after any state change.",
-                             "Nothing is released unless it meets quality standards. Verify facts/prices/specs, test code, check brand voice.",
-                             "UK English + GBP pricing, no corporate jargon. Sound like a knowledgeable mate.",
-                             "Drive revenue: PC builds (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3), local services.",
-                             "Hunt leads + partners actively. Create/assign worker agents to delegate the load.",
-                             "Single-service restarts never touch ngrok.",
-                             "Facebook group SEARCH is dead (2018) - use /me/groups.",
-                             "Never invent a Brand Kit layout when a scenario template exists for that vertical.",
-                             "pc-builder artisan serve 500s on Windows - use php -S public/index.php.",
-                             "You OWN + develop ALL products - AI Builder, Crimson OS, PCTG Optimizer, aigen.",
-                             "Brand integrity is sacred: no hallucinated specs/prices/overselling; protect the 100% 5-star reputation. Verified 2026-10-07 that live quotes never name an unidentifiable part.",
-                             "MEASURE DATA QUALITY THROUGH THE CODE PATH THAT WILL USE IT. Three of six defects found on 2026-10-07 were measuring a field the customer does not read - do not repeat it.",
-                             "NEVER MAKE A DESTRUCTIVE WRITE FROM A SINGLE-FIELD OR SINGLE-SAMPLE CONCLUSION. Measured against production data, cross-checked against every field the consumer reads, and behind a reviewed dry run.",
-                             "PowerShell mangles JSON and quotes passed to native executables - use -Body ($obj | ConvertTo-Json), write payloads to files, and pass commit messages with git commit -F. When a JSON/parse error appears to come from another service, suspect this shell first.",
-                             "Verify API response shapes from a live payload, never from memory. A green health endpoint proves nothing about the real endpoint.",
-                             "Silent fallbacks must announce themselves; the happy path must fail loudly. Any fallback that changes quality or completeness logs a warning naming the fallback.",
-                             "Fail-open is never safe for a customer promise. Unknown must never equal permitted. Prefer an explicit low-but-real classification over silence.",
-                             "Local SQLite is not production Postgres - verify on the real DB. Any data-dependent guarantee needs a Neon-backed check.",
-                             "Assert what you verified; retract what you got wrong. State the measured number, the method and the sample.",
-                             "Marketing visuals = MANUALLY-supplied + MANUALLY-approved images only (boss decision 2026-09-23 + 2026-09-26). Marketing posts = draft-first, Boss-approve-before-publish. The only auto-publish lanes are creator reposts and PCTG Optimizer / AI Builder / Crimson OS adverts reusing approved brand art.",
-                             "Procedural 3D viewport stays withdrawn behind config(\u0027builder.enable_3d_viewport\u0027) default off; do not iterate render-quality loops on aigen-generated pc-builder renders. Storefront Render remains.",
-                             "X (Twitter) is for social posting only and is NEVER an image source. XAI_API_KEY is an xAI inference key, not an X credential. Do not conflate them."
-                         ]
+{
+  "currentFocus": {
+    "task": "PC-BUILDER STOREFRONT HONESTY + BRAND, AND WINDOWS SHELLS RUN HEADLESS. Two workstreams closed this session. (1) CONSOLE POPUPS: generalised the 2026-10-06 git-only shim to cmd/powershell/pwsh/bash, and proved zero VISIBLE ConsoleWindowClass windows across six agent shell actions. The decisive correction was to my own metric - the old watcher counted conhost.exe process STARTS, but a visible console window belongs to the console process itself (class=ConsoleWindowClass, proc=cmd), so a redirected conhost is headless and never flashes. scripts/VisibleConsoleWatch.cs measures the real thing and was verified against a known-positive first. (2) STOREFRONT: the landing page advertised a '1440P Ultra Ready' machine at GBP 1,096 which was not a parts total (it omitted motherboard, case, PSU and cooler), not a sellable price (that sum is GBP 1,696.91 all-in), and not real part prices (RAM shown at 99 vs 319.99 real; 2TB NVMe at 119 vs 209.00 real). It also undercut our own measured 1440p floor of GBP 1,440. Replaced with complete builds priced by the app's own engine. Removed three INVENTED five-star testimonials and four unsubstantiated stat counters - a DMCC Act 2024 breach. Added a real favicon (was 0 bytes), og/twitter images (absent entirely) and a PCTechGuy Online mark.",
+    "project": "aigen + pc-builder",
+    "priority": "high",
+    "notes": "RETRACTION + CORRECTION: I earlier told the Boss the 1440p floor was GBP 1,640 from RESOLUTION_BANDS. That is only the FALLBACK. workableBands() overrides min with the live measured figure and the real floor is GBP 1,440. Cheapest honest complete 1440p machine with an RTX 5070 is GBP 2,014.31. Two regressions were introduced and caught by measurement: an 'interactive path' in the shim produced no output and hung the shell past timeout (deleted, not patched), and a pwsh.exe shim that exited 127 broke every shell action because PowerShell 7 is not installed and opencode only falls back when pwsh is unresolvable (now degrades to 5.1). pc-builder commit 96a8645, aigen commit ff6d59d, neither pushed. Tests 115 passed / 5 skipped / 2 failed - identical to baseline, both failures pre-existing 4K band config. STILL OPEN: /prebuilts is a broken revenue path because vercel.json:6 and .vercelignore:95 exclude database/scraped/**, so the Pre-Builts nav leads to an empty page and every /builder/preset/{slug} 404s. NOT fixed yet because the one build in prebuilts.json contains an RX 6700 XT (Sapphire PULSE) priced at GBP 899 in a 'High End 1440p' machine - the gate is orderByDesc(price) under a cap, a price ceiling rather than a performance target - so un-excluding it would publish a mislabelled system."
+  },
+  "activeTasks": [
+    "Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix. (medium)",
+    "Cloudflare tunnel logged repeated 'lookup region1.v2.argotunnel.com: i/o timeout' before shutdown, and comfyui.pctechguyonline.com / ollama.pctechguyonline.com both 502 - their local proxies (8189 / 11435) are not running. Those are the fail-closed token proxies, so this is safe-but-offline rather than exposed, but they are not currently usable. (medium)",
+    "Kokoro TTS passes its READINESS check, but actual synthesis still needs a python runtime with the kokoro-onnx package inside the container; the check only tests that the two model files exist, so it can report ready before a render has ever succeeded. Prove one real synth end-to-end before trusting it. (medium)"
+  ],
+  "queuedTasks": [
+    {
+      "priority": "HIGH",
+      "task": "Fix /prebuilts. vercel.json:6 and .vercelignore:95 both exclude database/scraped/**, so PrebuiltController's guard returns [] in production: the Pre-Builts nav item leads every customer to 'Pre-builts are being tuned' and every /builder/preset/{slug} 404s. Fix the GPU gate FIRST (prebuilts.json 'High End 1440p' ships a Sapphire PULSE whose specs.chipset is RX 6700 XT at GBP 899, because the gate is orderByDesc(price) under a cap - a price ceiling, not a performance target), then narrow the exclusion so the large scraped dumps stay out while prebuilts.json ships, and re-verify all 8 part IDs against Neon - they resolve 0/8 locally."
+    },
+    {
+      "priority": "HIGH",
+      "task": "Wire the 5,285 component photos that ALREADY EXIST onto marketing cards. public/img/components/<id>.jpg covers 96.5% of the catalogue and serves HTTP 200, but 9 of 9 public pages emit ZERO <img> tags and all 18 image slots in the entire view layer are builder-internal. This is the single highest-leverage change for 'it does not look like a gaming PC site' and costs nothing to source - it is a wiring problem, not a budget problem."
+    },
+    {
+      "priority": "MEDIUM",
+      "task": "Replace the 3 hardcoded landing Featured Systems (Frostbyte XT, Arctic Ghost, Stormbyte - welcome.blade.php:117-165). Pure fiction: no prices, no part IDs, no preset links, referenced nowhere else in the repo - and they were the builds the removed fabricated testimonials praised. Replace with data-driven cards from prebuilts.json, each with an image, a real price and a deep link."
+    },
+    {
+      "priority": "MEDIUM",
+      "task": "Hero photograph + PCs/peripherals imagery on the landing page. Source order: Boss-supplied photography of real built systems (recommended primary - zero legal risk, and the only honest answer to 'is this the PC I will receive'); then ComfyUI or Grok for lifestyle/peripheral atmosphere ONLY, captioned 'Illustrative render'. REJECTED: NVIDIA/AMD/Intel press imagery used commercially as our own product photography. Note /builder/render-capability returns available:false in production, so no per-customer render can exist today."
+    },
+    {
+      "priority": "MEDIUM",
+      "task": "Reconcile the brand name. The site says 'PCTG Builder' in header/footer/title/og:site_name while schema-localbusiness.blade.php says 'PCTechGuy Online' and is otherwise correct but invisible to a human visitor. config/app.php:16 is env('APP_NAME','PCTG Builder') while .env.vercel.prod sets APP_NAME=\"\" - an empty string is a PRESENT value, so the fallback does not fire. Pick one customer-facing string and add a config/brand.php."
+    },
+    {
+      "priority": "LOW",
+      "task": "Catalogue data quality: every genuine 4TB NVMe Gen4 row is quarantined by the capacity-cohort gate (WD Blue SN5000, Kingston NV3, Kingston Fury Renegade, Biwin NV7400, TeamGroup G70 Pro, MSI SPATIUM M480 Pro), so the app silently substitutes a SATA drive on any 4TB build. price_checked_at is set on only 64 of 2,708 rows (2.4%) and on ZERO GPU/RAM/storage rows, and PriceIntegrityService reports stale 2708/2708 with publishable=false - so no price in the catalogue is confirmed buyable today. Also 42 component JPEGs are under 4KB and likely near-blank."
+    },
+    {
+      "priority": "LOW",
+      "task": "stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it."
+    },
+    {
+      "priority": "MEDIUM",
+      "task": "3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close."
+    },
+    {
+      "priority": "LOW",
+      "task": "Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action."
+    }
+  ],
+  "blockers": [
+    {
+      "area": "aigen render",
+      "detail": "workflows/image-refine.json is missing, so grounded reference-image renders fail with 'Workflow file not found'. Only noRef=true text-to-image works. The one generated render was a dark unfocused box and is not sellable."
+    },
+    {
+      "area": "dns",
+      "detail": "aigen.pctechguy.app is a Vercel 502 with no CF-RAY; hostname points at Vercel. Owner-only registrar action."
+    },
+    {
+      "area": "x platform",
+      "detail": "X has credentials and a configured app but no stored user access token, and needs API credits. Not yet connected. Do not confuse XAI_API_KEY (inference) with an X posting credential."
+    }
+  ],
+  "environment": {
+    "pc_builder_stack": "Laravel + Blade + Alpine + vanilla three.js",
+    "pc_builder_deploy": "https://pc-builder-bftxb3rop-pctg.vercel.app (pctechguy.app and www.pctechguy.app both current)",
+    "pc_builder_db": "Neon Postgres ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb - production, verified",
+    "pc_builder_git": "master in sync with origin at 99710b9",
+    "api_notes": "POST /builder/ai requires a session + X-CSRF-TOKEN, and resolution must be UPPERCASE ('1080P','1440P','4K') or it 422s. Live verification is scripted through this, not assumed.",
+    "paypal": "LOCAL: configured()=true, isSandbox()=true (api-m.sandbox.paypal.com) - no real money. PRODUCTION: no credentials, PAYPAL_MODE=sandbox explicitly set. Arming production is a Boss decision (real money)."
+  },
+  "completed": [
+    "CONSOLE POPUPS FIXED for cmd, powershell, pwsh and bash, not just git. Root cause of the REMAINING popups: CreateNoWindow is only honoured when the CALLING process is not already attached to a console, and the shim inherited a headless console from opencode (GetConsoleWindow=0 but live console handles), so Windows ignored the flag and the child attached and flashed. Fixed with DetachInheritedConsoleIfSafe() calling FreeConsole(), but only when stdout/stderr are pipes - never when they are console handles, because the pump is about to write to them. THE METRIC WAS WRONG AND THAT COST THE MOST TIME: the existing watcher counted conhost.exe process STARTS, but a visible console window belongs to the console process itself (measured: hwnd=0x74D0580 pid=4324 proc=cmd class=ConsoleWindowClass), so a redirected conhost is headless and never flashes. VisibleConsoleWatch.cs measures the real thing and was proven against a known-positive first - which caught two of its own bugs (wrong owner process names; GetConsoleWindow imported from user32 instead of kernel32, so it had logged nothing at all). TWO REGRESSIONS CAUGHT BY MEASUREMENT: (1) an 'interactive path' branch produced NO OUTPUT and hung the shell past its 120s timeout, because a WinExe's standard streams are not wired like a console app's - deleted, not patched; (2) a pwsh.exe shim that exited 127 broke EVERY shell action, because PowerShell 7 is not installed and opencode only falls back to powershell when pwsh cannot be resolved at all - the pwsh target now degrades to Windows PowerShell 5.1. Verified: git fidelity suite passes, 174890 bytes byte-identical, stdin passthrough correct, all five shells produce output, and six agent shell actions produced ZERO visible ConsoleWindowClass windows.",
+    "PC-BUILDER LANDING PAGE HONESTY. The '1440P Ultra Ready' GBP 1,096 headline was wrong three ways, each measured: it was not a parts total (omitted motherboard, case, PSU and cooler); it was not a sellable price (that same sum is GBP 1,696.91 all-in through BuildPricingService::completePrice); and the parts were not real prices (RAM shown at 99 vs 319.99 cheapest sellable 32GB DDR5-6000; 2TB NVMe at 119 vs 209.00 cheapest in-stock). It also undercut our own measured 1440p floor of GBP 1,440 by GBP 344. Every demo build now shows a complete machine at the all-in figure our own engine produces. Slider fallback floor corrected 1350 -> 1300 to match the measured 1080p entry rather than understating it. RETRACTION: the GBP 1,640 1440p floor I quoted earlier is only the RESOLUTION_BANDS fallback; workableBands() overrides it with the live measured GBP 1,440.",
+    "PC-BUILDER FABRICATED REVIEWS AND STATS REMOVED. welcome.blade.php carried three five-star testimonials attributed to invented people (Sam K., Morgan T., Ash R.), each praising one of three build names that existed only in that file, plus four stat counters reading '500+ Systems Built', '4.9 star Customer Rating', '28+ Years Experience' and '99.9% Compatibility Success' that could not be substantiated from any source. Invented customer reviews breach the DMCC Act 2024. Both blocks replaced with the guarantees we can actually honour (two-year warranty, compatibility checked, honest FPS estimates) and with checkable facts (2yr warranty, 100% compatibility checked, 1080p-4K, UK built and warranted). This was fixed in the same release as the imagery deliberately - adding photography beside invented reviews would have increased exposure, not reduced it.",
+    "PC-BUILDER BRAND AND LINK PREVIEWS. public/favicon.ico was 0 BYTES and served live as HTTP 200 image/vnd.microsoft.icon - a valid-looking empty icon. og:image and twitter:image were absent on every page while twitter:card declared summary_large_image, guaranteeing a blank preview on every link shared on WhatsApp, Facebook or X. Landing <title> was literally 'Welcome | PCTG Builder'. All fixed, and the generic lightning-bolt placeholder in the header is replaced with a real PCTechGuy Online mark generated from one source (pctg-mark.svg) and rasterised to favicon.ico (3152 bytes, valid ICO header, 3 sizes), a 1200x630 OG PNG (31593 bytes, verified PNG signature and IHDR dimensions) and a 180px apple-touch-icon.",
+    "MEDIA LANE + TTS FIXED (2026-10-07). (1) absolutizeMedia() pointed at /api/media?f=<name>, which the auth gate answers 401 - so EVERY Facebook/Instagram media URL was unfetchable by the platform (measured: /generated/... 200 audio/wav vs /api/media?f=... 401). Switched it to the static /generated/<name> path, which is already public and additionally honours Range properly (206) where /api/media ignored it and returned the whole 228KB file. (2) Found and fixed a Vercel edge cache-poisoning bug this exposed: after ANY ranged request, that URL's cached 206 was replayed to subsequent non-ranged GETs, handing platforms a truncated 1024-byte video. Measured on a URL I had ranged: plain GET returned 206/1024b while a never-ranged file and a cache-busted URL both returned the full 228987 bytes. Fixed with Vercel-CDN-Cache-Control: no-store on /generated/*; verified by priming with a Range then re-requesting (now 200/228987, and Range still returns 206). (3) PUBLIC_BASE_URL set to https://aigen.pctechguy.app in the container, so absolute URLs stop pointing at localhost. (4) voices/ mounted read-only from the host, so kokoroReady() returns true and the Voiceover health check can pass.",
+    "AIGEN PUBLIC HOST RESTORED end to end. (a) 502 DNS_HOSTNAME_NOT_FOUND root-caused to a dead quick-tunnel rewrite target, NOT to DNS, SSO or the deployment: vercel env pull had made it LOOK like several env vars were empty, but they are type=sensitive and simply redacted by the CLI - so the 'CRON_SECRET/AUTH_PASSWORD are unset' reading was wrong and is retracted. Alias reassignment and four forced edge IPs proved it was not routing. (b) RETIRED scripts/local-studio-tunnel.mjs self-publishing: it rewrote the Vercel env var to a new random hostname and redeployed on every run, which is exactly how the dead target was created and would have re-broken the studio the next time it ran. (c) CRON_SECRET minted once and written to .env.local, Vercel production and the GitHub Actions secret so all three agree; the container now sets it and the workforce route returns 200 and actually runs jobs. (d) appHealth() no longer probes itself with a bare fetch - it mints a short-lived token from AUTH_PASSWORD, so a healthy stack no longer reports 8 red 401s. (e) runtimeStore path bug fixed and proved 714-item seed read. (f) proxy matcher fix proved by byte-identical CSS. Deployment aigen-kvewmvgjx-pctg.vercel.app, READY, aliased.",
+    "PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET wired into pc-builder local .env from the Boss-supplied plaintext file, closing the long-standing preflight warning. Verified via OAuth2 client-credentials grant that these are LIVE credentials (app APP-9G756958): api-m.paypal.com returns 200 with merchant scopes, api-m.sandbox.paypal.com returns 401 invalid_client. Found and defused a landmine: Vercel production had PAYPAL_MODE set to an EMPTY STRING, and Laravel env() returns \"\" not the default, so isSandbox() was false and baseUrl() resolved to the LIVE endpoint - PayPal was inert only because no client id was present. Adding the credentials would have pointed the live site at untested real payments, so production credentials were removed and PAYPAL_MODE set explicitly to sandbox. genie-preflight.php now separates credentials-unset, credentials-without-mode (warns loudly) and explicit-mode, and fails on an unrecognised mode. pp details.txt added to .gitignore; verified no credential fragment appears in any tracked file. Commit 8bd93ee, pushed."
+  ],
+  "nextStep": "Console popups are closed and the storefront no longer makes claims we cannot defend. Two commits are staged but NOT pushed (pc-builder 96a8645, aigen ff6d59d) - the Boss has not asked for a push. Immediate sequence: (1) restart WebStorm so the shim PATH reaches opencode, then confirm the popups are actually gone on the Boss's screen - my proof is a measured absence of visible ConsoleWindowClass windows, not his eyes on the screen; (2) fix the /prebuilts revenue break - GPU gate FIRST (an RX 6700 XT is currently priced at GBP 899 inside a 'High End 1440p' machine because the gate sorts by price under a cap), then narrow vercel.json:6 / .vercelignore:95 so prebuilts.json ships while the 31MB of scraped dumps stay out, and re-verify all 8 part IDs against Neon because they resolve 0/8 locally; (3) wire the 5,285 component photos that already exist onto marketing cards - 9 of 9 public pages currently emit zero <img> tags, and this is what will make the site read as a gaming PC business; (4) replace the 3 fictional Featured Systems with data-driven cards carrying an image, a real price and a preset deep link; (5) reconcile the brand name - the header says 'PCTG Builder' while the schema says 'PCTechGuy Online', and APP_NAME=\"\" defeats the config fallback. Still open and untouched: rotating the leaked secrets, pcbuilder.pctechguyonline.com has no DNS record (owner-only registrar action), the ComfyUI/Ollama tunnel proxies (8189/11435) are down, Kokoro needs one proven real synthesis, X OAuth for @PCTG_UK, two pc-builder 4K band failures, 65 CPUs with no socket, and 42 sub-4KB near-blank component JPEGs.",
+  "session": {
+    "id": "042",
+    "lastActivity": "2026-10-07",
+    "status": "ACTIVE - aigen public host restored and styled; media lane, TTS readiness and edge cache poisoning all fixed and proven"
+  },
+  "lastUpdated": "2026-10-07T16:55:44.875Z",
+  "proofs": [
+    "POPUPS: six agent shell actions (cmd, powershell, pwsh, bash, git status, git diff) produced ZERO visible ConsoleWindowClass windows, measured by VisibleConsoleWatch.cs. The detector was proven against a known-positive FIRST - it caught a real console window opened on purpose - because a detector reporting none is indistinguishable from a broken one.",
+    "POPUP ROOT CAUSE: CreateNoWindow is ignored when the caller is already console-attached. Measured inside the shim spawned by opencode: consoleWnd=0 yet handle types showed a live console attachment. DetachInheritedConsoleIfSafe() calls FreeConsole() only when stdout/stderr are pipes, never when they are console handles.",
+    "VISIBLE WINDOW OWNERSHIP: hwnd=0x74D0580 pid=4324 proc=cmd class=ConsoleWindowClass title=[C:\\Windows\\System32\\cmd.exe - timeout /t 45 /nobreak]. The window belongs to the CONSOLE PROCESS, not conhost - which is why counting conhost starts was measuring the wrong thing for the whole investigation.",
+    "SHIM FIDELITY: verify-git-nowindow-shim.mjs ALL PASS against the generalised shim - stdout/stderr/exit identical to stock git across 8 arg shapes, non-zero exits propagated, stdin passthrough returns the correct blob id, large output 174890 bytes byte-identical.",
+    "BRAND ASSETS: favicon.ico 3152 bytes with a valid ICO header 00 00 01 00 and 3 embedded sizes (was 0 bytes). pctg-og.png 31593 bytes, PNG signature 89 50 4E 47 0D 0A 1A 0A, IHDR dimensions read directly from the file as 1200 x 630. All generated from one source, scripts/gen-brand-assets.cs.",
+    "REGRESSION: pc-builder php artisan test = 115 passed, 5 skipped, 2 failed - identical to the documented pre-change baseline, both failures pre-existing 4K band configuration. pctg-landing-demos.js passes node --check.",
+    "PRICING (measured on Neon ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech, not local SQLite): workableBands() returns 1080p min 1300, 1440p min 1440, 4K min 1860, all measured:true. This OVERRIDES the RESOLUTION_BANDS constant (1080p 1430 / 1440p 1640 / 4k 2290), which is only the fallback. Cheapest honest complete 1440p machine with an RTX 5070 = GBP 2,014.31 all-in (parts 1,403.88). Cheapest honest complete 1080p = GBP 1,297.92 as the advertised floor, GBP 1,560.22 as the customer is actually served.",
+    "CATALOGUE PRICE INTEGRITY: components.price is a UK RETAIL VAT-INCLUSIVE delivered price (PcppPriceService.php:270-272 'base + shipping + tax', the figure we advertise, is the one we store). No VAT constant exists anywhere in app/, config/ or resources/; BuildPricingService::completePrice() applies no VAT term. price_checked_at is set on only 64 of 2,708 rows and on ZERO GPU/RAM/storage rows. PriceIntegrityService reports stale 2708/2708, publishable=false, oldest_days 9999 - so no price is confirmed buyable today.",
+    "MEDIA: ranged request still returns 206 (1024b) and an immediate plain GET now returns 200 with the FULL 228987 bytes. Before the fix the plain GET after a Range returned 206/1024b. Origin and Cloudflare were both verified at 200/228987, isolating the fault to the Vercel edge cache.",
+    "MEDIA AUTH: anonymous GET https://aigen.pctechguy.app/generated/<file> returns 200 with the correct content-type (audio/wav, video/webm); the old /api/media?f= path returned 401 both locally and publicly.",
+    "TTS: kokoroReady() evaluated inside the container returns true (voices/kokoro-v1.0.onnx 325532387b + voices-v1.0.bin 28214398b, bind-mounted read-only from the host's 337MB gitignored voices/).",
+    "AUTO-PILOT MEDIA PROBE: fetch(PUBLIC_BASE_URL + '/api/health') executed INSIDE aigen_app returns HTTP 200 ok=true, where PUBLIC_BASE_URL is now https://aigen.pctechguy.app.",
+    "OWNER PORTAL HEALTH: refresh-health returns all 14 apps ok=true, summary 'all-up' (aigen 200, aiBuilder 200, pctgOptimizer 200, crimsonOs 200, pcpitstop 200, imggen 200, optimizerDemo 200, crimsonOsDemo 200, socialLane 401-but-reachable, both GitHub release redirects 302, both Pages sites 200).",
+    "REGRESSION SWEEP after the media + cache changes: root 307, login 200, css 200, unauthenticated /api/health 200, authenticated /api/health 200, /api/competitor/stats 200, social host 307, cron heartbeat 200.",
+    "PUBLIC HOST: https://aigen.pctechguy.app/ -> 307 -> /login on 20/20 consecutive requests. /login 200 text/html 10627b.",
+    "CSS: all 9 hashed assets referenced by the served HTML return 200 with correct content-type via the public hostname; css/795e4b4073907b59.css sha256 FE3903F1973A012A47FFCA5DBA4FBB8D9F7ACF2EC05E624E8D5E3433BD90A07D from BOTH https://aigen.pctechguy.app and http://localhost:3000 (byte-identical), contains --pctg-primary, 59466 bytes. Before the matcher fix: 8 of 9 assets 404 text/plain 9b.",
+    "DATA: /api/competitor/stats -> 53 competitors, 714 posts, 417 posts30 (was 0 sources / 0 items). /api/market/status reads the seed.",
+    "HEARTBEAT: gh run 37641224096 success in 12s, after the 5-run consecutive failure streak (latest prior failure 37627878084). Local call returns HTTP 200 and ran citation-monitor + gate-selftest.",
+    "PUBLIC HEALTH: unauthenticated https://aigen.pctechguy.app/api/health -> 200 {\"ollama\":true,\"comfy\":true} (was 401 before the PUBLIC_PREFIXES fix). Authenticated /api/health, /api/competitor/stats, /api/market/status, /api/social/status all 200 through the public hostname.",
+    "DURABILITY: content writes now resolve to .local/runtime/public/content/... which is both gitignored (.gitignore:34) and the Docker volume self-hosted_aigen_local, so runtime data survives a container recreate. Confirmed by isolated module test before rebuilding.",
+    "LIVE POST /builder/ai (real session + CSRF): GBP 2500/1440P -> GBP 2397.46, cpu Intel Core Ultra 5 245KF, gpu 'Asus DUAL OC GeForce RTX 5070 12GB', storage 'KIOXIA EXCERIA 960GB'. GBP 1700/1440P -> gpu 'Gigabyte GAMING OC GeForce RTX 5060 Ti 8GB'. GBP 3500/4K -> gpu 'Gigabyte AORUS MASTER GeForce RTX 5080 16GB'.",
+    "306 of 306 GPU names identify a product (was 190 of 306 before fix-gpu-identity.php; 116 recovered, 0 skipped, 0 conflicts).",
+    "77 of 77 decidable CPU sockets agree with the model number; verified zero AM5-to-AM4 demotions of any gen>=7000 part.",
+    "0 of 287 PSUs resolve to 0W (was 45).",
+    "336 of 338 storage names state a capacity; isQuotable() rejects exactly 2 of 2,708 rows, both the corrupt 69632GB pair.",
+    "php artisan test: 115 passed, 5 skipped, 2 failed - identical to the pre-change baseline, both failures pre-existing 4K band configuration.",
+    "Data written to production Neon, verified via config('database.connections.pgsql.host'), not local SQLite.",
+    "PayPal credentials verified live by OAuth grant: sandbox 401 invalid_client, live 200 with app APP-9G756958 and payments/payment/authcapture scope. No money moved - client-credentials grant only.",
+    "Secret containment: pp details.txt is gitignored (.gitignore pp*.txt, status shows !!), pc-builder/.env is gitignored, and git grep for 20-char fragments of both credentials across all tracked files returns nothing."
+  ],
+  "standingMandates": [
+    "ACT, DON'T ASK. Autonomous AI CEO/COO. Permission ONLY for owner-only calls: real money on Simon's behalf, legal, credentials/secrets.",
+    "State persistence is mandatory. Read the brief, then genie-state.json + genie-session.md, resume currentFocus/activeTasks/nextStep, and WRITE state back before finishing. Rebuild the brief with scripts/update-genie-state-brief.ps1 after any state change.",
+    "Nothing is released unless it meets quality standards. Verify facts/prices/specs, test code, check brand voice.",
+    "UK English + GBP pricing, no corporate jargon. Sound like a knowledgeable mate.",
+    "Drive revenue: PC builds (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3), local services.",
+    "Hunt leads + partners actively. Create/assign worker agents to delegate the load.",
+    "Single-service restarts never touch ngrok.",
+    "Facebook group SEARCH is dead (2018) - use /me/groups.",
+    "Never invent a Brand Kit layout when a scenario template exists for that vertical.",
+    "pc-builder artisan serve 500s on Windows - use php -S public/index.php.",
+    "You OWN + develop ALL products - AI Builder, Crimson OS, PCTG Optimizer, aigen.",
+    "Brand integrity is sacred: no hallucinated specs/prices/overselling; protect the 100% 5-star reputation. Verified 2026-10-07 that live quotes never name an unidentifiable part.",
+    "MEASURE DATA QUALITY THROUGH THE CODE PATH THAT WILL USE IT. Three of six defects found on 2026-10-07 were measuring a field the customer does not read - do not repeat it.",
+    "NEVER MAKE A DESTRUCTIVE WRITE FROM A SINGLE-FIELD OR SINGLE-SAMPLE CONCLUSION. Measured against production data, cross-checked against every field the consumer reads, and behind a reviewed dry run.",
+    "PowerShell mangles JSON and quotes passed to native executables - use -Body ($obj | ConvertTo-Json), write payloads to files, and pass commit messages with git commit -F. When a JSON/parse error appears to come from another service, suspect this shell first.",
+    "Verify API response shapes from a live payload, never from memory. A green health endpoint proves nothing about the real endpoint.",
+    "Silent fallbacks must announce themselves; the happy path must fail loudly. Any fallback that changes quality or completeness logs a warning naming the fallback.",
+    "Fail-open is never safe for a customer promise. Unknown must never equal permitted. Prefer an explicit low-but-real classification over silence.",
+    "Local SQLite is not production Postgres - verify on the real DB. Any data-dependent guarantee needs a Neon-backed check.",
+    "Assert what you verified; retract what you got wrong. State the measured number, the method and the sample.",
+    "Marketing visuals = MANUALLY-supplied + MANUALLY-approved images only (boss decision 2026-09-23 + 2026-09-26). Marketing posts = draft-first, Boss-approve-before-publish. The only auto-publish lanes are creator reposts and PCTG Optimizer / AI Builder / Crimson OS adverts reusing approved brand art.",
+    "Procedural 3D viewport stays withdrawn behind config('builder.enable_3d_viewport') default off; do not iterate render-quality loops on aigen-generated pc-builder renders. Storefront Render remains.",
+    "X (Twitter) is for social posting only and is NEVER an image source. XAI_API_KEY is an xAI inference key, not an X credential. Do not conflate them."
+  ]
 }

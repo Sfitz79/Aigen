@@ -6,16 +6,16 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** ACTIVE - AI Builder catalogue and quote integrity closed and verified live; 4K band floors remain open
-- **Session id:** 040
+- **Status:** ACTIVE - aigen public host restored and styled; media lane, TTS readiness and edge cache poisoning all fixed and proven
+- **Session id:** 042
 - **Last activity (state file):** 2026-10-07
-- **State last written:** 2026-10-07
+- **State last written:** 2026-10-07T16:55:44.875Z
 
 ## Current Focus
-- **Task:** AI BUILDER CATALOGUE + QUOTE INTEGRITY: DONE AND DEPLOYED. Fixed and PROVED LIVE on https://pctechguy.app (deploy pc-builder-bftxb3rop-pctg.vercel.app, commits 6556e63 + 99710b9, pushed). Six measured defects closed: (1) 115 of 306 GPU names were not product names ('Asus PRIME OC' = a cooler with no GPU, GBP 555) - all 116 recovered from specs.chipset + the vendor SKU after 'video-card' in source_url; chipset column backfilled from empty on all of them. (2) RETRACTION: the earlier claim 'GPU amb...
-- **Project:** pc-builder
+- **Task:** PC-BUILDER STOREFRONT HONESTY + BRAND, AND WINDOWS SHELLS RUN HEADLESS. Two workstreams closed this session. (1) CONSOLE POPUPS: generalised the 2026-10-06 git-only shim to cmd/powershell/pwsh/bash, and proved zero VISIBLE ConsoleWindowClass windows across six agent shell actions. The decisive correction was to my own metric - the old watcher counted conhost.exe process STARTS, but a visible console window belongs to the console process itself (class=ConsoleWindowClass, proc=cmd), so a redirecte...
+- **Project:** aigen + pc-builder
 - **Priority:** high
-- **Notes:** PROOF: live POST /builder/ai with a real session + CSRF token now returns GBP 2500/1440P -> 'Asus DUAL OC GeForce RTX 5070 12GB' + 'KIOXIA EXCERIA 960GB', and GBP 1700/1440P -> 'GeForce RTX 5060 Ti 8GB'. The budget now buys a genuinely better card, and every quoted part names itself. Data was writte...
+- **Notes:** RETRACTION + CORRECTION: I earlier told the Boss the 1440p floor was GBP 1,640 from RESOLUTION_BANDS. That is only the FALLBACK. workableBands() overrides min with the live measured figure and the real floor is GBP 1,440. Cheapest honest complete 1440p machine with an RTX 5070 is GBP 2,014.31. Two r...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -52,15 +52,20 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
-- **Fix the two real BudgetBandsTest failures: the 4K band floor is a typed guess rather than a measured price, and entryPriceFor('4K') returns null so no complete 4K build can be measured. These are the only failing tests and both are about unverified numbers in the 4K band.** (high)
-- **65 CPUs still have no socket (Threadripper, Xeon, Haswell, 10th-gen X-series needing C621). They are correctly left undecided rather than guessed, but they cannot be paired with a motherboard. Decide whether to derive them from a verified source or exclude them from quotes.** (medium)
-- **pcbuilder.pctechguyonline.com has no DNS record and is excluded from the deploy verification gate. Fix at the registrar: CNAME cname.vercel-dns.com. Owner-only.** (low)
-- **PAYPAL: credentials supplied 2026-10-07 and verified LIVE (app APP-9G756958, api-m.paypal.com 200 / sandbox 401). Wired into pc-builder local .env (gitignored), preflight warning closed. NOT armed in production: that takes real money, so it needs the Boss to set PAYPAL_MODE=live and an end-to-end checkout test first. Production left with no credentials and PAYPAL_MODE explicitly sandbox.** (high)
+- ****
+- ****
+- ****
 
 ## Queued Tasks (open)
-1. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it.
-2. **MEDIUM** - 3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close.
-3. **LOW** - Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action.
+1. **HIGH** - Fix /prebuilts. vercel.json:6 and .vercelignore:95 both exclude database/scraped/**, so PrebuiltController's guard returns [] in production: the Pre-Builts nav item leads every customer to 'Pre-builts are being tuned' and every /builder/preset/{slug} 404s. Fix the GPU gate FIRST (prebuilts.json 'High End 1440p' ships a Sapphire PULSE whose specs.chipset is RX 6700 XT at GBP 899, because the gate is orderByDesc(price) under a cap - a price ceiling, not a performance target), then narrow the exclusion so the large scraped dumps stay out while prebuilts.json ships, and re-verify all 8 part IDs against Neon - they resolve 0/8 locally.
+2. **HIGH** - Wire the 5,285 component photos that ALREADY EXIST onto marketing cards. public/img/components/<id>.jpg covers 96.5% of the catalogue and serves HTTP 200, but 9 of 9 public pages emit ZERO <img> tags and all 18 image slots in the entire view layer are builder-internal. This is the single highest-leverage change for 'it does not look like a gaming PC site' and costs nothing to source - it is a wiring problem, not a budget problem.
+3. **MEDIUM** - Replace the 3 hardcoded landing Featured Systems (Frostbyte XT, Arctic Ghost, Stormbyte - welcome.blade.php:117-165). Pure fiction: no prices, no part IDs, no preset links, referenced nowhere else in the repo - and they were the builds the removed fabricated testimonials praised. Replace with data-driven cards from prebuilts.json, each with an image, a real price and a deep link.
+4. **MEDIUM** - Hero photograph + PCs/peripherals imagery on the landing page. Source order: Boss-supplied photography of real built systems (recommended primary - zero legal risk, and the only honest answer to 'is this the PC I will receive'); then ComfyUI or Grok for lifestyle/peripheral atmosphere ONLY, captioned 'Illustrative render'. REJECTED: NVIDIA/AMD/Intel press imagery used commercially as our own product photography. Note /builder/render-capability returns available:false in production, so no per-customer render can exist today.
+5. **MEDIUM** - Reconcile the brand name. The site says 'PCTG Builder' in header/footer/title/og:site_name while schema-localbusiness.blade.php says 'PCTechGuy Online' and is otherwise correct but invisible to a human visitor. config/app.php:16 is env('APP_NAME','PCTG Builder') while .env.vercel.prod sets APP_NAME="" - an empty string is a PRESENT value, so the fallback does not fire. Pick one customer-facing string and add a config/brand.php.
+6. **LOW** - Catalogue data quality: every genuine 4TB NVMe Gen4 row is quarantined by the capacity-cohort gate (WD Blue SN5000, Kingston NV3, Kingston Fury Renegade, Biwin NV7400, TeamGroup G70 Pro, MSI SPATIUM M480 Pro), so the app silently substitutes a SATA drive on any 4TB build. price_checked_at is set on only 64 of 2,708 rows (2.4%) and on ZERO GPU/RAM/storage rows, and PriceIntegrityService reports stale 2708/2708 with publishable=false - so no price in the catalogue is confirmed buyable today. Also 42 component JPEGs are under 4KB and likely near-blank.
+7. **LOW** - stash@{0} (s038-wip-122526) is a 103-file snapshot of work already committed as 376677d. Do NOT pop it - it will conflict. Decide whether to drop it.
+8. **MEDIUM** - 3D generators are built, proven and committed but NOBODY has opened them in a browser and they are not deployed. The interactive viewport is withdrawn behind builder.enable_3d_viewport (default off) because the evidence could not be defended; that is the one gap a proof cannot close.
+9. **LOW** - Add a BILLING lane. The runtime has a Usage and Cost Analytics page whose own insight text says tokens map to Stripe xAI, but no Stripe integration exists, no line items, and no ROI per action.
 
 ## Environment
 ## Recent Completed (latest first)
