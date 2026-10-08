@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { CONFIG } from './config';
 
 /**
@@ -77,7 +78,17 @@ const DOWNGRADE = { 'gpt-oss:20b': 'qwen3.5:9b', 'qwen3.6:latest': 'qwen3.5:9b',
 let _vramCache = { at: 0, mb: 0 };
 const VRAM_TTL_MS = 15000;
 
-/** Free VRAM in MiB, or 0 if it cannot be determined. */
+/**
+ * Free VRAM in MiB, or 0 if it cannot be determined.
+ *
+ * READS THE HOST BRIDGE TOO. Measured 2026-10-08: this runs inside the aigen_app
+ * Linux container, which has no nvidia-smi and no /dev/nvidia*, so the direct call
+ * always threw and this function returned 0 for every request. 0 is UNKNOWN - see
+ * the comment at the bottom of this function - and unknown forced the router down
+ * onto its conservative VRAM floor even though the host has a 16GB RTX 5060 Ti with
+ * several GB free. The direct read is kept first: it is still correct when the
+ * process really is on the GPU machine.
+ */
 export function freeVramMb() {
   const now = Date.now();
   if (now - _vramCache.at < VRAM_TTL_MS) return _vramCache.mb;
@@ -90,11 +101,46 @@ export function freeVramMb() {
     const mb = Number(String(out).trim().split(/\r?\n/)[0]);
     _vramCache = { at: now, mb: Number.isFinite(mb) ? mb : 0 };
   } catch {
+    const viaBridge = readVramFromHostBridge();
     // No nvidia-smi, or it failed. 0 means UNKNOWN, and unknown must never be
     // read as "no room" - that would silently pin the Genie to the small model.
-    _vramCache = { at: now, mb: 0 };
+    //
+    // A STALE bridge sample is deliberately NOT used. The whole point of reporting 0
+    // is that it means "we do not know"; a ten-minute-old reading is not knowledge,
+    // and pretending otherwise would reintroduce the exact silent-wrong-floor bug
+    // this fallback exists to remove.
+    _vramCache = { at: now, mb: viaBridge };
   }
   return _vramCache.mb;
+}
+
+// HOST_GPU_BRIDGE_PATH REPLACES the candidates rather than prepending to them, so
+// pointing it at a specific file cannot silently fall through to the real one - see
+// the identical note in systemProbe.js.
+const HOST_GPU_BRIDGE_PATHS = process.env.HOST_GPU_BRIDGE_PATH
+  ? [process.env.HOST_GPU_BRIDGE_PATH]
+  : [
+      '/app/.host-bridge/gpu.json',
+      'C:/Users/simon/WebstormProjects/aigen/.local/host-bridge/gpu.json',
+    ];
+
+/** Synchronous because this module uses execFileSync; the probe itself is async. */
+function readVramFromHostBridge() {
+  for (const path of HOST_GPU_BRIDGE_PATHS) {
+    let doc;
+    try {
+      doc = JSON.parse(readFileSync(path, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!doc?.ok) continue;
+    const ageMs = Date.now() - Number(doc.at || 0);
+    const limitMs = Math.min(Number(doc.maxAgeSec || 0) * 1000 || 30000, 120000);
+    if (!Number.isFinite(ageMs) || ageMs > limitMs || ageMs < -60000) continue;
+    const mb = Number(doc.gpu?.memFreeMB);
+    if (Number.isFinite(mb) && mb > 0) return mb;
+  }
+  return 0;
 }
 
 export const TASK_PROFILES = {

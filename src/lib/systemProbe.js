@@ -1,4 +1,5 @@
 import os from 'node:os';
+import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
@@ -76,10 +77,45 @@ function pct(v) {
 }
 
 /* ------------------------------------------------------------------ */
-/* GPU - optional on both platforms                                    */
+/* GPU - optional, but the reason it is missing must be truthful      */
 /* ------------------------------------------------------------------ */
 
-async function probeGpu() {
+/**
+ * WHERE THE HOST BRIDGE LIVES.
+ *
+ * scripts/host-gpu-heartbeat.ps1 runs on the Windows host, queries the real
+ * nvidia-smi and publishes the result to a JSON file, which docker-compose mounts
+ * READ-ONLY into the container. The first candidate is the container path; the
+ * second is the repo path, so `npm run dev` on the host reads the same file without
+ * a second mechanism.
+ *
+ * Host GPU passthrough (`--gpus all`) was considered and rejected: it needs the
+ * NVIDIA Container Toolkit, and nvidia-ctk is not installed on this machine. The
+ * bridge measures the same driver, just from the other side of the container boundary.
+ *
+ * HOST_GPU_BRIDGE_PATH REPLACES the list rather than being prepended to it. Measured
+ * while testing this: with the variable pointing at a missing file, the repo-path
+ * fallback was still found afterwards, so "point it somewhere else" did not actually
+ * point it somewhere else. An override that silently falls through to the real file is
+ * indistinguishable from no override, which is the same trap as a silent default.
+ */
+const HOST_GPU_BRIDGE_PATHS = process.env.HOST_GPU_BRIDGE_PATH
+  ? [process.env.HOST_GPU_BRIDGE_PATH]
+  : [
+      '/app/.host-bridge/gpu.json',
+      'C:/Users/simon/WebstormProjects/aigen/.local/host-bridge/gpu.json',
+    ];
+
+/**
+ * HARD CEILING on sample age. The heartbeat publishes its own `maxAgeSec` (30s by
+ * default) and that is honoured, but never INCREASED by it - a file that claims its
+ * own data is good for a week must not be able to talk the app into presenting a
+ * week-old GPU utilisation figure as live.
+ */
+const HOST_GPU_MAX_AGE_MS = 120000;
+
+/** The local read, unchanged: correct whenever this process IS on the GPU machine. */
+async function probeGpuLocal() {
   try {
     const { stdout } = await execFileAsync(
       'nvidia-smi',
@@ -96,10 +132,117 @@ async function probeGpu() {
       tempC: toNumber(temp),
     };
   } catch {
-    // No NVIDIA GPU, no driver, or nvidia-smi absent. That is a normal state
-    // for a laptop or a VM, not an error worth surfacing as a failure.
     return null;
   }
+}
+
+/** The host's sample, with its age computed HERE rather than trusted from the file. */
+async function probeGpuHostBridge() {
+  for (const path of HOST_GPU_BRIDGE_PATHS) {
+    let raw;
+    try {
+      raw = await fs.readFile(path, 'utf8');
+    } catch {
+      continue; // Not mounted / not present. Try the next candidate.
+    }
+
+    let doc;
+    try {
+      doc = JSON.parse(raw);
+    } catch {
+      // Should be impossible: the publisher writes a temp file then moves it into
+      // place, so a torn read cannot happen. Reported rather than swallowed so a
+      // future regression here is visible instead of silently reverting to "no GPU".
+      console.warn(`[systemProbe] host GPU bridge at ${path} is not valid JSON; ignoring it`);
+      continue;
+    }
+
+    const at = toNumber(doc?.at, 0);
+    const ageMs = at > 0 ? Date.now() - at : null;
+    const declaredMaxAgeMs = toNumber(doc?.maxAgeSec, 0) * 1000;
+    const limitMs = declaredMaxAgeMs > 0 ? Math.min(declaredMaxAgeMs, HOST_GPU_MAX_AGE_MS) : HOST_GPU_MAX_AGE_MS;
+    const stale = ageMs === null || ageMs > limitMs || ageMs < -60000;
+
+    if (!doc?.ok || !doc?.gpu) {
+      return {
+        gpu: null,
+        bridge: {
+          path,
+          reachable: true,
+          reportedOk: false,
+          reason: String(doc?.reason || 'the host bridge reported ok:false with no reason'),
+          ageSec: ageMs === null ? null : Math.round(ageMs / 1000),
+          stale,
+        },
+      };
+    }
+
+    const g = doc.gpu;
+    return {
+      gpu: {
+        name: String(g.name || ''),
+        driverVersion: String(g.driverVersion || ''),
+        utilPct: pct(g.utilPct),
+        memUsedMB: toNumber(g.memUsedMB),
+        memTotalMB: toNumber(g.memTotalMB),
+        memFreeMB: toNumber(g.memFreeMB),
+        tempC: toNumber(g.tempC),
+        source: 'host-bridge',
+        ageSec: ageMs === null ? null : Math.round(ageMs / 1000),
+        stale,
+      },
+      bridge: { path, reachable: true, reportedOk: true, ageSec: gpuAge(ageMs), stale },
+    };
+  }
+  return { gpu: null, bridge: { path: null, reachable: false } };
+}
+
+function gpuAge(ageMs) {
+  return ageMs === null ? null : Math.round(ageMs / 1000);
+}
+
+/**
+ * GPU telemetry, and an honest account of its absence.
+ *
+ * RETURN SHAPE (unchanged for existing callers - `gpu` is still an object or null):
+ *   gpu           - telemetry, or null when nothing can see a GPU
+ *   gpu.source    - 'local' | 'host-bridge'
+ *   gpu.stale     - true when the sample is older than the allowed window
+ *   gpu.ageSec    - how old the sample is, so nothing stale is ever shown as live
+ *   gpuInvisible  - why it is missing, and every location that was checked
+ *
+ * WHY `gpuInvisible` EXISTS. The panel used to print "No nvidia-smi detected", which
+ * is a machine-level claim made from a runtime-level observation. Measured: the host
+ * has an RTX 5060 Ti and a working nvidia-smi, while the container has neither the
+ * binary nor /dev/nvidia*. "No nvidia-smi detected" therefore reported a real GPU as
+ * absent. A missing capability must name the boundary it disappeared at.
+ */
+async function probeGpu() {
+  const local = await probeGpuLocal();
+  if (local) return { gpu: { ...local, source: 'local', ageSec: 0, stale: false }, bridge: null };
+
+  const bridged = await probeGpuHostBridge();
+  if (bridged.gpu) return bridged;
+
+  const b = bridged.bridge || {};
+  return {
+    gpu: null,
+    bridge: b,
+    gpuInvisible: {
+      reason:
+        b.reachable && b.stale
+          ? `the host GPU bridge was last updated ${b.ageSec}s ago, past its own limit, so the reading is unknown rather than zero`
+          : b.reachable && b.reportedOk === false
+            ? `the host bridge is reachable but reports no GPU: ${b.reason}`
+            : 'no NVIDIA GPU is visible to THIS process - it has no local nvidia-smi and no host GPU bridge file. That is a property of the runtime, not proof the machine has no GPU.',
+      checked: [
+        'local nvidia-smi executable',
+        ...HOST_GPU_BRIDGE_PATHS,
+      ],
+      bridgePath: b.path || null,
+      bridgeReachable: !!b.reachable,
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,7 +298,7 @@ async function linuxTop() {
 }
 
 async function probeLinux() {
-  const [cpuPct, gpu] = await Promise.all([linuxCpuPct().catch(() => 0), probeGpu()]);
+  const [cpuPct, g] = await Promise.all([linuxCpuPct().catch(() => 0), probeGpu()]);
   const totalGB = toNumber(os.totalmem() / 1024 ** 3, 0);
   const freeGB = toNumber(os.freemem() / 1024 ** 3, 0);
 
@@ -169,7 +312,8 @@ async function probeLinux() {
     foregroundSupported: false,
     foregroundReason:
       'foreground window detection needs a host desktop session; this process is in a Linux container with no display server',
-    gpu,
+    gpu: g.gpu,
+    gpuInvisible: g.gpuInvisible || null,
     platform: 'linux',
     at: Date.now(),
   };
@@ -209,7 +353,7 @@ async function probeWindows() {
     { timeout: 15000, windowsHide: true, maxBuffer: 1024 * 1024 },
   );
   const parsed = JSON.parse(String(stdout || '').trim());
-  const gpu = await probeGpu();
+  const g = await probeGpu();
   return {
     cpuPct: pct(parsed.cpuPct),
     ramUsedGB: toNumber(parsed.ramUsedGB),
@@ -219,7 +363,8 @@ async function probeWindows() {
     foreground: String(parsed.foreground || '') || null,
     foregroundSupported: true,
     foregroundReason: null,
-    gpu,
+    gpu: g.gpu,
+    gpuInvisible: g.gpuInvisible || null,
     platform: 'win32',
     at: Date.now(),
   };

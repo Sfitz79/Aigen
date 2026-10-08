@@ -894,10 +894,78 @@ function pushHistory(rec, entry) {
   rec.history = [entry, ...(rec.history || [])].slice(0, 8);
 }
 
+/**
+ * THE BUSY GUARD - AND WHY IT IS A TIMED LEASE, NOT A BOOLEAN.
+ *
+ * MEASURED 2026-10-08, not inferred. The workforce went silent at 18:54:32 and every
+ * subsequent call answered `busy: true` with tickCount frozen at 1829:
+ *
+ *     20:00:36  busy=True  tickCount=1829  lastTick=2026-10-08T18:54:32.870Z
+ *     20:01:36  busy=True  tickCount=1829  lastTick=2026-10-08T18:54:32.870Z
+ *
+ * The mechanism: `busy` is module state, set true on entry and cleared only in the
+ * `finally`. On a serverless runtime the function can be FROZEN at any await point,
+ * not just aborted. A frozen instance keeps its module scope, so if it thaws between
+ * ticks, `finally` has still never run, `busy` is still true, and runWorkforceTick
+ * returns `{ busy: true }` on line 909 - before touching anything. The guard was
+ * doing exactly what it was written to do, protecting a tick that no longer exists,
+ * and the whole company was locked out behind it.
+ *
+ * The fix is to make the guard expire. A tick cannot legitimately outlive its own
+ * budget, so a lease that outlived budgetMs + slack describes a tick that is gone.
+ *
+ * TWO PROPERTIES MATTER HERE:
+ *   - it EXPIRES, so a frozen-then-thawed instance recovers on its own with no
+ *     deploy, no restart and no manual unlock;
+ *   - it FAILS OPEN, deliberately. A stale lease must let work proceed, because the
+ *     cost of a false "not busy" is two concurrent ticks (both of which are
+ *     idempotent, interval-gated and budget-capped), whereas a false "busy" is what
+ *     silently killed all 22 jobs for over an hour with a reassuring green heartbeat.
+ *     The heartbeat kept logging `ok=True` throughout, because a refusal is a
+ *     successful request - which is precisely why this could not be seen from outside.
+ */
 let busy = false;
+let busySinceMs = 0;
 
+/** How long a lease may outlive its own budget before it is treated as abandoned. */
+const BUSY_LEASE_SLACK_MS = 60000;
+
+/**
+ * The budget a tick is allowed to consume. Mirrors the tick's own default so the lease
+ * expires shortly after a maximum-length tick would have ended.
+ */
+function busyLeaseMs() {
+  // PCTG_BUSY_LEASE_MS exists so the expiry path can be tested without waiting out a
+  // real budget - an untestable recovery path is exactly the kind that rots. It is a
+  // floor-guarded override, so setting it too low cannot make the guard toothless
+  // during a genuinely long tick.
+  const override = Number(process.env.PCTG_BUSY_LEASE_MS || 0);
+  if (Number.isFinite(override) && override >= 1000) return override;
+  const budget = Math.max(5000, Number(process.env.WORKFORCE_TICK_BUDGET_MS || 200000));
+  return budget + BUSY_LEASE_SLACK_MS;
+}
+
+/** True only while a genuinely live tick holds the guard. */
 export function isWorkforceBusy() {
-  return busy;
+  if (!busy) return false;
+  const ageMs = Date.now() - busySinceMs;
+  if (ageMs > busyLeaseMs()) {
+    // Expired. Logged rather than silently cleared: a lease that expires means a tick
+    // was frozen or killed mid-flight, and that is worth seeing in the ledger.
+    busy = false;
+    busySinceMs = 0;
+    console.warn(
+      `[workforce] busy lease expired after ${Math.round(ageMs / 1000)}s without a finally - a previous tick was frozen or killed. Guard released.`
+    );
+    return false;
+  }
+  return true;
+}
+
+/** Release the guard. Called from `finally` on every exit path. */
+function releaseBusy() {
+  busy = false;
+  busySinceMs = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -906,8 +974,11 @@ export function isWorkforceBusy() {
 
 export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
   const options = { force, budgetMs };
-  if (busy) return { busy: true, ok: false };
+  // isWorkforceBusy() rather than the raw flag, so an EXPIRED lease from a tick that
+  // was frozen mid-flight cannot lock out every future tick on this warm instance.
+  if (isWorkforceBusy()) return { busy: true, ok: false };
   busy = true;
+  busySinceMs = Date.now();
   const started = Date.now();
   try {
     // Before ANY read. Without this the tick reads the wiped local file, sees {},
@@ -1132,7 +1203,7 @@ const jobs = st.jobs || {};
   } catch (error) {
     return { ok: false, error: String(error?.message || error).slice(0, 300) };
   } finally {
-    busy = false;
+    releaseBusy();
     // Even on the error path: jobs write their "running" state before running, so
     // something is usually queued. Letting it go would leave a job marked running
     // with no trace, which the stale-lock recovery would then have to clean up.

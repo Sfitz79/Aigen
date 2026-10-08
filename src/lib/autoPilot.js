@@ -30,10 +30,19 @@ function writeState(st) {
   } catch {}
 }
 
-let busy = false;
+// Held as a timestamp as well as a boolean so a frozen invocation's flag can expire.
+// See the runAutoPilot() guard below for the measurement that forced the change.
+let autoPilotBusy = false;
+let autoPilotBusySinceMs = 0;
 
 export function isAutoPilotBusy() {
-  return busy;
+  if (!autoPilotBusy) return false;
+  if (Date.now() - autoPilotBusySinceMs > autoPilotLeaseMs()) {
+    autoPilotBusy = false;
+    autoPilotBusySinceMs = 0;
+    return false;
+  }
+  return true;
 }
 
 export function readAutoPilotState() {
@@ -528,9 +537,39 @@ async function scheduleCreatorRepostsInner({ limit = 2 } = {}) {
   return { ran: true, selected: fresh.length, created, reason: `${created.length} creator repost(s) scheduled into the daily cadence.` };
 }
 
+/**
+ * THE BUSY GUARD - A TIMED LEASE, NOT A BOOLEAN.
+ *
+ * MEASURED 2026-10-08: this had the identical defect that silenced the workforce.
+ * `busy` was a plain module boolean cleared only in `finally`, so an invocation frozen
+ * at any await point (this function awaits priming, the LLM campaign call, image
+ * generation and a network publish) came back to life with the flag still set, and
+ * every later call on that warm instance answered `{ busy: true }` forever. The
+ * autopilot went quiet on 2026-09-29 and has said "busy" ever since.
+ *
+ * Fixed the same way as workforce.js: the lease expires, so a frozen-then-thawed
+ * instance recovers by itself with no redeploy and no manual unlock.
+ *
+ * The lease is deliberately generous - 5 minutes - because this path makes LLM calls
+ * and image generation, which are far slower than a workforce tick.
+ */
+function autoPilotLeaseMs() {
+  // Same testability override, and the same 1s floor, as workforce.js.
+  const override = Number(process.env.PCTG_AUTO_PILOT_LEASE_MS || 0);
+  if (Number.isFinite(override) && override >= 1000) return override;
+  return 300000;
+}
+
 export async function runAutoPilot({ force = false } = {}) {
-  if (busy) return { busy: true, ok: false };
-  busy = true;
+  const ageMs = autoPilotBusySinceMs ? Date.now() - autoPilotBusySinceMs : 0;
+  if (autoPilotBusy && ageMs <= autoPilotLeaseMs()) return { busy: true, ok: false };
+  if (autoPilotBusy) {
+    console.warn(
+      `[autoPilot] busy lease expired after ${Math.round(ageMs / 1000)}s without a finally - a previous run was frozen or killed. Guard released.`
+    );
+  }
+  autoPilotBusy = true;
+  autoPilotBusySinceMs = Date.now();
   const started = Date.now();
   try {
     // Prime first. runDue() and the campaign/repost passes all read and write the
@@ -571,7 +610,8 @@ export async function runAutoPilot({ force = false } = {}) {
   } catch (e) {
     return { ok: false, error: String(e?.message || e).slice(0, 300) };
   } finally {
-    busy = false;
+    autoPilotBusy = false;
+    autoPilotBusySinceMs = 0;
   }
 }
 

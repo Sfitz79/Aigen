@@ -267,6 +267,41 @@ services:
       # jobs: 0" while production had 39 leads and 22 job records. A rebuild
       # silently deleting the CRM reads exactly like "the data was never there".
       - aigen_local:/app/.local
+      # MEASURED 2026-10-07: the Voiceover (TTS) health check failed permanently
+      # because kokoroReady() tests <cwd>/voices/kokoro-v1.0.onnx and the container
+      # had no voices/ directory at all - the 337MB of model files live on the host
+      # only, and the Dockerfile does not copy them (correctly: voices/ is
+      # gitignored, so they are not in the build context).
+      #
+      # A BIND mount, not a named volume, and deliberately read-only: the models
+      # are large, immutable and already present on this machine, so copying them
+      # into a volume would just duplicate 337MB to achieve nothing. :ro means a
+      # buggy code path cannot corrupt the only copy.
+      #
+      # TWO levels up, not one: this file is deployment/self-hosted/docker-compose.yml,
+      # which is why the env_file above is ../../.env.local. voices/ sits at the
+      # project root, beside .env.local.
+      - ../../voices:/app/voices:ro
+      # HOST GPU TELEMETRY. Read-only, and it carries no GPU compute access.
+      #
+      # MEASURED 2026-10-08: the Workforce panel showed "No nvidia-smi detected" and
+      # a blank GPU tile. The host has BOTH - C:\WINDOWS\system32\nvidia-smi.exe and an
+      # RTX 5060 Ti answering with real numbers - while this container has neither the
+      # binary nor any /dev/nvidia* device node, because GPU passthrough needs the
+      # NVIDIA Container Toolkit and nvidia-ctk is not installed on this machine.
+      #
+      # So scripts/host-gpu-heartbeat.ps1 runs on the HOST, polls the real driver and
+      # publishes the result to .local/host-bridge/gpu.json, which this mount exposes
+      # for reading. src/lib/systemProbe.js and src/lib/modelRouter.js fall back to it.
+      #
+      # WHY A BIND MOUNT AND NOT THE aigen_local NAMED VOLUME ABOVE. That named volume
+      # lives inside Docker's own storage; the repo's .local directory on the Windows
+      # host is a different place entirely. Sharing the name would not share the bytes,
+      # and the host script would silently fail to write where the app reads.
+      #
+      # :ro is not optional. The container gets telemetry, not a writable handle on the
+      # host's data directory.
+      - ../../.local/host-bridge:/app/.host-bridge:ro
     depends_on:
       - listmonk
       - matomo

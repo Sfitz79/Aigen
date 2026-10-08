@@ -39,6 +39,52 @@ function uptimeLabel(min) {
   return d > 0 ? `${d}d ${h}h` : `${h}h ${min % 60}m`;
 }
 
+/**
+ * WHERE A GPU NUMBER CAME FROM, AND HOW OLD IT IS.
+ *
+ * The Boss reported this panel saying "No nvidia-smi detected" on a machine that has
+ * a working nvidia-smi and an RTX 5060 Ti. The probe runs inside the aigen_app Linux
+ * container, which has neither the binary nor /dev/nvidia*, so it could not see a GPU
+ * that plainly exists - and the old label stated that as a fact about the MACHINE.
+ *
+ * So a reading now has to say where it came from. "via host bridge, 4s ago" is a fact
+ * the operator can check; "live" is not, when the sample crossed a process boundary.
+ * A stale sample is called stale rather than drawn as though it were current.
+ */
+function GpuProvenance({ gpu }) {
+  if (!gpu) return null;
+  const bridged = gpu.source === 'host-bridge';
+  const age = gpu.ageSec;
+  const ageText = bridged && age !== null && age !== undefined ? `${age}s ago` : null;
+
+  if (gpu.stale) {
+    return (
+      <div className="mt-1 text-[11px] font-medium text-amber-300">
+        Stale reading{ageText ? ` (${ageText})` : ''} — GPU data is not current
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-1 text-[11px] text-slate-500">
+      {gpu.name ? `${gpu.name} · ` : ''}
+      {bridged ? 'via host bridge' : 'direct read'}
+      {ageText ? ` · ${ageText}` : ''}
+    </div>
+  );
+}
+
+/**
+ * WHY THERE IS NO GPU NUMBER. Names the boundary the GPU disappeared at instead of
+ * asserting the machine has none - which is the claim that was wrong.
+ */
+function GpuInvisibleReason({ reason }) {
+  if (!reason) return null;
+  return (
+    <div className="mt-1 text-[11px] leading-relaxed text-slate-500">{reason}</div>
+  );
+}
+
 function UsageBar({ value, max = 100, color = 'from-violet-500 to-indigo-500' }) {
   const pct = Math.max(0, Math.min(100, max ? (value / max) * 100 : 0));
   return (
@@ -235,12 +281,14 @@ export default function WorkforcePanel() {
                   <div className="mt-2 text-2xl font-bold text-white">{probe.gpu.utilPct ?? 0}%</div>
                   <div className="mt-1 text-[11px] text-slate-400">{probe.gpu.tempC ?? 0}°C · {((probe.gpu.memUsedMB || 0) / 1024).toFixed(1)}/{((probe.gpu.memTotalMB || 0) / 1024).toFixed(0)} GB</div>
                   <UsageBar value={probe.gpu.utilPct || 0} color="from-emerald-500 to-teal-500" />
+                  <GpuProvenance gpu={probe.gpu} />
                 </>
               ) : (
                 <>
                   <div className="mt-2 text-2xl font-bold text-white">—</div>
-                  <div className="mt-1 text-[11px] text-slate-400">No nvidia-smi detected</div>
+                  <div className="mt-1 text-[11px] text-slate-400">Not visible to this process</div>
                   <UsageBar value={0} color="from-emerald-500 to-teal-500" />
+                  <GpuInvisibleReason reason={probe.gpuInvisible?.reason} />
                 </>
               )}
             </div>
