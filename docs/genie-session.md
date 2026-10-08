@@ -76,7 +76,31 @@ The 2026-09-28 hard blocker (case form factor absent from the catalogue) is
 the live gate actually reads, pinned everything with tests, and got the first
 defensible prebuilt out of the assembler.
 
-### What shipped to production (all verified on read-back)
+### RETRACTION (2026-10-08): the two items below did NOT reach production
+Measured against production Neon on 2026-10-08, `specs.form_factor` was
+**0/399** and `specs.supported_form_factors` was **0/399**. Neither write ever
+landed, so this section's "verified on read-back" was wrong. The verified data
+was in the dedicated **`case_type` column**, which nobody read - 399/399
+complete. All 399 rows share one `updated_at` of `2026-10-01 14:21:42`, a single
+bulk write that populated `case_type` rather than `specs`, and the plan file
+dated 2026-09-29 was never applied.
+
+Actual state now:
+- `specs.form_factor` **399/399**, `specs.supported_form_factors` **399/399**
+  (applied 2026-10-08 via `genie-apply-case-form-factor-plan.php`).
+- 2 rows the plan got wrong were corrected to the safer value: `Antec C2M ARGB`
+  and `Cooler Master Q300L V2` are Micro-ATX, but the plan derived **ATX** from
+  the PCPP slug token. A micro-ATX slug contains both tokens, so a naive `/atx/`
+  match loses the `Micro-` prefix. Writing it would claim those cases hold
+  full-size boards they cannot - the same "over-classifying sells a build that
+  does not fit" failure this plan avoids for FLP01.
+- **The live gate is still not a real check.** `CompatibilityRule.php:155` fails
+  OPEN when the board's form factor is unknown, and motherboard form factor is
+  **3/397** with no source column. Measured over 23,820 real board x case pairs:
+  **99.2% still return fail-open "compatible"**, 0 decided-FALSE. Fixing the case
+  side did not fix this; the board side is the blocker and is a data problem.
+
+### What shipped to production (all verified on read-back) - RETRACTED, see above
 1. **`specs.form_factor` on 399/399 active cases** (one transaction).
    - 391 from the PCPP product-slug token (measured, not guessed).
    - 8 from MANUFACTURER spec pages, quoted: Fractal Node 304 (Mini-ITX),
@@ -321,3 +345,343 @@ The refusal `area "Finding: Enhance compatibility checking - ..."` is the model 
 - **No `DATABASE_URL`**, so durable stores fall back to a plain file: `/tmp` on Vercel, wiped by any cold start. `rd-scout.json` and `workforce.json` both stop at 2026-09-29. `@neondatabase/serverless` is already a dependency.
 - **The Gemini free-tier quota is EXHAUSTED right now** (429 on 5/5 calls). `gateway` and `cloud` are both unconfigured, so every LLM call is silently running on local `qwen2.5:7b-instruct` — the smallest model installed — and **nothing announces the downgrade** (rule 5).
 - `rd-scout.json` is saturated at `MAX_FINDINGS=150` with week-old findings still awaiting CEO review.
+---
+
+# Genie session - 2026-10-08 (builder honesty pass)
+
+## SHIPPED to production (pc-builder 91ab370, live on pctechguy.app)
+
+### Prebuilt GPU gate was a price ceiling, not a performance target
+`genie-assemble-prebuilts.php` picked a GPU with `orderByDesc(price)` under a
+cap, so a Sapphire PULSE **RX 6700 XT at GBP 899** won on price alone and
+shipped inside a machine labelled "High End 1440p". Added
+`gpuPerformanceTierPublic()` as a thin delegate to the engine's own ladder
+plus `gpuFloorTier` per tier (Starter 2, Mainstream 3, High End 4).
+Measured on Neon: RX 6700 XT @ 899 = **tier 3, now rejected**; RX 9070 XT @
+659.99 = **tier 5, accepted**.
+
+### /prebuilts was empty in production
+`vercel.json` + `.vercelignore` both excluded `database/scraped/**`, which is
+where `PrebuiltController` reads `prebuilts.json` at runtime. Narrowed both to
+the bulk dumps: **29.7 MB excluded, prebuilts.json ships, 5 KB retained**. The
+old `.vercelignore` comment asserted no runtime code read that directory; that
+stopped being true when the assembler shipped.
+Live now: 2 of 3 tiers, `/builder/preset/{slug}` 200s and 404s correctly.
+
+### Storage selection had no ordering at all
+`->get()->first(...)` with **no `orderBy`** - "first row with >=1TB" was
+whatever order Postgres happened to return, which selected a **GBP 520** drive
+in all three tiers. Now `orderBy('price')`: **GBP 93**. Skips now print the
+part breakdown so a skip says what it picked.
+
+### Metrics bar: literal "&mdash;" plus three fabricated numbers
+The entity was passed as a PHP string into a value rendered through Blade echo,
+so `&` escaped to `&amp;` and customers saw the raw entity. Fixed in
+`metrics-bar` and `checkout-footer`.
+Worse: Compatibility "100%", Performance "92/100" and FPS "165" were
+**hardcoded** - identical for every customer and every build, printed directly
+under a comment reading "an honest blank beats a fabricated price".
+Compatibility is now bound to the real client-side checks, gated on a COMPLETE
+selection because those checks are optimistic (`!part || ...`) and report true
+when a part is merely missing. Performance has no measured source; FPS needs
+its response shape read from a live payload first. Both stay blank.
+
+## CASE FORM FACTOR: the recorded backfill never shipped
+`specs.form_factor` and `specs.supported_form_factors` measured **0/399** in
+production despite being recorded as "399/399 verified on read-back". The
+verified data was in the dedicated **`case_type` column (399/399)**, which no
+consumer read. All 399 rows shared one `updated_at` of `2026-10-01 14:21:42` -
+a single bulk write into the column, not `specs`. Now **399/399** on both JSON
+keys, applied from the evidence-backed plan with a conflict guard.
+
+The plan itself had a **slug-parser bug**: a micro-ATX slug contains both
+tokens, so a naive `/atx/` match yields `ATX` and loses the `Micro-` prefix.
+`Antec C2M ARGB` and `Cooler Master Q300L V2` are Micro-ATX; writing `ATX`
+would have claimed those cases hold full-size boards they cannot - the same
+"over-classifying sells a build that does not fit" failure the plan avoids for
+FLP01. Kept the column value. My own first write loop bypassed the guard and
+wrote them wrong; corrected, and the loop now iterates a decision map with the
+guard ahead of the "already correct" check.
+
+## STILL OPEN (not fixed by any of the above)
+- **The live form-factor gate still fails open.** `CompatibilityRule.php:155`
+  returns `true` when the motherboard's form factor is unknown, and that is
+  **3/397** with no source column. Measured over 23,820 real board x case pairs:
+  **99.2% return fail-open "compatible", 0 decided-FALSE**. Fixing the case side
+  did not fix this. Do NOT simply fail closed - that rejects 394 unknown boards
+  against all 399 cases and breaks the builder. Needs a real board source.
+- **Starter 1080p Esports** assembles at GBP 1175 against its advertised
+  GBP 700-900 band, so it is skipped and only 2 of 3 tiers publish. Not a bug;
+  the floor is the cheapest legal part per category. Band is an advertised
+  customer price, so it is a Boss decision.
+
+## MEASUREMENT ARTEFACTS I PRODUCED AND RETRACTED
+- Claimed `/builder/preset/{slug}` returned the same build for every slug.
+  **Wrong.** My PowerShell probe set `$ErrorActionPreference='SilentlyContinue'`,
+  so each 404 threw and PowerShell retained the previous successful response
+  object; I re-read a stale variable. With proper error handling:
+  `high-end-1440p` 200, `mainstream-1080p-ultra` 200, `starter-1080p-esports`
+  **404**, `does-not-exist` **404**. The route was always correct.
+- Nearly deleted the case form-factor data by concluding the field was empty
+  from the JSON key alone. The dedicated column held 399/399. Rule 1 again.
+
+## APU STARTER TIER (2026-10-08, pc-builder f54c07a, live)
+Boss was right: a 1080p esports box does not need a discrete GPU. The Starter
+tier was both wrong AND unpublishable - gpuFloorTier 2 on every tier demanded a
+real card (GBP 320 alone), so the cheapest legal machine summed to GBP 1175
+against an advertised GBP 700-900 band and the tier never published. The band
+was not stale; the part selection was wrong for the use case.
+
+Starter is now an APU build with NO GPU part. Verified against Neon: every id
+resolves, totals match to the penny, socket and DDR generation agree, CPU is
+confirmed G-series, and no F-series chip can leak in.
+
+  Starter 1080p Esports   GBP  554.90  Ryzen 5 8500G, 7 parts, no GPU
+  Mainstream 1080p Ultra  GBP 1288.87  RX 9060 XT, tier 3
+  High End 1440p          GBP 2173.32  RTX 5070 Ti, tier 5
+
+IMPORTANT EVIDENCE LIMIT: the catalogue carries NO integrated-graphics field -
+CPU specs are only cores/threads. The iGPU claim rests on AMD's documented "G"
+suffix, NOT on catalogue data. That is exactly why F-series and plain chips are
+excluded (Ryzen 5 5500 at GBP 74.99, 8400F, 7500F, 7400F have no iGPU and would
+leave the customer with no display output). If anyone adds an APU to the
+catalogue later, this must be re-verified rather than assumed.
+
+The GPU requirement is granted by the server and SELF-CLEARS the moment a
+discrete card is selected. Deliberately not inferred client-side: duplicating the
+G-suffix convention in a second place risks drift that would let a customer order
+a GPU-less machine with a CPU that cannot drive a display.
+
+TWO MORE UNORDERED SELECTIONS FOUND (same class as the storage bug):
+- Motherboard selection had NO orderBy('price'). Picked a GBP 140.91 B650-PLUS
+  for the starter while a matching B650M sat at GBP 82.95. The comment in that
+  block already CLAIMED orderBy(price) behaviour - it was never in the query.
+- PSU over-provisioning ceiling was estDraw * 2.2, capping a 155W APU box at
+  341W. Nothing in the catalogue is recorded between 217W and 341W, so the tier
+  was skipped for "no PSU" while 500W is the smallest sensible ATX unit. Now
+  max(estDraw * 2.2, 500); still binds on the 410W high-draw build.
+
+Audited every ->get() in the assembler: all selections are now explicitly
+ordered. The one remaining unordered call is a counting probe, not a selection.
+
+## BOARD-FITS-CASE ENFORCED END TO END (2026-10-08, pc-builder fbdf40c, live)
+The data existed; nothing ran. compatibility_rules held only socket_match,
+wattage_sufficient, memory_supported and clearance_check, and
+CompatibilityService evaluates whatever rows are ACTIVE, so
+CompatibilityRule::evaluateFormFactor() was never called. The builder performed
+NO form-factor check at all - not fail-open, ABSENT.
+
+Ordering was mandatory. Closing the gate before the board data existed would
+have rejected 394 unknown boards against all 399 cases and taken the builder
+offline. Data first, then enforcement.
+
+Shipped:
+- evaluateFormFactor() now FAILS CLOSED and logs which field was missing. A
+  silent block is indistinguishable from a correct block on the customer's side.
+- summary() gains formFactorFits, defaulting FALSE. Every other flag there
+  defaults TRUE when its category is absent, which is exactly why a missing
+  rule row read as "compatible". It also discards the VACUOUS pass: the rule
+  returns true when either part is absent (a rule must not block a partial
+  build), which reported an empty selection as a verified fit. Fixed in
+  summary(), where the whole selection is visible.
+- Active form_factor_match rule row (id=5, reversible via active=false).
+- Client caseFitHolds() from specs the catalogue already emits, plus a
+  "Board Fits Case" row that shows a dash until both parts are chosen and a
+  warning naming the board size that does not fit.
+
+TEST NOTE - A CaseFormFactorGateTest assertion pinned the OLD fail-open as
+temporary, contingent on "the production backfill guarantees the supported list
+is now populated". That precondition is now met on both sides, so the assertion
+was flipped to pin the stronger contract. Strengthening, not weakening.
+
+DO NOT run `php artisan test` against production Neon. It hung past 30 minutes
+and pointing a test suite at the live database risks WRITES. Production is
+verified read-only instead by scripts/genie-verify-form-factor-gate.php:
+399/399 cases, 397/397 boards, active rule present, all six size pairings decide
+correctly. Live check against the real /builder/validate endpoint: ATX board in a
+Mini-ITX case returns formFactorFits=false; ATX in ATX returns true.
+
+THIRD MEASUREMENT ARTEFACT THIS SESSION (I was wrong, twice, in one sitting):
+- I read the compatibility panel's icons as mojibake and went to "fix" them.
+  The codepoints were 10003 (checkmark) and 10005 (multiplication x); only my
+  terminal could not render them. Checked the bytes instead of trusting the
+  display - same principle as the stale-PowerShell-variable artefact earlier.
+- I also claimed CompatibilityService was "never called anywhere". Wrong:
+  BuilderController::validate() calls summary(). My grep missed the
+  constructor-injected $this->compatibility property.
+
+NOTE: the local screenshot server `php -S 127.0.0.1:8899 public/_shot-router.php`
+was stopped while chasing a hung test run. It was a dev helper, not part of the
+product. Remember its router returns HTML for every static file, which produced
+false "images are broken" readings previously.
+
+## ESPORTS APU FLOORS, AMD BOARD GATE, HONEST LABELLING (2026-10-08, pc-builder 8551fbd + 55d1eb7, live)
+Boss constraints: minimum APU 5600G/GT (Ryzen 3000/4000 below our quality bar);
+16GB DDR4-3200 as 2x8GB; AMD board gate B550/X570 for AM4 and B650/X670/B850/X870
+for AM5, explicitly NOT *20/*40; and clear labelling as esports-only/starter.
+
+LIVE on pctechguy.app, verified:
+  Esports 1080p APU (No Dedicated GPU)  GBP  509.70  5600GT / B550M / 2x8 DDR4-3200
+  Mainstream 1080p Ultra                GBP 1258.83  RX 9060 XT / B650M
+  High End 1440p                        GBP 2165.32  RTX 5070 Ti / B850M
+  Label "Esports only" + the explanatory note render on /prebuilts. No A520M,
+  A620M, B450 or B840 anywhere on the page. No Graphics Card row on the APU card.
+
+WHY THE ESORTS BUILD IS AM4 + DDR4, NOT AM5 + DDR5: the 16GB DDR4 floor fixes
+the socket. Dual channel is a hard requirement on an APU because the iGPU shares
+system memory - a 1x16 kit halves available bandwidth and cuts 1080p frame rates
+on exactly the titles this tier is sold for. Module layout is read from the
+module_config COLUMN; RAM specs carry only speed and capacity, there is no
+specs.modules key at all. Same class of miss as the case form factor (Rule 1).
+
+BOARD GATE IMPLEMENTATION NOTES - two readings of the rule were measured:
+- "suffix ends in 50/70" keeps B450 (ends "50") and drops B550M/B650M/B850M and
+  every -E/-I board. It keeps the cheapest old board and discards the mainstream
+  ones. REJECTED.
+- "X-prefix only" leaves 2 qualifying AM4 boards at GBP 369, which destroys the
+  esports budget. MEASURED AND REJECTED.
+Shipped: family regexes with the optional suffix INSIDE the pattern
+(B550M?, B650[EM]?, X670[E]?, B850M?, X870[EMI]?), applied on top of the
+per-tier class list so a tier cannot re-admit a forbidden chipset. The esports
+tier had fitted a Gigabyte A520M at GBP 42.99 purely as the cheapest row.
+
+TWO PARSER BUGS CAUGHT BY THE VERIFIER, one of which had shipped:
+1. specs.speed is "DDR4-3200". Stripping non-digits gives 43200 - the 4 from
+   "DDR4" plus 3200 - so my new >=3200 floor was VACUOUS: a real DDR4-2133 kit
+   parsed as 42133 and passed. Now strips the generation token first. DDR4-2133,
+   2400, 2666 and 3000 all verified REJECTED.
+2. A G-series test written as /\d{4}G\b/ cannot match "5600GT" (no word boundary
+   after G because T follows). Now /\b\d{4}GT?\b/.
+
+The controller was also dropping the labelling one layer up: PrebuiltController
+built its array from an explicit field list that omitted integrated_graphics,
+tagline and notes, so the assembler published the honest label and the storefront
+never rendered it. Caught by checking the deployed HTML, where the build name,
+prices and parts all appeared correctly - only the label was missing.
+
+---
+
+## Session 044 - 2026-10-08 - THREE SILENT FAILURES
+
+Everything in this session shared one shape: a fault that returned HTTP 200, logged
+success, or looked like ordinary emptiness, so nothing surfaced it. All three needed a
+measurement rather than a read.
+
+### 1. The studio was unusable and said nothing
+
+Every CSS and JS asset on every page returned **HTTP 500**. Measured: /home,
+/automation, /workforce and /owner each referenced 9 assets and **9 were broken** -
+a 100% failure rate. The Boss had an unstyled page with no JavaScript for ~16 hours.
+
+The container started **2026-10-07 17:15 UTC** and loaded the then-current build into
+memory. `/app/.next` was overwritten **11 hours later**, at 04:09, by a **turbopack**
+build - `build-manifest.json` said `chunkLoadingGlobal: TURBOPACK` and there was **no
+`static/css/` directory at all**. The running process carried on emitting the *old*
+webpack build's hashes (`polyfills-42372ed130431b0a.js`, `main-app-8fadc8baa1860d4a.js`,
+css `795e4b4073907b59.css`), whose files that rebuild had deleted.
+
+The page still returned 200 throughout. A restart made the server load the on-disk
+build: asset integrity went to **0 broken across four routes** and health from
+`unhealthy` to `healthy`. `scripts/check-asset-integrity.mjs` is the new gate.
+
+### 2. The workforce was latched, and the heartbeat reported green
+
+Silent from **18:54:32**, `tickCount` frozen at **1829** for over an hour - identical
+across four calls a minute apart.
+
+`busy` was a module boolean cleared only in `finally`. A serverless function can be
+**frozen** at an await point rather than aborted, and a frozen instance keeps its
+module scope - so it thawed with the flag still set and refused forever. The guard was
+working correctly, protecting a tick that no longer existed.
+
+It stayed invisible because **refusing work is a successful HTTP request**. The
+heartbeat logged `ok=True` throughout, so the one mechanism meant to catch a dead
+workforce reported healthy.
+
+`busy` and `autoPilot`'s `busy` are now **timed leases that expire**. It fails open
+deliberately: two concurrent ticks are interval-gated and idempotent, whereas a false
+"busy" is precisely what killed all 22 jobs.
+
+A **second, separate** 401 was killing the container's own in-process heartbeat, which
+POSTed `/api/workforce` with no credentials on a route the auth gate blocks. Corroborated
+by data rather than by the log alone: seven stores written only by that tick had all
+frozen within minutes of each other ~9.3 days earlier - product-qc, ideas, citations,
+three pcb scouts, mail-state - while stores written by other paths kept moving. One dead
+lane, not a general halt. Now uses `/api/cron/workforce` with `CRON_SECRET`, which is
+allowlisted **and** verified in code.
+
+### 3. The builder rendered five cards 57px wide
+
+The Boss reported the cards at the bottom "squished horizontally". At 1280px, measured:
+Build Summary, Compatibility, Upgrade Path, Build Health and Expected FPS each rendered
+**57px wide and ~1471px tall**, stepping sideways by ~81px, while the card above was a
+correct 299px.
+
+**57px x 12 + 11 gaps x 24 = 944px** - exactly `#build-results` - and ~81px is exactly
+one 56.67px track plus one gap. Those cards had been **ejected from their column** and
+become direct children of the 12-column grid, one track each. The browser named the
+container without inference: `col-span-4 children: 1`.
+
+Cause: `build-3d.blade.php` is wrapped in `<x-pctg.card>`, which emits its own opening
+**and** closing div. The partial also carried a literal `</div>` - a **second close for
+the same element**. The card ended early, the column wrapper ended with it, and the HTML
+parser **silently discarded the surplus close**. The page still returned 200; Blade does
+not validate tag balance; the compiled CSS was correct throughout (`.pctg-card` had
+`padding: 1.25rem`, checked). Only measuring the rendered DOM found it.
+
+Mobile was separately broken: at 360px the page scrolled sideways (388 vs 360) because
+`main` is a flex item with default `min-width: auto`, and the grids declared **no
+columns below `lg`** - so with `grid-template-columns: none` the items fell into a single
+implicit column sized `auto`, which is content-driven. `min-w-0` plus `grid-cols-1` at
+the base.
+
+### 4. PSU efficiency: the data was there the whole time
+
+The code carried a comment stating there was **"NO efficiency field anywhere for PSUs"**
+and that only 26 of 287 names mentioned a rating. True of the **database**, false of the
+**scrape**.
+
+Measured over `database/scraped/power-supply.json` (3,669 rows): **3,245 (88.44%)** carry
+`specs.efficiencyRating`; **496 of 530** seedable rows (93.58%) do. Cross-checked name vs
+data on 346 rows: 345 agree, and the single disagreement is a false positive -
+*SeaSonic Platinum* is a **brand line**, and the data correctly says Bronze.
+
+`ScrapedCatalogSeeder`'s psu branch assigned only `$wattage`, so `$specs` stayed empty
+and `array_filter` emptied it again: **287 of 290 rows had `specs IS NULL`**, and the
+policy was left parsing the product name as a guess.
+
+**Trap recorded in the seeder:** every PSU row also carries a top-level `rating`, which is
+the retailer **customer review score** (with `ratingCount`, 0-976). Backfilling from it
+would stamp every PSU with a fake 4-5 efficiency rating. Verified live: one row has
+`rating=4.5, ratingCount=916` alongside `specs.efficiencyRating=80+ Gold`.
+
+A bare `80+` (279 rows) is preserved verbatim as *tier not stated by retailer* - **not**
+upgraded to Gold and **not** demoted to Bronze, because both would be inventions.
+
+### 5. Automation panel: four defects behind four "empty" sections
+
+- **Campaign ops filtered away every real status.** Kept only `scheduled`|`pending`; the
+  live queue of 60 uses published(29), error(26), cancelled(3), partial(2) and **zero**
+  scheduled/pending. The panel showed empty while **26 posts sat in `error`** - all with
+  one cause: media the platforms could not fetch because `publicBaseUrl` was an ephemeral
+  ngrok quick-tunnel host.
+- **`seo` and `support` were literal `[]`** - returned as constants, so they could never
+  populate.
+- **Overview sparklines were decorative**: every tile drew `[40,56,48,72,64,88,74]` as
+  pixel heights, so a metric that had never moved drew the same rising chart as one that
+  had.
+- **CRM showed 0 leads while 39 were captured** - two stores for one concept.
+
+Result: **37/37 panel endpoints 200, 0 errors, 0 bugs.**
+
+### Retractions
+
+Six beliefs of mine were wrong, including **three false positives from my own new static
+checks**, each of which matched prose *about* the bug rather than the bug. A static check
+beat a measurement three times and the measurement was right every time. All three now
+strip comments before matching.
+
+Also retracted: the studio was NOT fine; the 26 ngrok failures are **historical residue**
+(media now serves 206 from the stable domain - an earlier 404 was a local-volume file, not
+a live fault); the funnel is NOT empty (2 populated stages); `asset-credits.blade.php` is
+balanced (my balance script was wrong, not the file).
