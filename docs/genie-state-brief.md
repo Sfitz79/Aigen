@@ -56,11 +56,11 @@
 - ****
 
 ## Queued Tasks (open)
-1. **HIGH** - PSU efficiency backfill on Neon. CODE DONE AND DEPLOYED; only the data write remains. Deliberately not done: 5432 egress is blocked so the 261/287 count is unverified on the real DB, and the rules forbid a production write on an unverified count. Read-only first: php scripts/genie-prod-verify-readonly.php.
-2. **HIGH** - Re-verify the pc-builder 4K band floor against live Postgres. Tests are fixed and green but every number came from local SQLite and database/scraped, never from Neon.
-3. **HIGH** - Two fixture prices in BudgetBandsTest contradict reality: Sapphire PULSE RX 9060 XT is GBP 389.99 in the fixture vs 469.99 real, and the rows the fixture calls 9070 GRE / 9060 XT collide on productName with DIFFERENT cards in the snapshot.
-4. **MEDIUM** - Finish business demo sourcing. NAS verified subtotal 2,585.87 blocked only on the boot SSD; workstation 7,649.92 blocked on case + cooler. THE SERVER MUST NOT SHIP - ECC RAM price fails a sanity check and Xeon/W680M pairing is unconfirmed.
-5. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
+1. **MEDIUM** - PSU efficiency backfill on production Neon is now UNBLOCKED and verified: 287 active PSUs, 265 with specs IS NULL or empty, 0 with efficiency_rating. The scrape supplies 3245 values across 6 tiers. Only the data write remains; it is additive (filling a null specs field with a value the scrape already carried) and reversible.
+2. **HIGH** - Xeon E-2436 on ASUS PRO WS W680M-ACE SE is still unconfirmed BY THE MANUFACTURER. The ASUS spec pages (US, UK and the manual PDF) list only Core 14th/13th/12th gen, Pentium Gold and Celeron - Xeon E-2400 is NOT named, and ASUS says to refer to the CPU support list on asus.com. This is a manufacturer question, not a price question.
+3. **MEDIUM** - Finish business demo sourcing. NAS verified subtotal 2585.87 blocked only on the boot SSD; workstation 7649.92 blocked on case + cooler. The SERVER IS NOW PRICEABLE - see the ECC retraction - but blocked on the CPU pairing above, and 2x32GB ECC UDIMM at 1319.99 each is 2639.98 for 64GB, which alone dwarfs the CPU+board at 848.26.
+4. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
+5. **MEDIUM** - Two fixture prices in BudgetBandsTest contradict reality: Sapphire PULSE RX 9060 XT is GBP 389.99 in the fixture vs 469.99 real, and the rows the fixture calls 9070 GRE / 9060 XT collide on productName with DIFFERENT cards in the snapshot.
 6. **LOW** - Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers.
 7. **LOW** - Wire the psus modular and form_factor fields now written by the seeder, and replace CompatibilityCheckerService.php:228 demo-key efficiency lookup (always N/A) with the sourced field.
 
