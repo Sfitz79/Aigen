@@ -1032,6 +1032,20 @@ const jobs = st.jobs || {};
   );
   const tickStart = Date.now();
   const deferred = [];
+  // WHY A JOB WAS DEFERRED IS RECORDED PER JOB, AND THE SUMMARY MUST AGREE WITH IT.
+  //
+  // Measured 2026-10-08 at 20:15, outside the 00:00-09:00 unattended window. The tick
+  // returned 21 deferrals - all of them 'outside the unattended window' - and then
+  // summarised itself as:
+  //
+  //   "21 job(s) were due but deferred - this tick ran 0 job(s) and used its
+  //    180000ms budget."
+  //
+  // finishedInMs was 138. The budget was barely touched; nothing was starved by time.
+  // The summary named the wrong cause for every single deferral, which is precisely
+  // the message a person reads while asking "why is nothing running?". The honest
+  // cause was already in `deferred[].why` and was simply being overwritten.
+  const deferredByBudget = () => deferred.filter((d) => d.why === 'tick time budget spent').length;
   // Leave room to write state and return before the platform kills us.
   const RESERVE_MS = 8000;
   const deadline = tickStart + budgetMs - RESERVE_MS;
@@ -1196,7 +1210,7 @@ const jobs = st.jobs || {};
         ...(persisted.ok ? {} : { persistenceError: persisted.error }),
         ...(deferred.length
           ? {
-              deferredNote: `${deferred.length} job(s) were due but deferred - this tick ran ${ran.length} job(s) and used its ${budgetMs}ms budget. They stay due for the next tick.`,
+              deferredNote: deferredSummary(deferred, deferredByBudget(), ran.length, budgetMs),
             }
           : {}),
       };
@@ -1209,6 +1223,27 @@ const jobs = st.jobs || {};
     // with no trace, which the stale-lock recovery would then have to clean up.
     await flushWorkforce();
   }
+}
+
+/**
+ * SUMMARISE DEFERRALS USING THE CAUSES THAT ARE ACTUALLY RECORDED.
+ *
+ * The old single sentence asserted the budget was spent no matter what, so a tick
+ * blocked purely by the unattended-window gate reported a time problem. Grouped by
+ * cause instead, and the budget is only mentioned when the budget really was the
+ * reason - which is the only case where that sentence was ever true.
+ */
+function deferredSummary(deferred, budgetCount, ranCount, budgetMs) {
+  const counts = new Map();
+  for (const d of deferred) counts.set(d.why, (counts.get(d.why) || 0) + 1);
+  const parts = [...counts.entries()].map(([why, n]) => `${n} ${why}`);
+  const tail = ranCount === 0
+    ? 'Nothing ran this tick.'
+    : `${ranCount} job(s) ran.`;
+  const budgetClause = budgetCount > 0
+    ? ` ${budgetCount} of them were stopped by the ${budgetMs}ms tick budget and stay due for the next tick.`
+    : ' None were stopped by the tick budget.';
+  return `${deferred.length} job(s) were due but deferred - ${parts.join('; ')}.${tail}${budgetClause}`;
 }
 
 export function readWorkforceState() {

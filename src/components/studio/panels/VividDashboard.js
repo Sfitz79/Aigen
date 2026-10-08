@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
@@ -16,7 +16,28 @@ const PLATFORM_BRANDS = {
 };
 
 function MiniSparkline({ data = [], color = '#ffffff' }) {
-  const points = (data || []).length > 0 ? data : [10, 14, 22, 30, 18, 26, 34];
+  const points = (Array.isArray(data) ? data : []).map(Number).filter((n) => Number.isFinite(n));
+
+  /*
+   * IT USED TO FALL BACK TO [10, 14, 22, 30, 18, 26, 34].
+   *
+   * That array is a rising trend with a dip and a recovery - it looks exactly like real
+   * growth. So any stat card with no history drew a chart implying the metric had been
+   * climbing, which is the opposite of "we do not know". DonutChart in this same file
+   * already does the honest thing and prints "No data", so this was inconsistent as
+   * well as wrong.
+   *
+   * A chart that cannot change with its data is a lie told in pixels. scripts/check.mjs
+   * now fails the build on this pattern so it cannot come back.
+   */
+  if (points.length < 2) {
+    return (
+      <div className="mt-2 text-[10px] uppercase tracking-wider text-[var(--pctg-muted)]">
+        No history
+      </div>
+    );
+  }
+
   const max = Math.max(...points, 1);
   const min = Math.min(...points);
   const range = max - min || 1;
@@ -379,7 +400,7 @@ export default function VividDashboard() {
         <div className={`text-xs rounded-lg border px-3 py-2 flex items-center gap-2 ${freshness.stale ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-[var(--pctg-border)] text-[var(--pctg-muted)]'}`}>
           <span className="font-medium">{freshness.stale ? 'Stale data.' : 'Data as of'}</span>
           <span>{new Date(freshness.asOf).toLocaleString()}</span>
-          {freshness.period && <span className="opacity-70">· window {freshness.period.startDate} → {freshness.period.endDate}</span>}
+          {freshness.period && <span className="opacity-70">· window {freshness.period.startDate} ? {freshness.period.endDate}</span>}
           {!freshness.googleConfigured && <span className="opacity-80">· Google not connected</span>}
         </div>
       )}
@@ -662,7 +683,7 @@ export default function VividDashboard() {
                   </div>
                 </div>
                 {(citations.data.configuredLanes || []).length === 0 && (
-                  <p className="text-xs text-amber-400">No AI probe lanes configured. Add GEMINI_API_KEY (and optionally OPENAI_API_KEY) in Settings → AI Models to start tracking citations.</p>
+                  <p className="text-xs text-amber-400">No AI probe lanes configured. Add GEMINI_API_KEY (and optionally OPENAI_API_KEY) in Settings ? AI Models to start tracking citations.</p>
                 )}
                 {(citations.data.recent || []).length > 0 && (
                   <div className="pt-2 border-t border-[var(--pctg-border)]">
@@ -725,7 +746,7 @@ export default function VividDashboard() {
               ) : social.status === 'running' ? (
                 <div className="flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Fetching live platform metrics…</div>
               ) : (
-                <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings → Social to see their metrics here.</p>
+                <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings ? Social to see their metrics here.</p>
               )}
 
               {platformStats.length > 0 && (

@@ -5,7 +5,11 @@ import { requireAuth } from '@/lib/apiUtils';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
-  const authError = await requireAuth();
+  // MEASURED 2026-10-08: this called `requireAuth()` with NO argument. Per its own
+  // documented contract, a call with no request can never be authenticated and fails
+  // CLOSED - so with AUTH_PASSWORD set this route answered 401 on every call, forever.
+  // `req` was already in scope and simply never passed. The endpoint was unreachable.
+  const authError = await requireAuth(req);
   if (authError) return authError;
 
   const { searchParams } = new URL(req.url);

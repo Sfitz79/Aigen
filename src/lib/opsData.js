@@ -23,6 +23,7 @@ import { readPartnerships } from './partnerships';
 import { readPrices } from './suppliers';
 import { readCompetitorItems } from './competitor';
 import { readWorkforceState } from './workforce';
+import { readJson } from './content';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -251,5 +252,167 @@ export function buildPipelineActivity() {
     sent: items.filter((i) => i?.status === 'sent').length,
     partnerships: Array.isArray(partnerships) ? partnerships.length : 0,
     lastSendAt: outreach.lastSendAt || null,
+  };
+}
+
+/**
+ * PUBLISH QUEUE HEALTH - what the Automation panel was hiding.
+ *
+ * MEASURED 2026-10-08. The ops route built its campaign list with
+ * `schedule.filter(item => ['scheduled','pending'].includes(item.status))`. The real
+ * queue vocabulary, counted over 60 items, is:
+ *
+ *     29  published
+ *     26  error
+ *      3  cancelled
+ *      2  partial
+ *      0  scheduled
+ *      0  pending
+ *
+ * So the filter matched nothing and the panel showed "0 campaigns" - while 26 posts
+ * sat in `error`. Every one of them is the same failure: Facebook and Instagram could
+ * not fetch the media, because the public base URL was an ephemeral
+ * `*.ngrok-free.dev` quick-tunnel host rather than a stable domain the platforms can
+ * reach unauthenticated. That is 26 marketing posts that failed to publish, and the
+ * COO panel reported an empty calm.
+ *
+ * Nothing here is filtered on status any more. Terminal outcomes are counted, failures
+ * are listed with their real reason, and the only thing trimmed is display length.
+ */
+export function buildQueueHealth(schedule = []) {
+  const items = Array.isArray(schedule) ? schedule : [];
+  const counts = {};
+  for (const it of items) counts[it?.status || '(missing)'] = (counts[it?.status || '(missing)'] || 0) + 1;
+
+  const terminal = new Set(['published', 'cancelled', 'failed']);
+  const failed = items.filter((i) => i?.status === 'error' || i?.status === 'failed');
+  const inFlight = items.filter((i) => !terminal.has(String(i?.status)));
+
+  // Group the failure reasons so the operator sees ONE cause, not 26 copies of it.
+  const reasons = new Map();
+  for (const f of failed) {
+    const raw = String(f?.error || f?.lastError || '').trim();
+    // The raw text embeds a per-post file name, which would make every row unique and
+    // hide the pattern. Strip the volatile parts before grouping.
+    const key = (raw
+      .replace(/https?:\/\/\S+/g, '<url>')
+      .replace(/\d+/g, 'N')
+      .trim() || '(no recorded reason)').slice(0, 220);
+    if (!reasons.has(key)) reasons.set(key, []);
+    reasons.get(key).push(f);
+  }
+
+  return {
+    total: items.length,
+    counts,
+    failed: failed.length,
+    inFlight: inFlight.length,
+    published: counts.published || 0,
+    // The distinct root causes, largest first. This is the number that matters: one
+    // fixable cause behind 26 failures.
+    failureCauses: [...reasons.entries()]
+      .map(([reason, rows]) => ({ reason, count: rows.length, exampleId: rows[0]?.id || null }))
+      .sort((a, b) => b.count - a.count),
+    newest: [...items]
+      .sort((a, b) => String(b?.updatedAt || b?.createdAt || b?.scheduledFor || '').localeCompare(String(a?.updatedAt || a?.createdAt || a?.scheduledFor || '')))
+      .slice(0, 12)
+      .map((it) => ({
+        id: it?.id || null,
+        name: it?.title || it?.message?.slice(0, 60) || 'Untitled post',
+        channel: Array.isArray(it?.platforms) ? it.platforms.join(' + ') : 'Unspecified',
+        status: it?.status || '(missing)',
+        scheduledFor: it?.scheduledFor || null,
+        error: it?.error ? String(it.error).slice(0, 300) : null,
+      })),
+  };
+}
+
+/**
+ * LOCAL SEO & GBP.
+ *
+ * This section was returned as a literal `[]` in the ops route, so it could never
+ * have shown anything. There IS real local-SEO state in this app - the SEO domain
+ * watchlist behind /api/seo/domains held 13 tracked competitors - so it is now built
+ * from that, plus the competitor intel this panel already reads.
+ *
+ * GBP rank itself stays unavailable rather than invented: there is no Google Business
+ * Profile API connection and no rank tracker, so any "position 3" figure would be a
+ * fabrication. The reason travels with the section.
+ */
+export function buildLocalSeo(competitor) {
+  let domains = [];
+  try { domains = readJson('seo-domains.json', []); } catch { domains = []; }
+  const list = Array.isArray(domains) ? domains : [];
+
+  const rows = list.slice(0, 10).map((d) => {
+    const name = d?.domain || d?.name || 'Unnamed domain';
+    const items = competitor?.items?.filter((i) => String(i?.source || '').toLowerCase().includes(String(name).toLowerCase().split('.')[0])) || [];
+    return {
+      title: name,
+      status: items.length ? `${items.length} tracked item(s)` : 'watched, nothing captured yet',
+      value: items.length ? String(items.length) : '—',
+      tracked: true,
+    };
+  });
+
+  return {
+    available: rows.length > 0,
+    rows,
+    competitorItems: competitor?.total ?? 0,
+    rankAvailable: false,
+    rankReason:
+      'No Google Business Profile connection and no rank tracker exist in this app, so no local position is reported. Showing one would be inventing a number.',
+    reason: rows.length
+      ? null
+      : 'The SEO domain watchlist is empty. Add domains in the SEO panel to populate this section.',
+  };
+}
+
+/**
+ * SUPPORT DESK.
+ *
+ * Also returned as a literal `[]` before. There is no support-ticket table in this
+ * app, so inventing tickets would be fabrication. What IS real and actionable is the
+ * outreach queue: items staged or approved and awaiting a reply, plus any that failed
+ * to send. That is the Boss's actual outstanding correspondence, so it is what this
+ * section now reports - labelled as correspondence, not as a ticketing system.
+ */
+export function buildSupportDesk() {
+  let outreach = {};
+  try { outreach = readOutreachState() || {}; } catch { outreach = {}; }
+  const items = Array.isArray(outreach.items) ? outreach.items : [];
+
+  const awaiting = items.filter((i) => ['ready', 'approved', 'staged'].includes(String(i?.status)));
+  const failedSend = items.filter((i) => String(i?.status) === 'error');
+
+  const rows = [
+    {
+      id: 'OUTREACH-AWAITING',
+      customer: 'Outreach queue',
+      issue: `${awaiting.length} message(s) written and awaiting the Boss's send`,
+      summary: awaiting.length
+        ? 'These are staged replies to buyer-intent posts. They are not sent until approved.'
+        : 'Nothing is staged right now.',
+      priority: awaiting.length > 20 ? 'High' : 'Low',
+      draftReply: null,
+    },
+    {
+      id: 'OUTREACH-FAILED',
+      customer: 'Outreach sends',
+      issue: `${failedSend.length} message(s) failed to send`,
+      summary: failedSend.length
+        ? failedSend.slice(0, 3).map((f) => String(f?.error || 'no recorded reason').slice(0, 120)).join(' | ')
+        : 'No send failures recorded.',
+      priority: failedSend.length ? 'High' : 'Low',
+      draftReply: null,
+    },
+  ];
+
+  return {
+    available: items.length > 0,
+    rows,
+    isTicketingSystem: false,
+    reason:
+      'This app has no support-ticket table. This section reports the real outstanding correspondence (the outreach queue), not a ticketing system.',
   };
 }

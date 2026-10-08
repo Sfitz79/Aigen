@@ -26,7 +26,10 @@ function pickDemoVideo() {
 }
 
 export async function POST(request) {
-  const authError = await requireAuth();
+  // Same defect as tiktok/status, measured 2026-10-08: `requireAuth()` with no
+  // argument fails closed by design, so this was permanently 401 while
+  // AUTH_PASSWORD was set. `request` was in scope and unused.
+  const authError = await requireAuth(request);
   if (authError) return authError;
 
   const body = await request.json().catch(() => ({}));

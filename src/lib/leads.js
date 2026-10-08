@@ -221,6 +221,21 @@ export function updateLead(rowIdx, patch) {
   return { ok: true };
 }
 
+/**
+ * The captured leads as OBJECTS, not raw CSV lines.
+ *
+ * readLeads().leads returns unparsed CSV strings, which is the right shape for
+ * rewriting the file and the wrong shape for anything that renders or aggregates a
+ * lead. This exposes the parsed form that leadsSummary() already uses internally.
+ *
+ * Added 2026-10-08: /api/crm needed to fall back to this pipeline when crm.json is
+ * empty, and feeding it raw CSV lines would have rendered a wall of commas in the
+ * CRM panel - which would have been a different wrong answer, not a right one.
+ */
+export function readParsedLeads() {
+  return readLeads().leads.map(parseLeadRow);
+}
+
 export function leadsSummary() {
   const rows = readLeads().leads.map(parseLeadRow);
   const byStatus = rows.reduce((a, l) => ({ ...a, [l.status]: (a[l.status] || 0) + 1 }), {});

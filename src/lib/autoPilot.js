@@ -619,14 +619,52 @@ export function startAutoPilotLoop() {
   if (globalThis.__autoPilotLoopStarted) return;
   globalThis.__autoPilotLoopStarted = true;
   const intervalMin = Math.max(1, Number(CONFIG.autoPilotTickMinutes) || 2);
+
+  /*
+   * THE IN-PROCESS HEARTBEAT WAS CALLING THE WRONG ENDPOINT WITHOUT CREDENTIALS.
+   *
+   * Measured 2026-10-08 from the aigen_app container log, where it appears on every
+   * single tick and has been for the better part of a fortnight:
+   *
+   *     [workforce] tick failed: HTTP 401
+   *
+   * Cause, both halves confirmed by reading the code rather than guessing:
+   *   1. It POSTed to /api/workforce, which is NOT in PUBLIC_PREFIXES or
+   *      PUBLIC_PATTERNS in src/proxy.js, so the auth gate rejects it before the
+   *      route ever runs.
+   *   2. It sent no credentials at all - no session cookie, no bearer.
+   *
+   * AUTH_PASSWORD is set (docker-compose passes env_file: ../../.env.local), so the
+   * gate is live and the 401 was unconditional. `.catch()` logged it and moved on,
+   * which is the correct way to not crash a timer and the wrong way to hide a
+   * heartbeat that has never once worked.
+   *
+   * CORROBORATION FROM THE DATA, because a log line alone is a claim. The stores that
+   * only this tick writes froze within minutes of each other, ~9.3 days ago:
+   * product-qc 9.25d, ideas 9.27d, citations 9.25d, pcb-competitor-scout 9.27d,
+   * pcb-gamer-scout 9.27d, pcb-parts-intel-scout 9.27d, mail-state 9.24d. Stores
+   * written by other paths (org 2.99d, owner-portal 2.94d, rd-scout 2.06d) kept
+   * moving. That is the signature of one dead lane, not a general halt.
+   *
+   * WHY /api/cron/workforce AND NOT /api/workforce WITH A COOKIE. The cron route is
+   * the lane built for exactly this: it is allowlisted at the proxy AND verifies
+   * CRON_SECRET in code, so it stays a closed door rather than becoming an open one.
+   * It is also the better endpoint for a timer - it runs DUE jobs only, under a wall
+   * clock budget, and holds the busy guard, whereas POST /api/workforce force-runs
+   * everything.
+   */
   const workforceTick = () => {
     const port = Number(process.env.PORT) || 3000;
-    fetch(`http://127.0.0.1:${port}/api/workforce`, { method: 'POST' })
+    const secret = String(process.env.CRON_SECRET || '').trim();
+    const headers = secret ? { authorization: `Bearer ${secret}` } : {};
+    fetch(`http://127.0.0.1:${port}/api/cron/workforce`, { method: 'GET', headers })
       .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}${secret ? '' : ' (CRON_SECRET is not set)'}`);
         return res.json().catch(() => ({}));
       })
-      .then((j) => console.log('[workforce] tick:', JSON.stringify({ ok: !!j.ok, jobs: j.jobs?.length, ran: j.ranJobs, busy: !!j.busy })))
+      .then((j) => console.log('[workforce] tick:', JSON.stringify({ ok: !!j.ok, ran: j.ranJobs, busy: !!j.busy, deferred: (j.deferred || []).length })))
+      // A failed heartbeat is logged AND counted. Swallowing it silently is what let
+      // this run for days behind a cheerful auto-pilot log line.
       .catch((e) => console.warn('[workforce] tick failed:', e?.message));
   };
   const run = () => {

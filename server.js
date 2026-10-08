@@ -62,11 +62,37 @@ async function main() {
 
   // Workforce engine: runs continuously in the server process (dashboard can be closed).
   // System probe + mode detection (gaming / active / idle) drive which jobs are allowed.
+  //
+  // MEASURED 2026-10-08: this posted to /api/workforce with NO credentials.
+  // /api/workforce is not in PUBLIC_PREFIXES or PUBLIC_PATTERNS in src/proxy.js, so
+  // with AUTH_PASSWORD set the auth gate answered 401 on every tick and the whole
+  // workforce in this container never ran. The stores only this tick writes had all
+  // frozen at the same timestamp ~9.3 days earlier (product-qc, ideas, citations,
+  // pcb-*-scout, mail-state) while stores written by other paths kept moving.
+  //
+  // It now calls /api/cron/workforce with CRON_SECRET: the proxy allowlists that
+  // prefix AND the route verifies the secret in code, so the door stays shut. It is
+  // also the right endpoint for a timer - due jobs only, under a wall-clock budget,
+  // guarded by the busy flag - rather than POST /api/workforce, which force-runs
+  // everything. The failure is logged rather than swallowed by a bare .catch().
   const workforceSec = Math.max(15, parseInt(process.env.WORKFORCE_TICK_SECONDS || '60', 10));
-  const workforceTimer = setInterval(() => {
-    fetch(`http://127.0.0.1:${port}/api/workforce`, { method: 'POST' }).catch(() => {});
-  }, workforceSec * 1000);
+  const cronSecret = String(process.env.CRON_SECRET || '').trim();
+  const pingWorkforce = () => {
+    fetch(`http://127.0.0.1:${port}/api/cron/workforce`, {
+      method: 'GET',
+      headers: cronSecret ? { authorization: `Bearer ${cronSecret}` } : {},
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}${cronSecret ? '' : ' (CRON_SECRET unset)'}`);
+        return r.json().catch(() => ({}));
+      })
+      .then((j) => console.log('[workforce] heartbeat:', JSON.stringify({ ok: !!j.ok, ran: j.ranJobs, busy: !!j.busy })))
+      .catch((e) => console.warn('[workforce] heartbeat failed:', e?.message));
+  };
+  const workforceTimer = setInterval(pingWorkforce, workforceSec * 1000);
   if (workforceTimer.unref) workforceTimer.unref();
+  // First ping shortly after boot, so a restart does not idle until the first tick.
+  setTimeout(pingWorkforce, 20000);
 
   // Analytics cache: refresh overview.json (GSC / GA4 / PageSpeed / FB page) on a
   // schedule so the dashboard shows current numbers without a manual SEO refresh.

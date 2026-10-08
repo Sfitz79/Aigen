@@ -4,10 +4,13 @@ import {
   buildCompetitorIntel,
   buildFunnel,
   buildIssueBacklog,
+  buildLocalSeo,
   buildPipeline,
   buildPipelineActivity,
+  buildQueueHealth,
   buildRetention,
   buildSupplierIntel,
+  buildSupportDesk,
 } from '@/lib/opsData';
 
 export const dynamic = 'force-dynamic';
@@ -38,20 +41,46 @@ export async function GET() {
   const pipeline = buildPipeline();
   const retention = buildRetention();
 
+  /*
+   * THE STATUS FILTER THAT HID 26 FAILED POSTS.
+   *
+   * This used to be:
+   *   const scheduled = schedule.filter(i => ['scheduled','pending'].includes(i.status));
+   * and `campaigns` was built from that. Counted over the live queue (60 items):
+   *
+   *     29 published   26 error   3 cancelled   2 partial   0 scheduled   0 pending
+   *
+   * The filter matched nothing, so Campaign ops showed an empty list - and the 26
+   * `error` posts were invisible on the one panel whose job is to tell the Boss that
+   * marketing failed to publish. All 26 share one cause: the public base URL was an
+   * ephemeral ngrok quick-tunnel host, which Facebook and Instagram cannot fetch
+   * media from.
+   *
+   * So nothing is filtered on status any more. queueHealth counts every outcome and
+   * groups the failures by root cause, and `liveCampaigns` counts the posts that
+   * still need attention rather than assuming a status name that never occurs.
+   */
+  const queue = buildQueueHealth(schedule);
   const scheduled = schedule.filter((item) => ['scheduled', 'pending'].includes(item.status));
   const drafts = schedule.filter((item) => item.status === 'draft');
+  const seo = buildLocalSeo(competitor);
+  const support = buildSupportDesk();
 
   return NextResponse.json({
     ok: true,
     dataStatus: {
       financials: 'not_connected',
-      campaigns: scheduled.length ? 'connected' : 'empty',
+      // `campaigns` used to key off the same broken filter, so this said 'empty'
+      // while 26 posts had failed. It now describes the queue as a whole.
+      campaigns: queue.total ? 'connected' : 'empty',
       suppliers: suppliers.available ? 'connected' : 'empty',
       competitorIntel: competitor.available ? 'connected' : 'empty',
       funnel: funnel.total ? 'connected' : 'empty',
       backlog: backlog.available ? 'connected' : 'empty',
       pipeline: pipeline.available ? 'connected' : 'not_connected',
       retention: retention.available ? 'connected' : 'not_connected',
+      seo: seo.available ? 'connected' : 'empty',
+      support: support.available ? 'connected' : 'empty',
     },
     overview: {
       weeklyRevenue: null,
@@ -60,26 +89,28 @@ export async function GET() {
       pipelineValue: pipeline.value,
       pipelineAvailable: pipeline.available,
       pipelineReason: pipeline.reason,
-      liveCampaigns: scheduled.length,
+      liveCampaigns: queue.inFlight,
+      // NEW, and the number that was missing: posts that failed to publish.
+      failedPosts: queue.failed,
+      failedPostCauses: queue.failureCauses.length,
+      totalPosts: queue.total,
       pendingApprovals: drafts.length,
       retentionRate: null,
       retentionAvailable: retention.available,
       issueBacklog: backlog.failing,
       localRank: null,
+      localRankAvailable: false,
+      localRankReason: seo.rankReason,
       hotLeads: funnel.hot,
       totalLeads: funnel.total,
       dueFollowups: funnel.dueFollowups,
       conversionRate: funnel.conversionRate,
     },
-    campaigns: scheduled.slice(0, 10).map((item) => ({
-      name: item.title || 'Untitled campaign',
-      channel: Array.isArray(item.platforms) ? item.platforms.join(' + ') : 'Unspecified',
-      spend: null,
-      roas: null,
-      status: item.status,
-      nextAction: 'Review the campaign brief and connected channel before publishing.',
-      scheduledFor: item.scheduledFor || null,
-    })),
+    queueHealth: queue,
+    campaigns: queue.newest,
+    // Retained so nothing that consumed the old shape breaks, but explicitly empty and
+    // labelled - the value it used to hold (scheduled.length) was always 0.
+    scheduledCampaigns: scheduled,
     funnel: funnel.stages,
     retention: retention.cohorts,
     retentionAvailable: retention.available,
@@ -88,9 +119,15 @@ export async function GET() {
     competitorIntel: competitor.items,
     supplierIntel: suppliers,
     pipelineActivity: activity,
-    advisor: buildAdvisor({ funnel, backlog, competitors: competitor, suppliers, pipeline, retention }),
-    seo: [],
-    support: [],
+    advisor: buildAdvisor({ funnel, backlog, competitors: competitor, suppliers, pipeline, retention, queue, seo, support }),
+    seo: seo.rows,
+    seoAvailable: seo.available,
+    seoReason: seo.reason,
+    localRankAvailable: seo.rankAvailable,
+    localRankReason: seo.rankReason,
+    support: support.rows,
+    supportAvailable: support.available,
+    supportReason: support.reason,
   });
 }
 
@@ -100,8 +137,29 @@ export async function GET() {
  * The old version was a single hardcoded sentence about not having data, which
  * is true but useless. These name the actual situation and the actual next step.
  */
-function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, retention }) {
+function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, retention, queue, seo, support }) {
   const notes = [];
+
+  /*
+   * PUBLISH FAILURES FIRST, because they are the only note here that represents money
+   * already lost. 26 posts failed and this panel reported an empty calm.
+   */
+  if (queue.failed > 0) {
+    const cause = queue.failureCauses[0];
+    notes.push({
+      title: `${queue.failed} post(s) FAILED to publish`,
+      detail: cause
+        ? `One cause behind ${cause.count} of them: ${cause.reason} — every one is media the platform could not fetch, so the public base URL is not a stable host the platforms can reach unauthenticated. Fix publicBaseUrl, then re-queue.`
+        : 'No recorded reason on the failed posts, so the cause is not yet instrumented.',
+      severity: 'error',
+    });
+  } else if (queue.published > 0) {
+    notes.push({
+      title: `${queue.published} post(s) published`,
+      detail: `${queue.total} in the queue, ${queue.inFlight} still in flight, none failed.`,
+      severity: 'ok',
+    });
+  }
 
   if (backlog.failing > 0) {
     notes.push({
@@ -133,6 +191,18 @@ function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, reten
 
   if (!retention.available) {
     notes.push({ title: 'Retention unavailable', detail: retention.reason });
+  }
+
+  if (!seo.available) {
+    notes.push({ title: 'Local SEO section empty', detail: seo.reason });
+  }
+  if (!seo.rankAvailable) {
+    notes.push({ title: 'No local rank figure', detail: seo.rankReason });
+  }
+
+  if (support.available) {
+    const awaiting = support.rows[0];
+    notes.push({ title: awaiting.issue, detail: support.reason });
   }
 
   if (competitors.total > 0) {

@@ -898,6 +898,51 @@ console.log('\n=== 10. The publish queue and calendar survive a cold start ===')
   } else {
     passOk('boss-inbox flushes the inbox and the schedule together on approval');
   }
+
+  /*
+   * "Approve & auto-post" must not REPORT a publish it did not perform.
+   *
+   * Measured 2026-10-07: approveDraft(id, { immediate: true }) wrote
+   * `status: 'published'` into the queue. It contacts no platform, so the Boss was
+   * shown a green publish for an advert that was never sent - the failure mode with
+   * the worst possible consequence, because he would not think to check his page.
+   * The panel compounded it by rendering every draft (approved included), so the
+   * row never left the queue either.
+   *
+   * Checked offline here; the behavioural half (a real publish attempt that fails
+   * and must report 'error') is scripts/verify-draft-publish.mjs, because asserting
+   * "no platform result means no success" needs a run, not a grep.
+   */
+  const bossInboxSrc = fs.readFileSync(path.join(root, 'src/lib/bossInbox.js'), 'utf8');
+  // Comments are stripped because this file's own rationale quotes the old bug
+  // (`status: 'published'`), and matching the explanation would fail the gate.
+  const bossInboxCode = bossInboxSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  if (/status:\s*['"]published['"]/.test(bossInboxCode)) {
+    fail('bossInbox writes a published status - the queue would claim a publish that never happened (see verify:draft-publish)');
+  } else {
+    passOk('the queue never records "published" from the approve path - only a real publish attempt can');
+  }
+
+  if (!/import\s*\{[^}]*\brunDue\b[^}]*\}\s*from\s*'@\/lib\/schedule'/.test(inbox)
+    || !/body\.immediate[\s\S]{0,400}await runDue\(\)/.test(inbox)) {
+    fail('boss-inbox immediate approve does not run schedule.runDue() - "auto-post" would queue without posting');
+  } else {
+    passOk('immediate approve publishes through schedule.runDue(), the one place that owns quality gate + per-platform results');
+  }
+
+  const panelSrc = fs.readFileSync(path.join(root, 'src/components/studio/panels/OwnerPortalPanel.js'), 'utf8');
+  if (!/marketingDrafts\?\.drafts[\s\S]{0,120}filter\(\s*\(d\)\s*=>\s*d\.status\s*===\s*'awaiting-image'\s*\)/.test(panelSrc)) {
+    fail('Owner Portal renders every draft, not just the ones awaiting an image - approving leaves the row in the queue');
+  } else {
+    passOk('the Marketing Drafts queue shows only drafts still awaiting the Boss image');
+  }
+
+  // The original crash: setDrafts() is not a state setter in this component.
+  if (/setDrafts\(/.test(panelSrc) || /const\s*\[\s*drafts\s*,\s*setDrafts\s*\]\s*=/.test(panelSrc)) {
+    fail('Owner Portal calls setDrafts(), which does not exist in this component - approving throws a ReferenceError');
+  } else {
+    passOk('the approve handler updates no state that does not exist');
+  }
 }
 
 console.log('\n=== 11. The Brand Brain survives a cold start ===');
@@ -1086,6 +1131,94 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
         passOk(`every big reasoning model (${bigModels.join(', ')}) has a defined downgrade target`);
       }
     }
+  }
+
+  /*
+   * requireAuth() CALLED WITH NO ARGUMENT.
+   *
+   * Measured 2026-10-08: three routes did this -
+   *   src/app/api/tiktok/status/route.js
+   *   src/app/api/tiktok/publish/route.js
+   *   src/app/api/tiktok/demo/route.js
+   * and per its own documented contract requireAuth() fails CLOSED without a request,
+   * because it cannot read a cookie. So all three answered 401 on every call, always.
+   * The guard LOOKED correct at the call site (`if (authError) return authError;`) and
+   * enforced nothing except its own impossibility. /api/tiktok/status was confirmed
+   * 401 live while every neighbouring endpoint answered 200.
+   *
+   * This is a static check because the failure is invisible at runtime by design: the
+   * route returns a legitimate 401, not an error. The only way to catch it is to read
+   * the argument list.
+   */
+  const apiRoutes = walk(path.join(root, 'src', 'app', 'api'), [], new Set(['.js', '.mjs']));
+  const bareAuth = [];
+  for (const f of apiRoutes) {
+    // Comments are stripped first, and deliberately so: the fix for this exact bug
+    // involved writing "it called requireAuth() with no argument" into the source, and
+    // the first version of this check then flagged its own explanation and reported
+    // three broken routes that were already fixed. A guard that cries wolf over prose
+    // gets deleted, so it only ever looks at code.
+    const src = fs
+      .readFileSync(f, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+    for (const m of src.matchAll(/requireAuth\s*\(\s*\)/g)) {
+      bareAuth.push(path.relative(root, f));
+    }
+  }
+  if (bareAuth.length) {
+    fail(
+      `requireAuth() called with NO argument in ${bareAuth.length} route(s) - it fails closed by design, so these are permanently 401:\n      ` +
+      [...new Set(bareAuth)].join('\n      '),
+    );
+  } else {
+    passOk('every requireAuth() call passes its request, so no route is locked out by its own guard');
+  }
+
+  /*
+   * DECORATIVE CHART DATA IN A STUDIO PANEL.
+   *
+   * Two real instances, both found by this check:
+   *   OpsPanel.js      rendered [40,56,48,72,64,88,74] as a pixel height for EVERY
+   *                   overview tile, so a metric that had never moved drew the same
+   *                   rising chart as one that had.
+   *   VividDashboard.js MiniSparkline fell back to [10,14,22,30,18,26,34] whenever a
+   *                   card had no history - a rising-with-dip trend that reads as growth.
+   *
+   * Both are a chart that cannot change with its data, sitting right beside real
+   * numbers where nobody questions them. DonutChart in the same file already printed
+   * "No data", so it was inconsistent as well as wrong.
+   *
+   * PRECISION MATTERS HERE. The first version of this check paired "numeric array
+   * literal" with "any style={{ height }}" anywhere in the file, which flagged a
+   * legitimate fixed 160px chart-container height. A check that fires on correct code
+   * gets deleted, so it looks for the actual defect shape: a numeric array literal
+   * that is immediately rendered - either consumed by .map(), or used as the fallback
+   * of a ternary - rather than merely existing near a height style.
+   */
+  const panelDir = path.join(root, 'src', 'components', 'studio', 'panels');
+  const decorative = [];
+  for (const f of walk(panelDir, [], new Set(['.js']))) {
+    const src = fs
+      .readFileSync(f, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+    // A numeric array literal with at least four entries.
+    for (const m of src.matchAll(/\[\s*\d+(?:\s*,\s*\d+){3,}\s*\]/g)) {
+      const after = src.slice(m.index, m.index + m[0].length + 120);
+      const rendered =
+        /^\s*\.\s*map\s*\(/.test(after)     // [..].map(...) - bars from literal data
+        || /:\s*$/.test(src.slice(Math.max(0, m.index - 8), m.index)) // `: [..]` ternary fallback
+        || /\?\s*$/.test(src.slice(Math.max(0, m.index - 8), m.index)); // `? [..] :` branch
+      if (rendered) {
+        decorative.push(`${path.relative(root, f)} (${m[0].slice(0, 48)})`);
+      }
+    }
+  }
+  if (decorative.length) {
+    fail(`panel(s) render a hard-coded numeric array as chart data, so the chart cannot reflect its metric: ${decorative.join(', ')}`);
+  } else {
+    passOk('no studio panel draws chart data from a hard-coded numeric array');
   }
 
 console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
