@@ -112,6 +112,41 @@ function Write-BridgeLog([string]$msg) {
   } catch { }
 }
 
+/**
+ * THE SINGLE-INSTANCE MUTEX. This is the fix for a real fault.
+ *
+ * MEASURED 2026-10-08/09: the heartbeat log held 2,534 lines and EVERY ONE was a
+ * failure -
+ *
+ *   FAIL writing sample: The process cannot access the file
+ *   '...gpu.json.tmp' because it is being used by another process.
+ *
+ * running from 20:23:48 to 22:57:44. The GPU numbers themselves never failed; the
+ * PUBLISH did.
+ *
+ * Cause, and it is a design fault rather than bad luck. The scheduled task fires every
+ * 5 minutes and each firing runs the VBS shim, which launches a brand-new
+ * `powershell -File loop.ps1`. Nothing ever stopped the previous one, so loops
+ * accumulated, and every one of them wrote to the SAME fixed temp path. Each writer
+ * opened gpu.json.tmp, so every other writer lost the race - and a lost race was
+ * logged as a failure rather than quietly retried. The task setting
+ * `-MultipleInstances IgnoreNew` stops the TASK running twice at once; it does nothing
+ * about the orphaned children it leaves behind, which is the actual problem.
+ *
+ * So there are now three defences, because one was demonstrably not enough:
+ *   1. this named mutex - a second loop exits immediately instead of racing;
+ *   2. a PER-PROCESS temp filename, so two writers can never collide on a path;
+ *   3. a short retry, so a transient lock is not recorded as a failure.
+ */
+$LoopMutexName = 'Local\PCTG_HostGpuHeartbeat_Loop'
+
+function Get-LoopMutex {
+    $m = New-Object System.Threading.Mutex($false, $LoopMutexName)
+    $acquired = $false
+    try { $acquired = $m.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $acquired = $true }
+    return @{ Mutex = $m; Acquired = $acquired }
+}
+
 function Write-GpuSample {
   $sample = [ordered]@{
     at          = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
@@ -170,32 +205,56 @@ function Write-GpuSample {
 # JSON, fails to parse, and - if the parse failure is swallowed - keeps serving the
 # previous sample while the operator is told nothing.
 function Save-Sample($sample) {
-  try {
-    if (-not (Test-Path $BridgeDir)) { New-Item -ItemType Directory -Force -Path $BridgeDir | Out-Null }
-    $tmp = "$OutFile.tmp"
-    $json = $sample | ConvertTo-Json -Depth 5 -Compress
+    # A PER-PROCESS temp path. Two writers can no longer collide, which is what caused
+    # all 2,534 logged failures. $PID keeps it unique within a machine.
+    $tmp = "$OutFile.$PID.tmp"
+    try {
+        if (-not (Test-Path $BridgeDir)) { New-Item -ItemType Directory -Force -Path $BridgeDir | Out-Null }
+        $json = $sample | ConvertTo-Json -Depth 5 -Compress
 
-    # NO BOM. Measured 2026-10-08: Windows PowerShell 5.1's `Set-Content -Encoding
-    # UTF8` writes EF BB BF ahead of the JSON. The file is then un-parseable by
-    # JSON.parse in the container, the probe logs "not valid JSON", falls through to
-    # "no GPU" - and the panel shows the original wrong message again with a second
-    # plausible cause in the log. An explicit no-BOM UTF8 encoder removes the whole
-    # class.
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
-    Move-Item -LiteralPath $tmp -Destination $OutFile -Force
-  } catch {
-    Write-BridgeLog "FAIL writing sample: $($_.Exception.Message)"
-  }
+        # NO BOM. Measured 2026-10-08: Windows PowerShell 5.1's `Set-Content -Encoding
+        # UTF8` writes EF BB BF ahead of the JSON. The file is then un-parseable by
+        # JSON.parse in the container, the probe logs "not valid JSON", falls through to
+        # "no GPU" - and the panel shows the original wrong message again with a second
+        # plausible cause in the log. An explicit no-BOM UTF8 encoder removes the whole
+        # class.
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+        # Three attempts. A transient lock from an indexer, a backup job or a scanner
+        # is not a bridge failure, and recording it as one is how this log filled with
+        # 2,534 lines that all said FAIL while the GPU itself was perfectly healthy.
+        $written = $false
+        for ($i = 1; $i -le 3 -and -not $written; $i++) {
+            try {
+                [System.IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
+                $written = $true
+            } catch {
+                if ($i -eq 3) { throw }
+                Start-Sleep -Milliseconds (120 * $i)
+            }
+        }
+
+        Move-Item -LiteralPath $tmp -Destination $OutFile -Force
+    } catch {
+        Write-BridgeLog "FAIL writing sample: $($_.Exception.Message)"
+        try { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } catch { }
+    }
 }
 
 # ----------------------------------------------------------------- task control
 function Stop-Loop {
-  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -like '*host-gpu-heartbeat*' -and $_.CommandLine -like '*-Loop*' } |
     ForEach-Object {
       try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Write-Host "stopped loop pid $($_.ProcessId)" } catch { }
     }
+}
+
+# Orphaned writers are the fault being fixed, so -Install cleans them up rather than
+# adding yet another one. Without this, reinstalling made the pile-up worse.
+if ($Install) {
+  Stop-Loop
+  Start-Sleep -Seconds 2
 }
 
 if ($Uninstall) {
@@ -250,13 +309,29 @@ CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -NonInteractive -Ex
 }
 
 if ($Loop) {
-  # The steady state. Never exits on a bad sample: a single nvidia-smi hiccup must not
-  # take the bridge down, because a dead bridge is indistinguishable from no GPU.
-  while ($true) {
-    $s = Write-GpuSample
-    if (-not $s.ok) { Write-BridgeLog "WARN sample not ok: $($s.reason)" }
-    Start-Sleep -Seconds ([math]::Max(1, $IntervalSeconds))
-  }
+    # SINGLE INSTANCE, ENFORCED. Without this the scheduled task's 5-minute "ensure it
+    # is alive" restart adds a new loop every time and orphans the previous one; those
+    # writers then collide on the publish path, which is exactly what produced 2,534
+    # consecutive FAIL lines. See Get-LoopMutex above.
+    $lock = Get-LoopMutex
+    if (-not $lock.Acquired) {
+        Write-BridgeLog 'Another GPU heartbeat loop already holds the mutex; this one exits without writing.'
+        exit 0
+    }
+
+    # The steady state. Never exits on a bad sample: a single nvidia-smi hiccup must not
+    # take the bridge down, because a dead bridge is indistinguishable from no GPU.
+    try {
+        while ($true) {
+            $s = Write-GpuSample
+            if (-not $s.ok) { Write-BridgeLog "WARN sample not ok: $($s.reason)" }
+            Start-Sleep -Seconds ([math]::Max(1, $IntervalSeconds))
+        }
+    } finally {
+        # Release on any exit so the next scheduled restart can take the lock.
+        try { $lock.Mutex.ReleaseMutex() } catch { }
+        $lock.Mutex.Dispose()
+    }
 }
 
 # Default: one sample, printed, so the file is useful with no install at all.

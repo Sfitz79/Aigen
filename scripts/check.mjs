@@ -1221,7 +1221,75 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     passOk('no studio panel draws chart data from a hard-coded numeric array');
   }
 
-console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
+  /*
+   * NO SCHEDULED JOB MAY RUN `next build` AGAINST THE LIVE .next.
+   *
+   * Measured 2026-10-09, and it took the studio down. At 00:00 the unattended window
+   * opened and the workforce ran for the first time in ~9 days (the in-process
+   * heartbeat had been 401ing and the busy flag had been latched; both fixed the
+   * previous evening). autoApply() reached verifyBuild(), which ran
+   *
+   *   next build    with cwd = process.cwd() = /app
+   *
+   * inside the running container. A Next build deletes and rewrites /app/.next, so
+   * BUILD_ID, build-manifest.json, routes-manifest.json and
+   * required-server-files.json all disappeared and the app restart-looped 17 times
+   * on "Could not find a production build in the '.next' directory".
+   *
+   * The image was never damaged - `docker run --rm --entrypoint sh self-hosted-aigen
+   * ls /app/.next` still showed BUILD_ID - so only the writable layer was hit, and a
+   * --force-recreate restored service in ~40 seconds. That recovery being cheap is
+   * luck, not design.
+   *
+   * So this asserts the structural property that prevents it: any module that can
+   * shell out to a Next build must REFUSE when NODE_ENV=production, and an
+   * auto-apply path must guard before it touches a file.
+   */
+  const buildSources = walk(path.join(root, 'src', 'lib'), [], new Set(['.js', '.mjs']));
+  const unguarded = [];
+  for (const f of buildSources) {
+    const src = fs
+      .readFileSync(f, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+
+    // A real invocation is a SPAWN CALL whose own arguments reference the next binary.
+    //
+    // This pattern has a history worth recording, because it is the third static check
+    // in a row to mislead:
+    //   v1 - matched the bare text "next build", so it flagged appReview.js (a review
+    //        checklist sentence) and creatorFeeds.js (our own marketing copy,
+    //        "Watching while you plan your next build?").
+    //   v2 - required a literal lowercase "bin", so it MISSED the real call site
+    //        `execFileAsync(process.execPath, [nextBin, ...args])`. It PASSED with the
+    //        production guard deliberately deleted - a check that cannot fail.
+    //   v3 - matched a quoted 'build', and 'build' appears all over this codebase
+    //        because it is a PC BUILDER, so leadReplies.js (`intent: 'build'|'perf'`)
+    //        and outreach.js ("a custom gaming PC builder") were flagged.
+    //
+    // So the match is now anchored to one thing that cannot appear in prose: a spawn
+    // call whose ARGUMENT LIST, up to the closing paren, names the next binary. No
+    // semicolon is allowed in between, so a spawn in one function cannot borrow a
+    // mention from another.
+    const invokesNext =
+      /(?:execSync|execFileSync|execFileAsync|execFile|spawnSync|spawn)\s*\([^;]*?(?:nextBin|next[\\/.:_-]*bin)[^;]*?\)/i.test(src);
+    if (!invokesNext) continue;
+
+    // It must then check NODE_ENV=production and refuse.
+    const guards =
+      /NODE_ENV[\s\S]{0,80}production/.test(src)
+      && /(refus|skip|forbid|not allowed|production runtime)/i.test(src);
+    if (!guards) unguarded.push(path.relative(root, f));
+  }
+  if (unguarded.length) {
+    fail(
+      `module(s) can run a Next build with no production guard, so a scheduled job could delete the live .next: ${unguarded.join(', ')}`,
+    );
+  } else {
+    passOk('every module that can run a Next build refuses on a production runtime');
+  }
+
+  console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
 // `npm run check`, every CI run, every redirect to a file) process.exit() kills the

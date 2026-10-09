@@ -238,6 +238,40 @@ function isSourceFile(file) {
 }
 
 function verifyBuild() {
+  // A `next build` IN THE PRODUCTION CONTAINER TAKES THE STUDIO DOWN. Measured
+  // 2026-10-09, and this guard exists because of it.
+  //
+  // The unattended window opened at 00:00 and, for the first time in ~9 days, the
+  // workforce actually ran (the in-process heartbeat had been failing 401 and the busy
+  // flag had been latched; both fixed earlier the same evening). autoApply() picked up
+  // a pending low-risk source improvement and called verifyBuild(), which ran
+  //
+  //   next build      with cwd = process.cwd() = /app
+  //
+  // inside the LIVE container. A Next build deletes and rewrites /app/.next, so it
+  // removed BUILD_ID, build-manifest.json, routes-manifest.json,
+  // required-server-files.json and every other production manifest while the server was
+  // running. The app died on "Could not find a production build in the '.next'
+  // directory" and restarted 17 times.
+  //
+  // The container image was fine throughout - verified by running `ls /app/.next` from
+  // the image, which still had BUILD_ID and server/ + static/. Only the RUNNING
+  // container's writable layer had been clobbered, so a `--force-recreate` restored
+  // service in about 40 seconds.
+  //
+  // It is not acceptable to leave a scheduled job able to delete the live build, so
+  // this now REFUSES in production and says why, rather than building. A source patch
+  // still has to be verified somewhere, but that belongs on a dev machine or a
+  // disposable build container - never on the box serving the Boss's studio.
+  if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+    const reason =
+      'REFUSED: this is a production runtime. `next build` rewrites /app/.next and would ' +
+      'delete the live BUILD_ID and manifests, taking the studio down. Verify source patches ' +
+      'on a dev machine or a disposable build container instead.';
+    console.error(`[pcpitstop] ${reason}`);
+    return { ok: false, error: reason, refused: true, fatal: true };
+  }
+
   // Invoke the real next binary directly (process.execPath + absolute bin path).
   // Running 'npm run build' via execSync/execFile breaks on Windows because npm
   // is a .cmd shim and the child cmd.exe does not inherit the nodejs PATH entry.
@@ -312,6 +346,26 @@ export async function autoApply() {
   // full defensive verification in applyImprovement (backup + build check +
   // health-regression rollback). Risk gate comes from CONFIG.pcpitstopAutoApply
   // ('off' | 'low' | 'medium'); 'medium' also allows medium-risk suggestions.
+
+  // NEVER AUTO-APPLY SOURCE PATCHES ON A PRODUCTION RUNTIME. Measured 2026-10-09: at
+  // 00:00, when the unattended window opened and the workforce first actually ran,
+  // this reached verifyBuild() and executed `next build` inside the live container.
+  // That deleted /app/.next's BUILD_ID and manifests and the studio restart-looped 17
+  // times on "Could not find a production build".
+  //
+  // Each patch would have rolled its own source file back, which makes this look
+  // self-healing - but the BUILD was already destroyed, and nothing rolls that back.
+  // Refusing here, before any file is touched, is the only version of this that is
+  // actually safe.
+  if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+    const note =
+      'Auto-apply skipped: this is a production runtime. Patching source here would run ' +
+      '`next build` inside the live container and delete /app/.next. Run it on a dev ' +
+      'machine or a disposable build container, then deploy the image.';
+    console.warn(`[pcpitstop] ${note}`);
+    return { ok: true, appliedCount: 0, results: [], skipped: 'production-runtime', note };
+  }
+
   const st = readState();
   const improvements = (st.improvements || []).filter((i) => i.status === 'pending');
   const level = String(CONFIG.pcpitstopAutoApply || 'low').toLowerCase();

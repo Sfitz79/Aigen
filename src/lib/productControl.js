@@ -809,6 +809,26 @@ function patchSanityCheck(product, patch, fileContent) {
 }
 
 async function verifyAigenBuild() {
+  // A `next build` IN THE PRODUCTION CONTAINER TAKES THE STUDIO DOWN. See the full
+  // measurement in lib/pcpitstop.js verifyBuild() - on 2026-10-09 a scheduled job ran
+  // exactly this class of command at 00:00 against /app, deleting /app/.next's BUILD_ID
+  // and manifests, and the app restart-looped 17 times on "Could not find a production
+  // build in the '.next' directory".
+  //
+  // This is the SECOND path to that behaviour, found by the new check.mjs guard. The
+  // first one being fixed is no guarantee there is not a third, which is precisely why
+  // the check asserts the property across src/lib rather than trusting a list.
+  //
+  // So it refuses on a production runtime, loudly, instead of building.
+  if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+    const error =
+      'REFUSED: production runtime. `next build` rewrites /app/.next and would delete the ' +
+      'live BUILD_ID and manifests, taking the studio down. Verify on a dev machine or a ' +
+      'disposable build container instead.';
+    console.error(`[productControl] ${error}`);
+    return { ok: false, refused: true, fatal: true, error };
+  }
+
   const nextBin = path.join(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
   const args = ['build'];
   return new Promise((resolve) => {
