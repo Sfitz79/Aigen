@@ -14,7 +14,7 @@
                         {
                             "priority":  "high",
                             "project":  "pc-builder",
-                            "task":  "FINISH THE /BUSINESS DEMO SOURCING with the Xeon resolution applied. The W680M-ACE SE does NOT support Xeon E-2400 (ASUS list is Core-only), so the server either pairs the E-2436 with a C266/C262 board (ASRock Rack EC266D2I family / E3C256D4U) or stays on the W680 with a Core CPU (ECC UDIMM still works). NAS subtotal 2585.87 still blocked only on the boot SSD; workstation 7649.92 blocked on case + cooler; server priceable but 2x32GB ECC UDIMM at 1319.99 each is 2639.98 for 64GB."
+                            "task":  "FINISH THE /BUSINESS DEMO SOURCING - server route NOW PRICEABLE (research returned 2026-10-09). Option A: ASRock Rack EC266D4U (C266, AST2600 IPMI, 4x DIMM DDR5 ECC UDIMM) GBP 431.83 in stock at networkdistri + Xeon E-2436 GBP 367.36 (lambda-tek, Check Stock) + 2x32GB DDR5-4800 ECC UDIMM ~450 (kingson/keepitsimple - swings 225-347 per stick) = ~1,249. Option B: W680-ACE (469.99 Scan) or W680M + Core i5-13500 (ECC=Yes, 244.99 AWD tray 269) = ~1,176. 4x16GB ECC UDIMM is DISCONTINUED across UK sources (KSM48E40BS8KI-16HA), so 2x32GB is the only realistic 64GB mix. Gaps still open: NAS (DS-1522) boot SSD and workstation case+cooler; reconfirm E-2436 + RAM stock before quoting."
                         },
                         {
                             "priority":  "medium",
@@ -40,7 +40,7 @@
 "blockers":  [
                      "NEON NOW WORKS - TCP 5432 open on both direct and pooler. genie-prod-verify-readonly.php ran against real production Postgres: 2708 active components, all three bands measured=YES (1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500). No connectivity blocker remains.",
                      "The pc-builder PSU efficiency backfill is DONE and verified live: 271/287 active PSUs carry specs.efficiency_rating (94.43%); the 16 without are genuinely absent from the scrape. Backup + rollback exist (scripts/backups/psu-efficiency-backfill-20261009-204918.json).",
-                     "The /business server demo needs a board change: ASUS W680M-ACE SE supports NO Xeon E-2400 (Core-only support list), so E-2436 must pair with a C266/C262 board or the demo drops to a W680-validated Core CPU. ECC UDIMM cost for 64GB (2639.98) still dwarfs CPU+board."
+                     "The /business server demo is now PRICEABLE - the W680M-ACE SE Xeon blocker is resolved via the EC266D4U (C266) route (~GBP 1,249 with E-2436 + 64GB ECC) or the W680 + i5-13500 route (~GBP 1,176). Remaining: NAS (DS-1522) boot SSD and workstation case+cooler unsourced; 64GB UDIMM prices swing by vendor (225-347 per 32GB stick, cleared such). Re-confirm E-2436 and RAM stock before quoting."
                  ],
     "environment":  {
                         "neon":  "WORKING. Verified live 2026-10-09: php scripts/genie-prod-verify-readonly.php ran against real production Postgres and returned 2708 active components with workableBands measured=YES for all three bands - 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 (contiguous ladder) - matching the new pricing model. bandEntryPrice() now equals the measured floor. (The earlier 2026-10-08 run reported the then-current 4K floor of GBP 1860.00.)",
