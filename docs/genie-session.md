@@ -746,3 +746,64 @@ and the two impossible ones are REVOKED.
   completed payment, because that spends the Boss's money and needs his say-so.
 
 **NEXT: the 39 leads and 6 unsent outreach replies. Untouched money.**
+
+---
+
+## 2026-10-09 (LATE) — THE APP COULD NOT HONOUR WHAT THE SHOP SOLD
+
+Simon said yes to fixing the licence holes. Fixing them uncovered a worse one, and
+this is the single most important finding of the session.
+
+**THE TIER MISMATCH.** The Electron app knew only asic/ull/pro. The website
+sold pro/standard/epair plus five GBP 10 modules. So a customer who paid GBP 30
+for Standard got a licence whose tier the app could not read: hasAccess() looked up
+TIERS['standard'], got undefined, and denied EVERY phase. Seven of the eight things
+the shop sold were unusable. Pro was even charged at two different prices - GBP 55 in
+the app, GBP 50 on the site. The licence screen also advertised Basic GBP 25 / Full
+GBP 40 / Pro GBP 55 with Buy buttons pointing at URLs that do not exist.
+
+Building a working checkout on top of that product would have produced paying
+customers who received something that refused to function.
+
+**FOUR BYPASSES CLOSED**
+1. pctg:generate-key - shipped in the UI as "generate key from a PayPal receipt".
+   Any 8+ character string, no payment verified, no server contact, any tier.
+2. SPECIAL_KEYS - hardcoded ihavethegamersedge -> pro, activated with no server
+   contact. Revoking it in Postgres did nothing because it never asked Postgres.
+3. hasAccess() dmin short-circuit - bypassed TIERS entirely and ctiveTier came
+   straight off a local license.json, so {"tier":"admin"} granted every phase.
+4. pctg:run-toggle ran deep.ps1, a Pro-only phase, with no licence check at all.
+
+check-license now asks the server on every launch with a 7-day offline grace
+window, so a dropped connection does not cost someone their licence.
+
+**IN-APP PAYPAL REMOVED.** It could never work in a release (build.js writes
+placeholder credentials), working would mean shipping a live PayPal secret inside a
+customer-downloadable binary, and it minted keys the server had never issued. Purchase
+now hands off to the website checkout. One path, one thing to get right.
+
+**LANDING PAGE HONESTY.** Removed free direct downloads of BOTH paid binaries - the
+"Download now" section was handing over the product being sold. Trustpilot 4.8/5 was
+FALSE; the real figure is 4.6/5 from 21 reviews. Removed a "Download Free Demo" link
+that 404'd (no demo zip was ever published).
+
+**RETRACTIONS I OWE THE BOSS**
+- I said the app repo had "no commits at all". Wrong - it has commits (98be60e) and a
+  configured identity. My earlier read was garbled by shell output buffering. It DOES
+  have no REMOTE, which is the real risk and is unchanged.
+- My automated scan flagged pctg:get-disk-space as an ungated privileged operation.
+  Wrong - it only reads free disk space. The genuine ungated one was un-toggle.
+- Two of my own audit needles were wrong (obfuscation rewrites long string literals
+  into table lookups, and label: is 'PCTG Optimizer Standard' not 'Standard').
+  Reported as build failures twice before I checked properly.
+
+**VERIFYING THE CHECKER ITSELF:** check-tier-parity.mjs was proven RED by injecting
+a price fault into shop-order.js before being trusted green.
+
+**VERIFIED:** all 8 tiers proven buy -> issue -> activate -> app-accepts against the
+live server; a copy to a second PC refused; the built asar audited for backdoor
+strings; 7/7 live shop checks green.
+
+Commits: app 3c1a225 (repo has NO remote), server c4cc5e7.
+Built: dist/PCTG-Optimizer-Pro-Setup-v1.2.0.exe, dist/PCTG Optimizer.zip (156 MB).
+Neither is published to a GitHub Release yet - that is the next step.
