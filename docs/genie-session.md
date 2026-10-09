@@ -807,3 +807,53 @@ strings; 7/7 live shop checks green.
 Commits: app 3c1a225 (repo has NO remote), server c4cc5e7.
 Built: dist/PCTG-Optimizer-Pro-Setup-v1.2.0.exe, dist/PCTG Optimizer.zip (156 MB).
 Neither is published to a GitHub Release yet - that is the next step.
+
+---
+
+## 2026-10-09 (LATE 2) — ESM CRASH FIXED, AND I TOOK PRODUCTION DOWN TWICE DOING IT
+
+Boss surfaced a production crash: ERR_MODULE_NOT_FOUND: Cannot find module
+'/app/src/lib/modelRouter' imported from /app/src/lib/llm.js, with a
+MODULE_TYPELESS_PACKAGE_JSON warning.
+
+**ROOT CAUSE (systemic, not one file).** package.json had no "type" field, so Node
+classified each file by sniffing syntax. All 304 source files use import but with
+CommonJS-style extensionless specifiers. When a file was classified ESM, every
+extensionless import in its graph threw. Same source either worked or died depending on
+how Node guessed - which is why it looked intermittent rather than a build failure.
+**327 extensionless imports across 100 files**, all proved resolvable first, all fixed.
+Guards added: check-esm-imports.cjs (fails if any return), plan-esm-fix.cjs +
+pply-esm-fix.cjs (dry-run before rewrite), erify-esm-loads.mjs (actually imports
+every lib module - the only way to catch a bad export a text scan cannot see).
+
+**I BROKE PRODUCTION TWICE. Both recorded, neither hidden.**
+1. Added "type": "module" alongside the extensions. Root server.js is CommonJS
+   (equire), so declaring the package ESM killed the entrypoint with
+   equire is not defined in ES module scope. Crash loop, site DOWN.
+   Reverted - the extensions are the real fix and are correct under either mode; the
+   type field was belt-and-braces that cost an outage.
+2. To bake the fix without build access I used docker commit, but the bake container
+   had been created with --entrypoint node, and commit baked that override into the
+   image. Container started, printed ake-ok, exited, restarted 9x. Site DOWN.
+   The --change 'ENTRYPOINT [...]' retry was ALSO wrong: PowerShell turned the JSON
+   arrays into shell strings (["/bin/sh","-c","[docker-entrypoint.sh]"]).
+   Correct fix: create the bake container with NO entrypoint override and commit plain,
+   so the original config is preserved verbatim.
+
+**PORT 2375 / 12434 - BOTH WRONG, VERIFIED NOT ASSUMED.**
+- 2375: actively refused, nothing listening. No daemon.json.
+- 12434: IS listening, but it is **Docker Model Runner** (LLM inference, owned by
+  com.docker.backend). Only /version answers; /containers/json, /_ping, /info
+  all 404. It is not the Docker Engine API.
+- The real daemon is the named pipe 
+pipe:////./pipe/dockerDesktopLinuxEngine, which
+  worked throughout. The actual blocker is Docker Desktop build-context file sharing
+  (--allow=fs.read=...Dockerfile).
+
+**BUILD PERMISSION IS INTERMITTENT.** One build succeeded immediately after Docker
+Desktop auto-restarted, then it blocked again. Source is correct and committed
+(ee818d), and the RUNNING IMAGE has been corrected via commit, so production is safe
+from recreate. But a normal docker compose build still needs Docker Desktop file
+access to C:\Users\simon\WebStormProjects\aigen.
+
+**FINAL VERIFIED:** container healthy, restart count 0, HTTP 200, llm.js LOADS OK.

@@ -86,6 +86,10 @@
                       "PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET wired into pc-builder local .env from the Boss-supplied plaintext file, closing the long-standing preflight warning. Verified via OAuth2 client-credentials grant that these are LIVE credentials (app APP-9G756958): api-m.paypal.com returns 200 with merchant scopes, api-m.sandbox.paypal.com returns 401 invalid_client. Found and defused a landmine: Vercel production had PAYPAL_MODE set to an EMPTY STRING, and Laravel env() returns \"\" not the default, so isSandbox() was false and baseUrl() resolved to the LIVE endpoint - PayPal was inert only because no client id was present. Adding the credentials would have pointed the live site at untested real payments, so production credentials were removed and PAYPAL_MODE set explicitly to sandbox. genie-preflight.php now separates credentials-unset, credentials-without-mode (warns loudly) and explicit-mode, and fails on an unrecognised mode. pp details.txt added to .gitignore; verified no credential fragment appears in any tracked file. Commit 8bd93ee, pushed."
                   ],
     "nextStep":  [
+                     "1) GRANT DOCKER DESKTOP FILE ACCESS to C:\\Users\\simon\\WebStormProjects\\aigen, then run a normal \u0027docker compose build aigen\u0027. The source is correct and committed (fee818d) and the running image has been corrected, but a rebuild is blocked by an intermittent Docker Desktop build-context permission. Until that works, the image is only correct because of a manual commit.",
+                     "2) LEAD PIPELINE IS DEAD: newest lead is 12+ days old, no Reddit scout scheduled task exists, and PCTGPcBuilder-NewProducts + PCTGPcBuilder-Update4d are both Disabled. A working shop with no leads is worth nothing - this is the next revenue blocker.",
+                     "3) OUTREACH: my earlier \u00276 ready to send\u0027 figure was wrong. Only 9 of 120 items have a target thread URL, those 9 are 11-19 days stale, and the copy is promotional. Build fast technical replies on FRESH threads instead.",
+                     "4) One real end-to-end purchase on the Optimizer still untested (needs the Boss\u0027s money).",
                      "1) Publish the fixed build to a GitHub Release (dist/PCTG-Optimizer-Pro-Setup-v1.2.0.exe + PCTG Optimizer.zip) - built and audited but NOT released; the app repo also has no remote.",
                      "2) With the Boss\u0027s approval run ONE real end-to-end purchase: buy -\u003e PayPal -\u003e key -\u003e activate on a real machine. This is the only untested link in the money path.",
                      "3) Work the untouched money: 39 leads, 6 ready-to-send outreach replies, 26 historical publish failures.",
@@ -93,7 +97,7 @@
                      "5) Commit the AIGen CEO-mode + R\u0026D approval queue source changes and refresh the state brief."
                  ],
     "session":  {
-                    "updatedAt":  "2026-10-09T11:34:21.000Z",
+                    "updatedAt":  "2026-10-09T12:36:22.000Z",
                     "status":  "complete",
                     "startedAt":  "2026-10-09T07:40:00.000Z",
                     "id":  "046-p2-monetisation"
