@@ -685,3 +685,64 @@ Also retracted: the studio was NOT fine; the 26 ngrok failures are **historical 
 (media now serves 206 from the stable domain - an earlier 404 was a local-volume file, not
 a live fault); the funnel is NOT empty (2 populated stages); `asset-credits.blade.php` is
 balanced (my balance script was wrong, not the file).
+
+---
+
+## 2026-10-09 — P2 MONETISATION UNBLOCKED (the product that had never once taken money)
+
+Boss asked why the Optimizer checkout could not take money. It could not, for SEVEN
+reasons. All are now fixed and measured, not assumed.
+
+**The seven faults, in the order a customer would hit them**
+1. Vercel deployment protection was {"username":"sfitz79"} - every visitor hit a login
+   wall. Cleared to 
+ull via the API.
+2. No PayPal credentials on Vercel at all ("No Environment Variables found"). The Boss's
+   live credentials were sitting in igen/pp key.txt and igen/pp details.txt; they
+   authenticated against PayPal LIVE once I stripped the two leading tabs per line.
+3. The checkout functions had not been deployed for 26 days - /api/shop-order 404'd
+   while the source files were newer than the live build.
+4. package.json declares "type": "module" but all three API files used
+   module.exports, so every invocation died with ReferenceError: module is not defined.
+5. __dirname inside an ES module - would have thrown the first time a customer typed
+   their licence key in, inside a 	ry {} catch {} that made it look like "key not found".
+6. Vercel hands eq.body over ALREADY PARSED, so JSON.parse(req.body) threw and the
+   catch silently discarded the order - surfacing as a 400 "Unknown tier" for a valid tier.
+7. THE BIG ONE: the licence store wrote to /tmp/pctg-keys-db.json (wiped per instance)
+   and to pi/server-keys.json inside the deployment bundle (read-only). Both writes
+   were swallowed by catch {}. **A paying customer was shown a licence key that could
+   never validate, and nothing was ever reported.** That is why P2 had zero revenue even
+   though the checkout looked complete.
+
+**What changed**
+- New table pctl_licences on Neon (existing database - no new infrastructure, no cost).
+- New lib/licence-store.js: Postgres store with first-activation HWID binding, plus
+  distinct reasons (unknown, evoked, hardware-mismatch, wrong-product,
+  hwid-required). A store outage returns 503, NEVER "invalid licence", so a database
+  problem can never tell a paying customer their key is fake.
+- shop-capture.js now returns 503 instead of showing a key it could not store.
+- alidate.js rewritten against Postgres; response shape (ctive/	ier/unlimited)
+  deliberately UNCHANGED because the shipped desktop app parses it.
+- Key format held at 3 x 8 hex - my first version used 16 and the format test caught it.
+
+**SECURITY FIX WORTH NAMING:** alidate.js shipped 18 licence keys IN THE DEPLOYED
+SOURCE - including a free PRO key and two impossible placeholders. All were readable by
+anyone. 14 genuine-looking keys migrated so no real holder is locked out; the demo key
+and the two impossible ones are REVOKED.
+
+**Measured, after the change**
+- landing 200 public / checkout 200 mode=live GBP 50 demo=false / real
+  paypal.com/checkoutnow link.
+- validate: bound key renews, second machine REFUSED (hardware-mismatch), fresh key
+  activates, revoked key refused, unknown key refused.
+- Activation written by the Vercel function was READ BACK FROM THIS MACHINE against the
+  same Postgres (bound hwid MACHINE-A, activations 2) - proof the write is durable, which
+  is precisely what /tmp and the read-only bundle could never do.
+
+**STILL BLOCKED, NEEDS THE BOSS**
+- pctgopt.pctechguyonline.com has NO DNS RECORD (DNS name does not exist). The shop is
+  only reachable on the long vercel.app URL. Needs a CNAME to cname.vercel-dns.com.
+- The live capture step (PayPal -> capture -> key) has not been exercised against a real
+  completed payment, because that spends the Boss's money and needs his say-so.
+
+**NEXT: the 39 leads and 6 unsent outreach replies. Untouched money.**

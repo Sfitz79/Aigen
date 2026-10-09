@@ -6,15 +6,15 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** 
-- **Session id:** 
+- **Status:** complete
+- **Session id:** 046-p2-monetisation
 - **State last written:** 2026-10-09T08:45:00.000Z
 
 ## Current Focus
-- **Task:** THE STUDIO WENT DOWN FOR 17 RESTARTS AT 00:00 AND NOBODY SAW WHY, AND THE GPU BRIDGE HAD BEEN FAILING SINCE 20:23. Both faults were mine, and both surfaced only once something was finally running. (1) AT 00:00 THE UNATTENDED WINDOW OPENED and, for the first time in ~9 days, the workforce ACTUALLY RAN - the in-process heartbeat had been failing 401 and the busy flag had been latched, both fixed the previous evening. autoApply() then called verifyBuild(), which ran 'next build' with cwd=/app insid...
-- **Project:** aigen + pc-builder
+- **Task:** P2 PCTG SYSTEM OPTIMIZER CAN NOW TAKE MONEY - and had never once been able to. Seven faults sat between the Boss's PayPal credentials and a paying customer; all seven are fixed and MEASURED, not assumed.
+- **Project:** pctg-system optimizer
 - **Priority:** critical
-- **Notes:** THE WORKFORCE RUNNING AGAIN IS THE GOOD NEWS AND THE RISK. tickCount went 1982 -> 2627 and is climbing, so the company is genuinely working for the first time since the 401. That is also exactly what exposed the build-deletion fault: nothing had been executing for ~9 days, so nothing had hit the des...
+- **Notes:** 1) Vercel deployment protection was a login wall (ssoProtection). 2) No PayPal credentials were ever on Vercel - they were in aigen/pp key.txt. 3) Checkout functions had not been deployed for 26 days. 4) package.json is type:module but the API files used module.exports -> ReferenceError: module is n...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
