@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { StudioProvider, useStudio } from './StudioContext';
-import { KOKORO_VOICES } from './constants';
-import { SettingsField } from './StudioUi';
-import { PCard } from '../pctg-ui';
-import Sidebar from './Sidebar';
-import TopBar from './TopBar';
+import { StudioProvider, useStudio } from './StudioContext.js';
+import { KOKORO_VOICES } from './constants.js';
+import { SettingsField } from './StudioUi.js';
+import { PCard } from '../pctg-ui.js';
+import Sidebar from './Sidebar.js';
+import TopBar from './TopBar.js';
 import {
   Bot, Loader2, Settings, Copy, Check, X,
   Globe, Lock, CircleDot, Volume2,
@@ -27,6 +27,27 @@ function ShellContent({ children }) {
     return localStorage.getItem('aigen-onboarding-complete') !== 'true';
   });
 
+  // Server-backed owner mode. Seeded from the cached local value so the first paint
+  // matches, then confirmed against /api/owner-mode on mount - localStorage is a cache
+  // and must never be treated as the source of truth, which is the bug this replaces.
+  const [ownerMode, setOwnerMode] = useState(() => {
+    if (typeof window === 'undefined') return 'ai-ceo';
+    return localStorage.getItem('aigen-owner-mode') === 'owner' ? 'owner' : 'ai-ceo';
+  });
+  const [ownerModeSaving, setOwnerModeSaving] = useState(false);
+  const [ownerModeError, setOwnerModeError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/owner-mode')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (active && j?.ok) setOwnerMode(j.ownerMode === 'owner' ? 'owner' : 'ai-ceo');
+      })
+      .catch(() => { /* the cached value stands */ });
+    return () => { active = false; };
+  }, []);
+
   const completeOnboarding = (mode = 'ai-ceo') => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('aigen-onboarding-complete', 'true');
@@ -34,6 +55,42 @@ function ShellContent({ children }) {
     }
     setShowOnboarding(false);
     setActiveTab('home');
+
+    /*
+     * PERSIST IT FOR REAL, ON THE SERVER.
+     *
+     * Measured 2026-10-09: this function only wrote localStorage. `aigen-owner-mode`
+     * was read NOWHERE in the codebase, so the "AI CEO mode" and "Owner mode" buttons
+     * were functionally identical - the only effect either had was hiding this card.
+     * The Boss was being offered a decision that changed nothing, and because it was
+     * browser-local there was no server-side mode for the workforce, the brief or the
+     * Genie to read.
+     *
+     * The mode now lives in settings.json via /api/owner-mode, so it is real,
+     * server-side and survives a different browser. The localStorage write stays as an
+     * immediate cache for the first paint.
+     *
+     * FAILURE IS REPORTED, NOT SWALLOWED. If the POST fails, `ownerModeError` is set
+     * and rendered - because silently losing the mode is precisely the bug being fixed,
+     * and doing it quietly would be the same defect in new clothes.
+     */
+    const chosen = mode === 'owner' ? 'owner' : 'ai-ceo';
+    setOwnerModeSaving(true);
+    setOwnerModeError('');
+    fetch('/api/owner-mode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ownerMode: chosen }),
+    })
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+        setOwnerMode(chosen);
+      })
+      .catch((e) => {
+        setOwnerModeError(`Mode not saved on the server: ${String(e?.message || e).slice(0, 160)}`);
+      })
+      .finally(() => setOwnerModeSaving(false));
   };
 
   useEffect(() => {
@@ -111,6 +168,32 @@ function ShellContent({ children }) {
                 <p className="mt-2 text-sm text-[var(--pctg-text-muted)]">Stay hands-on and use the app as a guided operating dashboard. The Genie still advises, but you keep direct control.</p>
               </button>
             </div>
+
+            {/*
+              WHAT EACH MODE DOES, stated on the choice itself. Measured 2026-10-09:
+              the choice used to be written to localStorage and read nowhere, so both
+              buttons did the same thing. It is now server-side in settings.json.
+
+              The publish gate is deliberately called out here. Exactly one of the 23
+              workforce jobs carries needsBoss - auto-campaign, the ComfyUI image/video
+              post lane - and it stays gated in BOTH modes, because the generated images
+              were poor quality and the Boss attaches his own. Creator reposts, lead
+              outreach, lead staging and job assignment are autonomous already. A mode
+              switch that quietly widened autonomous publishing would be a far more
+              dangerous control than the one it replaced, so it does not exist.
+            */}
+            <p className="mt-3 text-[11px] leading-relaxed text-[var(--pctg-text-muted)]">
+              Either way, anything generated with AI images waits for you to attach the picture
+              before it can go out. Creator reposts, lead outreach and job assignment run
+              without asking.
+            </p>
+
+            {ownerModeSaving && (
+              <p className="mt-3 text-[11px] text-cyan-400">Saving mode…</p>
+            )}
+            {ownerModeError && (
+              <p className="mt-3 text-[11px] text-rose-300">{ownerModeError}</p>
+            )}
 
             <div className="mt-5 rounded-2xl border border-[var(--pctg-border)] bg-[var(--pctg-surface)] p-4">
               <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--pctg-text-muted)]">Quick start</div>

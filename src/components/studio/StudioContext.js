@@ -285,33 +285,36 @@ export function StudioProvider({ children }) {
   }, [pollOnce, stopPoll]);
 
   const checkHealth = useCallback(async () => {
-    // Local services (Ollama/ComfyUI) run on THIS machine, not on the server.
-    // When the app is hosted on Vercel, server-side probes of 127.0.0.1 can
-    // never see them, so probe from the browser first (the browser IS on the
-    // Boss's machine when he uses the studio) and only fall back to the server
-    // endpoint where it is accurate (same-host local dev).
-    const probe = async (url) => {
-      try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(2500), cache: 'no-store' });
-        return res.ok;
-      } catch { return null; }
-    };
-    const [ollamaLocal, comfyLocal] = await Promise.all([
-      probe('http://127.0.0.1:11434/api/tags'),
-      probe('http://127.0.0.1:8188/system_stats'),
-    ]);
-    if (ollamaLocal !== null && comfyLocal !== null) {
-      setHealth({ ollama: ollamaLocal, comfy: comfyLocal });
-      return;
-    }
+    // Ask the SERVER, never the browser. This used to probe
+    //   http://127.0.0.1:11434/api/tags and http://127.0.0.1:8188/system_stats
+    // directly from React on a 30s interval. That is wrong twice over:
+    //
+    //   1. Cross-origin. A browser blocks a fetch to 127.0.0.1:8188 before it
+    //      completes unless ComfyUI sends Access-Control-Allow-Origin, which it
+    //      does not. The `catch { return null; }` swallowed the rejection, but a
+    //      CORS-blocked fetch is logged by the BROWSER regardless of any catch -
+    //      so the console filled with repeated "blocked by CORS policy" and
+    //      "net::ERR_FAILED 403" lines that no amount of error handling could
+    //      silence. Measured on the Boss's machine: a permanent, repeating error
+    //      every 30s that looked like a product fault and was not one.
+    //
+    //   2. Even with CORS granted it would be uninformative. `mode:'no-cors'`
+    //      is NOT a fix: it yields an opaque response whose `ok` is always false
+    //      and whose status is unreadable, so a perfectly healthy ComfyUI would
+    //      report as down. The browser genuinely cannot distinguish up from down
+    //      here, so it must not be asked.
+    //
+    // The server CAN tell, and does it correctly: same-origin to /api/health,
+    // and CONFIG resolves the host-aware address (host.docker.internal inside
+    // Docker, 127.0.0.1 on a local dev machine). Verified 2026-10-06 from inside
+    // aigen_app: 127.0.0.1:8188 -> fetch failed, host.docker.internal:8188 -> 200.
+    //
+    // One request instead of two, no CORS, no console noise.
     try {
-      const d = await (await fetch('/api/health')).json();
-      setHealth({
-        ollama: ollamaLocal !== null ? ollamaLocal : !!d.ollama,
-        comfy: comfyLocal !== null ? comfyLocal : !!d.comfy,
-      });
+      const d = await (await fetch('/api/health', { cache: 'no-store' })).json();
+      setHealth({ ollama: !!d.ollama, comfy: !!d.comfy });
     } catch {
-      setHealth({ ollama: ollamaLocal === true, comfy: comfyLocal === true });
+      setHealth({ ollama: false, comfy: false });
     }
   }, []);
 
@@ -348,6 +351,28 @@ export function StudioProvider({ children }) {
   useEffect(() => {
     if (!backend.comfyUrl) return;
     let ws; let retryTimer; let closed = false; let attempts = 0;
+
+    // Same reasoning as checkHealth: a container-aware address like
+    // host.docker.internal is correct FOR THE SERVER and unusable FROM A BROWSER.
+    // The browser cannot resolve it, so every attempt failed with
+    // "WebSocket connection failed" - repeating three times per mount, forever,
+    // for a live-progress indicator that is a nice-to-have.
+    //
+    // Proxying the socket through the app would fix reachability but is real
+    // work for a cosmetic gain, so instead: detect an unroutable host and say so
+    // rather than retrying into a permanent console error. The generation itself
+    // is unaffected - it goes through the server.
+    let host = '';
+    try { host = new URL(String(backend.comfyUrl)).hostname; } catch { host = ''; }
+    const browserCanReach = !host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+    if (!browserCanReach) {
+      setWsConnected(false);
+      console.info(
+        `[studio] ComfyUI live progress disabled: ${host} is a server-side address, `
+        + 'so the browser cannot open a WebSocket to it. Generation still works - it runs server-side.',
+      );
+      return undefined;
+    }
 
     const connect = () => {
       // FIXED 2026-10-02. This was:

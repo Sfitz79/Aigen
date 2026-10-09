@@ -1,4 +1,4 @@
-import { generateText } from './llm';
+import { generateText } from './llm.js';
 
 const PLATFORM_LIMITS = {
   tiktok: { titleMax: 150, captionMax: 2200, hashtagsMax: 5, hashtagStyle: 'trending' },

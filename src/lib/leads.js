@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { csvEscape } from './catalog';
-import { isUkLead, isPcLead } from './pcIntent';
+import { csvEscape } from './catalog.js';
+import { isUkLead, isPcLead } from './pcIntent.js';
 
 /*
  * Customer PII. Was at public/leads/leads.csv.

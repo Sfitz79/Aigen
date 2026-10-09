@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FAQSchema } from './JsonLd';
+import { FAQSchema } from './JsonLd.js';
 
 export function FAQSection({ items = [], title = 'Frequently Asked Questions', className = '' }) {
   const [openIndex, setOpenIndex] = useState(null);

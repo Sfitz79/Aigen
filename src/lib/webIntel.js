@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { generateText, extractJson } from './llm';
-import { CONFIG, getPrimaryDomain } from './config';
+import { generateText, extractJson } from './llm.js';
+import { CONFIG, getPrimaryDomain } from './config.js';
 
 const INTEL_FILE = path.join(process.cwd(), 'public', 'content', 'web-intelligence.json');
 const MAX_ITEMS = 30;

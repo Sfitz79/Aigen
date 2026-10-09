@@ -21,6 +21,7 @@
     "verify:tiktok-ux": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-tiktok-ux.mjs",
     "verify:webhook": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-webhook-signature.mjs",
     "verify:erofs": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-erofs-routes.mjs",
+    "verify:draft-publish": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-draft-publish.mjs",
     "verify:mutate:auth": "node scripts/mutate-auth-gate.mjs",
     "verify:mutate:erofs": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/mutate-erofs-proof.mjs",
     "check:live": "node scripts/e2e-check.mjs",

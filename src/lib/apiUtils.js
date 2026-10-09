@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verify, SESSION_COOKIE } from './auth';
+import { verify, SESSION_COOKIE } from './auth.js';
 
 export function apiOk(data = {}) {
   return NextResponse.json({ ok: true, ...data });

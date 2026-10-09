@@ -33,7 +33,6 @@ import { verify, SESSION_COOKIE } from '@/lib/auth';
 const PUBLIC_PREFIXES = [
   '/api/auth/login',
   '/api/auth/logout',
-  '/api/auth/session',
   // Inbound provider webhooks cannot present a session cookie. Both the Meta
   // WhatsApp handler and the TikTok status handler live under this prefix and
   // both authenticate themselves (X-Hub-Signature-256 / TikTok-Signature) rather
@@ -42,7 +41,17 @@ const PUBLIC_PREFIXES = [
   // `timestamp + "." + rawBody`, which is what makes a captured request
   // unreplayable.
   '/api/social/webhook',
-  '/api/health/',
+  /*
+   * `/api/health` WITHOUT the trailing slash. Measured 2026-10-07: the entry was
+   * only ever `'/api/health/'`, and isPublic() tests exact-or-prefix, so the
+   * exact path `/api/health` never matched and an unauthenticated GET came back
+   * 401 - on a route whose entire job is to answer "is the stack up?" without
+   * credentials. Every monitor in the ecosystem probes that exact path.
+   *
+   * Declared without the slash, because the prefix test covers both forms:
+   * `/api/health` matches exactly, and `/api/health/storage` startsWith it.
+   */
+  '/api/health',
   /*
    * Cron/heartbeat lane. Added 2026-10-01, and it is not optional.
    *
@@ -232,6 +241,12 @@ export async function proxy(request) {
 
   if (isPublic(pathname)) return NextResponse.next();
   if (ASSET_PATH.test(pathname)) return NextResponse.next();
+  // Next's own build output. This was previously handled by EXCLUDING _next from
+  // the matcher below, which made it unreachable from inside this function; the
+  // exclusion is now gone (see the matcher comment) so it has to be stated here
+  // to keep the same behaviour. Hashed chunks are public by necessity - a login
+  // page cannot render without its own CSS - and they contain no CRM data.
+  if (pathname === '/_next' || pathname.startsWith('/_next/')) return NextResponse.next();
 
   // See isTikTokVerifier above: only the TikTok crawler, only on /.
   //
@@ -274,6 +289,34 @@ export async function proxy(request) {
   return NextResponse.redirect(loginUrl);
 }
 
+/*
+ * THE MATCHER MUST NOT EXCLUDE `_next`, AND THAT IS THE WHOLE POINT OF THE PROXY.
+ *
+ * Measured 2026-10-07. This matcher used to be `'/((?!_next/static|_next/image).*)'`,
+ * so proxy() never ran for `/_next/static/**` and the edge served those assets from
+ * the Vercel deployment's own build while every other response came from the local
+ * studio. Two different builds means two different content hashes, so the page
+ * rendered completely unstyled:
+ *
+ *   /login                                          200 text/html  10627 b
+ *   /_next/static/css/795e4b4073907b59.css          404 text/plain       9 b
+ *   /_next/static/chunks/app/layout-d74f915a...js   404 text/plain       9 b
+ *   /_next/static/chunks/polyfills-42372ed1...js    200       112594 b
+ *
+ * One asset 200 and eight 404 is the tell: `polyfills` is the one hashed chunk that
+ * happens to exist in BOTH builds, so it loaded while everything else failed. Both
+ * files were confirmed 200 text/css and 200 application/javascript from
+ * localhost:3000 and from the tunnel hostname - the assets were never missing,
+ * they were being looked for in the wrong build. This is precisely the "two
+ * truths, one product" failure this proxy exists to eliminate; the exclusion
+ * reintroduced it for exactly the files needed to render the page.
+ *
+ * So the matcher now covers every path. The cost is that the auth gate below has
+ * to decide about `_next`, and it allows it explicitly (hashed build output is
+ * public by necessity). Behaviour for `_next/static` is therefore unchanged from
+ * when the matcher excluded it - still public, still served - just served by the
+ * origin that actually generated the HTML.
+ */
 export const config = {
-  matcher: ['/((?!_next/static|_next/image).*)'],
+  matcher: ['/((?!_next/static/cache).*)'],
 };

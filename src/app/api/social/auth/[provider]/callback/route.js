@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { facebookExchange, xExchange, linkedinExchange, tiktokExchange, threadsExchange, redditExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
 import { makeToken, SESSION_COOKIE, SESSION_TTL_MS } from '@/lib/auth';
 import { CONFIG, dataDir } from '@/lib/config';
-import { TIKTOK_HANDSHAKE_COOKIE } from '../route';
+import { TIKTOK_HANDSHAKE_COOKIE } from '../route.js';
 
 export const dynamic = 'force-dynamic';
 

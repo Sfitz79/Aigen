@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { PanelLabel, CopyBtn } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel, CopyBtn } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 function localShort(v) {
   if (v == null) return '';

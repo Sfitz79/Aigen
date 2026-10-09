@@ -1,4 +1,4 @@
-import { generateText } from './llm';
+import { generateText } from './llm.js';
 
 const SYSTEM = `You are a stock footage search specialist. Given a video script or topic, generate optimal search terms for finding relevant stock video clips.
 

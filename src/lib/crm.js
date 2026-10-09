@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { dataDir } from './config';
+import { dataDir } from './config.js';
 import { makeDurable } from './durable.js';
 
 // dataDir() resolves to <cwd>/.local locally (unchanged) and to a writable temp

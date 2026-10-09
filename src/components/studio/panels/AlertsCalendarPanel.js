@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Loader2, RefreshCw, Check, Copy, Sparkles } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function AlertsCalendarPanel() {
   const { copiedId, copyText, jumpToSocial } = useStudio();

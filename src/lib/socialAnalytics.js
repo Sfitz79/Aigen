@@ -1,9 +1,9 @@
-import { CONFIG } from './config';
-import { getSocialToken, socialAuthStatus } from './socialAuth';
-import { readPublished } from './publisher';
-import { fbPostInsights } from './social';
-import { ga4Report, gscQuery, lastNDays } from './google';
-import { readRuntimeJson } from './runtimeStore';
+import { CONFIG } from './config.js';
+import { getSocialToken, socialAuthStatus } from './socialAuth.js';
+import { readPublished } from './publisher.js';
+import { fbPostInsights } from './social.js';
+import { ga4Report, gscQuery, lastNDays } from './google.js';
+import { readRuntimeJson } from './runtimeStore.js';
 
 const FB = 'https://graph.facebook.com/v23.0';
 const LI_API = 'https://api.linkedin.com/v2';

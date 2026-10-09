@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, generatedDir, ensureDir } from './config';
+import { CONFIG, generatedDir, ensureDir } from './config.js';
 
 const OUT_DIR = generatedDir();
 // Guarded: a bare mkdirSync at import threw on Vercel's read-only /var/task.

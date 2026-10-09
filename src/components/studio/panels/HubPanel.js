@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Loader2, Boxes, Brain } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function HubPanel() {
   const { hub, loadHub, setActiveTab, copiedId, copyText } = useStudio();

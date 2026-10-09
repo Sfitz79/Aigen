@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readBrief, readManualBrain, brandContext } from './knowledge';
+import { readBrief, readManualBrain, brandContext } from './knowledge.js';
 
 const HISTORY_FILE = path.join(process.cwd(), 'public', 'adverts', 'history.json');
 

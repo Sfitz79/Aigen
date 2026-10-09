@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, generatedDir, ensureDir } from './config';
-import { removeBackground as prRemoveBackground, editImageV2 } from './photoroom';
+import { CONFIG, generatedDir, ensureDir } from './config.js';
+import { removeBackground as prRemoveBackground, editImageV2 } from './photoroom.js';
 
 const OUT_DIR = generatedDir();
 // Guarded + safe at import: a bare mkdirSync here threw on Vercel's read-only

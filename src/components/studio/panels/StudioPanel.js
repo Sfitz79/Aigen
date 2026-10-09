@@ -1,10 +1,10 @@
 'use client';
 
 import { Server, ImagePlus, X, Paperclip, StopCircle, Play, Trash2 } from 'lucide-react';
-import { PButton } from '../../pctg-ui';
-import { StepBadge, EmptyState, RunCard, PreviousCreations } from '../StudioUi';
-import { IMAGE_SIZES, POSTER_SIZES, VIDEO_PRESETS, VIDEO_RESOLUTIONS, KOKORO_VOICES, STUDIO_CTA, fmtMb } from '../constants';
-import { useStudio } from '../StudioContext';
+import { PButton } from '../../pctg-ui.js';
+import { StepBadge, EmptyState, RunCard, PreviousCreations } from '../StudioUi.js';
+import { IMAGE_SIZES, POSTER_SIZES, VIDEO_PRESETS, VIDEO_RESOLUTIONS, KOKORO_VOICES, STUDIO_CTA, fmtMb } from '../constants.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function StudioPanel() {
   const {

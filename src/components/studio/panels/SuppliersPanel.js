@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Trash2, ExternalLink } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function SuppliersPanel() {
   const { copiedId, copyText } = useStudio();

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Heart, MessageCircle, Share2, ExternalLink, Link2, Globe, Trash2, ChevronDown, ChevronRight, Trophy, Check, Eye, Sparkles } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function CompetitorsPanel() {
   const { copiedId, copyText, setActiveTab } = useStudio();

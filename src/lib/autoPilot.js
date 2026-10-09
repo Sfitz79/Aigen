@@ -1,17 +1,17 @@
 import fs from 'node:fs';
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataFile } from './config.js';
 import path from 'node:path';
-import { readSchedule, writeSchedule, runDue, primeSchedule, flushSchedule } from './schedule';
-import { publishPost, readPublished } from './publisher';
-import { socialAuthStatus } from './socialAuth';
-import { readMarket } from './market';
-import { readCompetitorItems } from './competitor';
-import { readItems } from './content';
-import { upcomingEvents, primeCalendar } from './calendar';
-import { readRaw } from './knowledge';
-import { fetchBuilderBuild } from './leadReplies';
-import { absolutizeMedia } from './mediaUrl';
-import { createPostsAndSchedule } from './genieTools';
+import { readSchedule, writeSchedule, runDue, primeSchedule, flushSchedule } from './schedule.js';
+import { publishPost, readPublished } from './publisher.js';
+import { socialAuthStatus } from './socialAuth.js';
+import { readMarket } from './market.js';
+import { readCompetitorItems } from './competitor.js';
+import { readItems } from './content.js';
+import { upcomingEvents, primeCalendar } from './calendar.js';
+import { readRaw } from './knowledge.js';
+import { fetchBuilderBuild } from './leadReplies.js';
+import { absolutizeMedia } from './mediaUrl.js';
+import { createPostsAndSchedule } from './genieTools.js';
 
 const STATE_FILE = () => dataFile('auto-pilot.json');
 

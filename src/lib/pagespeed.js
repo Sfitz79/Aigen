@@ -1,4 +1,4 @@
-import { CONFIG } from './config';
+import { CONFIG } from './config.js';
 
 function round1(n) {
   return n == null ? null : Math.round(n * 10) / 10;

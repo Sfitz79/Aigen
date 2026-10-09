@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readMarket } from './market';
+import { readMarket } from './market.js';
 import { dataFile } from './config.js';
-import { readCompetitorItems } from './competitor';
-import { upcomingEvents } from './calendar';
-import { readRaw } from './knowledge';
-import { readAutoPilotState } from './autoPilot';
-import { configuredWebTopics } from './webIntel';
-import { readSchedule } from './schedule';
+import { readCompetitorItems } from './competitor.js';
+import { upcomingEvents } from './calendar.js';
+import { readRaw } from './knowledge.js';
+import { readAutoPilotState } from './autoPilot.js';
+import { configuredWebTopics } from './webIntel.js';
+import { readSchedule } from './schedule.js';
 
 const IDEAS_FILE = () => dataFile('ideas.json');
 const IDEAS_MD = () => dataFile('ideas.md');

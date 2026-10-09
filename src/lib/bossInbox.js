@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { readSchedule, writeSchedule } from './schedule';
+import { readSchedule, writeSchedule } from './schedule.js';
 import { dataFile } from './config.js';
 import { makeDurable } from './durable.js';
 // The draft queue as it stood on the Boss's machine, bundled read-only.
@@ -111,9 +111,21 @@ export function queueDraft({ kind = 'marketing', topic = '', message, platforms 
 /**
  * Boss approves a draft by attaching/selecting an image. The draft moves into
  * the real schedule (pending) so the auto-pilot publishes it at its slot.
- * Returns the scheduled entry, or null if the draft wasn't found.
+ * `immediate` makes it due NOW, so the scheduler runs it on this very request
+ * instead of waiting for the next tick.
+ *
+ * RETRACTED 2026-10-07: this used to write `status: 'published'` when
+ * `immediate` was set, on the reasoning that "auto-post" means published. It does
+ * not - nothing in this function contacts Facebook, Instagram or anything else,
+ * so it reported a post going out that never did. That is the worst possible
+ * failure in this app: the Boss would see a green result, assume the advert was
+ * live on his pages, and never check. Status now comes from the publish attempt
+ * itself (schedule.runDue -> publishPost -> per-platform results), so it can
+ * only ever say 'published' if a platform actually accepted the post.
+ *
+ * Returns the pending schedule entry, or null if the draft wasn't found.
  */
-export function approveDraft(id, { imageUrl = '', videoUrl = '' } = {}) {
+export function approveDraft(id, { imageUrl = '', videoUrl = '', immediate = false } = {}) {
   const list = readInbox();
   const idx = list.findIndex((d) => d.id === id && d.status === 'awaiting-image');
   if (idx < 0) return null;
@@ -128,7 +140,11 @@ export function approveDraft(id, { imageUrl = '', videoUrl = '' } = {}) {
   writeInbox(list);
 
   const scheduleList = readSchedule();
-  const scheduledFor = new Date(draft.scheduledAt) > new Date() ? draft.scheduledAt : new Date(Date.now() + 2 * 3600000).toISOString();
+  // Immediate means DUE NOW, not already published: the entry stays 'pending'
+  // until a publish attempt reports a real outcome.
+  const scheduledFor = immediate
+    ? new Date().toISOString()
+    : (new Date(draft.scheduledAt) > new Date() ? draft.scheduledAt : new Date(Date.now() + 2 * 3600000).toISOString());
   const entry = {
     id: `sched-${Date.now()}-approve`,
     message: draft.message,
@@ -146,6 +162,30 @@ export function approveDraft(id, { imageUrl = '', videoUrl = '' } = {}) {
   scheduleList.push(entry);
   writeSchedule(scheduleList);
   return entry;
+}
+
+/**
+ * Put a draft back in the queue after an approved post failed to publish.
+ *
+ * approveDraft() marks the draft 'approved' before the publish is attempted, which
+ * is correct (the Boss did approve it) but means a failed publish would otherwise
+ * remove the item from the queue entirely - the Boss's exact complaint: the row
+ * disappears and there is no sign it never went out. Nothing was published, so the
+ * work is genuinely still open. The chosen image is kept so the failure can be seen
+ * and fixed rather than re-created from scratch.
+ *
+ * NOT called on 'partial' - if some platforms took the post, the item is not
+ * untouched work, and re-queueing it invites a double post.
+ */
+export function reopenDraft(id, reason = '') {
+  const list = readInbox();
+  const idx = list.findIndex((d) => d.id === id && d.status === 'approved');
+  if (idx < 0) return null;
+  list[idx].status = 'awaiting-image';
+  list[idx].reopenedAt = new Date().toISOString();
+  list[idx].lastPublishError = String(reason || '').slice(0, 400);
+  writeInbox(list);
+  return list[idx];
 }
 
 export function dismissDraft(id) {

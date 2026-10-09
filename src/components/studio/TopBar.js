@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useStudio } from './StudioContext';
-import ConnectionStatusBar from './ConnectionStatusBar';
+import { useStudio } from './StudioContext.js';
+import ConnectionStatusBar from './ConnectionStatusBar.js';
 import { Bell, Settings, Sparkles, Crown, Zap, Clock } from 'lucide-react';
 
 function modeStyle(mode) {

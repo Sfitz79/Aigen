@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { getFfmpegPath, getFfprobePath } from './utils';
+import { getFfmpegPath, getFfprobePath } from './utils.js';
 
 const execFileAsync = promisify(execFile);
 const BIN = getFfmpegPath();

@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, applyRuntimeSettings, dataDir, dataFile } from './config';
-import { durableAvailable, readDurable, writeDurable } from './durableStore';
+import { CONFIG, applyRuntimeSettings, dataDir, dataFile } from './config.js';
+import { durableAvailable, readDurable, writeDurable } from './durableStore.js';
 
 const FB_GRAPH = 'https://graph.facebook.com/v21.0';
 // Vercel serverless has a read-only cwd; all runtime state must live in a

@@ -1,4 +1,4 @@
-import { getDomains, getPrimaryDomain } from './config';
+import { getDomains, getPrimaryDomain } from './config.js';
 
 export function generateOrganizationSchema({
   name = 'PCTechGuy Online',

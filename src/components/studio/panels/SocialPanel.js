@@ -6,10 +6,10 @@ import {
   Loader2, ExternalLink, Share2, RefreshCw, Sparkles, Pencil, Trash2,
   Send, FileSpreadsheet, Search, Mail, Users,
 } from 'lucide-react';
-import { PanelLabel, CopyBtn } from '../StudioUi';
-import SafeMedia from '../SafeMedia';
-import FacebookSdkConnect from '../FacebookSdkConnect';
-import { useStudio } from '../StudioContext';
+import { PanelLabel, CopyBtn } from '../StudioUi.js';
+import SafeMedia from '../SafeMedia.js';
+import FacebookSdkConnect from '../FacebookSdkConnect.js';
+import { useStudio } from '../StudioContext.js';
 import {
   initialTikTokForm, privacyOptions, privacyLabel, resolvePrivacy, declarationFor,
   commercialLabel, validateTikTokForm, buildTikTokPayload, interactionOptions,

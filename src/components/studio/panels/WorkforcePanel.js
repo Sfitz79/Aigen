@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, Brain, ChevronDown, ChevronRight, Clock, Cpu, Crown, FlaskConical, Gamepad2, Gauge, Handshake, Megaphone, MemoryStick, Play, RefreshCw, Send, Server, Sparkles, Users, Zap } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
+import { PanelLabel } from '../StudioUi.js';
 
 const JOB_ICONS = { 'leads-sweep': Users, 'market-pulse': Activity, 'rd-scout': FlaskConical, 'self-plan': Brain, 'auto-campaign': Megaphone, 'outreach-send': Send, 'partnership-prep': Handshake, 'owner-brief': Crown };
 

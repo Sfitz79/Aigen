@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -87,12 +88,73 @@ export function applyRuntimeSettings(patch) {
   }
 }
 
+/**
+ * OWNER MODE: 'ai-ceo' | 'owner'.
+ *
+ * This was a DEAD SETTING until 2026-10-09. The onboarding screen in
+ * components/studio/StudioShell.js offered "AI CEO mode" and "Owner mode", wrote the
+ * choice to localStorage under `aigen-owner-mode`, and NOTHING EVER READ IT. Both
+ * buttons were functionally identical - the only real effect was hiding the
+ * onboarding card - so the Boss was offered a decision that changed nothing. And it
+ * was browser-local, so there was no server state for anything to act on.
+ *
+ * It is now server-side, in settings.json, and it does something.
+ *
+ * WHAT CEO MODE ACTUALLY CHANGES - and, just as importantly, what it does not.
+ *
+ *   It DOES: the Genie is instructed to rank missed work and name the next actions
+ *   rather than narrate a flat queue, and the owner brief is ordered by that ranking.
+ *
+ *   It does NOT relax the publish gate. `auto-campaign` - the ONE job in JOB_DEFS with
+ *   needsBoss: true - stays gated in BOTH modes, and it is gated for a specific reason:
+ *   the ComfyUI-generated images were poor quality, so the Boss attaches his own
+ *   before anything goes out. Measured 2026-10-09: exactly one of the 23 workforce jobs
+ *   carries needsBoss, and creator reposts, lead outreach, lead staging and job
+ *   assignment are all already autonomous (needsBoss unset) and ran unattended at
+ *   06:57-07:42 with no approval.
+ *
+ * So this flag is about PRESENTATION AND PRIORITISATION only. It cannot cause a post to
+ * be published that would otherwise be held, and it never will: a mode switch that
+ * silently widened autonomous publishing would be a far more dangerous control than
+ * the one it replaced.
+ */
+export function ownerMode() {
+  const raw = String(RUNTIME.ownerMode || '').trim().toLowerCase();
+  return raw === 'owner' ? 'owner' : 'ai-ceo';
+}
+
+export function isCeoMode() {
+  return ownerMode() === 'ai-ceo';
+}
+
 const env = (key, fallback) => process.env[key] || fallback;
 
 const DEFAULTS = {
   primaryDomain: ['PRIMARY_DOMAIN', 'pctechguyonline.com'],
   domains: ['DOMAINS', 'pctechguyonline.com,pctechguyonline.co.uk,pcpitstop-cic.co.uk,pcpitstop-cic.com,pctechguy.co.uk,thepctechguy.co.uk,thepctechguy.com'],
-  ollamaUrl: ['OLLAMA_URL', 'http://127.0.0.1:11434'],
+  /**
+   * Where Ollama and ComfyUI actually live, from the SERVER's point of view.
+   *
+   * MEASURED 2026-10-06, from inside the aigen_app container:
+   *
+   *   http://127.0.0.1:11434/api/tags                -> fetch failed
+   *   http://127.0.0.1:8188/system_stats             -> fetch failed
+   *   http://host.docker.internal:11434/api/tags      -> 200 application/json
+   *   http://host.docker.internal:8188/system_stats   -> 200 application/json
+   *
+   * Both services run on the HOST, and both were verified alive from the host too
+   * (127.0.0.1:8188 -> 200, 127.0.0.1:11434 -> 200). Inside the container,
+   * 127.0.0.1 is the container's own loopback, where nothing is listening - so
+   * `host.docker.internal` is the only correct default when running in Docker.
+   *
+   * A LOCAL `npm run dev` on the host has no such indirection and DOES need
+   * 127.0.0.1. Picking the wrong one makes every LLM call fail with a bare
+   * "fetch failed" that looks exactly like Ollama being down. So the default is
+   * chosen at runtime by detecting the container rather than hardcoding one, and
+   * an explicit OLLAMA_URL / COMFYUI_URL always wins.
+   */
+  ollamaUrl: ['OLLAMA_URL', null], // resolved by serviceUrl() below
+  comfyUrl: ['COMFYUI_URL', null],   // resolved by serviceUrl() below
   /**
    * Bearer token for the Cloudflare-tunnel Ollama proxy.
    *
@@ -277,13 +339,61 @@ const DEFAULTS = {
   mailAutoReply: ['MAIL_AUTOREPLY', '0'],
 };
 
+/**
+ * Are we running inside a container rather than directly on the host?
+ *
+ * Ollama and ComfyUI run on the HOST. Inside Docker, 127.0.0.1 is the container's
+ * own loopback where nothing listens, so those services are only reachable at
+ * host.docker.internal. Measured 2026-10-06 from inside aigen_app:
+ *
+ *   127.0.0.1:8188/system_stats           -> fetch failed
+ *   host.docker.internal:8188/system_stats -> 200 application/json
+ *
+ * Conversely a local `npm run dev` on the host has no such indirection and MUST
+ * use 127.0.0.1 - host.docker.internal does not resolve there. Getting this
+ * backwards makes every LLM and image call fail with a bare "fetch failed" that
+ * is indistinguishable from the service being down.
+ *
+ * Detected rather than configured, so it is right in both environments without
+ * anyone editing env vars. An explicit OLLAMA_URL / COMFYUI_URL always wins.
+ */
+let _inContainer;
+function inContainer() {
+  if (_inContainer !== undefined) return _inContainer;
+  _inContainer = Boolean(
+    process.env.CONTAINER
+    || process.env.RUNNING_IN_CONTAINER
+    || process.env.DOCKER_CONTAINER
+    || existsSync('/.dockerenv')
+    || (() => {
+      try { return readFileSync('/proc/1/cgroup', 'utf8').includes('docker'); } catch { return false; }
+    })()
+  );
+  return _inContainer;
+}
+
+/** Resolve a local-service URL: explicit config wins, else container-aware default. */
+export function serviceUrl(envKey, port, override) {
+  const explicit = override || process.env[envKey];
+  if (explicit) return String(explicit).replace(/\/+$/, '');
+  const host = inContainer() ? 'host.docker.internal' : '127.0.0.1';
+  return `http://${host}:${port}`;
+}
+
 export const CONFIG = {};
 for (const [key, [envKey, fallback]] of Object.entries(DEFAULTS)) {
   Object.defineProperty(CONFIG, key, {
     enumerable: true,
     get() {
       if (RUNTIME[key] !== undefined && RUNTIME[key] !== '') return RUNTIME[key];
-      return process.env[envKey] || fallback;
+      const raw = process.env[envKey] || fallback;
+      // These two are null in DEFAULTS on purpose - the default depends on
+      // whether we are containerised, so it cannot be a constant.
+      if (raw === null || raw === undefined) {
+        if (key === 'ollamaUrl') return serviceUrl('OLLAMA_URL', 11434);
+        if (key === 'comfyUrl') return serviceUrl('COMFYUI_URL', 8188);
+      }
+      return raw;
     },
   });
 }

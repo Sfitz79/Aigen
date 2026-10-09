@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { textToSrt, writeSrtFile } from './subtitles';
-import { getFfmpegPath } from './utils';
-import { writePath } from './runtimeStore';
+import { textToSrt, writeSrtFile } from './subtitles.js';
+import { getFfmpegPath } from './utils.js';
+import { writePath } from './runtimeStore.js';
 
 // On Vercel process.cwd() is /var/task, which is READ-ONLY, so mkdir here threw
 // `ENOENT ... mkdir '/var/task/public/generated/videos'` and took down

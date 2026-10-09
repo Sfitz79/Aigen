@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
-import { useStudio } from '../StudioContext';
+import { useStudio } from '../StudioContext.js';
 
 const PLATFORM_BRANDS = {
   facebook: { label: 'Facebook', color: '#1877f2' },

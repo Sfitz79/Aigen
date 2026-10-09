@@ -792,6 +792,133 @@ export function readRdScout() {
 }
 
 /**
+ * THE SENIOR / CEO APPROVAL QUEUE, AND THE STALENESS CLOCK.
+ *
+ * WHY THIS EXISTS - measured 2026-10-09, not inferred. The Boss reported that R&D
+ * findings "sit stagnant/stale, incomplete". The live store agreed, and the numbers are
+ * the reason this function exists:
+ *
+ *   45 findings on file
+ *     14  suggested   - never triaged
+ *     17  approved    - approved and then never built
+ *      5  revise      - sent back and never revised
+ *      8  rejected
+ *      1  implemented
+ *
+ * So 36 of 45 (80%) were non-terminal, the oldest six days, and the single "approved"
+ * count was doing no work at all: an approved finding had no route to an engineer
+ * unless the Boss happened to open the panel. There was no queue, no owner and no
+ * clock, so a finding could be approved and then sit forever with nothing to say so.
+ *
+ * WHAT THIS DOES, and it is deliberately only this:
+ *
+ *   1. GIVES EVERY NON-TERMINAL FINDING AN EXPLICIT LANE AND A NEXT ACTION:
+ *        suggested -> needs a Genie / senior-manager DECISION
+ *        revise    -> needs its REVISE NOTE ACTIONED
+ *        approved  -> READY TO BUILD, waiting on an engineer
+ *      Nothing is left as an unlabelled blob of status.
+ *
+ *   2. RANKS BY URGENCY, so the queue is a queue. Age is the dominant signal: a finding
+ *      approved a week ago and never built is worse than one approved an hour ago,
+ *      because it is the one that is actually rotting.
+ *
+ *   3. STALENESS IS ESCALATED, NOT DISPLAYED AND IGNORED. Anything past STALE_DAYS is
+ *      counted, named, and surfaced in the automation advisor and the owner brief, so
+ *      the Boss cannot go a week without knowing the queue is growing.
+ *
+ * WHAT IT DELIBERATELY DOES NOT DO. It does not auto-approve, auto-reject or
+ * auto-implement anything. Every one of those is a decision about the business, and an
+ * agent quietly closing its own backlog is precisely the fabrication class this project
+ * keeps getting burned by. A queue that moves itself is not a queue.
+ */
+const STALE_DAYS = 3;
+const REJECTED_AFTER_DAYS = 30; // rejected findings are retired, not re-litigated
+
+/** Ordered most-urgent first. Pure function of the store, so it is testable. */
+export function seniorApprovalQueue(st = readRdScout()) {
+  const now = Date.now();
+  const findings = Array.isArray(st?.findings) ? st.findings : [];
+
+  const ageDays = (f) => {
+    const t = Date.parse(f?.at || f?.createdAt || '') || null;
+    return t ? Math.max(0, Math.round(((now - t) / 86400000) * 10) / 10) : null;
+  };
+
+  const lane = (f) => {
+    const s = String(f?.status || 'suggested');
+    if (s === 'implemented') return 'done';
+    if (s === 'rejected') return 'rejected';
+    if (s === 'approved') return 'ready-to-build';
+    if (s === 'revise') return 'needs-revision';
+    return 'needs-decision';
+  };
+
+  const NEXT_ACTION = {
+    'needs-decision': 'Genie / senior manager must triage: accept, reject with a reason, or send back for revision.',
+    'needs-revision': 'The revise note has not been actioned. Rewrite the finding or reject it with a reason.',
+    'ready-to-build': 'Approved and waiting on an engineer. Assign it or it will never be built.',
+    done: 'Implemented.',
+    rejected: 'Rejected - not reopened.',
+  };
+
+  // RANKING. Age dominates, because age IS the failure being fixed. Ties break on
+  // priority, then on how long the decision has been outstanding.
+  const RANK = { 'needs-decision': 0, 'needs-revision': 1, 'ready-to-build': 2, rejected: 3, done: 4 };
+  const PRI = { critical: 0, high: 1, medium: 2, low: 3 };
+
+  const queue = findings
+    .map((f) => {
+      const l = lane(f);
+      const days = ageDays(f);
+      const stale = days !== null && days >= STALE_DAYS && l !== 'done' && l !== 'rejected';
+      return {
+        id: f?.id || null,
+        title: String(f?.title || '(untitled finding)').slice(0, 160),
+        status: String(f?.status || 'suggested'),
+        lane: l,
+        priority: String(f?.priority || 'medium').toLowerCase(),
+        ageDays: days,
+        stale,
+        nextAction: NEXT_ACTION[l],
+        assignedAgent: f?.assignedAgent || null,
+        managerGuidance: f?.managerGuidance || null,
+      };
+    })
+    .filter((x) => x.lane !== 'done')
+    .sort((a, b) => {
+      if (a.stale !== b.stale) return a.stale ? -1 : 1;
+      const la = a.ageDays ?? 0;
+      const lb = b.ageDays ?? 0;
+      if (lb !== la) return lb - la;
+      const pa = PRI[a.priority] ?? 9;
+      const pb = PRI[b.priority] ?? 9;
+      if (pa !== pb) return pa - pb;
+      return RANK[a.lane] - RANK[b.lane];
+    });
+
+  const open = queue.filter((x) => x.lane !== 'rejected');
+  const staleOnes = open.filter((x) => x.stale);
+
+  return {
+    staleDays: STALE_DAYS,
+    total: findings.length,
+    open: open.length,
+    stale: staleOnes.length,
+    // The honest headline: this is how much of the R&D output has never been closed out.
+    unclosedPct: open.length && findings.length ? Math.round((open.length / findings.length) * 100) : 0,
+    oldestDays: open.reduce((m, x) => Math.max(m, x.ageDays ?? 0), 0),
+    byLane: open.reduce((acc, x) => ({ ...acc, [x.lane]: (acc[x.lane] || 0) + 1 }), {}),
+    items: queue.slice(0, 30),
+    summary:
+      open.length === 0
+        ? `All ${findings.length} R&D finding(s) are closed out.`
+        : staleOnes.length
+          ? `${open.length} of ${findings.length} R&D finding(s) are unclosed and ${staleOnes.length} have been waiting ${STALE_DAYS}+ days (oldest ${open.reduce((m, x) => Math.max(m, x.ageDays ?? 0), 0)}d). They are ranked above.`
+          : `${open.length} of ${findings.length} R&D finding(s) are unclosed, none older than ${STALE_DAYS} days yet.`,
+  };
+}
+
+/**
  * Synchronous, so it cannot prime. Callers that only READ must await
  * primeScout() first, or they get the per-instance copy - which on Vercel is empty
  * on a cold start, and reads as "the scout has never run" rather than as an error.

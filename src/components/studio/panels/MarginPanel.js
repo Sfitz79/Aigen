@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { PoundSterling, Plus, X, Loader2, Check, Copy } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function MarginPanel() {
   const { copiedId, copyText } = useStudio();

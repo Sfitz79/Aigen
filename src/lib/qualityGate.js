@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generateText, extractJson } from './llm';
-import { CONFIG } from './config';
-import { brandContext } from './knowledge';
-import { readAdvertHistory } from './brandProof';
-import { absolutizeMedia } from './mediaUrl';
-import { readPublishedPosts } from './publishedStore';
+import { generateText, extractJson } from './llm.js';
+import { CONFIG } from './config.js';
+import { brandContext } from './knowledge.js';
+import { readAdvertHistory } from './brandProof.js';
+import { absolutizeMedia } from './mediaUrl.js';
+import { readPublishedPosts } from './publishedStore.js';
 
 // FIXED 2026-10-02: PUBLISHED_FILE pointed at the read-only deployment bundle
 // while publisher.js appended to dataFile('schedule/published.json'). On Vercel

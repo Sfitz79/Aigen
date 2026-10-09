@@ -4,6 +4,7 @@ import {
   buildCompetitorIntel,
   buildFunnel,
   buildIssueBacklog,
+  buildApprovalQueue,
   buildLocalSeo,
   buildPipeline,
   buildPipelineActivity,
@@ -65,6 +66,7 @@ export async function GET() {
   const drafts = schedule.filter((item) => item.status === 'draft');
   const seo = buildLocalSeo(competitor);
   const support = buildSupportDesk();
+  const approvals = buildApprovalQueue();
 
   return NextResponse.json({
     ok: true,
@@ -119,7 +121,8 @@ export async function GET() {
     competitorIntel: competitor.items,
     supplierIntel: suppliers,
     pipelineActivity: activity,
-    advisor: buildAdvisor({ funnel, backlog, competitors: competitor, suppliers, pipeline, retention, queue, seo, support }),
+    approvalQueue: approvals,
+    advisor: buildAdvisor({ funnel, backlog, competitors: competitor, suppliers, pipeline, retention, queue, seo, support, approvals }),
     seo: seo.rows,
     seoAvailable: seo.available,
     seoReason: seo.reason,
@@ -137,8 +140,24 @@ export async function GET() {
  * The old version was a single hardcoded sentence about not having data, which
  * is true but useless. These name the actual situation and the actual next step.
  */
-function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, retention, queue, seo, support }) {
+function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, retention, queue, seo, support, approvals }) {
   const notes = [];
+
+  // R&D QUEUE STAGNATION - reported ABOVE the workforce health, because an
+  // unclosed backlog is a CEO-level miss and a red dot in the health line.
+  if (approvals?.stale > 0) {
+    notes.push({
+      title: `${approvals.stale} R&D finding(s) STALLED in the approval queue`,
+      detail: `${approvals.summary} Oldest: ${approvals.oldestDays} days. Lanes: ${JSON.stringify(approvals.byLane)}. Nothing is auto-closed - each one needs a Genie or senior-manager decision.`,
+      severity: 'error',
+    });
+  } else if (approvals?.open > 0) {
+    notes.push({
+      title: `${approvals.open} R&D finding(s) awaiting decision`,
+      detail: `${approvals.summary} None are stale yet, but they will be flagged at ${approvals.staleDays} days.`,
+      severity: 'warn',
+    });
+  }
 
   /*
    * PUBLISH FAILURES FIRST, because they are the only note here that represents money

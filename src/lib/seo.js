@@ -1,4 +1,4 @@
-import { stripTags } from './utils';
+import { stripTags } from './utils.js';
 
 export async function fetchHtml(url, timeoutMs = 20000) {
   const res = await fetch(url, {

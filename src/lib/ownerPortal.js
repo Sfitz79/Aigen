@@ -23,17 +23,17 @@
  */
 
 import fs from 'node:fs';
-import { dataDir, dataFile } from './config';
+import { dataDir, dataFile } from './config.js';
 import path from 'node:path';
-import { writePath } from './runtimeStore';
-import { readPublishedPosts } from './publishedStore';
-import { readLeads, parseLeadRow, updateLead } from './leads';
-import { readOutreachState, classifyJunk } from './outreach';
-import { readPartnerships, updatePartnership } from './partnerships';
-import { makeJunkRule, addJunkRule, readJunkRules } from './junkRules';
-import { LEAD_CATEGORIES, categorizeLead } from './leadCategories';
-import { buildAgentInsights } from './agentInsights';
-import { openDrafts, allDrafts } from './bossInbox';
+import { writePath } from './runtimeStore.js';
+import { readPublishedPosts } from './publishedStore.js';
+import { readLeads, parseLeadRow, updateLead } from './leads.js';
+import { readOutreachState, classifyJunk } from './outreach.js';
+import { readPartnerships, updatePartnership } from './partnerships.js';
+import { makeJunkRule, addJunkRule, readJunkRules } from './junkRules.js';
+import { LEAD_CATEGORIES, categorizeLead } from './leadCategories.js';
+import { buildAgentInsights } from './agentInsights.js';
+import { openDrafts, allDrafts } from './bossInbox.js';
 
 const stateFile = path.join(dataDir(), 'owner-portal.json');
 
@@ -861,6 +861,10 @@ export function readPortal() {
           videoUrl: d.videoUrl || '',
           createdAt: d.createdAt || '',
           approvedAt: d.approvedAt || '',
+          // Set when a Boss-approved post failed to publish and the draft went
+          // back into the queue. Without it the panel cannot say WHY a draft the
+          // Boss already approved is asking for their image again.
+          lastPublishError: d.lastPublishError || '',
           specs: d.specs || '',
         })),
     },

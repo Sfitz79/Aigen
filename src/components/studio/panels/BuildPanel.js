@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Loader2, RefreshCw, ExternalLink, X, Wand2, Plus, FileSpreadsheet, Megaphone, Sparkles } from 'lucide-react';
-import { PanelLabel, CopyBtn, RunCard } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel, CopyBtn, RunCard } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function BuildPanel() {
   const { backend, settings, builds, activeBuild, setActiveBuild, computeBuildTotal, buildPartsText, makeMockup, downloadBuildCsv, publishBuild, buildMarket, marketThisBuild, assetUrl, copiedId, copyText, runs, cancelRun, setActiveTab } = useStudio();

@@ -1,9 +1,9 @@
-import { CONFIG } from './config';
-import { gscQuery, ga4Report, lastNDays, googleStatus } from './google';
-import { getPageSpeed } from './pagespeed';
-import { getSocialToken } from './socialAuth';
-import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
-import { readDurable, writeDurable } from './durableStore';
+import { CONFIG } from './config.js';
+import { gscQuery, ga4Report, lastNDays, googleStatus } from './google.js';
+import { getPageSpeed } from './pagespeed.js';
+import { getSocialToken } from './socialAuth.js';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
+import { readDurable, writeDurable } from './durableStore.js';
 
 /**
  * ONE live GSC/GA4/PageSpeed fetch, shared by every surface that shows analytics.

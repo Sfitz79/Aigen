@@ -25,12 +25,12 @@
  * appendLead (CSV store) with the standard dedupe, so sweeps are idempotent.
  */
 
-import { readJson, writeJson, fetchFeed, parseRss } from './content';
-import { appendLead } from './leads';
-import { isPcLead, isUkLead } from './pcIntent';
-import { matchesJunkRule } from './junkRules';
-import { getSocialToken } from './socialAuth';
-import { fbMyGroups, fbGroupFeed } from './social';
+import { readJson, writeJson, fetchFeed, parseRss } from './content.js';
+import { appendLead } from './leads.js';
+import { isPcLead, isUkLead } from './pcIntent.js';
+import { matchesJunkRule } from './junkRules.js';
+import { getSocialToken } from './socialAuth.js';
+import { fbMyGroups, fbGroupFeed } from './social.js';
 
 const REDDIT_API = 'https://oauth.reddit.com';
 const X_API = 'https://api.x.com';

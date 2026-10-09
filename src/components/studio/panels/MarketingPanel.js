@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { Loader2, Sparkles, Trash2, Megaphone, Wand2, Video, Image as ImageIcon, Share2 } from 'lucide-react';
-import { PButton, PSelect } from '../../pctg-ui';
-import { PanelLabel, CopyBtn } from '../StudioUi';
-import { MARKET_KINDS, MARKET_CTA } from '../constants';
-import { useStudio } from '../StudioContext';
+import { PButton, PSelect } from '../../pctg-ui.js';
+import { PanelLabel, CopyBtn } from '../StudioUi.js';
+import { MARKET_KINDS, MARKET_CTA } from '../constants.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function MarketingPanel() {
   const { marketKind, setMarketKind, market, setMarket, runMarketing, copiedId, copyText, jumpToAdvert, jumpToPoster, jumpToVideo, jumpToImage, jumpToSocial } = useStudio();

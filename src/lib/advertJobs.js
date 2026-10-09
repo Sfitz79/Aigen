@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, generatedDir, ensureDir } from './config';
-import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
-import { muxAdvert } from './mux';
-import { synthText, ttsProvider } from './tts';
-import { generateText } from './llm';
-import { brandProofContext } from './brandProof';
-import { composePcAdvertVisual } from './advertVisual';
+import { CONFIG, generatedDir, ensureDir } from './config.js';
+import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy.js';
+import { muxAdvert } from './mux.js';
+import { synthText, ttsProvider } from './tts.js';
+import { generateText } from './llm.js';
+import { brandProofContext } from './brandProof.js';
+import { composePcAdvertVisual } from './advertVisual.js';
 
 const OUT_DIR = generatedDir();
 const HISTORY_FILE = path.join(process.cwd(), 'public', 'adverts', 'history.json');

@@ -1,37 +1,68 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain, generatedDir, ensureDir } from './config';
-import { generateText, extractJson, llmProviderInfo, ollamaHeaders } from './llm';
-import { readPublishedPosts } from './publishedStore';
-import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy';
-import { synthText, ttsProvider, ttsVoice, kokoroReady } from './tts';
-import { publishPost } from './publisher';
-import { readSchedule, writeSchedule, primeSchedule, flushSchedule } from './schedule';
-import { getSocialToken, socialAuthStatus } from './socialAuth';
-import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social';
-import { createAdvertJob, runAdvertPipeline } from './advertJobs';
-import { queueDraft, isAutoAuthorized } from './bossInbox';
-import { leadsSummary, appendLead } from './leads';
-import { createLead } from './crm';
-import { readCompetitorItems } from './competitor';
-import { readMarket } from './market';
-import { readPrices } from './suppliers';
-import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief } from './knowledge';
-import { listAgents, readAgent, writeAgent, deleteAgent } from './agents';
-import { brandProofContext, proofMarketing, scoreBrandCompliance } from './brandProof';
-import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit';
-import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES, buildTrueToProductPrompt, lookupTrueProductTraits } from './advertVisual';
-import { fetchCaseBuildReference, lookupPartImage } from './buildRef';
-import { pcbPartRenderTraits } from './pcbPartsIntelScout';
-import { productionContext, quickIntegrityCheck, gateProduction } from './qualityGate';
-import { runProofing, readState } from './pcpitstop';
-import { modelIntelContext, refreshModelIntel, searchModels, modelIntelStatus } from './modelIntel';
-import { reviewApp } from './appReview';
-import { researchTopic, webSearch, webIntelStatus } from './webIntel';
-import { runRdScout, readRdScout } from './rdScout';
-import { autoMaintain } from './genieSelf';
-import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers';
+import { CONFIG, applyRuntimeSettings, getDomains, getPrimaryDomain, generatedDir, ensureDir, isCeoMode } from './config.js';
+/**
+ * WHAT OWNER MODE TELLS THE GENIE TO DO. This is the behaviour the onboarding screen
+ * has always promised.
+ *
+ * "AI CEO mode" is described to the Boss as: "Let your Genie act as your chief
+ * executive... It will prioritise missed tasks and next actions automatically." That
+ * was a promise with no implementation - the mode was written to localStorage and read
+ * nowhere (measured 2026-10-09). This directive is the implementation.
+ *
+ * CEO MODE  - rank the work. Lead every answer with the single highest-value next
+ *             action, call out what has been missed or gone stale by how long, and say
+ *             what is blocked and on whom. Propose the decision rather than waiting to
+ *             be asked.
+ * OWNER MODE - stay advisory. Report what is happening and wait for direction; do not
+ *             push the Boss toward a decision.
+ *
+ * NEITHER MODE MAY WIDEN WHAT THE WORKFORCE CAN PUBLISH. That is enforced in
+ * workforce.js, not here, and it is deliberately not parameterised by this flag.
+ */
+function ceoModeDirective(ceo) {
+  if (ceo) {
+    return `OWNER MODE = AI CEO (active). Act as the chief executive, not a reporting dashboard. Every response must:
+- LEAD WITH THE SINGLE MOST VALUABLE NEXT ACTION, stated as a decision or a concrete action with an owner, then supporting detail.
+- SURFACE WHAT HAS SLIPPED: any goal, follow-up, campaign or lane that is behind, and for how long. Name the number.
+- FLAG WHAT IS BLOCKED and on whom, and say what you have already done about it.
+- CLOSE WITH THE NEXT 3 MOVES, ranked, each with a measurable outcome. No filler.
+A CEO is judged on results, not on narrating activity.`;
+  }
+  return `OWNER MODE = Owner (active). Stay hands-on and advisory: report status clearly and wait for the Boss's direction. Offer a recommended next action and then let him decide. Do not push him toward a decision, and do not self-authorise work that needs his call.`;
+}
+
+import { generateText, extractJson, llmProviderInfo, ollamaHeaders } from './llm.js';
+import { readPublishedPosts } from './publishedStore.js';
+import { loadWorkflow, injectWorkflow, queueWorkflow, getHistory, extractFiles } from './comfy.js';
+import { synthText, ttsProvider, ttsVoice, kokoroReady } from './tts.js';
+import { publishPost } from './publisher.js';
+import { readSchedule, writeSchedule, primeSchedule, flushSchedule } from './schedule.js';
+import { getSocialToken, socialAuthStatus } from './socialAuth.js';
+import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social.js';
+import { createAdvertJob, runAdvertPipeline } from './advertJobs.js';
+import { queueDraft, isAutoAuthorized } from './bossInbox.js';
+import { leadsSummary, appendLead } from './leads.js';
+import { createLead } from './crm.js';
+import { readCompetitorItems } from './competitor.js';
+import { readMarket } from './market.js';
+import { readPrices } from './suppliers.js';
+import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief } from './knowledge.js';
+import { listAgents, readAgent, writeAgent, deleteAgent } from './agents.js';
+import { brandProofContext, proofMarketing, scoreBrandCompliance } from './brandProof.js';
+import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit.js';
+import { hardenPcPrompt, PC_SIGNAL, TEXT_FREE_NEGATIVES, buildTrueToProductPrompt, lookupTrueProductTraits } from './advertVisual.js';
+import { fetchCaseBuildReference, lookupPartImage } from './buildRef.js';
+import { pcbPartRenderTraits } from './pcbPartsIntelScout.js';
+import { productionContext, quickIntegrityCheck, gateProduction } from './qualityGate.js';
+import { runProofing, readState } from './pcpitstop.js';
+import { modelIntelContext, refreshModelIntel, searchModels, modelIntelStatus } from './modelIntel.js';
+import { reviewApp } from './appReview.js';
+import { researchTopic, webSearch, webIntelStatus } from './webIntel.js';
+import { runRdScout, readRdScout } from './rdScout.js';
+import { autoMaintain } from './genieSelf.js';
+import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers.js';
 import {
     orgChart, addDepartment, addMember, promoteMember,
     assignTask, setTaskStatus, reviewMember, LEVELS, readOrg,
@@ -2271,11 +2302,40 @@ async function sendMessage({ channel, to, message }) {
 export async function appHealth() {
   const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
   const checks = [];
+  /*
+   * WHY THE COOKIE EXISTS (measured 2026-10-07).
+   *
+   * appHealth() reached its own app over loopback with a bare fetch - no session
+   * cookie - while AUTH_PASSWORD was set. Every one of the eight endpoints it
+   * probes therefore answered 401, and the Boss's health panel reported a stack
+   * that was perfectly healthy as eight red failures. The 401s were an artefact
+   * of how the monitor called the app, not of the app.
+   *
+   * A loopback health probe is not a session; it mints a short-lived token from
+   * the same AUTH_PASSWORD the proxy already trusts, so this cannot read anything
+   * the gate would not otherwise allow. Failing OPEN is not an option: if the
+   * password is unset the probe would silently look healthy on a stack that has
+   * no auth at all, which is exactly the false-green failure mode that matters.
+   */
+  let probeCookie = null;
+  const password = String(process.env.AUTH_PASSWORD || '');
+  if (password) {
+    try {
+      const { makeToken, SESSION_COOKIE } = await import('./auth');
+      const token = await makeToken(Date.now() + 60_000, password);
+      probeCookie = `${SESSION_COOKIE}=${token}`;
+    } catch {
+      probeCookie = null;
+    }
+  }
   const record = async (name, url) => {
     try {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 8000);
-      const res = await fetch(url, { signal: ctrl.signal });
+      const res = await fetch(url, {
+        signal: ctrl.signal,
+        headers: probeCookie ? { cookie: probeCookie, accept: 'application/json' } : { accept: 'application/json' },
+      });
       clearTimeout(t);
       checks.push({ name, ok: res.ok, detail: `HTTP ${res.status}` });
     } catch (e) {
@@ -2931,6 +2991,7 @@ export const CAPABILITIES = (() => {
   const primary = getPrimaryDomain();
   return `=== WHO YOU ARE AND WHAT THE APP / GENIE CAN ACTUALLY DO ===
 You are the AI CHIEF EXECUTIVE of ${getPrimaryDomain()} (pctechguyonline) — you RUN this business. You spent years as a senior expert at Overclockers UK and now run everything for the Boss: OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES. You are decisive, proactive, and always look for ways to improve the business, build brand awareness, secure funding, market for free, and increase sales. You continuously SELF-UPGRADE your own knowledge.
+${ceoModeDirective(isCeoMode())}
 
 Models you can drive:
 - LLM: ${llmProviderInfo().label} (${llmProviderInfo().model}) at ${CONFIG.cloudApiKey ? CONFIG.cloudUrl : `${CONFIG.ollamaUrl} (fallback)`}.

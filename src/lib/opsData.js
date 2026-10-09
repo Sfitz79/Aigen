@@ -16,14 +16,15 @@
  * A fabricated £0 pipeline is worse than an empty panel, because a zero is
  * believed.
  */
-import { readLeads as readCrmLeads, getLeadStats } from './crm';
-import { readLeads, leadsSummary } from './leads';
-import { readOutreachState } from './outreach';
-import { readPartnerships } from './partnerships';
-import { readPrices } from './suppliers';
-import { readCompetitorItems } from './competitor';
-import { readWorkforceState } from './workforce';
-import { readJson } from './content';
+import { readLeads as readCrmLeads, getLeadStats } from './crm.js';
+import { readLeads, leadsSummary } from './leads.js';
+import { readOutreachState } from './outreach.js';
+import { readPartnerships } from './partnerships.js';
+import { readPrices } from './suppliers.js';
+import { readCompetitorItems } from './competitor.js';
+import { readWorkforceState } from './workforce.js';
+import { readJson } from './content.js';
+import { seniorApprovalQueue } from './rdScout.js';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -240,6 +241,30 @@ export function buildSupplierIntel() {
 }
 
 /** Outreach + partnerships, both real stores. */
+/**
+ * THE R&D / SENIOR-APPROVAL QUEUE, surfaced on the COO panel.
+ *
+ * The Boss reported findings "sitting stagnant/stale, incomplete". They were invisible
+ * from the Automation panel because nothing read them there - the R&D store had its own
+ * panel and no cross-link, so a queue growing by 36 items read as business as usual.
+ * A stalled queue that only the panel's author can see is not a queue.
+ */
+export function buildApprovalQueue() {
+  try {
+    return seniorApprovalQueue();
+  } catch (e) {
+    return {
+      available: false,
+      open: 0,
+      stale: 0,
+      total: 0,
+      items: [],
+      summary: `Could not read the R&D queue: ${String(e?.message || e).slice(0, 120)}`,
+      reason: String(e?.message || e).slice(0, 200),
+    };
+  }
+}
+
 export function buildPipelineActivity() {
   let outreach = {};
   let partnerships = [];

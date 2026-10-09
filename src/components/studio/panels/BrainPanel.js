@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Loader2, RefreshCw, Brain, Upload, Link2, FileText, Trash2, ChevronDown, ChevronRight, FolderOpen, Image as ImageIcon, Video, File, Plus } from 'lucide-react';
-import { PanelLabel, CopyBtn } from '../StudioUi';
-import { useStudio } from '../StudioContext';
-import BrandKitSection from './BrandKitSection';
+import { PanelLabel, CopyBtn } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
+import BrandKitSection from './BrandKitSection.js';
 
 function BriefBlock({ title, items, color }) {
   return (

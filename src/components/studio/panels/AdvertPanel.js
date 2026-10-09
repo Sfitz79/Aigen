@@ -1,10 +1,10 @@
 'use client';
 
 import { Loader2, Play, Square, Wand2, Download } from 'lucide-react';
-import { PButton } from '../../pctg-ui';
-import { PanelLabel, CopyBtn, StageChip, PreviousCreations } from '../StudioUi';
-import { VIDEO_RESOLUTIONS, KOKORO_VOICES, ADVERT_STAGES } from '../constants';
-import { useStudio } from '../StudioContext';
+import { PButton } from '../../pctg-ui.js';
+import { PanelLabel, CopyBtn, StageChip, PreviousCreations } from '../StudioUi.js';
+import { VIDEO_RESOLUTIONS, KOKORO_VOICES, ADVERT_STAGES } from '../constants.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function AdvertPanel() {
   const { advert, setAdvert, startAdvert, cancelAdvert, copiedId, copyText, jumpToPoster } = useStudio();

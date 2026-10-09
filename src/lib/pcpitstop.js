@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { CONFIG, dataDir } from './config';
-import { generateText, extractJson } from './llm';
-import { appHealth } from './genieTools';
-import { readPrices } from './suppliers';
-import { readCompetitorItems } from './competitor';
-import { readMarket } from './market';
-import { readSchedule } from './schedule';
-import { readRaw } from './knowledge';
-import { leadsSummary } from './leads';
+import { CONFIG, dataDir } from './config.js';
+import { generateText, extractJson } from './llm.js';
+import { appHealth } from './genieTools.js';
+import { readPrices } from './suppliers.js';
+import { readCompetitorItems } from './competitor.js';
+import { readMarket } from './market.js';
+import { readSchedule } from './schedule.js';
+import { readRaw } from './knowledge.js';
+import { leadsSummary } from './leads.js';
 
 // dataDir() resolves to <cwd>/.local locally (unchanged) and to a writable
   // temp dir on Vercel. process.cwd()/.local threw ENOENT there because

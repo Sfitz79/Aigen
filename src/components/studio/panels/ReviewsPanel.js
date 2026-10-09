@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { Loader2, Star, Check, Copy } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function ReviewsPanel() {
   const { copiedId, copyText } = useStudio();

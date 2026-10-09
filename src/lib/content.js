@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { stripTags } from './utils';
-import { CONFIG } from './config';
-import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
+import { stripTags } from './utils.js';
+import { CONFIG } from './config.js';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 
 const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
 

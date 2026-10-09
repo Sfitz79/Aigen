@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Loader2, Sparkles, Trash2, Globe, Share2, Check, Copy } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 export default function TrendsPanel() {
   const { jumpToSocial, copiedId, copyText } = useStudio();

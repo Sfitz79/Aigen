@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Loader2, Check, Copy, Download, ExternalLink, X, Volume2, RefreshCw, StopCircle } from 'lucide-react';
-import { STATUS_STYLES, STATUS_LABELS } from './constants';
-import SafeMedia from './SafeMedia';
+import { STATUS_STYLES, STATUS_LABELS } from './constants.js';
+import SafeMedia from './SafeMedia.js';
 
 export function PanelLabel({ children, info }) {
   return (

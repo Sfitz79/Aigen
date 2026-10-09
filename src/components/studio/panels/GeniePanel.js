@@ -5,9 +5,9 @@ import {
   X, Plus, PanelLeftClose, Trash2, Paperclip, Volume2, Loader2, StopCircle,
   Clock, Mic, Sparkles, Video, Image as ImageIcon, Wand2, Share2, Music, FileText, Check,
 } from 'lucide-react';
-import { useStudio } from '../StudioContext';
-import SafeMedia from '../SafeMedia';
-import Markdown from './Markdown';
+import { useStudio } from '../StudioContext.js';
+import SafeMedia from '../SafeMedia.js';
+import Markdown from './Markdown.js';
 
 let moduleStopSpeech = null;
 

@@ -23,7 +23,7 @@ import nodemailer from 'nodemailer';
 // function touched either name, which is why /api/mail/scan and /api/mail/send
 // answered HTTP 500 with a ZERO-BYTE body instead of a JSON error. Caught by
 // scripts/audit-commented-imports.mjs.
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataFile } from './config.js';
 
 const MAIL_STATE_FILE = () => dataFile('mail-state.json');
 

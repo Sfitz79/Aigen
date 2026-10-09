@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useStudio } from './StudioContext';
+import { useStudio } from './StudioContext.js';
 import { Cpu, Bot, Share2, RefreshCw } from 'lucide-react';
 
 const SOCIAL_PLATFORMS = [

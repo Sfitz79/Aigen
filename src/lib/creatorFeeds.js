@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchFeed, parseRss } from './content';
-import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
+import { fetchFeed, parseRss } from './content.js';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 
 const CREATOR_FILE = path.join(process.cwd(), 'public', 'content', 'creator-feed.json');
 

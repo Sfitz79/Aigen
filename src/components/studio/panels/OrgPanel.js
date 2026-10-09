@@ -5,7 +5,7 @@ import {
   Activity, ArrowDown, Briefcase, CheckCircle2, ChevronDown, ChevronRight,
   Crown, GitBranch, Plus, RefreshCw, Send, Star, UserPlus, Users, X, Zap,
 } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
+import { PanelLabel } from '../StudioUi.js';
 
 const LEVEL_STYLES = {
   owner: 'border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-300',

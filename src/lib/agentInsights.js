@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readLeads } from './leads';
+import { readLeads } from './leads.js';
 import { dataFile } from './config.js';
 
 let cache = null;

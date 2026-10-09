@@ -1,8 +1,8 @@
 'use client';
 
 import { ThemeProvider, createGlobalStyle } from 'styled-components';
-import { pctgTheme } from '../theme/pctgTheme';
-import { ErrorBoundary } from '../components/ErrorBoundary';
+import { pctgTheme } from '../theme/pctgTheme.js';
+import { ErrorBoundary } from '../components/ErrorBoundary.js';
 
 const GlobalStyle = createGlobalStyle`
   :root {

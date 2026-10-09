@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generateText, extractJson } from './llm';
-import { appHealth } from './genieTools';
-import { readState, writeState, isSafePatchTarget, autoApply } from './pcpitstop';
-import { readPrices } from './suppliers';
-import { readCompetitorItems } from './competitor';
-import { readMarket } from './market';
-import { readSchedule } from './schedule';
-import { readRaw } from './knowledge';
-import { leadsSummary } from './leads';
-import { CONFIG } from './config';
+import { generateText, extractJson } from './llm.js';
+import { appHealth } from './genieTools.js';
+import { readState, writeState, isSafePatchTarget, autoApply } from './pcpitstop.js';
+import { readPrices } from './suppliers.js';
+import { readCompetitorItems } from './competitor.js';
+import { readMarket } from './market.js';
+import { readSchedule } from './schedule.js';
+import { readRaw } from './knowledge.js';
+import { leadsSummary } from './leads.js';
+import { CONFIG } from './config.js';
 
 const REVIEW_CATEGORIES = ['functionality', 'performance', 'usability', 'navigation'];
 

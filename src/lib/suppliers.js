@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CONFIG } from './config';
-import { fetchFeed, parseRss } from './content';
+import { CONFIG } from './config.js';
+import { fetchFeed, parseRss } from './content.js';
 
 const SUP_DIR = path.join(process.cwd(), 'public', 'suppliers');
 

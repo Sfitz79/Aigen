@@ -6,7 +6,7 @@ import {
   LayoutTemplate, MessageSquare,
   Plus, Trash2, ChevronDown, ChevronRight, Pencil, Check, X, Upload, ExternalLink,
 } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
+import { PanelLabel } from '../StudioUi.js';
 
 const CATEGORY_META = [
   { id: 'logos', label: 'Logos', icon: Stamp, color: 'text-amber-300', desc: 'Your marks for this side of the business' },

@@ -24,7 +24,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { dataDir } from './config';
+import { dataDir } from './config.js';
 import crypto from 'node:crypto';
 import { workerSummary, goalSummary, logLedger } from './workers.js';
 import { makeDurable } from './durable.js';

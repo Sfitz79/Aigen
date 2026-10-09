@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fbPublishPage, fbPublishGroup, igPublish, xPublish, linkedinPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social';
-import { getSocialToken } from './socialAuth';
-import { CONFIG, dataFile } from './config';
-import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore';
-import { pushPublishEvent, distributePost } from './socialPipeline';
-import { gateProduction, qualityGateEnabled } from './qualityGate';
-import { isPlatformEnabled, disabledPlatforms, publishingBlockedReason, isPublishingEnabled } from './platformAvailability';
+import { fbPublishPage, fbPublishGroup, igPublish, xPublish, linkedinPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social.js';
+import { getSocialToken } from './socialAuth.js';
+import { CONFIG, dataFile } from './config.js';
+import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore.js';
+import { pushPublishEvent, distributePost } from './socialPipeline.js';
+import { gateProduction, qualityGateEnabled } from './qualityGate.js';
+import { isPlatformEnabled, disabledPlatforms, publishingBlockedReason, isPublishingEnabled } from './platformAvailability.js';
 
 // published.json is MUTABLE runtime state (recordPublished appends to it), so it
 // must live in a writable dir. process.cwd() (/var/task) is READ-ONLY on Vercel

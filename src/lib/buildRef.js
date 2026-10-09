@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataDir, dataFile } from './config.js';
 import path from 'node:path';
 import crypto from 'node:crypto';
 

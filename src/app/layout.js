@@ -1,5 +1,5 @@
 import './globals.css';
-import { Providers } from './providers';
+import { Providers } from './providers.js';
 import { OrganizationSchema } from '@/components/JsonLd';
 import { getPrimaryDomain } from '@/lib/config';
 

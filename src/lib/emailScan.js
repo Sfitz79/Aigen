@@ -14,11 +14,11 @@
  * only — messages are never marked read, dedupe is via .local/mail-state.json.
  */
 
-import { mailConfig, isMailConfigured, readInbox, mailState, updateMailState } from './mail';
-import { appendLead } from './leads';
-import { stageOutreach, applyQualityGate } from './outreach';
-import { classifyLeadIntent, createSmartReply } from './leadReplies';
-import { isPcLead } from './pcIntent';
+import { mailConfig, isMailConfigured, readInbox, mailState, updateMailState } from './mail.js';
+import { appendLead } from './leads.js';
+import { stageOutreach, applyQualityGate } from './outreach.js';
+import { classifyLeadIntent, createSmartReply } from './leadReplies.js';
+import { isPcLead } from './pcIntent.js';
 
 const MAX_SCAN = 80;
 

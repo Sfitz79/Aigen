@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataFile } from './config.js';
 import path from 'node:path';
-import { gscQuery } from './google';
+import { gscQuery } from './google.js';
 
 /**
  * AI citation monitor — the missing "how often do AI engines recommend my

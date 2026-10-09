@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readRuntimeJson, writeRuntimeJson } from './runtimeStore';
+import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 
 const TRENDS_FILE = path.join(process.cwd(), 'public', 'content', 'trends.json');
 

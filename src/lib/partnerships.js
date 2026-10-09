@@ -17,9 +17,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { brandProofContext } from './brandProof';
+import { brandProofContext } from './brandProof.js';
 import { dataFile } from './config.js';
-import { asciiSafe } from './text';
+import { asciiSafe } from './text.js';
 
 const STATE_FILE = () => dataFile('partnerships.json');
 

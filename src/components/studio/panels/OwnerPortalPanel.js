@@ -7,9 +7,9 @@ import {
   Moon, Pencil, Play, RefreshCw, Rocket, Send, ShieldAlert, Sparkles, StopCircle, Sunrise, Target, Trash2, TrendingUp,
   Upload, UserCheck, Users, VideoOff, Volume2, Wrench, X, XCircle, Zap, AlertTriangle, Building2, Gamepad2, MapPin, ExternalLink, Shell, ShellIcon, CalendarClock, Cpu,
 } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
-import Markdown from './Markdown';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
+import Markdown from './Markdown.js';
 
 const HEALTH_STYLES = {
   'all-up': { label: 'All apps up', shortLabel: 'Apps up', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
@@ -689,7 +689,13 @@ export default function OwnerPortalPanel() {
   };
 
   // ---- Marketing draft helpers (Boss review -> add image -> approve) ----
-  const drafts = data?.marketingDrafts?.drafts || [];
+  //
+  // The API returns ALL drafts for the history view, so this list used to keep
+  // rendering approved and dismissed rows with a live Approve button on them.
+  // That is why approving looked like "nothing happened": the post left the queue
+  // but the card never did. This queue is now strictly the work still to do, which
+  // is also what the "{n} open" counter on the header already reported.
+  const drafts = (data?.marketingDrafts?.drafts || []).filter((d) => d.status === 'awaiting-image');
 
   const patchDraft = async (id, payload) => {
     setBusy(`draft:${id}`);
@@ -767,11 +773,33 @@ export default function OwnerPortalPanel() {
       setErrorMsg('Attach or pick an image first — approve needs the visual you created/selected.');
       return;
     }
-    const res = await patchDraft(draft.id, { imageUrl });
-    if (res?.scheduled) {
-      setDraftImages((prev) => ({ ...prev, [draft.id]: '' }));
-      setDraftPicker('');
+    const res = await patchDraft(draft.id, { imageUrl, immediate: true });
+    // patchDraft already surfaced any transport/API error via setErrorMsg.
+    if (!res?.publish) return;
+
+    setDraftImages((prev) => ({ ...prev, [draft.id]: '' }));
+    setDraftPicker('');
+
+    // Report what actually happened, per platform. No path here claims success
+    // the publish did not achieve - the old code cleared the row and said nothing
+    // while the API returned a status of 'published' for a post nobody had sent.
+    const results = res.publish.platformResults || [];
+    const okList = results.filter((r) => r.ok).map((r) => r.platform);
+    const badList = results.filter((r) => !r.ok);
+    const detail = badList.map((r) => `${r.platform}: ${r.error}`).filter(Boolean).join(' · ');
+
+    if (res.published) {
       setErrorMsg('');
+      setActionToast({ type: 'ok', text: `Published to ${okList.join(', ')}. It is live.` });
+    } else if (res.partial) {
+      setErrorMsg(`Only partly published — ${okList.join(', ') || 'nothing'} went out. Failed: ${detail}`);
+      setActionToast({ type: 'error', text: 'Partly published — check the platforms before re-posting.' });
+    } else if (res.publish.status === 'queued') {
+      setErrorMsg(`Queued but not published yet: ${res.publish.error} The auto-pilot will retry it within a couple of minutes.`);
+      setActionToast({ type: 'error', text: 'Queued, not published. The auto-pilot will retry.' });
+    } else {
+      setErrorMsg(`Publish failed — nothing went out. ${detail || res.publish.error || ''}`);
+      setActionToast({ type: 'error', text: 'Publish failed — nothing was posted.' });
     }
   };
 
@@ -1156,6 +1184,12 @@ export default function OwnerPortalPanel() {
                   <div className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-800/80 bg-slate-900/50 p-2 text-[11px] leading-relaxed text-slate-300">
                     {d.message}
                   </div>
+                  {d.lastPublishError && (
+                    <div className="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] leading-relaxed text-rose-200">
+                      <span className="font-semibold uppercase tracking-wider text-[9px]">Last attempt did not post: </span>
+                      {d.lastPublishError}
+                    </div>
+                  )}
                   {d.specs && (
                     <div className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-2">
                       <div className="mb-1 flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-amber-300/80">
@@ -1208,11 +1242,20 @@ export default function OwnerPortalPanel() {
                     </button>
                     {hasImage && (
                       <>
-                        {chosen.startsWith('/uploads/') || chosen.includes('generated') ? (
-                          <img src={chosen} alt="selected" className="h-12 w-20 rounded-md border border-emerald-500/30 object-cover" />
-                        ) : (
-                          <a href={chosen} target="_blank" rel="noreferrer" className="max-w-[180px] truncate rounded border border-emerald-500/30 px-2 py-1 text-[10px] text-emerald-300">{chosen}</a>
-                        )}
+                        {(() => {
+                          const url = chosen;
+                          // Check if it's a valid image URL
+                          const isImageUrl = /\.(jpg|jpeg|png|gif|webp|avif)(\?.*)?$/i.test(url);
+                          const isLocal = url.startsWith('/uploads/') || url.includes('generated');
+                          if (isImageUrl || isLocal) {
+                            return (
+                              <img src={chosen} alt="selected" className="h-16 w-24 rounded-md border border-emerald-500/30 object-cover" />
+                            );
+                          }
+                          return (
+                            <a href={chosen} target="_blank" rel="noreferrer" className="max-w-[180px] truncate rounded border border-emerald-500/30 px-2 py-1 text-[10px] text-emerald-300">{chosen}</a>
+                          );
+                        })()}
                         <button
                           type="button"
                           onClick={() => setDraftImages((prev) => ({ ...prev, [d.id]: '' }))}

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { publishPost } from './publisher';
-import { absolutizeMedia, resolveGeneratedFile } from './mediaUrl';
-import { makeDurable } from './durable';
-import { dataFile, ensureDir } from './config';
+import { publishPost } from './publisher.js';
+import { absolutizeMedia, resolveGeneratedFile } from './mediaUrl.js';
+import { makeDurable } from './durable.js';
+import { dataFile, ensureDir } from './config.js';
 
 // ── Schedule ─────────────────────────────────────────────────────────────────
 // The publish queue. This one is 139 KB of live customer-facing state (real

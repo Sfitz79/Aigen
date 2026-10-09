@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, getDomains, getPrimaryDomain, dataFile } from './config';
-import { makeDurable } from './durable';
-import { brandKitContext, scenarioContext } from './brandKit';
-import { fetchHtml } from './seo';
-import { fbPagePosts, postUrl } from './social';
-import { readPublished } from './publisher';
-import { readSchedule } from './schedule';
+import { CONFIG, getDomains, getPrimaryDomain, dataFile } from './config.js';
+import { makeDurable } from './durable.js';
+import { brandKitContext, scenarioContext } from './brandKit.js';
+import { fetchHtml } from './seo.js';
+import { fbPagePosts, postUrl } from './social.js';
+import { readPublished } from './publisher.js';
+import { readSchedule } from './schedule.js';
 
 const RAW_FILE = path.join(process.cwd(), 'public', 'content', 'past-marketing.json');
 const BRIEF_FILE = path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json');

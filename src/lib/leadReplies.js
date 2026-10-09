@@ -14,8 +14,8 @@
  * All output is ASCII-safe (GBP not the £ symbol) so replies never mojibake.
  */
 
-import { CONFIG } from './config';
-import { asciiSafe } from './text';
+import { CONFIG } from './config.js';
+import { asciiSafe } from './text.js';
 
 const CATEGORY_LABELS = {
   cpu: 'CPU',

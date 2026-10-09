@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { CONFIG, getGoogleService, dataFile } from './config';
+import { CONFIG, getGoogleService, dataFile } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
 

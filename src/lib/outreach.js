@@ -18,19 +18,19 @@
  */
 
 import fs from 'node:fs';
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataFile } from './config.js';
 import { makeDurable } from './durable.js';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { generateText } from './llm';
-import { brandProofContext } from './brandProof';
-import { whatsappSend, messengerSend, redditComment } from './social';
-import { getSocialToken } from './socialAuth';
-import { asciiSafe } from './text';
-import { createSmartReply, createIntroComment, classifySolicitation } from './leadReplies';
-import { sendEmail, mailConfig } from './mail';
-import { matchesJunkRule } from './junkRules';
-import { isUkLead } from './pcIntent';
+import { generateText } from './llm.js';
+import { brandProofContext } from './brandProof.js';
+import { whatsappSend, messengerSend, redditComment } from './social.js';
+import { getSocialToken } from './socialAuth.js';
+import { asciiSafe } from './text.js';
+import { createSmartReply, createIntroComment, classifySolicitation } from './leadReplies.js';
+import { sendEmail, mailConfig } from './mail.js';
+import { matchesJunkRule } from './junkRules.js';
+import { isUkLead } from './pcIntent.js';
 
 const OUTBOX_FILE = () => dataFile('outreach.json');
 

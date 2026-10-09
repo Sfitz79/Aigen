@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeDurable } from './durable';
-import { dataFile, ensureDir } from './config';
+import { makeDurable } from './durable.js';
+import { dataFile, ensureDir } from './config.js';
 
 // ── Brand Kit ────────────────────────────────────────────────────────────────
 // A structured store of brand assets (logos, images, taglines, hashtags,

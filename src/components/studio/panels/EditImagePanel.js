@@ -1,8 +1,8 @@
 'use client';
 
 import { Eraser, Paintbrush, Scissors, Loader2, ImagePlus, X, Trash2, ExternalLink, Download, Check, Copy, RefreshCw } from 'lucide-react';
-import { PanelLabel, StepBadge, PreviousCreations } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel, StepBadge, PreviousCreations } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 const EDITOR_MODES = [
   { id: 'remove-bg', label: 'Remove Background', icon: Eraser, desc: 'Strip the background from any product or portrait photo — get a clean transparent PNG.' },

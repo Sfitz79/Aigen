@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Mail, Send, RefreshCw, ShieldCheck, Zap, Inbox } from 'lucide-react';
-import { PanelLabel, CopyBtn } from '../StudioUi';
+import { PanelLabel, CopyBtn } from '../StudioUi.js';
 
 function Card({ children, className = '' }) {
   return <section className={`rounded-xl border border-slate-800 bg-slate-900/50 p-4 ${className}`}>{children}</section>;

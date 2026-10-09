@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG } from './config';
+import { CONFIG } from './config.js';
 
 export function publicBaseUrl() {
   const cfg = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
@@ -37,7 +37,33 @@ export function absolutizeMedia(url) {
     // Only absolutize media that actually exists locally — otherwise the URL
     // points at nothing and platforms report "media could not be fetched".
     if (resolveGeneratedFile(s) === null) return '';
-    return `${publicBaseUrl()}/api/media?f=${encodeURIComponent(m[1])}`;
+    /*
+     * THIS USED TO POINT AT `/api/media?f=<name>`, AND THAT COULD NOT WORK.
+     *
+     * Measured 2026-10-07, unauthenticated, because that is exactly how Facebook
+     * and Instagram fetch a PULL_FROM_URL media reference:
+     *
+     *   https://aigen.pctechguy.app/generated/<file>      200  audio/wav
+     *   https://aigen.pctechguy.app/api/media?f=<file>   401
+     *
+     * `/api/media` is not in PUBLIC_PREFIXES or PUBLIC_PATTERNS, so the auth gate
+     * rejects it before the route ever runs. Every media post therefore handed the
+     * platform a URL that returns 401 — the private Blob store means there is no
+     * other fallback, so these posts could never have succeeded.
+     *
+     * The static path is strictly better, not merely more convenient. Ranged GET:
+     *
+     *   /generated/<video>  Range: bytes=0-1023  -> 206, 1024 bytes
+     *   /api/media?f=<video> Range: bytes=0-1023  -> 200, 228987 bytes (whole file)
+     *
+     * `/api/media` readFile()s the entire file and ignores Range entirely, so
+     * platforms get the whole video instead of the byte range they asked for.
+     *
+     * No new exposure: these bytes are already served unauthenticated at
+     * /generated/*, and they are generated marketing media, not CRM data. The
+     * signed /api/public/media lane (TikTok) is untouched.
+     */
+    return `${publicBaseUrl()}/generated/${m[1]}`;
   }
   return `${publicBaseUrl()}${s.startsWith('/') ? s : `/${s}`}`;
 }

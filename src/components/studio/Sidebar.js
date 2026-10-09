@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useStudio } from './StudioContext';
-import { COMMAND_TABS, EXECUTIVE_TABS } from './constants';
+import { useStudio } from './StudioContext.js';
+import { COMMAND_TABS, EXECUTIVE_TABS } from './constants.js';
 import {
   MessageCircle, Home, LayoutDashboard, Activity, Brain, Megaphone, FileText, Cpu,
   Wand2, Image as ImageIcon, Scissors, Video, Music, Braces, Share2, Rss, TrendingUp,

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import { CONFIG, dataFile } from './config';
+import { CONFIG, dataFile } from './config.js';
 import path from 'node:path';
-import { refreshModelIntel } from './modelIntel';
-import { reviewApp } from './appReview';
-import { researchTopic, configuredWebTopics } from './webIntel';
+import { refreshModelIntel } from './modelIntel.js';
+import { reviewApp } from './appReview.js';
+import { researchTopic, configuredWebTopics } from './webIntel.js';
 
 const STATE_FILE = () => dataFile('self-improve.json');
 

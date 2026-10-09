@@ -10,9 +10,9 @@
  * webhooks), so comments are the lean mining surface here.
  */
 
-import { getSocialToken } from './socialAuth';
-import { appendLead } from './leads';
-import { isPcLead, isUkLead } from './pcIntent';
+import { getSocialToken } from './socialAuth.js';
+import { appendLead } from './leads.js';
+import { isPcLead, isUkLead } from './pcIntent.js';
 
 const GRAPH = 'https://graph.facebook.com/v21.0';
 const DEFAULT_MEDIA = 15;

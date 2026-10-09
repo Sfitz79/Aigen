@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 import { Loader2, RefreshCw, ExternalLink, Search, Sparkles, Check, Copy, Trash2 } from 'lucide-react';
 
 export default function SeoPanel() {

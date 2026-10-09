@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw, Loader2, Sparkles, Trash2, Share2, Check, Copy } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
-import { useStudio } from '../StudioContext';
+import { PanelLabel } from '../StudioUi.js';
+import { useStudio } from '../StudioContext.js';
 
 const CONTENT_PRESETS = [
   { name: 'TechRadar', url: 'https://www.techradar.com/rss' },

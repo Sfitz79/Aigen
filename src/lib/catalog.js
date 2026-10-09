@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generateText, extractJson } from './llm';
+import { generateText, extractJson } from './llm.js';
 
 const CATALOG_DIR = path.join(process.cwd(), 'public', 'catalog');
 const CATALOG_FILE = path.join(CATALOG_DIR, 'pctg-catalog.csv');

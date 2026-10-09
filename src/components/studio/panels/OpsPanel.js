@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BarChart3, BrainCircuit, CalendarClock, CircleDollarSign, Megaphone, MessageSquareText, Search, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
-import { PanelLabel } from '../StudioUi';
+import { PanelLabel } from '../StudioUi.js';
 
 export default function OpsPanel() {
   const [data, setData] = useState(null);

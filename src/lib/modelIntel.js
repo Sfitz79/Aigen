@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generateText, extractJson, llmProviderInfo } from './llm';
-import { CONFIG } from './config';
+import { generateText, extractJson, llmProviderInfo } from './llm.js';
+import { CONFIG } from './config.js';
 import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 
 // Logical bundle-relative path, resolved through runtimeStore. This file is BOTH

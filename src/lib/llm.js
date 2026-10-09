@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { resolveModel, ollamaOptions } from './modelRouter';
+import { resolveModel, ollamaOptions } from './modelRouter.js';
 import path from 'node:path';
-import { CONFIG, dataDir } from './config';
+import { CONFIG, dataDir } from './config.js';
 
 /* ------------------------------------------------------------------ */
 /* Gemini quota circuit breaker                                        */

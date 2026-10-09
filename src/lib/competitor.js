@@ -1,6 +1,6 @@
-import { readJson, writeJson, fetchFeed, parseRss } from './content';
-import { fbPagePosts, postUrl } from './social';
-import { stripTags } from './utils';
+import { readJson, writeJson, fetchFeed, parseRss } from './content.js';
+import { fbPagePosts, postUrl } from './social.js';
+import { stripTags } from './utils.js';
 
 export function readSources() {
   const s = readJson('competitors.json', []);
