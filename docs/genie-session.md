@@ -963,3 +963,27 @@ rows collide on productName with different cards in the snapshot. Checked agains
 
 **Action: queued item removed, NO code changed.** Changing 389.99 to 469.99 would have
 made the fixture represent a card it does not claim to be. Recorded as retraction #3.
+
+## PSU EFFICIENCY LIVE + XEON E-2436 CLOSED (2026-10-09, continuation)
+
+**Committed:** the pc-builder pricing + band work as `cf0e63e` (12 files, 124 tests pass,
+build clean, `measure-builder-cards.mjs` and the `find-*`/`genie-*.php` diagnostics left
+uncommitted on purpose), and the aigen state docs as `53d3b5e` (session 047 +
+retraction + brief-script fix).
+
+**PSU efficiency backfill APPLIED to production.** `genie-backfill-psu-efficiency.php`
+(dry-run default, genie-prod-guard enforced) matched 271 of 287 active PSUs to
+`database/scraped/power-supply.json` by the exact seeder slug key, backed up every
+`specs` object to `scripts/backups/psu-efficiency-backfill-20261009-204918.json` before
+writing, and stamped `specs.efficiency_rating`. Re-verified read-only: 0 -> 271 filled
+(94.43%). Tier mix: Gold 165, Platinum 51, Bronze 26, Titanium 18, bare `80+` 9,
+Silver 2. The 16 left empty genuinely have no rating in the scrape. Consumers
+(`AIRecommendationService`, `BuildPolicyGate`) now see the sourced field end to end.
+
+**Xeon E-2436 on the ASUS PRO WS W680M-ACE SE: CLOSED - NOT SUPPORTED.**
+ASUS's official CPU support list for this board (helpdesk_qvl_cpu, fetched live)
+is Core i3/i5/i7/i9 + Pentium Gold/Celeron only, no Xeon of any kind, every entry
+validated since BIOS "all". Intel ARK independently pairs the E-2436 with the
+C260-series chipsets (C266/C262), not W680. The server demo must therefore use a
+C266/C262 board - ASRock Rack EC266D2I-2L2T or E3C256D4U family - to keep the E-2436,
+or fall back to a W680-validated Core CPU (ECC UDIMM still works on W680).
