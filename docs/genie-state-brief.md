@@ -11,10 +11,10 @@
 - **State last written:** 2026-10-09T20:55:00.000Z
 
 ## Current Focus
-- **Task:** PSU EFFICIENCY LIVE + BUSINESS DEMO RE-SOURCING - the 271-PSU efficiency backfill is APPLIED to production Neon (94.43% of active PSUs now carry specs.efficiency_rating, from 0), and the Xeon E-2436 question is CLOSED: ASUS officially supports NO Xeon on the W680M-ACE SE, so the /business server demo must move to a C266/C262 board or a W680-validated Core CPU.
-- **Project:** pc-builder
+- **Task:** R&amp;D FINDINGS TRIAGE COMPLETE (2026-10-09) - the 36/45 unclosed findings are all decided and every approved item is OWNED: 28 approved (all assigned to an engineer with executive guidance), 8 rejected with stated reasons, decision lanes empty (needs-decision 0, needs-revision 0). Next: the 28 owned findings are the engineering lane - implement via the app-engineer pipeline (S/M effort), starting with the optimizer copy/tweak items, then route L-effort items as roadmap.
+- **Project:** aigen
 - **Priority:** high
-- **Notes:** PSU backfill (2026-10-09, additive + reversible): matched 271/287 active production PSUs to database/scraped/power-supply.json by the exact seeder slug key and wrote specs.efficiency_rating; backup at scripts/backups/psu-efficiency-backfill-20261009-204918.json; re-verified 0 -> 271 (80+ Gold 165, P...
+- **Notes:** Decisions written to the live studio store /app/.local/rd-scout.json (45 findings), backup at rd-scout.json.pre-genie-triage-2026-10-09T20-57-16-568Z.bak. Rejected for real reasons: disk defrag (Windows auto-manages, harmful on SSD), loyalty programme (effort/no payments infra), Proton OS integratio...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -51,6 +51,7 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
+- **IMPLEMENT THE 28 OWNED R&amp;D FINDINGS through the app-engineer pipeline (implementFinding). S-effort optimizer items first (one-click optimisation rename, Tune Up Windows keyword, tooltips), then M-effort (startup manager, large file finder, gaming tuning section, HAGS detection-display, AI recommendations). L-effort items (AI-powered optimisation da15855592, HAGS f6462c7381) get split or roadmap. Run verify after each verified change; nothing is 'implemented' without a real change on disk.** [aigen] (high)
 - **DEPLOY THE NEW PRICING + BANDS TO PRODUCTION. cf0e63e is committed locally but pctechguy.app still runs the old model. Run npm run build locally first (Vercel legacy builds ignores buildCommand), push, deploy, then verify live: /api/bands figures, the build summary on a real selection, and the Pay in 3 copy. GATE: Boss go-ahead - this puts customer-facing prices live.** [pc-builder] (high)
 - **FINISH THE /BUSINESS DEMO SOURCING with the Xeon resolution applied. The W680M-ACE SE does NOT support Xeon E-2400 (ASUS list is Core-only), so the server either pairs the E-2436 with a C266/C262 board (ASRock Rack EC266D2I family / E3C256D4U) or stays on the W680 with a Core CPU (ECC UDIMM still works). NAS subtotal 2585.87 still blocked only on the boot SSD; workstation 7649.92 blocked on case + cooler; server priceable but 2x32GB ECC UDIMM at 1319.99 each is 2639.98 for 64GB.** [pc-builder] (high)
 - **Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix.** [aigen] (medium)
@@ -68,10 +69,10 @@
 - studio: Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing.
 
 ## Recent Completed (latest first)
+- R&D FINDINGS FULLY TRIAGED - ZERO UNDECIDED (2026-10-09). The Boss-reported backlog (36 of 45 findings unclosed, 22 stale 3+, oldest 6.2d) is CLOSED as a decision problem. Read the...
 - PSU EFFICIENCY BACKFILL APPLIED TO PRODUCTION (2026-10-09): scripts/genie-backfill-psu-efficiency.php matched 271 of 287 active PSUs to database/scraped/power-supply.json by the ex...
 - XEON E-2436 ON THE ASUS PRO WS W680M-ACE SE: CONFIRMED NOT SUPPORTED BY THE MANUFACTURER (2026-10-09). ASUS's official CPU support list for this board (helpdesk_qvl_cpu, fetched li...
 - PC-BUILDER PRICING + BANDS (2026-10-09): the build summary charged the GBP 250 build & delivery twice (BuilderController::price() and Api\BuildRecommendationController both added i...
-- APP LICENCE ENFORCEMENT (2026-10-09): closed four bypasses and fixed the tier mismatch. The app knew only basic/full/pro while the shop sold pro/standard/repair + five modules, so ...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
