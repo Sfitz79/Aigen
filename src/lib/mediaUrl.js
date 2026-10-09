@@ -14,16 +14,43 @@ export function publicBaseUrl() {
   return `http://127.0.0.1:${process.env.PORT || 3000}`;
 }
 
-// Local file that backs a `/generated/<file>` media reference, if it exists.
+// Directories under public/ that can back a media reference, and the URL prefix each
+// one is served from.
+//
+// THIS USED TO HANDLE ONLY /generated/. That silently broke every MANUALLY UPLOADED
+// image: the Boss attaches an image in Marketing Drafts, it lands in public/uploads/,
+// and the post is rejected with "Media file missing at publish time" because this
+// resolver could not even recognise the path. Only machine-generated media ever
+// worked, which is exactly backwards - the Boss's own image is the one that matters.
+// Measured 2026-10-09: uploads/1791551692214-Designer__3_.jpeg existed on disk
+// (355 KB) and was still reported missing.
+const MEDIA_DIRS = [
+  { prefix: '/generated/', dir: 'generated' },
+  { prefix: '/uploads/', dir: 'uploads' },
+];
+
+function matchMediaDir(url) {
+  const s = String(url || '').trim();
+  for (const entry of MEDIA_DIRS) {
+    if (!s.startsWith(entry.prefix)) continue;
+    const name = s.slice(entry.prefix.length);
+    // Reject traversal and nested paths: a media reference is always one filename.
+    if (!name || name.includes('/') || name.includes('\\') || name.includes('..')) return null;
+    if (!/^[\w[\].-]+\.\w+$/.test(name)) return null;
+    return { name, dir: entry.dir, prefix: entry.prefix };
+  }
+  return null;
+}
+
+// Local file that backs a media reference, if it exists.
 // Guards against posting "fake" URLs to files that were never saved or have
 // since been removed — Facebook/Instagram then return "media could not be
 // fetched" and the post silently fails.
 export function resolveGeneratedFile(url) {
-  const s = String(url || '').trim();
-  const m = s.match(/^\/generated\/([\w[\].-]+\.\w+)$/i);
-  if (!m) return null;
-  const abs = path.join(process.cwd(), 'public', 'generated', m[1]);
-  return fs.existsSync(abs) ? m[1] : null;
+  const hit = matchMediaDir(url);
+  if (!hit) return null;
+  const abs = path.join(process.cwd(), 'public', hit.dir, hit.name);
+  return fs.existsSync(abs) ? hit.name : null;
 }
 
 export function absolutizeMedia(url) {
@@ -32,8 +59,7 @@ export function absolutizeMedia(url) {
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (s.startsWith('//')) return `https:${s}`;
-  const m = s.match(/^\/generated\/([\w[\].-]+\.\w+)$/i);
-  if (m) {
+  if (matchMediaDir(s)) {
     // Only absolutize media that actually exists locally — otherwise the URL
     // points at nothing and platforms report "media could not be fetched".
     if (resolveGeneratedFile(s) === null) return '';
@@ -63,7 +89,8 @@ export function absolutizeMedia(url) {
      * /generated/*, and they are generated marketing media, not CRM data. The
      * signed /api/public/media lane (TikTok) is untouched.
      */
-    return `${publicBaseUrl()}/generated/${m[1]}`;
+    const hit = matchMediaDir(s);
+  return `${publicBaseUrl()}${hit.prefix}${hit.name}`;
   }
   return `${publicBaseUrl()}${s.startsWith('/') ? s : `/${s}`}`;
 }

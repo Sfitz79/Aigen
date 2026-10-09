@@ -1,6 +1,6 @@
 services:
   # ============================================================
-  # MATOMO — Privacy-first web/app analytics
+  # MATOMO â€” Privacy-first web/app analytics
   # ============================================================
   matomo:
     image: matomo:latest
@@ -40,7 +40,7 @@ services:
       - aigen_net
 
   # ============================================================
-  # LISTMONK — Self-hosted newsletter / mailing manager
+  # LISTMONK â€” Self-hosted newsletter / mailing manager
   # ============================================================
   listmonk:
     image: listmonk/listmonk:latest
@@ -77,7 +77,7 @@ services:
       - aigen_net
 
   # ============================================================
-  # ACTIVEPIECES — Self-hosted workflow automation (Zapier alt)
+  # ACTIVEPIECES â€” Self-hosted workflow automation (Zapier alt)
   # MIT license, 400+ integrations, AI agents, MCP support
   # Access at http://localhost:8081
   # ============================================================
@@ -142,7 +142,7 @@ services:
       - aigen_net
 
   # ============================================================
-  # MIXPOST — Self-hosted social media management (Buffer alt)
+  # MIXPOST â€” Self-hosted social media management (Buffer alt)
   # Laravel-based, schedule/publish across platforms
   # Access at http://localhost:8082
   # ============================================================
@@ -196,7 +196,7 @@ services:
       - aigen_net
 
   # ============================================================
-  # LINKSTACK — Self-hosted link-in-bio (Linktree alt)
+  # LINKSTACK â€” Self-hosted link-in-bio (Linktree alt)
   # Single container, SQLite, ~30MB RAM
   # Access at http://localhost:8090
   # ============================================================
@@ -220,7 +220,7 @@ services:
       - aigen_net
 
   # ============================================================
-  # AIGEN STUDIO — The Next.js app
+  # AIGEN STUDIO â€” The Next.js app
   # ============================================================
   aigen:
     build:
@@ -236,7 +236,7 @@ services:
     environment:
       - OLLAMA_URL=http://host.docker.internal:11434
       - COMFYUI_URL=http://host.docker.internal:8188
-      # Inside the container 127.0.0.1 is the container itself — the distribution
+      # Inside the container 127.0.0.1 is the container itself â€” the distribution
       # stack is reached by docker service name (bridge network aigen_net).
       - MIXPOST_URL=http://mixpost:80
       - MATOMO_URL=http://matomo:80
@@ -260,6 +260,12 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - aigen_generated:/app/public/generated
+      # MEASURED 2026-10-09: public/uploads held every image the Boss attaches in
+      # Marketing Drafts but was NOT mounted, so a plain docker compose up -d",
+  
+      # publish time'. An image he has already chosen must not live in the
+      # container layer.
+      - aigen_uploads:/app/public/uploads
       # MEASURED 2026-10-02: /app/.local was NOT mounted. It lives in the container
       # layer, so every `docker compose up --build` DESTROYED it - crm.json,
       # workforce.json, rd-scout.json, social-tokens.json, workers.json and the
@@ -339,5 +345,6 @@ volumes:
   linkstack_data:
   # Aigen
   aigen_generated:
+  aigen_uploads:
   # Added 2026-10-02 with the /app/.local mount above.
   aigen_local:
