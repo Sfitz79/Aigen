@@ -8,13 +8,13 @@
 ## Session Status
 - **Status:** 
 - **Session id:** 
-- **State last written:** 2026-10-08T21:50:00.000Z
+- **State last written:** 2026-10-09T08:45:00.000Z
 
 ## Current Focus
-- **Task:** THREE SILENT FAILURES, THREE DIFFERENT CAUSES, ALL INVISIBLE FROM THE OUTSIDE. (1) THE STUDIO WAS UNUSABLE: every CSS and JS asset on every page returned HTTP 500 - 9 references, 9 broken, on /home, /automation, /workforce and /owner. The container started 2026-10-07 17:15 UTC and loaded the then-current build into memory; /app/.next was overwritten 11 hours later at 04:09 by a TURBOPACK build (no static/css/ directory at all), so the running process kept emitting the OLD webpack build's hashes ...
+- **Task:** THE STUDIO WENT DOWN FOR 17 RESTARTS AT 00:00 AND NOBODY SAW WHY, AND THE GPU BRIDGE HAD BEEN FAILING SINCE 20:23. Both faults were mine, and both surfaced only once something was finally running. (1) AT 00:00 THE UNATTENDED WINDOW OPENED and, for the first time in ~9 days, the workforce ACTUALLY RAN - the in-process heartbeat had been failing 401 and the busy flag had been latched, both fixed the previous evening. autoApply() then called verifyBuild(), which ran 'next build' with cwd=/app insid...
 - **Project:** aigen + pc-builder
-- **Priority:** high
-- **Notes:** PROOF FIRST, THEN THE CLAIM - and retract plainly. Six things I believed this session turned out to be wrong and are recorded as retractions, including three false positives from my OWN new static checks, each of which matched prose ABOUT the bug rather than the bug. A static check beat a measuremen...
+- **Priority:** critical
+- **Notes:** THE WORKFORCE RUNNING AGAIN IS THE GOOD NEWS AND THE RISK. tickCount went 1982 -> 2627 and is climbing, so the company is genuinely working for the first time since the 401. That is also exactly what exposed the build-deletion fault: nothing had been executing for ~9 days, so nothing had hit the des...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
