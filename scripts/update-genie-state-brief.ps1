@@ -154,7 +154,7 @@ if ($state.quality -and $state.quality.issuesFound -and @($state.quality.issuesF
 
 # ---- Environment snapshot ----
 Add-Line '## Environment'
-$env = $state.context.environmentState
+$env = if ($state.context -and $state.context.environmentState) { $state.context.environmentState } else { $state.environment }
 if ($env) {
     $props = $env.PSObject.Properties | ForEach-Object { "$($_.Name): $($_.Value)" }
     foreach ($p in $props) { Add-Line "- $p" }
@@ -163,9 +163,18 @@ if ($env) {
 
 # ---- Completed (latest 4, kept short) ----
 Add-Line '## Recent Completed (latest first)'
-if ($state.completedTasks -and @($state.completedTasks).Count -gt 0) {
-    $top = @($state.completedTasks) | Select-Object -First 4
+# The state file stores `completed` as an array of plain strings; older shapes
+# used `completedTasks` objects. Support both so the brief never renders empty.
+$completedSource = if ($state.completedTasks -and @($state.completedTasks).Count -gt 0) { $state.completedTasks } elseif ($state.completed -and @($state.completed).Count -gt 0) { $state.completed } else { $null }
+if ($completedSource) {
+    $top = @($completedSource) | Select-Object -First 4
     foreach ($c in $top) {
+        if ($c -is [string]) {
+            $text = [string]($c -replace '\s+', ' ')
+            if ($text.Length -gt 180) { $text = $text.Substring(0,180) + '...' }
+            Add-Line ("- {0}" -f $text)
+            continue
+        }
         $when = if ($c.completedAt) { $c.completedAt } else { '?' }
         $title = if ($c.task) { $c.task } elseif ($c.label) { $c.label } elseif ($c.title) { $c.title } else { '?' }
         $preview = if ($c.outcome) { [string]($c.outcome -replace '\s+', ' ') } elseif ($c.details) { [string]($c.details -replace '\s+', ' ') } else { [string]($c.notes -replace '\s+', ' ') }

@@ -1,14 +1,31 @@
-﻿{
+{
     "currentFocus":  {
-                         "priority":  "critical",
-                         "notes":  "1) Vercel deployment protection was a login wall (ssoProtection). 2) No PayPal credentials were ever on Vercel - they were in aigen/pp key.txt. 3) Checkout functions had not been deployed for 26 days. 4) package.json is type:module but the API files used module.exports -\u003e ReferenceError: module is not defined on EVERY invocation. 5) __dirname in an ES module would have thrown the first time a customer typed their licence key in, swallowed by a catch{} that made it look like \u0027key not found\u0027. 6) Vercel hands req.body over ALREADY PARSED, so JSON.parse(req.body) threw and the catch silently discarded the order. 7) THE CAUSE OF ZERO REVENUE: the licence store wrote to /tmp (wiped per instance) and to api/server-keys.json inside the read-only deployment bundle, both inside catch{}. Every paying customer was shown a licence key that could never validate and nothing was reported. Now: pctl_licences table on Neon + lib/licence-store.js with first-activation HWID binding and distinct failure reasons; a store outage returns 503 rather than \u0027invalid licence\u0027 so a database fault can never tell a paying customer their key is fake. SECURITY: validate.js shipped 18 licence keys IN THE DEPLOYED SOURCE, including a free PRO key and two impossible placeholders - 14 genuine keys migrated so no real holder is locked out, demo + 2 impossible keys REVOKED. Verified: landing 200 public, checkout 200 mode=live GBP50 demo=false with a real paypal.com/checkoutnow link, and validate returns renew/hardware-mismatch/activated/revoked correctly. The activation written by the Vercel function was read back from this machine against the same Postgres (bound hwid MACHINE-A, activations 2), which is the proof /tmp could never give. STILL BLOCKED ON THE BOSS: pctgopt.pctechguyonline.com has NO DNS RECORD (ENOTFOUND) so the shop only exists on a long vercel.app URL - needs a CNAME to cname.vercel-dns.com; and the live PayPal capture step has deliberately NOT been exercised against a real completed payment because that spends his money.",
-                         "task":  "P2 PCTG SYSTEM OPTIMIZER CAN NOW TAKE MONEY - and had never once been able to. Seven faults sat between the Boss\u0027s PayPal credentials and a paying customer; all seven are fixed and MEASURED, not assumed.",
-                         "project":  "pctg-system optimizer"
+                         "priority":  "high",
+                         "project":  "pc-builder",
+                         "task":  "PC-BUILDER PRICING MODEL + PUBLISHED BAND RE-MEASUREMENT - the build under review now charges parts + GBP 250 build \u0026 delivery + 5% margin + 3% PayPal as one all-in total, and every published band was re-measured against live Neon and moved down to match. Two live double-charge bugs fixed.",
+                         "notes":  "Boss directive: charge the price we publish, and show the customer ONE number. Pricing now: total = (parts + GBP 250 build \u0026 delivery) x 1.05 margin / 0.97 merchant, replacing the bare +10% margin. TWO LIVE BUGS double-counted the folded GBP 250: BuilderController::price() showed System 1,504.35 but Total 1,754.35 for the same build, and Api\\BuildRecommendationController did the same to the all_in_total quoted to real inbound leads; both now mirror OrderController. UI collapsed to one \"Total to pay\" plus 3 interest-free PayPal payments. Bands re-measured against live Neon and moved down with the model: 1080p 1,040-1,190, 1440p 1,190-1,630, 4K 1,630-3,500 (contiguous ladder); bandEntryPrice now equals the measured floor instead of over-quoting 1,430. Fixed a latent landing-slider bug that read the ceiling from the 1080p band, which would have capped the whole slider at 1,190. VERIFIED: 124 tests pass, all three bands measured=YES on Neon, npm run build clean. NOT committed."
                      },
     "activeTasks":  [
-                        "BUILD AND COMMIT (high). The Owner Portal fix, its proof script, the new check.mjs section-10 invariants, the package.json verify:draft-publish gate, and the src/proxy.js chunk-4475 matcher fix are all still UNCOMMITTED in the working tree alongside unrelated dirty files. Run npm run build before committing anything - the approve path is a customer-facing button and the proxy change touches every request. Stage those files by hand; .idea/*, public/content/model-intel.json, scripts/install-workforce-heartbeat.ps1, scripts/local-studio-tunnel.mjs, src/lib/config.js, src/lib/buildRef.js, src/lib/genieTools.js, src/lib/mediaUrl.js, src/lib/runtimeStore.js, src/components/studio/StudioContext.js and deployment/self-hosted/docker-compose.yml are unrelated dirty files and must not be swept in.",
-                        "Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix. (medium)",
-                        "Cloudflare tunnel logged repeated \"lookup region1.v2.argotunnel.com: i/o timeout\" before shutdown - confirm the studio tunnel is still stable after the restart, since both public hosts depend on it. (low)"
+                        {
+                            "priority":  "high",
+                            "project":  "aigen",
+                            "task":  "BUILD AND COMMIT. The Owner Portal fix, its proof script, the new check.mjs section-10 invariants, the package.json verify:draft-publish gate, and the src/proxy.js chunk-4475 matcher fix are all still UNCOMMITTED alongside unrelated dirty files. Run npm run build before committing - the approve path is a customer-facing button and the proxy change touches every request. Stage by hand; do not sweep in .idea/*, public/content/model-intel.json, scripts/install-workforce-heartbeat.ps1, scripts/local-studio-tunnel.mjs, src/lib/config.js, src/lib/buildRef.js, src/lib/genieTools.js, src/lib/mediaUrl.js, src/lib/runtimeStore.js, src/components/studio/StudioContext.js or deployment/self-hosted/docker-compose.yml."
+                        },
+                        {
+                            "priority":  "high",
+                            "project":  "pc-builder",
+                            "task":  "COMMIT THE PC-BUILDER PRICING + BAND CHANGES. The working tree holds the new pricing model, the two double-charge fixes, the collapsed single-total UI, the re-measured RESOLUTION_BANDS, the updated tests/probe and the landing-slider fix - all uncommitted in pc-builder. Run php artisan test (expect 124 passed) and npm run build before committing."
+                        },
+                        {
+                            "priority":  "medium",
+                            "project":  "aigen",
+                            "task":  "Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix."
+                        },
+                        {
+                            "priority":  "low",
+                            "project":  "aigen",
+                            "task":  "Cloudflare tunnel logged repeated \"lookup region1.v2.argotunnel.com: i/o timeout\" before shutdown - confirm the studio tunnel is still stable after the restart, since both public hosts depend on it."
+                        }
                     ],
     "queuedTasks":  [
                         {
@@ -28,10 +45,6 @@
                             "task":  "After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget."
                         },
                         {
-                            "priority":  "MEDIUM",
-                            "task":  "Two fixture prices in BudgetBandsTest contradict reality: Sapphire PULSE RX 9060 XT is GBP 389.99 in the fixture vs 469.99 real, and the rows the fixture calls 9070 GRE / 9060 XT collide on productName with DIFFERENT cards in the snapshot."
-                        },
-                        {
                             "priority":  "LOW",
                             "task":  "Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers."
                         },
@@ -41,17 +54,18 @@
                         }
                     ],
     "blockers":  [
-                     "NEON NOW WORKS - TCP 5432 open on both direct and pooler. genie-prod-verify-readonly.php ran against real production Postgres: 2708 active components, 4k band measured=YES min=GBP 1860.00. No connectivity blocker remains.",
+                     "NEON NOW WORKS - TCP 5432 open on both direct and pooler. genie-prod-verify-readonly.php ran against real production Postgres: 2708 active components, all three bands measured=YES (1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500). No connectivity blocker remains.",
                      "The pc-builder PSU efficiency backfill is deliberately NOT written to production. The code is done and deployed; only the data write remains, and per the project\u0027s own rules an unverified count must not drive a production write.",
                      "The /business server demo cannot be published. The only ECC RAM price obtainable was a single 32GB DDR5 ECC UDIMM at £1,319.99, which fails a sanity check against a  US equivalent, and Xeon E-2436 support on the W680M-ACE SE is not stated by ASUS UK or Ballicom."
                  ],
     "environment":  {
-                        "neon":  "WORKING. Verified live 2026-10-08 ~22:10: TCP 5432 OPEN on both the direct host and the pooler. php scripts/genie-prod-verify-readonly.php ran against real production Postgres for the first time and returned: 2708 active components, workableBands 4k measured=YES min=GBP 1860.00. The 4K band fix is now VERIFIED ON PRODUCTION, not just local SQLite.",
+                        "neon":  "WORKING. Verified live 2026-10-09: php scripts/genie-prod-verify-readonly.php ran against real production Postgres and returned 2708 active components with workableBands measured=YES for all three bands - 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 (contiguous ladder) - matching the new pricing model. bandEntryPrice() now equals the measured floor. (The earlier 2026-10-08 run reported the then-current 4K floor of GBP 1860.00.)",
                         "shell":  "This shell is Windows PowerShell 5.1, not pwsh 7 - \u0026\u0026 is not a valid separator and git chains need ;. Hit three times this session.",
-                        "pcBuilder":  "5500099 live at https://pctechguy.app. 124 passed / 6 skipped / 0 failed (was 117/6/2). Vercel legacy builds still ignores buildCommand - run npm run build locally before every deploy.",
+                        "pcBuilder":  "5500099 live at https://pctechguy.app. 124 passed / 6 skipped / 0 failed. Pricing is now (parts + GBP 250 build \u0026 delivery) x 1.05 / 0.97 and the published bands are 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500. Vercel legacy builds still ignores buildCommand - run npm run build locally before every deploy. These pricing/band changes are NOT committed yet.",
                         "studio":  "Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing."
                     },
     "completed":  [
+                      "PC-BUILDER PRICING + BANDS (2026-10-09): the build summary charged the GBP 250 build \u0026 delivery twice (BuilderController::price() and Api\\BuildRecommendationController both added it on top of complete_price, which already folds it in), so the same build showed System 1,504.35 but Total 1,754.35 and leads were quoted the inflated figure. Model moved to parts + 250 build \u0026 delivery, +5% margin, +3% merchant: total = (parts + 250) x 1.05 / 0.97. UI collapsed to one Total to pay + 3 interest-free PayPal payments. Published bands re-measured against live Neon and moved down with the model to 1080p 1,040-1,190 / 1440p 1,190-1,630 / 4K 1,630-3,500 (contiguous ladder); bandEntryPrice() now equals the measured floor. Fixed a latent landing-slider bug that read the ceiling from the 1080p band. Verified 124 tests pass, all bands measured=YES on Neon, npm run build clean.",
                       "APP LICENCE ENFORCEMENT (2026-10-09): closed four bypasses and fixed the tier mismatch. The app knew only basic/full/pro while the shop sold pro/standard/repair + five modules, so a customer paying GBP 30 for Standard received a licence the app could not read and hasAccess() denied EVERY phase - seven of eight sold tiers were unusable, and Pro had two different prices (GBP 55 in app, GBP 50 on site). Removed pctg:generate-key (a UI generate-from-receipt box accepting any 8+ chars with no payment check), the hardcoded SPECIAL_KEYS pro key, the hasAccess admin short-circuit reachable by writing a tier of admin into license.json, and the ungated run-toggle that ran Pro-only deep.ps1. check-license now validates against the server every launch with a 7-day offline grace window. In-app PayPal removed (needed a live secret inside a distributed binary, and minted keys the server never issued). All 8 tiers proven buy -\u003e issue -\u003e activate -\u003e app-accepts.",
                       "LANDING PAGE HONESTY: removed free direct downloads of both paid binaries (the Download now section handed over the product being sold), corrected a FALSE Trustpilot 4.8/5 claim to the real 4.6/5 from 21 reviews, and removed a Download Free Demo link that 404\u0027d because no demo zip was ever published.",
                       "REPO HYGIENE: the optimizer .gitignore ignored node_modules but not dist/ - 671 MB of packaged binaries were one git add -A from being committed. The Electron app is a separate repository (no remote) and is now correctly ignored by the parent.",
@@ -102,12 +116,12 @@
                      "5) Commit the AIGen CEO-mode + R\u0026D approval queue source changes and refresh the state brief."
                  ],
     "session":  {
-                    "updatedAt":  "2026-10-09T13:12:25.000Z",
+                    "id":  "047-pc-builder-pricing",
                     "status":  "complete",
-                    "startedAt":  "2026-10-09T07:40:00.000Z",
-                    "id":  "046-p2-monetisation"
+                    "startedAt":  "2026-10-09T14:30:00.000Z",
+                    "updatedAt":  "2026-10-09T16:40:00.000Z"
                 },
-    "lastUpdated":  "2026-10-09T08:45:00.000Z",
+    "lastUpdated":  "2026-10-09T16:40:00.000Z",
     "proofs":  [
                    "DRAFT PUBLISH PROOF - scripts/verify-draft-publish.mjs, 29/29 passed (npm run verify:draft-publish). Runs the REAL bossInbox and schedule modules in an AIGEN_DATA_DIR sandbox with QUALITY_GATE=0 and no DATABASE_URL. A draft targeting linkedin (disabled in platformAvailability.js by default, so publishPost returns ok:false with an explanatory reason and makes no network call) is approved with immediate:true, then runDue(). Asserts: the entry is \"pending\" and never \"published\"; nothing in the on-disk queue claims to be published; a second approve finds nothing open; after runDue the entry is \"error\", not \"published\", with per-platform results naming linkedin and carrying a reason; reopenDraft puts the draft back to awaiting-image with lastPublishError attached; and the final queue contains zero published entries. Plus source-contract assertions on the route and panel. SENSITIVITY MEASURED: with status: immediate ? \"published\" : \"pending\" reintroduced, the same script fails 8 assertions and exits 1 with legible output.",
                    "LIVE PAGE SWEEP after the business release, measured in a real browser against https://pctechguy.app: /, /business, /builder, /prebuilts and /faq ALL report 0 console errors, 0 horizontal overflow, 0 broken images, og:image present, and og:site_name = PCTechGuyOnline. /builder\u0027s single empty-src img is display:none and therefore not visible on screen.",
@@ -147,6 +161,7 @@
                          ],
     "retractions":  [
                         "RETRACTED: \u0027the ECC RAM price of GBP 1319.99 per 32GB stick is almost certainly wrong\u0027. The subagent\u0027s sanity check compared it to a US seller at 525 USD and rejected the figure. That check was the error. Seven independent UK sources agree: Scan SK hynix 32GB ECC UDIMM 4800 2Rx8 at 1319.99; Scan Samsung 32GB ECC RDIMM 4800 at 1199.99; Scan Silicon Power 32GB ECC RDIMM 4800 at 1079.99; Mr Memory 32GB ECC UDIMM 5600 at 1620.00; VeriLicense Lenovo 32GB RDIMM at 1300 ex VAT; VeriLicense HPE 16GB ECC UDIMM at 829 ex VAT. DDR5 ECC server memory genuinely costs 1080-1620 per 32GB module in the UK right now. The 525 USD reference was the outlier.",
-                        "RETRACTED: \u0027Neon egress is blocked\u0027. TCP 5432 was open when re-probed, and genie-prod-verify-readonly.php then ran against real production Postgres for the first time. The earlier timeouts were transient, not a standing block."
+                        "RETRACTED: \u0027Neon egress is blocked\u0027. TCP 5432 was open when re-probed, and genie-prod-verify-readonly.php then ran against real production Postgres for the first time. The earlier timeouts were transient, not a standing block.",
+                        "RETRACTED: \u0027Two fixture prices in BudgetBandsTest contradict reality\u0027 (Sapphire PULSE RX 9060 XT 389.99 vs 469.99 real, plus a productName collision). Measured against database/scraped/gpu.json: the real Sapphire PULSE RX 9060 XT ships in 8 GB at exactly GBP 389.99 (line 2795-2797) and 16 GB at GBP 469.99 (line 128-130); the XFX Swift OC 16 GB is also 469.99 (line 252-254). The fixture row is the 8 GB card at 389.99, so it is correct - the note conflated the two VRAM variants. The Gigabyte GAMING OC RX 9070 GRE 12 GB fixture price 503.94 likewise matches the real 503.94 (line 4367-4369). The claimed collision is also inverted: the REAL catalogue collides (ScrapedCatalogSeeder.php:66,73 stores name = productName only and disambiguates by a URL-hash slug, so Gigabyte GAMING OC is shared by the 9060 XT/9070 XT/9070 GRE and Sapphire PULSE by the 8 GB/16 GB 9060 XT), while the fixture appends the chipset and is unique. Queued item removed and NO code changed - \u0027correcting\u0027 389.99 to 469.99 would have made the fixture represent the wrong card."
                     ]
 }

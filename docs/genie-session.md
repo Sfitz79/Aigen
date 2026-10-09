@@ -688,7 +688,7 @@ balanced (my balance script was wrong, not the file).
 
 ---
 
-## 2026-10-09 — P2 MONETISATION UNBLOCKED (the product that had never once taken money)
+## 2026-10-09 ï¿½ P2 MONETISATION UNBLOCKED (the product that had never once taken money)
 
 Boss asked why the Optimizer checkout could not take money. It could not, for SEVEN
 reasons. All are now fixed and measured, not assumed.
@@ -749,7 +749,7 @@ and the two impossible ones are REVOKED.
 
 ---
 
-## 2026-10-09 (LATE) — THE APP COULD NOT HONOUR WHAT THE SHOP SOLD
+## 2026-10-09 (LATE) ï¿½ THE APP COULD NOT HONOUR WHAT THE SHOP SOLD
 
 Simon said yes to fixing the licence holes. Fixing them uncovered a worse one, and
 this is the single most important finding of the session.
@@ -810,7 +810,7 @@ Neither is published to a GitHub Release yet - that is the next step.
 
 ---
 
-## 2026-10-09 (LATE 2) — ESM CRASH FIXED, AND I TOOK PRODUCTION DOWN TWICE DOING IT
+## 2026-10-09 (LATE 2) ï¿½ ESM CRASH FIXED, AND I TOOK PRODUCTION DOWN TWICE DOING IT
 
 Boss surfaced a production crash: ERR_MODULE_NOT_FOUND: Cannot find module
 '/app/src/lib/modelRouter' imported from /app/src/lib/llm.js, with a
@@ -860,7 +860,7 @@ access to C:\Users\simon\WebStormProjects\aigen.
 
 ---
 
-## 2026-10-09 (LATE 3) — WHY THERE ARE NO LEADS: REDDIT CANNOT AUTHENTICATE
+## 2026-10-09 (LATE 3) ï¿½ WHY THERE ARE NO LEADS: REDDIT CANNOT AUTHENTICATE
 
 Tracked down the 12-day lead drought. It is NOT scheduling, and NOT missing credentials.
 
@@ -899,3 +899,67 @@ These need rescheduling as well as re-enabling.
 Probes left in place: scripts/probe-reddit-live.cjs (proves the auth chain and a live
 search, printing only lengths and counts), scripts/probe-reddit-token.cjs,
 scripts/probe-social-creds.cjs (credential presence and length, never values).
+
+
+## 2026-10-09 (LATE 4) - PC-BUILDER PRICING MODEL + PUBLISHED BAND RE-MEASUREMENT
+
+Boss directive this session: charge what we publish, and show the customer ONE number.
+
+**PRICING MODEL CHANGED (Boss's words, in order):** parts + GBP 250 build & delivery,
++ 5% margin, + 3% merchant (PayPal). Formula:
+
+    total = (parts + 250) * 1.05 / 0.97
+
+For the build under review (parts GBP 909.22): total GBP 1,254.83, or 3 x GBP 418.28
+interest-free (PayPal Pay in 3, UK).
+
+**TWO REAL BUGS FOUND AND FIXED (both double-counted the GBP 250):**
+- BuilderController::price() returned total = complete_price + build_delivery, so the
+  build summary showed System GBP 1,504.35 but Total GBP 1,754.35. Delivery is ALREADY
+  folded into complete_price (mandate 2026-09-28); adding it again double-charged it.
+- Api\BuildRecommendationController did the same to all_in_total - the figure quoted to
+  real inbound leads. Both now mirror OrderController's fold logic.
+
+**UI:** build summary, checkout and payment collapsed to one "Total to pay" plus a
+"3 interest-free payments of GBP X" line. Note the Pay in 3 BUTTON only renders if Pay
+Later / Pay in 3 is enabled on the PayPal business account; the copy is correct (UK, 0%).
+
+**BANDS RE-MEASURED AGAINST NEON (read-only), then published.** The floors fell with the
+cheaper model, so every published band moved:
+
+    1080p  GBP 1,040 - 1,190
+    1440p  GBP 1,190 - 1,630
+    4K     GBP 1,630 - 3,500
+
+Contiguous ladder kept (each ceiling = next floor). bandEntryPrice() now equals the
+measured floor (it was over-quoting GBP 1,430 before).
+
+**LANDING SLIDER BUG FIXED:** pctg-landing-demos.js read the ceiling from the 1080p
+band's max, so once the ladder tightened the slider would have capped at GBP 1,190. It
+now reads the top (4K) band's max. Placeholder floor 1,300 -> 1,040 to match.
+
+**VERIFIED:** php -l clean; view:cache OK; php artisan test 124 passed / 6 skipped;
+genie-prod-verify-readonly.php showed all three bands measured=YES on live Neon;
+npm run build clean. NOT committed.
+
+## RETRACTION - BudgetBandsTest fixture "wrong prices" (2026-10-09)
+
+A queued item claimed two BudgetBandsTest fixture prices contradict reality (Sapphire
+PULSE RX 9060 XT at 389.99 vs "469.99 real") and that the fixture's 9070 GRE / 9060 XT
+rows collide on productName with different cards in the snapshot. Checked against
+`database/scraped/gpu.json` before touching anything, per the measure-before-writing rule.
+
+- The real **Sapphire PULSE RX 9060 XT** ships in **8 GB at GBP 389.99** (gpu.json
+  2795-2797) and **16 GB at GBP 469.99** (gpu.json 128-130); the XFX Swift OC 16 GB is
+  also 469.99 (252-254). The fixture row is the **8 GB** card at 389.99 - correct. The
+  note had conflated the two VRAM variants.
+- The real **Gigabyte GAMING OC RX 9070 GRE 12 GB** is GBP 503.94 (gpu.json 4367-4369),
+  exactly the fixture value. Correct.
+- The claimed collision is **inverted**. The real catalogue collides:
+  `ScrapedCatalogSeeder.php:66,73` stores `name = productName` only and disambiguates by a
+  URL-hash slug, so "Gigabyte GAMING OC" is one name shared by the 9060 XT / 9070 XT /
+  9070 GRE and "Sapphire PULSE" by the 8 GB / 16 GB 9060 XT. The fixture appends the
+  chipset, making its names unique - that is a fix, not a defect.
+
+**Action: queued item removed, NO code changed.** Changing 389.99 to 469.99 would have
+made the fixture represent a card it does not claim to be. Recorded as retraction #3.
