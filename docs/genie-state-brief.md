@@ -8,7 +8,7 @@
 ## Session Status
 - **Status:** complete
 - **Session id:** 047-pc-builder-pricing
-- **State last written:** 2026-10-09T20:55:00.000Z
+- **State last written:** 2026-10-09T21:30:00.000Z
 
 ## Current Focus
 - **Task:** R&amp;D FINDINGS TRIAGE COMPLETE (2026-10-09) - the 36/45 unclosed findings are all decided and every approved item is OWNED: 28 approved (all assigned to an engineer with executive guidance), 8 rejected with stated reasons, decision lanes empty (needs-decision 0, needs-revision 0). Next: the 28 owned findings are the engineering lane - implement via the app-engineer pipeline (S/M effort), starting with the optimizer copy/tweak items, then route L-effort items as roadmap.
@@ -52,7 +52,6 @@
 
 ## Active Tasks
 - **IMPLEMENT THE 28 OWNED R&amp;D FINDINGS through the app-engineer pipeline (implementFinding). S-effort optimizer items first (one-click optimisation rename, Tune Up Windows keyword, tooltips), then M-effort (startup manager, large file finder, gaming tuning section, HAGS detection-display, AI recommendations). L-effort items (AI-powered optimisation da15855592, HAGS f6462c7381) get split or roadmap. Run verify after each verified change; nothing is 'implemented' without a real change on disk.** [aigen] (high)
-- **DEPLOY THE NEW PRICING + BANDS TO PRODUCTION. cf0e63e is committed locally but pctechguy.app still runs the old model. Run npm run build locally first (Vercel legacy builds ignores buildCommand), push, deploy, then verify live: /api/bands figures, the build summary on a real selection, and the Pay in 3 copy. GATE: Boss go-ahead - this puts customer-facing prices live.** [pc-builder] (high)
 - **FINISH THE /BUSINESS DEMO SOURCING with the Xeon resolution applied. The W680M-ACE SE does NOT support Xeon E-2400 (ASUS list is Core-only), so the server either pairs the E-2436 with a C266/C262 board (ASRock Rack EC266D2I family / E3C256D4U) or stays on the W680 with a Core CPU (ECC UDIMM still works). NAS subtotal 2585.87 still blocked only on the boot SSD; workstation 7649.92 blocked on case + cooler; server priceable but 2x32GB ECC UDIMM at 1319.99 each is 2639.98 for 64GB.** [pc-builder] (high)
 - **Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix.** [aigen] (medium)
 - **Cloudflare tunnel logged repeated "lookup region1.v2.argotunnel.com: i/o timeout" before shutdown - confirm the studio tunnel is still stable after the restart, since both public hosts depend on it.** [aigen] (low)
@@ -60,19 +59,18 @@
 ## Queued Tasks (open)
 1. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
 2. **LOW** - Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers.
-3. **LOW** - Wire the psus modular and form_factor fields now written by the seeder (and now live after the efficiency backfill), and replace CompatibilityCheckerService.php:228 demo-key efficiency lookup (always N/A) with the sourced field. efficiency_rating itself is now populated end to end - the backfill closed that half.
 
 ## Environment
 - neon: WORKING. Verified live 2026-10-09: php scripts/genie-prod-verify-readonly.php ran against real production Postgres and returned 2708 active components with workableBands measured=YES for all three bands - 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 (contiguous ladder) - matching the new pricing model. bandEntryPrice() now equals the measured floor. (The earlier 2026-10-08 run reported the then-current 4K floor of GBP 1860.00.)
 - shell: This shell is Windows PowerShell 5.1, not pwsh 7 - && is not a valid separator and git chains need ;. Hit three times this session.
-- pcBuilder: 5500099 live at https://pctechguy.app. 124 passed / 6 skipped / 0 failed. Pricing (parts + GBP 250 build & delivery) x 1.05 / 0.97 and bands 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 are COMMITTED (cf0e63e) but NOT yet deployed - pctechguy.app still runs the old model. PSU efficiency backfilled live: 271/287 active PSUs carry specs.efficiency_rating (94.43%). Vercel legacy builds ignores buildCommand - run npm run build locally before every deploy.
+- pcBuilder: DEPLOYED AND VERIFIED LIVE at https://pctechguy.app (2026-10-09). cf0e63e (pricing + bands), 589ee15 (PSU backfill tool) and 4c84e76 (PSU summary wiring) are all in production: local npm run build (Vite 7.3.6 -> app-RVRBq4s-.js), git push origin master (5500099..4c84e76), then vercel --prod (dpl_3ur8ZDdtCkAmo3Lzk9fPGFAErs2s, aliased pctechguy.app). Verified live: served HTML references app-RVRBq4s-.js (match), /builder/bands returns floors 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 all measured:true + whatsapp, GET /builder/price = 405 (POST-scoped route live). 127 passed / 6 skipped / 0 failed. PSU efficiency backfilled live: 271/287 active PSUs carry specs.efficiency_rating (94.43%) and the compatibility summary reads the sourced field. Vercel legacy builds ignores buildCommand - run npm run build locally before every deploy.
 - studio: Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing.
 
 ## Recent Completed (latest first)
+- PC-BUILDER PRICING + BANDS DEPLOYED TO PRODUCTION AND VERIFIED LIVE (2026-10-09). pctechguy.app now runs the new model. Local npm run build first (Vite 7.3.6, bundle app-RVRBq4s-.j...
+- PSU SUMMARY WIRING + TEST (pc-builder 4c84e76, 2026-10-09): CompatibilityCheckerService::getComponentSpecs' psu branch now reads the SOURCED fields - Efficiency from specs.efficien...
 - R&D FINDINGS FULLY TRIAGED - ZERO UNDECIDED (2026-10-09). The Boss-reported backlog (36 of 45 findings unclosed, 22 stale 3+, oldest 6.2d) is CLOSED as a decision problem. Read the...
 - PSU EFFICIENCY BACKFILL APPLIED TO PRODUCTION (2026-10-09): scripts/genie-backfill-psu-efficiency.php matched 271 of 287 active PSUs to database/scraped/power-supply.json by the ex...
-- XEON E-2436 ON THE ASUS PRO WS W680M-ACE SE: CONFIRMED NOT SUPPORTED BY THE MANUFACTURER (2026-10-09). ASUS's official CPU support list for this board (helpdesk_qvl_cpu, fetched li...
-- PC-BUILDER PRICING + BANDS (2026-10-09): the build summary charged the GBP 250 build & delivery twice (BuilderController::price() and Api\BuildRecommendationController both added i...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*

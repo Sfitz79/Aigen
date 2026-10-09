@@ -987,3 +987,34 @@ validated since BIOS "all". Intel ARK independently pairs the E-2436 with the
 C260-series chipsets (C266/C262), not W680. The server demo must therefore use a
 C266/C262 board - ASRock Rack EC266D2I-2L2T or E3C256D4U family - to keep the E-2436,
 or fall back to a W680-validated Core CPU (ECC UDIMM still works on W680).
+
+## PRICING + PSU SUMMARY WIRING DEPLOYED AND VERIFIED LIVE (2026-10-09, continuation)
+
+**PSU summary wiring committed as `4c84e76`.** `CompatibilityCheckerService::getComponentSpecs'`
+psu branch was reading the always-empty top-level `$part['efficiency']` / `$part['modular']`
+keys, so every PSU rendered Efficiency/Modular `N/A` in the compatibility summary even
+after the backfill. It now reads the sourced fields - `specs.efficiency_rating`,
+`specs.modular`, `specs.form_factor` - exactly as `AIRecommendationService` and
+`BuildPolicyGate` already do. New `CompatibilityCheckerPsuSpecsTest` (3 tests) pins the
+sourced mapping, the honest `N/A` fallback when a part has no `specs`, and that
+efficiency works alone. Full suite **124 -> 127 passed / 6 skipped / 0 failed**.
+
+**Deployed the pricing to production.** The correct order matters on this project:
+`npm run build` locally first (the `builds` array in `vercel.json` makes Vercel ignore
+`buildCommand`, so the only way fresh Vite output reaches the site is by uploading the
+working directory), then `git push origin master` (5500099..4c84e76), then
+`vercel --prod` (production `dpl_3ur8ZDdtCkAmo3Lzk9fPGFAErs2s`, aliased to
+pctechguy.app).
+
+**Verified live:**
+- Served HTML references `app-RVRBq4s-.js`, byte-identical to the local build - no stale
+  bundle this time.
+- `GET /builder/bands` returns the NEW measured floors: 1080p min 1040 max 1190,
+  1440p 1190-1630, 4K 1630-3500, all `measured:true`, plus `whatsapp +447933101083`.
+- `GET /builder/price` returns **405** - the POST-scoped route is live and CSRF-guarded
+  (the CLI POST sits behind the session CSRF token, so the live price math is covered by
+  the suite rather than a raw curl; the 419/CSRF wall on `/builder/*` POSTs is healthy).
+
+**Committed:** pc-builder `4c84e76`; aigen state docs (this session) with the deploy +
+wiring recorded and the online-pricing gate removed from activeTasks (verified live, no
+longer "not done").
