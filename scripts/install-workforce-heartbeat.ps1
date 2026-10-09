@@ -56,14 +56,44 @@ function Write-HeartbeatLog([string]$msg) {
 }
 
 # ---------------------------------------------------------------- one ping
+function Get-CronSecret {
+  # Order matters: explicit environment first, then the repo's .env.local, which is
+  # the same file the Docker container reads (env_file: ../../.env.local). Reading
+  # both means the three places that must agree - container, Vercel, this task -
+  # start from one file instead of three hand-maintained copies.
+  #
+  # WHY THE .env.local FALLBACK EXISTS. Measured 2026-10-07: this task logged
+  # "SKIPPED - CRON_SECRET is not set" every 5 minutes and exited 0, so Task
+  # Scheduler reported the heartbeat as succeeding while the workforce was never
+  # pinged. A skip that reports success is worse than a failure, because nothing
+  # ever goes red. The secret was in .env.local the whole time; only the User and
+  # Machine environments were empty.
+  $v = [Environment]::GetEnvironmentVariable('CRON_SECRET', 'User')
+  if ($v) { return $v.Trim() }
+  $v = [Environment]::GetEnvironmentVariable('CRON_SECRET', 'Machine')
+  if ($v) { return $v.Trim() }
+
+  $envFile = Join-Path $PSScriptRoot '..\.env.local'
+  if (Test-Path $envFile) {
+    $line = Get-Content $envFile -ErrorAction SilentlyContinue |
+      Where-Object { $_ -match '^\s*CRON_SECRET\s*=' } | Select-Object -First 1
+    if ($line) {
+      $val = ($line -replace '^\s*CRON_SECRET\s*=\s*', '').Trim().Trim('"').Trim("'")
+      if ($val) { return $val }
+    }
+  }
+  return $null
+}
+
 function Invoke-Heartbeat {
   # CRON_SECRET is read from the machine/user environment, never hard-coded, so
   # rotating the secret on Vercel and here stays a one-place change.
-  $secret = [Environment]::GetEnvironmentVariable('CRON_SECRET', 'User')
-  if (-not $secret) { $secret = [Environment]::GetEnvironmentVariable('CRON_SECRET', 'Machine') }
+  $secret = Get-CronSecret
   if (-not $secret) {
-    Write-HeartbeatLog 'SKIPPED - CRON_SECRET is not set in the User or Machine environment.'
-    exit 0
+    # FAIL LOUDLY. Exit 1, not 0: a heartbeat that cannot authenticate is a
+    # broken heartbeat, and Task Scheduler must be allowed to see that.
+    Write-HeartbeatLog 'FAIL - CRON_SECRET is not set in User, Machine, or .env.local.'
+    exit 1
   }
   try {
     $r = Invoke-WebRequest -Uri $Url -Headers @{ Authorization = "Bearer $secret" } -TimeoutSec 280 -UseBasicParsing
@@ -93,12 +123,34 @@ if ($Install) {
   $self = $MyInvocation.MyCommand.Path
   Set-Content -Path $payload -Value "& '$self'" -Encoding UTF8
 
-  $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$payload`""
+  # WINDOWLESS, AND THIS IS THE ACTUAL FIX FOR THE POP-UPS.
+  #
+  # Measured 2026-10-07: this task fired every 5 minutes and was the only one of
+  # the five PCTG/Genie scheduled tasks WITHOUT -WindowStyle Hidden, so every run
+  # flashed a real console window on the Boss's desktop. The Boss reported flashes
+  # "every 10-30 seconds" - that is this task plus aigen-comfy-window-gate, which
+  # runs every 60 seconds. Two independent offenders, one shared cause: a console
+  # host allocated per run.
+  #
+  # Run the task through wscript.exe with a .vbs shim (window style 0). This is
+  # deliberately NOT just adding -WindowStyle Hidden: that still allocates a
+  # console first and hides it afterwards, which is exactly what produces a brief
+  # flash. wscript never creates one, so the window cannot appear at all.
+  $shim = Join-Path $LogDir 'heartbeat-hidden.vbs'
+  $vbs = @"
+' Runs the workforce heartbeat with NO console window.
+' WScript.Shell.Run command, window style: 0 = hidden, 1 = normal, 2 = minimised.
+' Style 0 (hide) is required; the Boss sees a flash on every run otherwise.
+CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""$payload""", 0, False
+"@
+  Set-Content -Path $shim -Value $vbs -Encoding ASCII
+
+  $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "//Nologo `"$shim`""
   $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
     -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+    -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) `
+    -Hidden
 
   Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
   Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `

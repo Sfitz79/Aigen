@@ -85,45 +85,44 @@ console.log(`local studio published at ${hostname}`);
 console.log(`hostname written to ${OUT}`);
 
 /*
- * Self-heal: the Vercel deployment proxies to whatever URL is in
- * LOCAL_STUDIO_PROXY_URL. A quick tunnel gets a NEW random hostname every restart,
- * so a restart would otherwise leave aigen.pctechguy.app pointing at a hostname that
- * no longer exists - which presents as "the proxy is broken" and is not.
+ * SELF-PUBLISHING IS DISABLED - RETIRED 2026-10-07 AFTER IT BROKE PRODUCTION.
  *
- * So republish when - and only when - the hostname actually changed. The common case
- * (URL unchanged) costs one API call and no redeploy.
+ * This block used to write the new random hostname into the Vercel production env
+ * var and redeploy. That is exactly how aigen.pctechguy.app went down: a quick
+ * tunnel hostname is only valid while that one cloudflared process lives, and the
+ * measured sequence was:
  *
- * --no-publish skips this for one-off runs and for local testing.
+ *   06/10 09:48  runtime/local-studio-url.txt written with
+ *                brakes-suggested-thrown-follow.trycloudflare.com, and that value
+ *                pushed to Vercel production.
+ *   06/10 18:39  the tunnel process terminated ("Tunnel server stopped",
+ *                "no more connections active and exiting").
+ *   after        that hostname is NXDOMAIN. Vercel's edge could not resolve the
+ *                rewrite target in src/proxy.js and answered every custom-domain
+ *                request with 502 DNS_HOSTNAME_NOT_FOUND - while
+ *                /api/competitor/stats reported 0 items and the workforce
+ *                heartbeat failed 5 runs in a row.
+ *
+ * The self-healing logic was the bug, not a workaround for it. Re-pointing the
+ * alias cannot fix an already-dead target, so the failure was silent and permanent
+ * until a human noticed: every automatic recovery made the next outage more likely.
+ *
+ * THE FIX IS THE STABLE TUNNEL, NOT A NEW QUICK TUNNEL. The named Cloudflare
+ * tunnel already serves studio.pctechguyonline.com -> localhost:3000 on permanent,
+ * Cloudflare-managed DNS, so Vercel now proxies to that hostname instead:
+ *
+ *   https://aigen.pctechguy.app (Vercel)
+ *     -> rewrite, src/proxy.js, LOCAL_STUDIO_PROXY_URL
+ *     -> https://studio.pctechguyonline.com (Cloudflare, stable DNS)
+ *     -> cloudflared named tunnel 2f605490-e53f-4b91-9b9d-f6ffc8fec7d1
+ *     -> localhost:3000 (container aigen_app)
+ *
+ * It does not change when a tunnel restarts, so nothing needs republishing.
+ *
+ * Running this script is now pointless and will not touch Vercel. Starting the
+ * studio should be `docker compose -f deployment/self-hosted/docker-compose.yml up
+ * -d aigen`; the named tunnel is started separately and is already running.
  */
-if (process.argv.includes('--no-publish')) {
-  console.log('publish skipped (--no-publish)');
-  process.exit(0);
-}
-
-const prevRaw = (process.env.LOCAL_STUDIO_PROXY_URL || '').trim();
-if (prevRaw === hostname) {
-  console.log('Vercel already points at this hostname - no redeploy needed.');
-  process.exit(0);
-}
-
-console.log(`publishing ${prevRaw || '(unset)'} -> ${hostname} to Vercel production...`);
-try {
-  execSync(`"${process.env.VERCEL_BIN || 'npx'}" vercel env add LOCAL_STUDIO_PROXY_URL production --value ${hostname} --force`, {
-    stdio: 'inherit',
-    shell: true,
-    cwd: process.cwd(),
-    timeout: 10 * 60 * 1000,
-  });
-  execSync(`"${process.env.VERCEL_BIN || 'npx'}" vercel --prod --yes`, {
-    stdio: 'inherit',
-    shell: true,
-    cwd: process.cwd(),
-    timeout: 30 * 60 * 1000,
-  });
-  console.log('republished. aigen.pctechguy.app now proxies to this tunnel.');
-} catch (err) {
-  // Never fatal: the tunnel itself is up and usable, and the OLD deployment still
-  // serves whatever it was serving. Failing loudly here is right, exiting non-zero is
-  // not, because the caller is usually a boot task that would then look broken.
-  console.error(`publish FAILED (tunnel is still up at ${hostname}): ${err?.message || err}`);
-}
+console.log('publishing retired - Vercel proxies to the named tunnel (studio.pctechguyonline.com).');
+console.log('This script no longer changes Vercel config. See the comment above for why.');
+process.exit(0);

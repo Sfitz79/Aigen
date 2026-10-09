@@ -1289,6 +1289,43 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     passOk('every module that can run a Next build refuses on a production runtime');
   }
 
+  /*
+   * NO DEAD FLAGS. Anything written to localStorage must be READ somewhere.
+   *
+   * Measured 2026-10-09: the onboarding screen offered "AI CEO mode" and "Owner mode",
+   * wrote the choice to localStorage under `aigen-owner-mode`, and NOTHING EVER READ
+   * IT. Both buttons were functionally identical - the only effect either had was
+   * hiding the onboarding card. The Boss was offered a decision that changed nothing,
+   * and because it was browser-local there was no server state for the workforce, the
+   * brief or the Genie to act on.
+   *
+   * A setting that is written and never read is worse than no setting: it looks like a
+   * control, so nobody investigates the behaviour behind it. This asserts read/write
+   * symmetry across the whole client tree, so the next dead flag fails the build rather
+   * than sitting there being believed.
+   */
+  const clientFiles = walk(path.join(root, 'src', 'components'), [], new Set(['.js', '.jsx', '.mjs']));
+  const written = new Map(); // key -> file that writes it
+  const read = new Set();
+  for (const f of clientFiles) {
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/localStorage\.setItem\(\s*['"]([A-Za-z0-9_.-]+)['"]/g)) {
+      if (!written.has(m[1])) written.set(m[1], path.relative(root, f));
+    }
+    for (const m of src.matchAll(/localStorage\.getItem\(\s*['"]([A-Za-z0-9_.-]+)['"]/g)) {
+      read.add(m[1]);
+    }
+  }
+  const deadFlags = [...written.entries()].filter(([k]) => !read.has(k));
+  if (deadFlags.length) {
+    fail(
+      'localStorage flag(s) written but never read, so the control does nothing: '
+      + deadFlags.map(([k, f]) => `${k} (${f})`).join(', '),
+    );
+  } else {
+    passOk('every localStorage flag written by the client is also read somewhere');
+  }
+
   console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every

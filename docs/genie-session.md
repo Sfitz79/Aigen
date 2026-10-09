@@ -857,3 +857,45 @@ from recreate. But a normal docker compose build still needs Docker Desktop file
 access to C:\Users\simon\WebStormProjects\aigen.
 
 **FINAL VERIFIED:** container healthy, restart count 0, HTTP 200, llm.js LOADS OK.
+
+---
+
+## 2026-10-09 (LATE 3) — WHY THERE ARE NO LEADS: REDDIT CANNOT AUTHENTICATE
+
+Tracked down the 12-day lead drought. It is NOT scheduling, and NOT missing credentials.
+
+**MEASURED, from inside the running container:**
+- All Reddit env vars ARE present (client id 22, secret 30, username 15, password 15,
+  user agent 62 chars).
+- The password grant is REFUSED by Reddit:
+  {"error":"unauthorized_client","error_description":"Only script apps may use password auth"}
+  The Reddit app is registered as a **web** app. Password grant is only permitted for
+  **script** apps, so every automated login fails at step one.
+- social-tokens.json holds real tokens for **facebook** and **tiktok**. For reddit it
+  holds only edditState - an OAuth state value from an authorisation that was
+  STARTED and never completed. **There is no reddit access token anywhere.**
+- No stored token to fall back on, and no refresh token either.
+
+**CORRECTION TO THE PLATFORM STATUS TABLE.** It lists Reddit as CONNECTED. It is not
+connected in any usable sense - there is no token and the only automated auth route is
+refused. I should have probed the auth chain rather than trusting the flag; the flag only
+ever proved the credentials were set, never that they work.
+
+**WHAT IS NEEDED (Boss action, ~2 minutes, browser only):**
+reddit.com/prefs/apps -> "create another app" -> choose type **script** -> name it
+(PCTG lead scout) -> copy the client ID and the secret (shown under the app name).
+Then set REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET on the container and the password
+grant works, because a script app is exactly what it is for.
+
+**ALSO FOUND:** the four scheduled tasks that would have fed the pipeline all last
+returned result=1 (failure) and every trigger boundary is in the PAST, so they can
+never fire again even once fixed:
+  PCTGPcBuilder-NewProducts  Disabled, last 2026-09-28, result=1
+  PCTGPcBuilder-Update4d     Disabled, last 2026-10-01, result=1
+  GeniePCPPSweep             Ready,    last 2026-09-29, result=1
+  GenieStudioDnsWatch       Ready,    last 2026-09-29, result=1
+These need rescheduling as well as re-enabling.
+
+Probes left in place: scripts/probe-reddit-live.cjs (proves the auth chain and a live
+search, printing only lengths and counts), scripts/probe-reddit-token.cjs,
+scripts/probe-social-creds.cjs (credential presence and length, never values).
