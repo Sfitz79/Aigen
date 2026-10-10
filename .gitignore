@@ -85,3 +85,5 @@ cfzoneapi.txt
 pp details.txt
 pp*.txt
 *paypal*.txt
+.vercel
+.env*
