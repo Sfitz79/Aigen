@@ -79,6 +79,39 @@ export function productionContext({} = {}) {
   return `\n\n=== BRAND BRAIN + PRODUCTION REFERENCE (MANDATORY: every production must be derived from this input design and match the standard of the samples below) ===\n${parts.join('\n\n')}`;
 }
 
+/**
+ * HARD CAP on the brand-context block, in CHARACTERS.
+ *
+ * FIXED 2026-10-10. The gate prompt reached 24,579 characters = 8,023 tokens
+ * (measured via Ollama's prompt_eval_count) against a num_ctx of 8192. That is
+ * a prompt that has already consumed the entire context window before the model
+ * writes a single token of its verdict: measured eval_count was exactly 169 =
+ * 8192 - 8023, the answer was cut mid-object, and JSON.parse failed, so the gate
+ * reported "the worker integrity test returned no usable result" and fail-closed.
+ *
+ * The failure looked like a flaky provider, not a prompt problem, because the
+ * SAME judge call succeeded with a short prompt and failed with the full one.
+ *
+ * Trimming the TAIL keeps the Brand Brain itself (the voice rules, the first
+ * priority) and drops the oldest/longest sample history first, which is the part
+ * that grows without bound as adverts accumulate. Kept deliberately generous:
+ * the character budget below is ~7,000 tokens of headroom under the 16384 ctx
+ * the json/review profiles now use (see modelRouter.js).
+ */
+const PRODUCTION_CONTEXT_MAX_CHARS = 24000;
+
+export function productionContextForBudget() {
+  return clampContext(productionContext({}));
+}
+
+function clampContext(text, max = PRODUCTION_CONTEXT_MAX_CHARS) {
+  const s = String(text || '');
+  if (s.length <= max) return s;
+  // Drop from the END: the head carries the Brand Brain voice rules, which are
+  // the part a judge must not lose. The tail is prior-post examples.
+  return `${s.slice(0, max)}\n\n[...earlier production samples truncated to fit the model context window]`;
+}
+
 function placeholderIssues(content) {
   const m = String(content || '').match(/\(insert[^)]*\)|\[insert[^\]]*]|TODO|FIXME|\[placeholder]/gi);
   return m ? [`Unresolved placeholder(s): ${m.join(', ')}`] : [];
@@ -139,7 +172,7 @@ function duplicateIssue(content, platforms) {
 
 async function workerIntegrityCheck({ content, media, platforms, topic, kind }) {
   const isRepost = kind === 'creator-repost';
-  const system = `${productionContext()}
+  const system = `${productionContextForBudget()}
 ${verifiedMarketFacts()}
 
 You are the PCTechGuy WORKER AGENT tasked with an INTEGRITY TEST on a draft social/media production BEFORE it can be published. You are tough, sceptical and detail-obsessed. Your job: catch anything that would embarrass the 100% 5-star brand — invented claims, fake specs, wrong prices, missing media, placeholder text, off-brand voice, unrealistic or non-professional production quality.
@@ -175,7 +208,7 @@ ${mediaGroundTruth(media)}
 An explicit "VIDEO: <file> — PRESENT on disk (N KB)." line means the production HAS that video attached — there is nothing missing. "...IMAGE: <file> — PRESENT" likewise. The system stat-ed these files on disk before asking you; trust them absolutely and NEVER say "no image or video provided" when a PRESENT line exists. Judge copy only against these real attachments. Only report missing media when the Media line above reads image=(none), or the caption promises media and BOTH image= and video= are (none). Do not flag listed URLs as unverified.
 
 Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattage, warranty terms or percentages unless they were actually supplied and verifiable. (2) Brand voice = the Brand Brain (knowledgeable mate, UK English, £, no corporate jargon, honest — never oversells). (3) Studio-grade: reads like a professional PC builder, not a spammer. (4) Media attached where captions claim an image/video. (5) No placeholder text. ${isRepost ? 'For a CREATOR CREDIT REPOST: text-only is fine, credited external-creator promotion is the lane\'s purpose; score 80+ for a clean credited share.' : ''} Score each category honestly.`;
-  const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 900 });
+  const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 900, task: 'json' });
   const parsed = extractJson(raw);
   if (!parsed || typeof parsed.score !== 'number') {
     return { score: 0, passed: false, issues: ['Worker integrity test returned no usable result.'], method: 'worker-llm' };
@@ -196,7 +229,7 @@ Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattag
 
 async function genieQualityReview({ content, media, platforms, topic, integrity, kind }) {
   const isRepost = kind === 'creator-repost';
-  const system = `${productionContext()}
+  const system = `${productionContextForBudget()}
 ${verifiedMarketFacts()}
 
 You are THE GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be fair and precise: you APPROVE genuinely studio-grade posts and REJECT real problems. IMPORTANT: use the VERIFIED MARKET FACTS block as ground truth — a claim that matches those facts is accurate and must NOT be rejected for 'invented price/spec'; only reject claims that CONTRADICT the verified facts or appear nowhere and cannot be verified.
@@ -237,7 +270,7 @@ WORKER INTEGRITY TEST RESULT (score ${integrity?.score ?? 'n/a'}/100, passed=${i
 ${(integrity?.issues || []).slice(0, 6).map((i) => `- ${i}`).join('\n')}
 
 Verdict rules: APPROVE requires score >= ${GENIE_PASS}, every dimension >= 70, no critical accuracy issue, all worker issues resolved. Any invented spec/price/claim (contradicting the verified facts), off-brand voice, unprofessional copy, placeholder text, or wrong media (promised but absent) = INSTANT REJECT. Do NOT reject for missing 'extra detail' a caption never promised, nor for a video caption not having an image. ${isRepost ? 'For a CREATOR CREDIT REPOST: text-only is allowed and credited external-creator promotion is the lane\'s purpose — do NOT reject for missing media or for crediting an external creator.' : ''}`;
-  const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 1000 });
+  const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 1000, task: 'json' });
   const parsed = extractJson(raw);
   if (!parsed || typeof parsed.score !== 'number') {
     return { verdict: 'REJECT', score: 0, reasons: ['Genie quality check returned no usable result (LLM unavailable?). Fail-closed.'], method: 'genie-llm' };

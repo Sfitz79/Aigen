@@ -145,8 +145,16 @@ function readVramFromHostBridge() {
 
 export const TASK_PROFILES = {
   // --- Code / structured output. The lane that was failing.
-  code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
-  json:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 8192, thinking: false },
+  //
+  // ctx is 16384, NOT 8192, and that is measured, not guessed. The quality gate
+  // feeds the judge the whole Brand Brain plus prior adverts: 24,579 chars =
+  // 8,023 tokens measured via Ollama's prompt_eval_count. At ctx 8192 that fills
+  // the window before the model writes anything - measured eval_count was
+  // exactly 169 (8192 - 8023), the verdict JSON was cut mid-object, and the gate
+  // fail-closed with "returned no usable result". The same call at ctx 12288 was
+  // 3/3 valid. 16384 leaves real headroom above the clamped context.
+  code:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 16384, thinking: false },
+  json:         { model: 'qwen3.5:9b',         temperature: 0.0, ctx: 16384, thinking: false },
 
   // --- THE GENIE ITSELF. The AI CEO that runs the business.
   //
@@ -189,7 +197,7 @@ export const TASK_PROFILES = {
   // pagefile, so it needs that much REAL free RAM out of the 64GB.
   analytics:    { model: 'gpt-oss:20b',        temperature: 0.3, ctx: 8192, thinking: true  },
   research:     { model: 'gpt-oss:20b',        temperature: 0.3, ctx: 8192, thinking: true  },
-  review:       { model: 'gpt-oss:20b',        temperature: 0.2, ctx: 8192, thinking: true  },
+  review:       { model: 'gpt-oss:20b',        temperature: 0.2, ctx: 16384, thinking: true  },
 
   // --- Copy. Warmer sampling; thinking off (it derails short marketing copy).
   copy:         { model: 'qwen3.5:9b',         temperature: 0.7, ctx: 8192, thinking: false },
@@ -295,13 +303,42 @@ function inferTask(task) {
 /**
  * Ollama request options for a profile.
  * Returned as `options` so it merges into the Ollama payload in callOllama.
+ *
+ * FIXED 2026-10-10. `think` was being set INSIDE options, where Ollama ignores
+ * it - `think` is a TOP-LEVEL request parameter. Measured on this box: with
+ * options.think=false the model still emitted 596 chars of "thinking" and took
+ * 3240ms; with top-level think:false it emitted 0 chars of thinking and took
+ * 325ms (10x faster).
+ *
+ * WHY THAT BROKE PUBLISHING, not just speed. qwen3.5 is a thinking model, and
+ * the thinking tokens come out of the SAME num_predict budget as the answer. On
+ * a judge call with a tight budget the model spent the entire budget thinking
+ * and returned content="" with done_reason="length". Empty output is treated as
+ * a provider failure, so the local fallback looked broken, every provider was
+ * exhausted, and the quality gate fail-closed with "the worker integrity test
+ * could not run" - which is exactly what blocked the Boss from approving posts.
+ *
+ * This function therefore returns only real sampling options. The top-level
+ * `think` flag is set by the caller (see ollamaThinking in llm.js).
  */
 export function ollamaOptions(profile) {
   const opts = {};
   if (profile?.ctx) opts.num_ctx = profile.ctx;
-  // Thinking mode must be explicitly disabled where it costs us.
-  if (profile && profile.thinking === false) opts.think = false;
   return opts;
+}
+
+/**
+ * The TOP-LEVEL `think` flag for a profile, or undefined to leave Ollama's own
+ * default alone. Kept next to ollamaOptions so the two cannot drift apart again.
+ *
+ * Only an explicit `thinking: false` disables it. `thinking: true` is left
+ * undefined rather than sent as `think: true`, because some Ollama builds reject
+ * the explicit flag on models that always think, and "not specified" already
+ * means "on".
+ */
+export function ollamaThinking(profile) {
+  if (profile && profile.thinking === false) return false;
+  return undefined;
 }
 
 /**

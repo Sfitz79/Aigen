@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { resolveModel, ollamaOptions } from './modelRouter.js';
+import { resolveModel, ollamaOptions, ollamaThinking } from './modelRouter.js';
 import path from 'node:path';
 import { CONFIG, dataDir } from './config.js';
 
@@ -390,6 +390,11 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
   const timeout = AbortSignal.timeout(900000);
   const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
+  // FIXED 2026-10-10: `think` is a TOP-LEVEL Ollama parameter, not an option.
+  // See modelRouter.ollamaOptions() for the measurement and why this silently
+  // emptied every judge/JSON response.
+  const think = ollamaThinking(profile);
+
   // 1. Prefer /api/chat with full context window and chat templating.
   // When an external `signal` is wired (client-disconnect cancellation) we
   // stream so that aborting actually stops the generation server-side —
@@ -399,15 +404,12 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
       model: modelName,
       messages,
       stream: !!signal,
+      ...(think === false ? { think: false } : {}),
       options: {
         temperature: temp,
         num_predict: maxTokens,
         // Per-task context, replacing the hardcoded 32768. Vision and cheap
         // jobs do not need 32K of KV cache on a 16GB card.
-        num_ctx: profile.ctx || 32768,
-        // Qwen3.5 thinks by default, which costs tokens we do not want for
-        // JSON/copy and can derail structured output.
-        ...(profile.thinking === false ? { think: false } : {}),
         ...ollamaOptions(profile),
       },
       // A supplied JSON SCHEMA is enforced by Ollama's grammar-constrained
@@ -466,10 +468,11 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
     model: modelName,
     prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
     stream: !!signal,
+    ...(think === false ? { think: false } : {}),
     options: {
       temperature,
       num_predict: maxTokens,
-      num_ctx: 32768,
+      num_ctx: profile.ctx || 32768,
       ...(json ? { format: 'json' } : {}),
     },
   };
@@ -622,16 +625,20 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
   if (system) messages.push({ role: 'system', content: system });
   if (prompt) messages.push({ role: 'user', content: prompt });
 
+  // FIXED 2026-10-10: top-level `think`, same as the non-streaming path.
+  const think = ollamaThinking(profile);
+
   let usedChat = false;
   try {
     const chatPayload = {
       model: modelName,
       messages,
       stream: true,
+      ...(think === false ? { think: false } : {}),
       options: {
         temperature,
         num_predict: maxTokens,
-        num_ctx: 32768,
+        num_ctx: profile.ctx || 32768,
       },
     };
       const res = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
@@ -677,10 +684,11 @@ async function* streamCallOllama({ system, prompt, model, temperature, maxTokens
     model: modelName,
     prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
     stream: true,
+    ...(think === false ? { think: false } : {}),
     options: {
       temperature,
       num_predict: maxTokens,
-      num_ctx: 32768,
+      num_ctx: profile.ctx || 32768,
     },
   };
     const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {

@@ -1047,6 +1047,7 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     // consequence: with the Gemini key 429ing, `research` ran qwen2.5:7b-instruct
     // at 7b speed while the UI claimed a 27b reasoning model.
     const llm = fs.readFileSync(path.join(root, 'src/lib/llm.js'), 'utf8');
+    const router = fs.readFileSync(path.join(root, 'src/lib/modelRouter.js'), 'utf8');
     const bypasses = [...llm.matchAll(/model:\s*model\s*\|\|\s*CONFIG\.(fallbackModel|ollamaModel)/g)];
     if (bypasses.length) {
       fail(`llm.js passes model || CONFIG.${bypasses[0][1]} into the Ollama provider ${bypasses.length}x - that is always truthy, so the VRAM gate and TASK_PROFILES never run and every task falls back to the smallest model`);
@@ -1072,13 +1073,54 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
       passOk('a provider swap is announced by name rather than silently changing the model');
     }
 
+    // PART 3 - the `think` flag must be TOP-LEVEL, never inside `options`.
+    //
+    // Both halves of this guard were live production bugs on 2026-10-10 that
+    // presented as "the AI provider is down", not as a config error:
+    //
+    //  (a) `think` inside options. Ollama ignores it there - it is a top-level
+    //      request parameter. Measured: options.think=false still emitted 596
+    //      chars of reasoning and took 3240ms; top-level think:false emitted 0
+    //      chars and took 325ms. Because thinking tokens come out of the SAME
+    //      num_predict budget as the answer, a tight-budget judge call spent the
+    //      whole budget thinking and returned content="" - which the provider
+    //      chain reads as a failed provider.
+    //  (b) A context window too small for the prompt. The quality gate sends the
+    //      whole Brand Brain: 24,579 chars = 8,023 tokens (Ollama
+    //      prompt_eval_count) against ctx 8192, so the window was FULL before the
+    //      model wrote anything. Measured eval_count was exactly 169 (8192-8023),
+    //      the verdict JSON was cut mid-object, JSON.parse failed, and the gate
+    //      fail-closed. The same judge call succeeded with a short prompt, which
+    //      is exactly why it read as a flaky provider instead of a prompt bug.
+    const optionsBlocks = [...llm.matchAll(/options:\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g)].map((m) => m[1]);
+    const thinkInOptions = optionsBlocks.filter((b) => /\bthink\s*:/.test(b));
+    if (thinkInOptions.length) {
+      fail(`llm.js sets \`think\` inside an \`options\` object ${thinkInOptions.length}x - Ollama IGNORES it there (it is a top-level request parameter). Thinking then consumes the num_predict budget and short judge calls return empty content, which reads as a dead provider`);
+    } else {
+      passOk('`think` is never set inside options - it is sent top-level, where Ollama honours it');
+    }
+    if (!/ollamaThinking\(/.test(llm)) {
+      fail('llm.js never reads ollamaThinking() - the top-level think flag is not wired to the task profile');
+    } else {
+      passOk('the top-level think flag comes from the task profile via ollamaThinking()');
+    }
+
+    // Context headroom for the judge lanes. The Brand Brain block is ~8k tokens
+    // on its own, so any judge lane at or below 8192 truncates its own verdict.
+    const judgeCtx = [...router.matchAll(/\b(json|code|review):\s*\{[^}]*ctx:\s*(\d+)/g)].map((m) => ({ task: m[1], ctx: Number(m[2]) }));
+    const tooSmall = judgeCtx.filter((j) => j.ctx <= 8192);
+    if (tooSmall.length) {
+      fail(`judge lane(s) ${tooSmall.map((j) => `${j.task}(ctx=${j.ctx})`).join(', ')} have a context window at/below 8192, but the quality gate prompt measures 8,023 tokens - the verdict gets truncated mid-object and the gate fail-closed. Measured: 0/3 usable at ctx 8192, 3/3 at 12288+`);
+    } else if (judgeCtx.length) {
+      passOk(`judge lanes have context headroom for the Brand Brain prompt: ${judgeCtx.map((j) => `${j.task}=${j.ctx}`).join(', ')}`);
+    }
+
     // PART 2 - the profiles must point at models that EXIST. The second-opinion
     // lane pointed at 'gpt-oss:20b' while that model was not pulled, so it could
     // never have run: it would have failed with "model not found" rather than
     // giving a second opinion. Verified against the live Ollama when it is
     // reachable. When it is NOT reachable the check says so out loud rather than
     // passing vacuously - a silent skip is how this class of hole survives.
-    const router = fs.readFileSync(path.join(root, 'src/lib/modelRouter.js'), 'utf8');
     const named = [...new Set([...router.matchAll(/model:\s*'([^']+)'/g)].map((m) => m[1]))];
     const ollamaUrl = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
     let pulled = null;

@@ -6,15 +6,15 @@
 > (narrative). Read those for anything beyond this brief.
 
 ## Session Status
-- **Status:** complete
+- **Status:** Quality-gate publish block diagnosed, fixed (2 real defects), rebuilt into the self-hosted container and verified in production; remaining follow-ups A-G listed in nextStep. Working tree still uncommitted - do that first.
 - **Session id:** 047-pc-builder-pricing
-- **State last written:** 2026-10-10T20:02:56.688Z
+- **State last written:** 2026-10-10T20:35:00.000Z
 
 ## Current Focus
-- **Task:** R&D FINDINGS LANE: 4 S-EFFORT OPTIMIZER FINDINGS IMPLEMENTED (2026-10-10) - One-Click Optimisation emphasis (64c4ee1d14, verified rename already complete across app UI + landing), Tune Up Windows (f5f53cfd1f, dedicated Run-Tune-Up-Now banner + button in the app), one-click step customisation (fb8502824c, Settings panel enabling/disabling Clean&Clear/Performance/Final, persisted pctg_tuneup_settings + reset), feature tooltips (0bfe3991c2, title tooltips on all 13 feature + 3 toggle cards, copy so...
-- **Project:** optimizer
+- **Task:** QUALITY GATE PUBLISH BLOCK - FIXED, DEPLOYED, VERIFIED (2026-10-10). The Owner Portal could not approve any marketing post: every attempt returned 'Quality gate block: Fail-closed: the worker integrity test could not run, so this production is NOT published.' Root-caused to TWO independent real defects, both of which presented as 'the AI provider is down'. (1) 'think' was sent inside the Ollama options object, where Ollama IGNORES it (it is top-level) - measured 596 chars of wasted reasoning and...
+- **Project:** aigen
 - **Priority:** high
-- **Notes:** The 4 findings were recorded as implemented by 'Genie (direct, host-side)' - the auto-app-engineer still can't reach C:/Users paths from the container (no PCTG_PRODUCTS_ROOT mount and PRODUCTS roots are Windows paths, so even a mount would need a path-normalisation layer in productControl.js). The o...
+- **Notes:** PRIORITY ACTION: the working tree is still UNCOMMITTED (src/lib/llm.js, src/lib/modelRouter.js, src/lib/qualityGate.js, scripts/check.mjs). The container is running the fix, but any rebuild from HEAD would revert it - commit first. Also note LLM_PROVIDER is still 'gemini' while the free tier is exha...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -68,10 +68,10 @@
 - studio: Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing. Tunnel hardened 2026-10-10 after the 16:23Z heartbeat 530: protocol: http2 + dns-resolver-addrs 1.1.1.1/1.0.0.1 in ~/.cloudflared/config.yml, cloudflared restarted 17:17Z PID 13656, edge protocol=http2, 0 errors, 5/5 health 200. Heartbeat workflow (Sfitz79/Aigen 906ed52f, dispatch PASSED) now retries 3x on 5xx/530. comfyui/ollama public hosts LIVE via fail-closed token proxies (8189/11435, tokens regenerated 2026-10-10, arms 5e405f1bb488 / e6e6f1601387 stored in %TEMP% + stable ~/.aigen/tokens); 401 without token, 200 through, real upstream bodies verified. Autostart shipped 2026-10-10: scheduled task aigen-tunnel-services (logon, 20s delay) runs scripts/start-tunnel-services.ps1 - starts cloudflared + both proxies at logon, idempotent, verified no double-launch. R&D findings store updated 2026-10-10: 4 S-effort optimizer findings marked implemented with engineer evidence (assignee 'Genie (direct, host-side)'), pre-write backup rd-scout-20261010T195750Z.json. NOTE - the studio app-engineer CANNOT see product code: PRODUCTS roots are Windows host paths and this is a Linux container, so implementFinding returns '0 offered areas' for every product (same blindness the Oct product-qc comments describe). Findings are being delivered by direct host-side edits until a PCTG_PRODUCTS_ROOT path-mapping fix lands (queued).
 
 ## Recent Completed (latest first)
+- FIXED THE OWNER PORTAL PUBLISH BLOCK (2026-10-10, live + deployed + verified). The Boss reported that adding images to Marketing Drafts and clicking Approve ALWAYS returned 'Qualit...
+- REBUILT AND RESTARTED the self-hosted aigen image (2026-10-10) - queued task q5, blocked since 2026-10-04. Rebuilt ONLY the 'aigen' service: 'docker compose -f docker-compose.yml b...
+- NODE PATH + POPUP FIXES (2026-10-05) - see the two entries below; both verified and closed.
 - 4 S-EFFORT OPTIMIZER R&D FINDINGS IMPLEMENTED ON DISK (2026-10-10). ROOT CAUSE OF THE BLOCK first: implementFinding/app-engineer runs inside the aigen_app LINUX container but PRODU...
-- AIGEN-SERVICES LOGON AUTOSTART SHIPPED (2026-10-10). Reboot proofing for cloudflared + the comfy/ollama token proxies. New scripts/start-tunnel-services.ps1 (idempotent, logs to ~/...
-- COMFYUI/OLLAMA PUBLIC TUNNEL PROXIES RESTORED (2026-10-10). The Boss's go-ahead on the tunnel follow-up closed the last open item of the 530 work. Both fail-closed token proxies no...
-- TUNNEL 530 INCIDENT DIAGNOSED + HARDENED, HEARTBEAT WORKFLOW FIXED (2026-10-10). 'Tick the workforce' GitHub Action failed once at 16:23Z: HTTP 530 = Cloudflare origin-DNS error = ...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
