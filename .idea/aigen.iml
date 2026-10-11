@@ -13,6 +13,8 @@
       <excludeFolder url="file://$MODULE_DIR$/.local/audit-lib" />
       <excludeFolder url="file://$MODULE_DIR$/.local/product-patch-backups" />
       <excludeFolder url="file://$MODULE_DIR$/.vercel" />
+      <excludeFolder url="file://$MODULE_DIR$/runtime/.cloudflared-quick" />
+      <excludeFolder url="file://$MODULE_DIR$/.local/host-bridge" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

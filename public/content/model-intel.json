@@ -2,17 +2,32 @@
   "id": "model-intel",
   "title": "Current LLM & AI model knowledgebase (auto-updated)",
   "kind": "model-intelligence",
-  "updatedAt": "2026-09-29T02:43:13.813Z",
+  "updatedAt": "2026-10-05T20:39:12.480Z",
   "provider": {
     "provider": "gemini",
     "configured": true,
+    "alternates": [
+      {
+        "id": "gateway",
+        "available": false,
+        "reason": "AI_GATEWAY_API_KEY not set"
+      },
+      {
+        "id": "cloud",
+        "available": false,
+        "reason": "CLOUD_API_URL/CLOUD_API_KEY not set"
+      },
+      {
+        "id": "ollama",
+        "available": true
+      }
+    ],
     "model": "gemini-2.5-flash",
     "label": "Google Gemini (free tier)",
-    "fallbackModel": "qwen2.5:7b-instruct",
     "breaker": {
       "blocked": false,
       "until": 0,
-      "failCount": 1,
+      "failCount": 0,
       "note": ""
     }
   },
@@ -57,6 +72,28 @@
       "refreshedAt": "2026-09-01T15:32:18.149Z"
     },
     {
+      "id": "claude-fable-5.1",
+      "provider": "anthropic",
+      "org": "Anthropic",
+      "context": 1000000,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "reasoning",
+        "agentic",
+        "tool-use",
+        "vision",
+        "multilingual"
+      ],
+      "bestFor": "Demanding reasoning and long-horizon agentic work, or when Opus 5.5 at higher effort still falls short.",
+      "notes": "For demanding reasoning and long-horizon agentic work.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
       "id": "claude-opus-4.5",
       "provider": "anthropic",
       "org": "Anthropic",
@@ -77,6 +114,29 @@
       "bestFor": "Premium reasoning + writing: long-form strategy, ad scripts, complex plans.",
       "notes": "Strong balance of writing quality and agentic coding.",
       "tier": "frontier"
+    },
+    {
+      "id": "claude-opus-5.5",
+      "provider": "anthropic",
+      "org": "Anthropic",
+      "context": 1000000,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "reasoning",
+        "agentic",
+        "tool-use",
+        "vision",
+        "multilingual",
+        "code"
+      ],
+      "bestFor": "Long-running agentic coding and knowledge work.",
+      "notes": "Start with this model for most workloads.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "claude-sonnet-4.5",
@@ -126,31 +186,97 @@
       "refreshedAt": "2026-09-07T14:31:11.348Z"
     },
     {
-      "id": "gemini-omni-flash",
+      "id": "deepseek-v4-pro",
+      "provider": "deepseek",
+      "org": "DeepSeek",
+      "context": null,
+      "modalities": [
+        "text"
+      ],
+      "abilities": [],
+      "bestFor": "General helpful assistant tasks.",
+      "notes": "A powerful model for various applications.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.1-pro",
       "provider": "google",
       "org": "Google",
       "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out"
+        "video-in"
       ],
       "abilities": [
         "reasoning",
         "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "code"
       ],
-      "bestFor": "engenharia de software de longo prazo, agentes autônomos e fluxos de trabalho corporativos complexos",
-      "notes": "modelo Flash mais inteligente",
+      "bestFor": "Advanced intelligence, complex problem-solving skills, and powerful agentic and vibe coding capabilities.",
+      "notes": "Advanced intelligence model.",
       "tier": "frontier",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-23T03:07:25.172Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in",
+        "video-in"
+      ],
+      "abilities": [
+        "reasoning",
+        "agentic",
+        "code",
+        "long-context"
+      ],
+      "bestFor": "Long-horizon software engineering, autonomous agents, and complex enterprise workflows.",
+      "notes": "Our most intelligent Flash model.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "mistral-large-3",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [],
+      "bestFor": "General-purpose multimodal tasks.",
+      "notes": "A state-of-the-art, open-weight, general-purpose multimodal model.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "mistral-medium-3.5",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "agentic",
+        "code"
+      ],
+      "bestFor": "Agentic and coding use cases.",
+      "notes": "Our frontier-class multimodal model.",
+      "tier": "frontier",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "claude-fable-5-1",
@@ -184,37 +310,6 @@
       "refreshedAt": "2026-09-28T09:07:56.204Z"
     },
     {
-      "id": "claude-fable-5.1",
-      "provider": "anthropic",
-      "org": "Anthropic",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "Demanding reasoning and long-horizon agentic work",
-      "notes": "Adaptive (always on), high effort",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-26T05:28:15.017Z"
-    },
-    {
       "id": "claude-haiku-4-5",
       "provider": "anthropic",
       "org": "Anthropic",
@@ -244,31 +339,6 @@
       "tier": "mainstream",
       "source": "online-refresh",
       "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
-      "id": "claude-haiku-4.5",
-      "provider": "anthropic",
-      "org": "Anthropic",
-      "context": 200000,
-      "modalities": [
-        "text"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "Fastest model with near-frontier intelligence",
-      "notes": "Fastest, low effort",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-26T05:28:15.017Z"
     },
     {
       "id": "claude-opus-5",
@@ -328,37 +398,6 @@
       "refreshedAt": "2026-09-28T09:07:56.204Z"
     },
     {
-      "id": "claude-opus-5.5",
-      "provider": "anthropic",
-      "org": "Anthropic",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "Long-running agentic coding and knowledge work",
-      "notes": "Adaptive (always on), medium effort",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-26T05:28:15.017Z"
-    },
-    {
       "id": "claude-sonnet-5",
       "provider": "anthropic",
       "org": "Anthropic",
@@ -390,24 +429,57 @@
       "refreshedAt": "2026-09-28T09:07:56.204Z"
     },
     {
-      "id": "codestral",
-      "provider": "other",
-      "org": "Unknown",
-      "context": null,
+      "id": "claude-sonnet-5.5",
+      "provider": "anthropic",
+      "org": "Anthropic",
+      "context": 1000000,
       "modalities": [
         "text",
-        "code"
+        "image-in"
       ],
       "abilities": [
         "reasoning",
         "tool-use",
-        "code"
+        "vision",
+        "multilingual"
       ],
-      "bestFor": "State-of-the-art semantic for extracting representation of code extracts",
-      "notes": "None",
+      "bestFor": "The best combination of speed and intelligence.",
+      "notes": "Offers a balance of speed and intelligence.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-21T12:32:22.115Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "codestral",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text"
+      ],
+      "abilities": [
+        "code"
+      ],
+      "bestFor": "Code completion.",
+      "notes": "Our cutting-edge language model for code completion.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "codestral-embed",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text"
+      ],
+      "abilities": [],
+      "bestFor": "Extracting semantic representation of code extracts.",
+      "notes": "Our state-of-the-art semantic embedding model.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "codestral-premier",
@@ -444,32 +516,18 @@
       "id": "deepseek-flash",
       "provider": "deepseek",
       "org": "DeepSeek",
-      "context": 1000000,
+      "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "text"
       ],
       "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "reasoning"
       ],
-      "bestFor": "General agentic and everyday tasks",
-      "notes": "Flash model for high-throughput execution.",
+      "bestFor": "General helpful assistant tasks with high reasoning effort.",
+      "notes": "Fast and cost-effective model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-27T20:12:14.604Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "deepseek-r1",
@@ -535,37 +593,6 @@
       "tier": "mainstream",
       "source": "online-refresh",
       "refreshedAt": "2026-09-21T12:32:22.115Z"
-    },
-    {
-      "id": "deepseek-v4-pro",
-      "provider": "deepseek",
-      "org": "DeepSeek",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "High-performance coding and agentic workflows",
-      "notes": "Pro model for advanced intelligence and complex problem-solving.",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-27T20:12:14.604Z"
     },
     {
       "id": "deepseek-v4.1-flash",
@@ -638,6 +665,23 @@
       "refreshedAt": "2026-09-21T12:32:22.115Z"
     },
     {
+      "id": "gemini-3-flash",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in",
+        "video-in"
+      ],
+      "abilities": [],
+      "bestFor": "Achieving frontier-class performance at a fraction of the cost.",
+      "notes": "Frontier-class performance rivaling larger models.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
       "id": "gemini-3-pro-image",
       "provider": "other",
       "org": "Unknown",
@@ -695,63 +739,18 @@
       "id": "gemini-3.1-flash-lite",
       "provider": "google",
       "org": "Google",
-      "context": 1000000,
+      "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "video-in"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "general-purpose tasks with lower latency",
-      "notes": "Lite Flash model, high performance",
+      "abilities": [],
+      "bestFor": "Achieving frontier-class performance at a fraction of the cost.",
+      "notes": "Frontier-class performance rivaling larger models.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
-      "id": "gemini-3.1-pro",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "Advanced intelligence and complex problem-solving.",
-      "notes": "Pro version of Gemini 3.1.",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-25T13:17:48.810Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-3.1-pro-preview",
@@ -780,63 +779,35 @@
       "id": "gemini-3.5-flash",
       "provider": "google",
       "org": "Google",
-      "context": 1000000,
+      "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "video-in"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "general-purpose tasks",
-      "notes": "Flash model, high performance",
+      "abilities": [],
+      "bestFor": "Routine, high-throughput workloads.",
+      "notes": "Legacy Flash model, providing baseline speed and foundational performance.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-3.5-flash-lite",
       "provider": "google",
       "org": "Google",
-      "context": 1000000,
+      "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "video-in"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "general-purpose tasks with lower latency",
-      "notes": "Lite Flash model, high performance",
+      "abilities": [],
+      "bestFor": "High-throughput execution.",
+      "notes": "Fastest, most cost-effective 3.5 model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-3.5-live-translate-preview",
@@ -873,94 +844,40 @@
       "id": "gemini-3.6-flash",
       "provider": "google",
       "org": "Google",
-      "context": 1000000,
+      "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "video-in"
       ],
       "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "agentic"
       ],
-      "bestFor": "Balancing speed and multimodal capabilities",
+      "bestFor": "Balancing speed and multimodal capabilities across general agentic and everyday tasks.",
       "notes": "Previous-generation Flash model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-27T20:12:14.604Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-3.7-flash",
       "provider": "google",
       "org": "Google",
-      "context": 1000000,
+      "context": null,
       "modalities": [
         "text",
         "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "video-in"
       ],
       "abilities": [
-        "reasoning",
         "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "code"
       ],
-      "bestFor": "complex coding and agentic workflows",
-      "notes": "Previous-generation Flash model for complex coding and agentic workflows.",
+      "bestFor": "Complex coding, agentic workflows, and reliable multi-step execution.",
+      "notes": "Previous-generation Flash model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-27T07:44:49.015Z"
-    },
-    {
-      "id": "gemini-3.8-flash",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "low latency, high performance tasks",
-      "notes": "Flash model, high performance",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-3.8-flash-lite",
@@ -993,130 +910,6 @@
       "refreshedAt": "2026-09-26T05:28:15.017Z"
     },
     {
-      "id": "gemini-3.8-flash-lite-tts",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "low-latency, high-performance text-to-speech tasks",
-      "notes": "Lite Flash model with text-to-speech capabilities",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
-      "id": "gemini-3.8-flash-tts",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "text-to-speech tasks",
-      "notes": "Flash model with text-to-speech capabilities",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
-      "id": "gemini-3.8-live",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "real-time, low latency tasks",
-      "notes": "Live model, high performance",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
-      "id": "gemini-3.8-live-extended-thinking",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
-      "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
-      ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "high-level, extended thinking tasks",
-      "notes": "Live model with extended thinking capabilities",
-      "tier": "mainstream",
-      "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
-    },
-    {
       "id": "gemini-omni-1.1-flash",
       "provider": "google",
       "org": "Google",
@@ -1146,6 +939,22 @@
       "tier": "mainstream",
       "source": "online-refresh",
       "refreshedAt": "2026-09-28T09:07:56.204Z"
+    },
+    {
+      "id": "gemini-omni-flash",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "video-out",
+        "audio-out"
+      ],
+      "abilities": [],
+      "bestFor": "Fast video generation, editing, keyframe interpolation, and extension with native audio.",
+      "notes": "Video generation model.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gpt-4o",
@@ -1330,33 +1139,38 @@
     {
       "id": "ministral-3-14b",
       "provider": "mistral",
-      "org": "Mistral",
-      "context": 1000000,
+      "org": "Mistral AI",
+      "context": null,
       "modalities": [
         "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-in"
       ],
       "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "vision"
       ],
-      "bestFor": "Generalist tasks including reasoning, coding, tool use, and agentic tasks",
-      "notes": "Hybrid model unifying instruct, reasoning, and coding",
+      "bestFor": "Best-in-class text and vision capabilities.",
+      "notes": "A powerful model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-26T05:28:15.017Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "ministral-3-8b",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "vision"
+      ],
+      "bestFor": "Best-in-class text and vision capabilities efficiently.",
+      "notes": "A powerful and efficient model.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "minstral-3-14b",
@@ -1382,214 +1196,114 @@
       "refreshedAt": "2026-09-21T12:32:22.115Z"
     },
     {
-      "id": "mistral-large-3",
+      "id": "mistral-embed",
       "provider": "mistral",
-      "org": "Mistral",
+      "org": "Mistral AI",
       "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out"
+        "text"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "multilingual",
-        "vision",
-        "code"
-      ],
-      "bestFor": "state-of-the-art, open-weight, general-purpose multimodal model",
-      "notes": "general-purpose multimodal model",
+      "abilities": [],
+      "bestFor": "Extracting semantic representation of code extracts.",
+      "notes": "Our state-of-the-art semantic embedding model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-22T00:54:59.666Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
-      "id": "mistral-medium-3.5",
+      "id": "mistral-moderation-2",
       "provider": "mistral",
-      "org": "Mistral",
-      "context": 1000000,
+      "org": "Mistral AI",
+      "context": 128000,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "text"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "agentic and coding use cases",
-      "notes": "Frontier-class multimodal model optimized for agentic and coding use cases.",
+      "abilities": [],
+      "bestFor": "Safety filtering, moderation, and policy checks.",
+      "notes": "Our latest moderation model with 128k context window and jailbreaking detection.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-27T07:44:49.015Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "mistral-small-4",
       "provider": "mistral",
-      "org": "Mistral",
-      "context": 1000000,
+      "org": "Mistral AI",
+      "context": null,
       "modalities": [
         "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-in"
       ],
       "abilities": [
         "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
         "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "tool-use"
       ],
-      "bestFor": "efficient model unifying instruct, reasoning, and coding",
-      "notes": "Hybrid model unifying instruct, reasoning, and coding in a single efficient model.",
+      "bestFor": "Unifying instruct, reasoning, and coding in a single efficient model.",
+      "notes": "Hybrid model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-26T19:41:45.096Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "nano-banana-2",
       "provider": "google",
       "org": "Google",
-      "context": 200000,
+      "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-out"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "image generation and editing tasks",
-      "notes": "Highly optimized for large-scale use cases",
+      "abilities": [],
+      "bestFor": "Powerful, high-efficiency image generation and editing, optimized for speed and high-volume use cases.",
+      "notes": "Image generation and editing model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "nano-banana-2-lite",
       "provider": "google",
       "org": "Google",
-      "context": 200000,
+      "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-out"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "interactive, low-latency image generation and editing tasks",
-      "notes": "Highly optimized for large-scale use cases with low latency",
+      "abilities": [],
+      "bestFor": "Ultra-low latency and cost-effective image generation and editing, designed for high-volume interactive use cases.",
+      "notes": "Image generation and editing model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "nano-banana-pro",
       "provider": "google",
       "org": "Google",
-      "context": 200000,
+      "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-out"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "context-aware image generation and editing tasks",
-      "notes": "Advanced image generation and editing model",
+      "abilities": [],
+      "bestFor": "Highly contextual native image creation.",
+      "notes": "State-of-the-art image generation and editing model.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-28T09:07:56.204Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "ocr-4.1",
-      "provider": "google",
-      "org": "Google",
-      "context": 1000000,
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
       "modalities": [
-        "text",
-        "image-in",
-        "image-out",
-        "audio-in",
-        "audio-out",
-        "video-in",
-        "video-out"
+        "image-in"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "document understanding, text extraction, and structured OCR outputs",
-      "notes": "Latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores.",
+      "abilities": [],
+      "bestFor": "Document understanding, text extraction, and structured OCR outputs.",
+      "notes": "Our latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores.",
       "tier": "mainstream",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-26T19:41:45.096Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "phi-4",
@@ -1631,6 +1345,22 @@
       "tier": "mainstream",
       "source": "online-refresh",
       "refreshedAt": "2026-09-21T12:32:22.115Z"
+    },
+    {
+      "id": "shieldstral-1.0",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [],
+      "bestFor": "Text and image safety classification.",
+      "notes": "Compact multimodal moderation model.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "veo-3.1-generate-preview",
@@ -1680,6 +1410,42 @@
       "tier": "mainstream",
       "source": "online-refresh",
       "refreshedAt": "2026-09-21T12:32:22.115Z"
+    },
+    {
+      "id": "z-ai-glm-5.3",
+      "provider": "mistral",
+      "org": "Z.ai",
+      "context": 1000000,
+      "modalities": [
+        "text"
+      ],
+      "abilities": [],
+      "bestFor": "General text generation tasks.",
+      "notes": "A third-party open weight text model.",
+      "tier": "mainstream",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "claude-haiku-4.5",
+      "provider": "anthropic",
+      "org": "Anthropic",
+      "context": 200000,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "reasoning",
+        "tool-use",
+        "vision",
+        "multilingual"
+      ],
+      "bestFor": "The fastest model with near-frontier intelligence.",
+      "notes": "Fastest model with near-frontier intelligence.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "gemini-2.5-flash",
@@ -1803,6 +1569,24 @@
       "refreshedAt": "2026-09-23T03:07:25.172Z"
     },
     {
+      "id": "gemini-3.5-live-translate",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "audio-in",
+        "audio-out"
+      ],
+      "abilities": [
+        "multilingual"
+      ],
+      "bestFor": "Low-latency, real-time speech to speech translation supporting 70+ languages.",
+      "notes": "Real-time speech to speech translation model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
       "id": "gemini-3.5-pro",
       "provider": "google",
       "org": "Google",
@@ -1834,21 +1618,92 @@
         "audio-in"
       ],
       "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "web-search",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
+        "multilingual"
       ],
-      "bestFor": "conversão de voz em texto de baixa latência com detecção de idioma baseada em enunciados, diarização de locutor e carimbos de data/hora por palavra",
-      "notes": "conversão de voz em texto de baixa latência",
+      "bestFor": "Low-latency speech-to-text with utterance-based language detection, speaker diarization, and word timestamps.",
+      "notes": "Speech-to-text model.",
       "tier": "streaming",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-23T03:07:25.172Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.8-flash-lite-tts",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "audio-out"
+      ],
+      "abilities": [],
+      "bestFor": "High-volume production, real-time voice agent cascades, and Voice replication.",
+      "notes": "Fast, cost-efficient text-to-speech model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.8-flash-tts",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "audio-out"
+      ],
+      "abilities": [],
+      "bestFor": "Studio-grade voice fidelity, expressive acting, Voice design, and Voice replication.",
+      "notes": "Flagship creative text-to-speech model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.8-live",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "audio-in",
+        "audio-out"
+      ],
+      "abilities": [],
+      "bestFor": "Most low-latency voice agent experiences without reasoning delays.",
+      "notes": "Default Live API model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "gemini-3.8-live-extended-thinking",
+      "provider": "google",
+      "org": "Google",
+      "context": null,
+      "modalities": [
+        "audio-in",
+        "audio-out"
+      ],
+      "abilities": [
+        "reasoning"
+      ],
+      "bestFor": "Voice interactions requiring higher background reasoning.",
+      "notes": "High-reasoning Live API model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "voxtral-mini-transcribe-2",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "audio-in"
+      ],
+      "abilities": [],
+      "bestFor": "Transcription purposes.",
+      "notes": "An efficient audio input model, pre-trained and optimized for transcription.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "voxtral-mini-transcribe-2-premier",
@@ -1874,26 +1729,66 @@
       "id": "voxtral-mini-transcribe-realtime",
       "provider": "mistral",
       "org": "Mistral AI",
-      "context": 1024,
+      "context": null,
       "modalities": [
-        "audio-in",
-        "text"
+        "audio-in"
       ],
-      "abilities": [
-        "reasoning",
-        "agentic",
-        "tool-use",
-        "vision",
-        "code",
-        "multilingual",
-        "structured-output",
-        "long-context"
-      ],
-      "bestFor": "An efficient audio input model, pre-trained and optimized for live transcription purposes.",
-      "notes": "Efficient for live transcription tasks.",
+      "abilities": [],
+      "bestFor": "Live transcription purposes.",
+      "notes": "An efficient audio input model, pre-trained and optimized for live transcription.",
       "tier": "streaming",
       "source": "online-refresh",
-      "refreshedAt": "2026-09-09T14:29:46.696Z"
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "voxtral-small",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "audio-in"
+      ],
+      "abilities": [],
+      "bestFor": "Instruct use cases with audio input.",
+      "notes": "Our first model with audio input capabilities.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "voxtral-tts",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "audio-out"
+      ],
+      "abilities": [
+        "multilingual"
+      ],
+      "bestFor": "State-of-the-art TTS with zero-shot voice cloning and multilingual support.",
+      "notes": "Text-to-speech model.",
+      "tier": "streaming",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
+    },
+    {
+      "id": "ministral-3-3b",
+      "provider": "mistral",
+      "org": "Mistral AI",
+      "context": null,
+      "modalities": [
+        "text",
+        "image-in"
+      ],
+      "abilities": [
+        "vision"
+      ],
+      "bestFor": "Best-in-class text and vision capabilities in a tiny package.",
+      "notes": "A tiny and efficient model.",
+      "tier": "local",
+      "source": "online-refresh",
+      "refreshedAt": "2026-10-05T20:39:31.907Z"
     },
     {
       "id": "qwen3",
@@ -1921,50 +1816,50 @@
       "name": "Google Gemini models",
       "url": "https://ai.google.dev/gemini-api/docs/models",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.634Z",
-      "snippet": "Modelos | Gemini API | Google AI for Developers Ir al contenido principal / English Deutsch Español – América Latina Français Indonesia Italiano Polski Português – Brasil Shqip Tiếng Việt Türkçe Русский עברית العربيّة فارسی हिंदी বাংলা ภาษาไทย 中文 – 简体 中文 – 繁體 日本語 한국어 Cómo obtener una clave de API Guía de soluciones Comunidad Acceder Documentos Referencia de la API Gemini API Documentos Referencia de la API Cómo obtener una clave de API Guía de soluciones Comunidad Comenzar Descripción general Comenzar Claves de API Precios Configuración del agente de programación Modelos Todos los modelos Modelos de Gemini más recientes Nano Banana Veo Gemini Omni Flash Lyria 3.5 y Lyria Clip Descripción general Lyria RealTime Guía de instrucciones de Lyria Texto a voz Descripción general Diseño de voz Replicación de voz Transcribir Activo Traducción instantánea Embeddings Robótica Descripción general Razonamiento espacial Visión de agentes Organización de tareas Robótica con transmisión Comprensión de videos Capacidades principales Texto Imagen Generación de imágenes 🍌 Comprensión de imágenes Video Descripción general del video Comprensión de videos Documentos Voz y audio Generación de voz Comprensión de audio Transcripción de audio Razonamiento Razonamiento Firmas de razonamiento Resultados estructurados Llamada a función Contexto largo Agentes Descripción general Guía de inicio rápido Agente de Antigravity Cómo crear agentes administrados Entornos Credenciales Ganchos Agente de Deep Research Herramientas Descripción general Google Search Google Maps Ejecución de código Contexto de URL Uso de la computadora Búsqueda de archivos Combinar herramientas y llamadas a funciones API en vivo Descripción general Comenzar Comienza a usar el SDK de IA generativa Comienza a usar WebSockets sin procesar Funciones Razonamiento Transcripción instantánea Traducción en vivo Uso de herramientas Administración de las sesiones Tokens efímeros Prácticas recomendadas Optimización Descripción general API de Batch Webhooks Inferencia flexible Inferencia de prioridad El almacenamiento de contexto en caché Guías API de Interactions Transmisión Ejecución en segundo plano Entrada del archivo Métodos de entrada API de Files Compatibilidad con OpenAI Resolución de contenido multimedia Recuento de tokens Ingeniería de instrucciones Registros y conjuntos de datos Comienza a usar los registros Registro y uso compartido de datos Seguridad Configuración de seguridad Guía de seguridad Frameworks LangChain y LangGraph CrewAI LlamaIndex SDK de Vercel AI Temporal Recursos Notas de la versión Bajas Bibliotecas Migración Cómo migrar al SDK de Gen AI Migra a la API de Interactions Cambios rotundos en las interacciones (mayo de 2026) Límites de frecuencia Información de facturación Solución de problemas de la API Errores de la API Estado Integraciones de socios y bibliotecas Google AI Studio Guía de inicio rápido Planes Google AI Vibe coding en el modo de compilación Desarrolla apps de pila completa Compila apps para Android Implementa tu aplicación Agentes en AI Studio Playground Prueba LearnLM Solución de problemas Acceso para usuarios de Workspace Google Cloud Platform API de Gemini de la plataforma de agentes de Gemini Enterprise Autenticación de OAuth Políticas Condiciones del Servicio Regiones disponibles Supervisión de abusos Información de comentarios Gemini 3.8 Flash ya está disponible. Pruébalo . Google utiliza tecnología de IA para traducir contenido a tu idioma preferido. Las traducciones realizadas con IA pueden contener errores. Página principal Gemini API Documentos Enviar comentarios Modelos En esta guía, se presentan todos los modelos disponibles a través de la API de Gemini. Gemini 3 Estable spark Gemini 3.8 Flash Nuestro modelo Flash más inteligente, diseñado para ingeniería de software a largo plazo, agentes autónomos y flujos de trabajo empresariales complejos. Nuevo Estable settings_voice Gemini 3.8 Live Modelo de API de Live predeterminado para la mayoría de las experiencias de agentes de voz con baja latencia y sin demoras en el razonamiento. Nuevo Estable psychology Gemini 3.8 Live Extended Thinking Modelo de la API de Live con alta capacidad de razonamiento para interacciones por voz, recomendado cuando se requiere un mayor razonamiento en segundo plano. Nuevo Estable graphic_eq TTS de Gemini 3.8 Flash Modelo de texto a voz insignia para una fidelidad de voz con calidad de estudio, actuación expresiva, diseño de voz y replicación de voz. Nuevo Estable graphic_eq TTS de Gemini 3.8 Flash-Lite Modelo de texto a voz rápido y rentable para producción de gran volumen, cascadas de agentes de voz en tiempo real y replicación de voz. Nuevo Estable spark Gemini 3.7 Flash Es nuestro modelo Flash de generación anterior para la programación compleja, los flujos de trabajo de agentes y la ejecución confiable de varios pasos. Estable spark Gemini 3.6 Flash Es nuestro modelo Flash de generación anterior, que equilibra la velocidad y las capacidades multimodales en las tareas generales y cotidianas. Estable spark Gemini 3.5 Flash Nuestro modelo Flash heredado, que proporciona velocidad de referencia y rendimiento básico para cargas de trabajo rutinarias de alta capacidad de procesamiento. Estable bolt Gemini 3.5 Flash-Lite Nuestro modelo 3.5 más rápido y rentable para la ejecución de alta capacidad de procesamiento. Estable bolt Gemini 3.1 Flash-Lite Rendimiento de clase Frontier que compite con modelos más grandes a una fracción del costo. Estable 🍌🍌 Nano Banana 2 Generación y edición de imágenes potentes y de alta eficiencia, optimizadas para la velocidad y los casos de uso de gran volumen. Estable 🍌 Nano Banana 2 Lite Generación y edición de imágenes rentables y de latencia ultrabaja, diseñadas para casos de uso interactivos de alto volumen. Estable 🍌 Nano Banana Pro Modelos de estado del arte de generación y edición de imágenes para la creación de imágenes nativas altamente contextuales. Estable speech_to_text Gemini 3.5 Transcribe Modelo de voz a texto de baja latencia con detección de idiomas basada en expresiones, identificación de interlocutores y marcas de tiempo de palabras. Nuevo Estable Vista previa auto_awesome Gemini 3.1 Pro Inteligencia avanzada, habilidades para resolver problemas complejos y potentes capacidades de codificación de agentes y de ambiente. Vista previa spark Gemini 3 Flash Rendimiento de clase Frontier que compite con modelos más grandes a una fracción del costo. Vista previa translate Gemini 3.5 Live Translate Modelo de traducción de voz a voz en tiempo real y de baja latencia que admite más de 70 idiomas. Nuevo settings_voice Gemini 3.1 Flash Live Es el modelo de vista previa de la API de Live heredada. Te recomendamos que actualices a Gemini Live 3.8. Nuevo graphic_eq TTS de Gemini 3.1 Flash Es el modelo de vista previa de TTS heredado. Te recomendamos que actualices a Gemini 3.8 Flash TTS o Gemini 3.8 Flash-Lite TTS. Vista previa movie_filter Gemini Omni Flash Generación y edición de videos rápidas, interpolación de fotogramas clave y extensión con audio nativo Nuevo Todos los modelos de Gemini 3 Modelo Extremo Gemini 3.8 Flash gemini-3.8-flash Gemini 3.8 Live gemini-3.8-live Gemini 3.8 Live Extended Thinking gemini-3.8-live-extended-thinking TTS de Gemini 3.8 Flash gemini-3.8-flash-tts TTS de Gemini 3.8 Flash-Lite gemini-3.8-flash-lite-tts Gemini 3.7 Flash gemini-3.7-flash Gemini 3.6 Flash gemini-3.6-flash Gemini 3.5 Flash gemini-3.5-flash Gemini 3.5 Flash-Lite gemini-3.5-flash-lite Gemini 3.1 Flash-Lite gemini-3.1-flash-lite Nano Banana 2 gemini-3.1-flash-image Nano Banana 2 Lite gemini-3.1-flash-lite-image Nano Banana Pro gemini-3-pro-image Gemini 3.1 Pro gemini-3.1-pro-preview Gemini 3 Flash gemini-3-flash-preview Gemini 3.5 Live Translate gemini-3.5-live-translate-preview Gemini 3.1 Flash Live gemini-3.1-flash-live-preview TTS de Gemini 3.1 Flash gemini-3.1-flash-tts-preview Gemini Omni Flash gemini-omni-1.1-flash Gemini 3.5 Transcribe gemini-3.5-transcribe gemini-3.5-transcribe-live Gemini 2.5 Flash Nota: Para garantizar un rendimiento confiable para todos, limitamos el acceso a los modelos 2.5 a los usuarios que los hayan utilizado de forma activa en el pasado. Estos modelos no están obsoletos y seguirán publicándose a través de la API hasta nuevo aviso. Para cualquier proyecto nuevo, usa nuestros modelos más recientes: 3.5 Flash-Lite o 3.8 Flash. Esto nos ayuda a mantener la capacidad suficiente para los flujos de trabajo heredados en curso y las nuevas aplicaciones. Modelo Descripción Extremo Gemini 2.5 Flash Nuestro mejor modelo de relación precio-rendimiento para tareas de gran volumen y baja latencia que requieren razonamiento. gemini-2.5-flash Nano Banana Generación y edición de imágenes nativas de estado del arte diseñadas para flujos de trabajo creativos y rápidos. gemini-2.5-flash-image Gemini 2.5 Flash Live Se optimizó para agentes conversacionales en tiempo real con transmisión de audio nativa de menos de un segundo. gemini-2.5-flash-native-audio-preview-12-2025 TTS de Gemini 2.5 Flash Generación de audio de texto a voz controlable con un control preciso sobre el estilo y el ritmo. gemini-2.5-flash-preview-tts Gemini 2.5 Flash-Lite Nota: Para garantizar un rendimiento confiable para todos, limitamos el acceso a los modelos 2.5 a los usuarios que los hayan utilizado de forma activa en el pasado. Estos modelos no están obsoletos y seguirán publicándose a través de la API hasta nuevo aviso. Para cualquier proyecto nuevo, usa nuestros modelos más recientes: 3.5 Flash-Lite o 3.8 Flash. Esto nos ayuda a mantener la capacidad suficiente para los flujos de trabajo heredados en curso y las nuevas aplicaciones. Modelo Descripción Extremo Gemini 2.5 Flash-Lite Es el modelo multimodal más rápido y económico de la familia 2.5. gemini-2.5-flash-lite Gemini 2.5 Pro Nota: Para garantizar un rendimiento confiable para todos, limitamos el acceso a los modelos 2.5 a los usuarios que los hayan utilizado de forma activa en el pasado. Estos modelos no están obsoletos y seguirán publicándose a través de la API hasta nuevo aviso. Para cualquier proyecto nuevo, usa nuestros modelos más recientes: 3.5 Flash-Lite o 3.8 Flash. Esto nos ayuda a mantener la capacidad suficiente para los flujos de trabajo heredados en curso y las nuevas aplicaciones. Modelo Descripción Extremo Gemini 2.5 Pro Nuestro modelo más avanzado para tareas complejas, que incluye capacidades de razonamiento y programación profundas en la familia 2.5. gemini-2.5-pro TTS de Gemini 2.5 Pro Síntesis de voz de alta fidelidad optimizada para la calidad en flujos de trabajo estructurados, como podcasts y audiolibros. gemini-2.5-pro-preview-tts Modelos de audio En esta sección, se incluyen todos los modelos de audio, incluidos los que ya se pueden encontrar en otras secciones Modelo Descripción Extremo Gemini 3.8 Live Es la opción predeterminada para la mayoría de las experiencias de agentes de voz de baja latencia y diálogos en tiempo real sin demoras en el razonamiento. gemini-3.8-live Gemini 3.8 Live Extended Thinking Nuestro modelo de audio a audio de alta capacidad de razonamiento, recomendado cuando se requiere un mayor razonamiento en segundo plano durante las interacciones en vivo. gemini-3.8-live-extended-thinking TTS de Gemini 3.8 Flash Es el modelo de texto a voz creativo insignia que ofrece fidelidad de voz con calidad de estudio, actuación expresiva y dialectos regionales en 130 idiomas. gemini-3.8-flash-tts TTS de Gemini 3.8 Flash-Lite Modelo de texto a voz rápido y rentable creado para cargas de trabajo de producción de alta capacidad de procesamiento en 101 idiomas. gemini-3.8-flash-lite-tts Gemini 3.1 Flash Live Es el modelo heredado de vista previa de audio a audio. Te recomendamos que actualices a Gemini Live 3.8. gemini-3.1-flash-live-preview TTS de Gemini 3.1 Flash Es un modelo de vista previa de texto a voz heredado. Te recomendamos que actualices a Gemini 3.8 Flash TTS o Gemini 3.8 Flash-Lite TTS. gem"
+      "pulledAt": "2026-10-05T20:39:11.994Z",
+      "snippet": "Models | Gemini API | Google AI for Developers Skip to main content / English Deutsch Español – América Latina Français Indonesia Italiano Polski Português – Brasil Shqip Tiếng Việt Türkçe Русский עברית العربيّة فارسی हिंदी বাংলা ภาษาไทย 中文 – 简体 中文 – 繁體 日本語 한국어 Get API key Cookbook Community Sign in Docs API reference Gemini API Docs API reference Get API key Cookbook Community Get started Overview Get started API keys Pricing Coding agent setup Models All models Latest Gemini models Nano Banana Veo Gemini Omni Flash Lyria 3.5 & Lyria Clip Overview Lyria RealTime Lyria prompt guide Text-to-speech Overview Voice design Voice replication Transcribe Live Live translate Embeddings Robotics Overview Spatial reasoning Agentic vision Task orchestration Robotics with streaming Video understanding Core capabilities Text Image Image generation 🍌 Image understanding Video Video overview Video understanding Documents Speech and audio Speech generation Audio understanding Audio transcription Thinking Thinking Thought signatures Structured outputs Function calling Long context Agents Overview Quickstart Antigravity agent Building managed agents Environments Credentials Hooks Deep Research agent Tools Overview Google Search Google Maps Code execution URL context Computer use File search Combine tools and function calling Live API Overview Get started Get started using the GenAI SDK Get started using raw WebSockets Capabilities Thinking Live transcription Live translation Tool use Session management Ephemeral tokens Best practices Optimization Overview Batch API Webhooks Flex inference Priority inference Context caching Guides Interactions API Streaming Background execution File input Input methods Files API OpenAI compatibility Media resolution Token counting Prompt engineering Logs and datasets Get started with logs Data logging and sharing Safety Safety settings Safety guidance Frameworks LangChain & LangGraph CrewAI LlamaIndex Vercel AI SDK Temporal Resources Release notes Deprecations Libraries Migration Migrate to Gen AI SDK Migrate to Interactions API Interactions breaking changes (May 2026) Rate limits Billing info API troubleshooting API errors Status Partner and library integrations Google AI Studio Quickstart Google AI plans Vibe code in Build mode Developing full-stack apps Build Android apps Deploying your app Agents in AI Studio Playground Try out LearnLM Troubleshooting Access for Workspace users Google Cloud Platform Gemini Enterprise Agent Platform Gemini API OAuth authentication Policies Terms of service Available regions Abuse monitoring Feedback information Gemini 3.8 Flash is now available. Try it out . Home Gemini API Docs Send feedback Models This guide introduces all the models available through the Gemini API. Gemini 3 Stable spark Gemini 3.8 Flash Our most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows. New Stable settings_voice Gemini 3.8 Live Default Live API model for most low-latency voice agent experiences without reasoning delays. New Stable psychology Gemini 3.8 Live Extended Thinking High-reasoning Live API model for voice interactions, recommended when higher background reasoning is required. New Stable graphic_eq Gemini 3.8 Flash TTS Flagship creative text-to-speech model for studio-grade voice fidelity, expressive acting, Voice design, and Voice replication. New Stable graphic_eq Gemini 3.8 Flash-Lite TTS Fast, cost-efficient text-to-speech model for high-volume production, real-time voice agent cascades, and Voice replication. New Stable spark Gemini 3.7 Flash Our previous-generation Flash model for complex coding, agentic workflows, and reliable multi-step execution. Stable spark Gemini 3.6 Flash Our previous-generation Flash model, balancing speed and multimodal capabilities across general agentic and everyday tasks. Stable spark Gemini 3.5 Flash Our legacy Flash model, providing baseline speed and foundational performance for routine, high-throughput workloads. Stable bolt Gemini 3.5 Flash-Lite Our fastest, most cost-effective 3.5 model for high-throughput execution. Stable bolt Gemini 3.1 Flash-Lite Frontier-class performance rivaling larger models at a fraction of the cost. Stable 🍌🍌 Nano Banana 2 Powerful, high-efficiency image generation and editing, optimized for speed and high-volume use cases. Stable 🍌 Nano Banana 2 Lite Ultra-low latency and cost-effective image generation and editing, designed for high-volume interactive use cases. Stable 🍌 Nano Banana Pro State-of-the-art image generation and editing models for highly contextual native image creation. Stable speech_to_text Gemini 3.5 Transcribe Low-latency speech-to-text model with utterance-based language detection, speaker diarization, and word timestamps. New Stable Preview auto_awesome Gemini 3.1 Pro Advanced intelligence, complex problem-solving skills, and powerful agentic and vibe coding capabilities. Preview spark Gemini 3 Flash Frontier-class performance rivaling larger models at a fraction of the cost. Preview translate Gemini 3.5 Live Translate Low-latency, real-time speech to speech translation model that supports 70+ languages. New settings_voice Gemini 3.1 Flash Live Legacy Live API preview model. We recommend updating to Gemini 3.8 Live. New graphic_eq Gemini 3.1 Flash TTS Legacy TTS preview model. We recommend updating to Gemini 3.8 Flash TTS or Gemini 3.8 Flash-Lite TTS. Preview movie_filter Gemini Omni Flash Fast video generation, editing, keyframe interpolation, and extension with native audio. New All Gemini 3 models Model Endpoint Gemini 3.8 Flash gemini-3.8-flash Gemini 3.8 Live gemini-3.8-live Gemini 3.8 Live Extended Thinking gemini-3.8-live-extended-thinking Gemini 3.8 Flash TTS gemini-3.8-flash-tts Gemini 3.8 Flash-Lite TTS gemini-3.8-flash-lite-tts Gemini 3.7 Flash gemini-3.7-flash Gemini 3.6 Flash gemini-3.6-flash Gemini 3.5 Flash gemini-3.5-flash Gemini 3.5 Flash-Lite gemini-3.5-flash-lite Gemini 3.1 Flash-Lite gemini-3.1-flash-lite Nano Banana 2 gemini-3.1-flash-image Nano Banana 2 Lite gemini-3.1-flash-lite-image Nano Banana Pro gemini-3-pro-image Gemini 3.1 Pro gemini-3.1-pro-preview Gemini 3 Flash gemini-3-flash-preview Gemini 3.5 Live Translate gemini-3.5-live-translate-preview Gemini 3.1 Flash Live gemini-3.1-flash-live-preview Gemini 3.1 Flash TTS gemini-3.1-flash-tts-preview Gemini Omni Flash gemini-omni-1.1-flash Gemini 3.5 Transcribe gemini-3.5-transcribe gemini-3.5-transcribe-live Gemini 2.5 Flash Note: To ensure reliable performance for everyone, we are limiting access to the 2.5 models to users who have actively used them in the past. These models are not deprecated and will continue to be served until further notice through the API. For any new projects, use our latest models: 3.5 Flash-Lite or 3.8 Flash. This helps us maintain sufficient capacity for both ongoing legacy workflows and new applications. Model Description Endpoint Gemini 2.5 Flash Our best price-performance model for low-latency, high-volume tasks that require reasoning. gemini-2.5-flash Nano Banana State-of-the-art native image generation and editing designed for fast, creative workflows. gemini-2.5-flash-image Gemini 2.5 Flash Live Optimized for real-time conversational agents with sub-second native audio streaming. gemini-2.5-flash-native-audio-preview-12-2025 Gemini 2.5 Flash TTS Controllable text-to-speech audio generation with fine control over style and pacing. gemini-2.5-flash-preview-tts Gemini 2.5 Flash-Lite Note: To ensure reliable performance for everyone, we are limiting access to the 2.5 models to users who have actively used them in the past. These models are not deprecated and will continue to be served until further notice through the API. For any new projects, use our latest models: 3.5 Flash-Lite or 3.8 Flash. This helps us maintain sufficient capacity for both ongoing legacy workflows and new applications. Model Description Endpoint Gemini 2.5 Flash-Lite The fastest and most budget-friendly multimodal model in the 2.5 family. gemini-2.5-flash-lite Gemini 2.5 Pro Note: To ensure reliable performance for everyone, we are limiting access to the 2.5 models to users who have actively used them in the past. These models are not deprecated and will continue to be served until further notice through the API. For any new projects, use our latest models: 3.5 Flash-Lite or 3.8 Flash. This helps us maintain sufficient capacity for both ongoing legacy workflows and new applications. Model Description Endpoint Gemini 2.5 Pro Our most advanced model for complex tasks, featuring deep reasoning and coding capabilities in the 2.5 family. gemini-2.5-pro Gemini 2.5 Pro TTS High-fidelity speech synthesis optimized for quality in structured workflows like podcasts and audiobooks. gemini-2.5-pro-preview-tts Audio models This section contains all audio models, including ones that may already be listed in other sections Model Description Endpoint Gemini 3.8 Live The default option for most low-latency voice agent experiences and real-time dialogue without reasoning delays. gemini-3.8-live Gemini 3.8 Live Extended Thinking Our high-reasoning audio-to-audio model, recommended when higher background reasoning is required during live interactions. gemini-3.8-live-extended-thinking Gemini 3.8 Flash TTS Flagship creative text-to-speech model for studio-grade voice fidelity, expressive acting, and regional dialects across 130 languages. gemini-3.8-flash-tts Gemini 3.8 Flash-Lite TTS Fast, cost-efficient text-to-speech model built for high-throughput production workloads across 101 languages. gemini-3.8-flash-lite-tts Gemini 3.1 Flash Live Legacy audio-to-audio preview model. We recommend updating to Gemini 3.8 Live. gemini-3.1-flash-live-preview Gemini 3.1 Flash TTS Legacy text-to-speech preview model. We recommend updating to Gemini 3.8 Flash TTS or Gemini 3.8 Flash-Lite TTS. gemini-3.1-flash-tts-preview Gemini 3.5 Transcribe Low-latency speech-to-text model with utterance-based language detection, speaker diarization, word-level timestamps, and custom vocabulary biasing. gemini-3.5-transcribe gemini-3.5-transcribe-live Gemini 2.5 Flash Live Our flagship Live API model for low-latency, bidirectional voice and video agents with native audio reasoning. gemini-2.5-flash-native-audio-preview-12-2025 Gemini 2.5 Flash TTS Fast and controllable text-to-speech for low-latency, cost-efficient applications and real-time assistants. gemini-2.5-flash-preview-tts Gemini 2.5 Pro TTS High-fidelity speech synthesis optimized for quality in structured workflows like podcasts and audiobooks. gemini-2.5-pro-preview-tts Generative media models This section contains all generative media models, including ones that may already be listed in other sections Model Description Endpoint Nano Banana 2 High-efficiency production-scale visual creation, combining the intelligence of the Gemini 3 series with lightning-fast generation speeds. gemini-3.1-flash-image Nano Banana 2 Lite Designed as the efficiency specialist of the image generation family, offering ultra-low latency and cost-effective image generation and editing. gemini-3.1-flash-lite-image Veo 3.1 State-of-the-art cinematic video generation with advanced creative controls and natively synchronized audio. veo-3.1-generate-preview Nano Banana Pro A professional design engine with a reasoning core for studio-quality 4K visuals, complex layouts, and precise text rendering. gemini-3-pro-image Veo 3.1 Lite High-efficiency, low-cost, developer-first video generation, editing, and cinematic control from the Veo 3.1 family. veo-3.1-lite-generate-preview Gemini Omni Flash Fast video generation, editing, keyframe interpolation, and extension with native audio. gemini-omni-1.1-flash Nano Banana State-of-the-art native image generation and editing designed for fast, creative workflows. gemini-2.5-flash-image Imagen 4 (Shut down) Text-to-image model featuring fast and ultra-fast generat"
     },
     {
       "name": "Anthropic Claude models",
       "url": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.813Z",
-      "snippet": "Models overview - Claude Platform Docs Cookie settings We use cookies to deliver and improve our services, analyze site usage, and if you agree, to customize or personalize your experience and market our services to you. You can read our Cookie Policy here (opens in new tab) . Customize Customize cookie settings Reject Reject all cookies Accept Accept all cookies Claude Platform Docs Messages Managed Agents Admin Resources  Best practices Models & pricing  SDKs, CLI, and libraries Claude API skill Release notes  API reference  English   Console Log in   Search Ctrl K Models Models overview Claude Fable 5.1 Claude Opus 5.5 Claude Sonnet 5.5 Claude Haiku 4.5 Specialized models  Legacy models  Guides Choosing a model Optimizing for cost and intelligence Upgrade between model versions Lifecycle and reference Model IDs and versioning Model deprecations Model cards Pricing System prompts  Console Models & pricing  Models Models overview Claude is a family of state-of-the-art large language models developed by Anthropic. Compare the current lineup, find the model ID for every platform, and open each model&#x27;s page for its full specs and resources.  Copy page   Choosing a model  Pricing  Migration guide  Copy page  Compare models  If you&#x27;re unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.1 for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use. Each model&#x27;s page lists the platforms it&#x27;s available on. Feature Claude Fable 5.1 For demanding reasoning and long-horizon agentic work Claude Opus 5.5 For long-running agentic coding and knowledge work Claude Sonnet 5.5 The best combination of speed and intelligence Claude Haiku 4.5 The fastest model with near-frontier intelligence Comparative latency Slower Moderate Fast Fastest Pricing $10 / input MTok $50 / output MTok $4 / input MTok $20 / output MTok $2 / input MTok $10 / output MTok $1 / input MTok $5 / output MTok Claude API ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5-20251001 Capabilities Thinking Adaptive (always on) Adaptive (always on) Adaptive Extended Default effort high medium high Not supported Context window 1M tokens 1M tokens 1M tokens 200K tokens Max output 128K tokens 128K tokens 128K tokens 64K tokens Reliable knowledge cutoff Jun 2026 Jun 2026 Jun 2026 Feb 2025  Additional details Training data cutoff Jun 2026 Jun 2026 Jun 2026 Jul 2025 Retirement Not sooner than September 1, 2027 Not sooner than September 22, 2027 Not sooner than September 28, 2027 Not sooner than October 15, 2026 Model IDs Claude API alias claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Amazon Bedrock ID anthropic.claude-fable-5-1 anthropic.claude-opus-5-5 anthropic.claude-sonnet-5-5 anthropic.claude-haiku-4-5 Google Cloud ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5@20251001 Microsoft Foundry ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Claude Platform on AWS ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Once you&#x27;ve picked a model, learn how to make your first API call . To understand how model IDs, aliases, and snapshots work, see Model IDs and versioning ; for the reliable-knowledge and training-data cutoffs behind each model, see Anthropic&#x27;s Transparency Hub . Using the Models API  You can query model capabilities and token limits programmatically with the Models API . The response includes max_input_tokens , max_tokens , and a capabilities object for every available model. Prompt and output performance  Current Claude models excel in: Performance: Top-tier results in reasoning, coding, multilingual tasks, long-context handling, honesty, and image processing. See Prompting best practices for general and model-specific prompting guidance. Engaging responses: Claude models are ideal for applications that require rich, human-like interactions. If you prefer more concise responses, adjust your prompts to guide the model toward the desired output length. Refer to the prompt engineering guides for details. Output quality: When migrating from a previous model generation, you may notice larger improvements in overall performance. If you&#x27;re on Claude Opus 5 or earlier, see Migrating to Claude Opus 5.5 . Get started with Claude  If you&#x27;re ready to start exploring what Claude can do for you, dive in! Whether you&#x27;re a developer looking to integrate Claude into your applications or a user wanting to experience the power of AI firsthand, the following resources can help.  Intro to Claude Explore Claude&#x27;s capabilities and development flow.  Quickstart Learn how to make your first API call in minutes. Choosing a model Establish criteria and pick the right model for your use case. Pricing Complete pricing, including batch discounts and prompt caching rates.  Model deprecations Lifecycle status and retirement commitments for every model.  Claude Console Craft and test prompts directly in your browser. Looking to chat with Claude? Visit claude.ai . If you have questions, reach out to the support team or the Discord community . Was this page helpful?   Claude Platform Docs   Solutions AI agents Code modernization Coding Customer support Financial services Government Higher education K-12 teachers Life sciences Partners Claude on AWS Claude on Google Cloud Learn Blog Courses Use cases Connectors Customer stories Engineering at Anthropic Events Powered by Claude Service partners Startups program Company Anthropic Careers Economic Futures Research News Responsible Scaling Policy Security and compliance Transparency Learn Blog Courses Use cases Connectors Customer stories Engineering at Anthropic Events Powered by Claude Service partners Startups program Help and security Availability Status Support Discord Terms and policies Privacy policy Responsible disclosure policy Terms of service: Commercial Terms of service: Consumer Usage policy Ask Docs "
+      "pulledAt": "2026-10-05T20:39:12.480Z",
+      "snippet": "Models overview - Claude Platform Docs Cookie settings We use cookies to deliver and improve our services, analyze site usage, and if you agree, to customize or personalize your experience and market our services to you. You can read our Cookie Policy here (opens in new tab) . Customize Customize cookie settings Reject Reject all cookies Accept Accept all cookies Claude Platform Docs Messages Managed Agents Admin Resources  Best practices Models & pricing  SDKs, CLI, and libraries Claude API skill Release notes  API reference  English   Console Log in   Search Ctrl K Models Models overview Claude Fable 5.1 Claude Opus 5.5 Claude Sonnet 5.5 Claude Haiku 4.5 Specialized models  Legacy models  Guides Choosing a model Optimizing for cost and intelligence Upgrade between model versions Lifecycle and reference Model IDs and versioning Model deprecations Model cards Pricing System prompts  Console Models & pricing  Models Models overview Claude is a family of state-of-the-art large language models developed by Anthropic. Compare the current lineup, find the model ID for every platform, and open each model&#x27;s page for its full specs and resources.  Copy page   Choosing a model  Pricing  Migration guide  Copy page  Compare models  If you&#x27;re unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.1 for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use. Each model&#x27;s page lists the platforms it&#x27;s available on. Feature Claude Fable 5.1 For demanding reasoning and long-horizon agentic work Claude Opus 5.5 For long-running agentic coding and knowledge work Claude Sonnet 5.5 The best combination of speed and intelligence Claude Haiku 4.5 The fastest model with near-frontier intelligence Comparative latency Slower Moderate Fast Fastest Pricing $10 / input MTok $50 / output MTok $4 / input MTok $20 / output MTok $2 / input MTok $10 / output MTok $1 / input MTok $5 / output MTok Claude API ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5-20251001 Capabilities Thinking Adaptive (always on) Adaptive (always on) Adaptive Extended Default effort high medium high Not supported Context window 1M tokens 1M tokens 1M tokens 200K tokens Max output 128K tokens 128K tokens 128K tokens 64K tokens Reliable knowledge cutoff Jun 2026 Jun 2026 Jun 2026 Feb 2025  Additional details Training data cutoff Jun 2026 Jun 2026 Jun 2026 Jul 2025 Retirement Not sooner than September 1, 2027 Not sooner than September 22, 2027 Not sooner than September 28, 2027 Not sooner than October 15, 2026 Model IDs Claude API alias claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Amazon Bedrock ID anthropic.claude-fable-5-1 anthropic.claude-opus-5-5 anthropic.claude-sonnet-5-5 anthropic.claude-haiku-4-5 Google Cloud ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5@20251001 Microsoft Foundry ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Claude Platform on AWS ID claude-fable-5-1 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-4-5 Once you&#x27;ve picked a model, learn how to make your first API call . To understand how model IDs, aliases, and snapshots work, see Model IDs and versioning ; for the reliable-knowledge and training-data cutoffs behind each model, see Anthropic&#x27;s Transparency Hub . Using the Models API  You can query model capabilities and token limits programmatically with the Models API . The response includes max_input_tokens , max_tokens , and a capabilities object for every available model. Each model in the response also has a line field, which names the model line it belongs to. Claude Opus 4.5 and Claude Opus 4.6 both report opus . Use line to group models, for example, in a model picker. line is null when a model belongs to no line. Read line instead of inferring it from the model&#x27;s id . Anthropic might add more lines, so don&#x27;t treat the set of values as fixed. Prompt and output performance  Current Claude models excel in: Performance: Top-tier results in reasoning, coding, multilingual tasks, long-context handling, honesty, and image processing. See Prompting best practices for general and model-specific prompting guidance. Engaging responses: Claude models are ideal for applications that require rich, human-like interactions. If you prefer more concise responses, adjust your prompts to guide the model toward the desired output length. Refer to the prompt engineering guides for details. Output quality: When migrating from a previous model generation, you may notice larger improvements in overall performance. If you&#x27;re on Claude Opus 5 or earlier, see Migrating to Claude Opus 5.5 . Get started with Claude  If you&#x27;re ready to start exploring what Claude can do for you, dive in! Whether you&#x27;re a developer looking to integrate Claude into your applications or a user wanting to experience the power of AI firsthand, the following resources can help.  Intro to Claude Explore Claude&#x27;s capabilities and development flow.  Quickstart Learn how to make your first API call in minutes. Choosing a model Establish criteria and pick the right model for your use case. Pricing Complete pricing, including batch discounts and prompt caching rates.  Model deprecations Lifecycle status and retirement commitments for every model.  Claude Console Craft and test prompts directly in your browser. Looking to chat with Claude? Visit claude.ai . If you have questions, reach out to the support team or the Discord community . Was this page helpful?   Claude Platform Docs   Solutions AI agents Code modernization Coding Customer support Financial services Government Higher education K-12 teachers Life sciences Partners Claude on AWS Claude on Google Cloud Learn Blog Courses Use cases Connectors Customer stories Engineering at Anthropic Events Powered by Claude Service partners Startups program Company Anthropic Careers Economic Futures Research News Responsible Scaling Policy Security and compliance Transparency Learn Blog Courses Use cases Connectors Customer stories Engineering at Anthropic Events Powered by Claude Service partners Startups program Help and security Availability Status Support Discord Terms and policies Privacy policy Responsible disclosure policy Terms of service: Commercial Terms of service: Consumer Usage policy Ask Docs "
     },
     {
       "name": "OpenAI models",
       "url": "https://platform.openai.com/docs/models",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.593Z",
-      "snippet": "Models | OpenAI API For the complete documentation index, see llms.txt . Markdown versions of documentation pages are available by appending .md to the page URL. ChatGPT Start searching API Dashboard Try ChatGPT Home API Codex Docs Guides, concepts, and product docs for Codex Use cases Example workflows and tasks teams can take on with ChatGPT or Codex Docs Use cases Training Resources ChatGPT Plugins Extend ChatGPT and Codex Workspace Agents Trigger published ChatGPT workspace agents Commerce Build commerce flows in ChatGPT Ads Publish and measure ads in ChatGPT Resources Showcase Demo apps to get inspired Blog Learnings and experiences from developers Cookbook Notebook examples for building with OpenAI models Learn Docs, videos, and demo apps for building with OpenAI Community Programs, meetups, and support for builders Overview Models Agents Tools Audio & voice Production API reference Search the API docs Search docs Suggested responses create reasoning_effort realtime prompt caching Primary navigation API Codex ChatGPT Docs Use cases Training Resources Resources Search docs Suggested responses create reasoning_effort realtime prompt caching Overview Models Agents Tools Audio & voice Production API reference Overview Models Agents Tools Audio & voice Production API reference Docs Models Home Get started Quickstart Using GPT-6 Key concepts Core concepts Responses API Conversation state Background mode Streaming WebSocket mode Mid-turn steering Multi-agent Webhooks File inputs Compaction Counting tokens SDKs and CLI OpenAI SDK OpenAI CLI Resources Changelog Deprecations Supported countries OpenAI Crawlers Terms and policies Legacy APIs Agent Builder Overview Migration guide Node reference Safety in building agents Evals Getting started Working with evals Prompt optimizer External models Best practices Graders Fine-tuning Optimization cycle Supervised fine-tuning Vision fine-tuning Direct preference optimization Reinforcement fine-tuning RFT use cases Best practices Assistants API Migration guide Model catalog Choose a model Pricing Model selection Text and code Text generation Code generation Structured output Prompting Overview Prompt engineering Citation formatting Migration guide Prompt generation Frontend prompting Reasoning Reasoning models Reasoning best practices Images Images and vision Image input cost calculator Image generation Overview Image prompting Realtime and audio Audio and speech Getting started Voice agents Specialized models Deep research Embeddings Moderation Overview Agents API Overview Quickstart Architecture Configuring Agents Sessions Run and continue sessions Events and items Manage sessions Webhooks Environments and sandboxes OpenAI-hosted sandboxes Self-hosted sandboxes Sandbox lifecycle Sandbox security Files and artifacts Tools and integrations Web search Functions MCP connections Plugins Vaults Multi-agent Observability and usage Tracing Agents SDK Overview Quickstart Agent definitions Models and providers Running agents Sandbox agents Orchestration Guardrails Results and state Integrations and observability Evaluate agent workflows ChatKit Overview Customize Widgets Actions Advanced integrations Overview Function calling Search and retrieval Web search File search Retrieval Connect tools and data MCP servers Secure MCP Tunnel Build tool workflows Skills Tool search Programmatic tool calling Async tool calling Computer and code Shell Computer use Apply Patch Local shell Code interpreter Media Image generation Overview GPT-Live Getting started Prompting Managing sessions Delegation and tools Migrate to GPT-Live Partner integrations Realtime API Getting started Prompting Managing conversations Voice activity detection Tools and MCP Build with voice Voice agents Custom voices Cost optimization Connections WebRTC WebRTC with WARP WebSockets Telephony and SIP Server-side controls Audio processing File transcription Live transcription Live translation Text to speech Audio in Chat Completions Go live Production best practices Deployment checklist Performance and quality Latency optimization Predicted Outputs Fast mode Accuracy optimization Cost and throughput Cost optimization Prompt caching Prompt cache diagnostics Batch Flex processing Safety and governance Safety best practices Red teaming Daybreak Safety checks Safety classifiers Cybersecurity checks Misalignment monitoring Under-18 guidance CSAM guidance Content provenance Your data Private Safety Processing Permissions Infrastructure and access Terraform provider Overview Projects and access Service accounts Rate limits and spend Model, tool, and data controls Import and reconciliation Private Link IP allowlist Organization blocking Mutual TLS Workload identity federation Federation rules X.509 certificates Kubernetes AWS Microsoft Azure Google Cloud Oracle Cloud Infrastructure GitHub Actions SPIFFE IP egress ranges Amazon Bedrock Operations Rate limits Spend limits Admin APIs Error codes Docs Use cases Docs Use cases Docs Docs Plugins Workspace Agents Commerce Ads Plugins Workspace Agents Commerce Ads Docs Select... Home Quickstart Core concepts Plugin architecture Skills MCP server Plan Brainstorm use cases Define tools Build Build an MCP server Add UI to your MCP server (optional) Authenticate users Build skills Package your plugin Examples Test and publish Connect and test your plugin Submit and publish Submission error reference Conversion specs Restaurant reservation spec Get Quote spec Product checkout spec Guides UI guidelines Optimize Metadata Submit a Claude Code plugin Security & Privacy Troubleshooting Resources Changelog Plugin guidelines MCP server review requirements Plugin UI reference Checkout API reference Home Get started Trigger workspace agent runs Authenticate with Workspace Agent access tokens Home Guides Get started Best practices File Upload Overview Products API Overview Feeds Products Promotions Ads Overview Measurement Measurement Pixel Multiple Pixels (Advanced) Image Tag Conversions API Supported Events Advertiser API Overview API Partner Setup Campaign Management Bidding & Budgets Targeting Product Feeds Conversion Tracking Reporting Troubleshooting Account Management API Reference Authentication Ad Account Campaigns Ad Groups Ads Insights Files Conversion Setup Overview Features Configuration Developers Security Administration Use Cases Resources Overview Features Configuration Developers Security Administration Use Cases Resources Docs Overview Home Get started Quickstart Use ChatGPT Get started with Work Import from another agent Foundations Prompting Model selection Personalize ChatGPT Skills & Plugins Permissions Explore What's new Models Pricing Glossary Available on ChatGPT desktop app Remote ChatGPT on the web Codex CLI Codex IDE extension Codex cloud Releases Changelog Feature Maturity Open Source Overview Workflows Projects and chats Sites Build plugins Visualizations Scheduled tasks Long-running work Notifications Pets Codex Micro Capabilities Browser Computer use Voice Plugins Web search Image generation Image inputs Appshots Browser extension Work with files Reference Commands Slash commands Settings Troubleshooting Overview Customization Overview Memories Computer History Config file Config Basics Advanced Config Config Reference Environment Variables Sample Config Agent configuration AGENTS.md Subagents Speed Rules Extend ChatGPT and Codex Record & Replay MCP Linux Desktop app Windows Desktop app Windows sandbox WSL Overview Development workflows Code review Integrated terminal Extend and automate Build skills Site tools (WebMCP) Hooks Environments Modes Local environments Cloud environment Git worktrees Build with Codex Codex SDK App Server GitHub Action Non-interactive mode Third-party integrations GitHub GitLab (Beta) Slack Linear Reference CLI customization Developer commands Developer settings Overview Permissions Profiles Sandboxing Auto-review Agent approvals & security Internet access Codex Security Overview Codex Security plugin Quickstart Run a security scan Run a deep scan Review code changes Use the Security workbench Triage a backlog Fix findings Propose security hardening Write vulnerability reports Export and track findings Changelog Codex Security CLI Quickstart Run bulk scans Run scans in CI GitLab CI/CD Reference FAQ TypeScript SDK Codex Security cloud Setup Security Review Improving the threat model FAQ Cyber safety Models & Trusted Access Recommended configuration Overview Getting started Admin rollout guide ChatGPT Work ChatGPT Work Overview ChatGPT Work cloud security ChatGPT Work local security ChatGPT Work admin FAQ ChatGPT Work: usage and cost Identity and authentication Authentication overview Personal Access Tokens Service accounts Workspace access, policy, and models Groups and provisioning User lifecycle management Roles and workspace permissions GPTs and Sharing Migrate custom GPTs to plugins Managed configuration Prisma AIRS HIPAA configuration Workspace model availability Plugin and connector controls Plugin controls Plugin management Skill controls Usage, governance, and compliance Governance Admin plugin Workspace analytics Usage Insights Analytics API Compliance API and audit events Deployment and model providers Manage app updates Windows app deployment Remote connections Amazon Bedrock Explore use cases Collections Home Videos Showcase OpenAI Academy Online trainings Community Codex Ambassadors Codex for Students Codex for Open Source Events Blog Company blog Developer blog Explore use cases Collections Home Videos Showcase OpenAI Academy Online trainings Community Codex Ambassadors Codex for Students Codex for Open Source Events Blog Company blog Developer blog Showcase Blog Cookbook Learn Community Showcase Blog Cookbook Learn Community Docs Select... All posts Recent Bringing my LED display to life with GPT-Live-1 and Codex Rethinking skills and prompts for GPT-6 Astra Architectural visualization with Astra Building games with Astra Meet Rosalind Workbench: Empowering every scientist to be their own research team Topics General API Apps SDK Audio Codex Life sciences Home Topics Agents Evals Multimodal Text Guardrails Optimization ChatGPT Codex gpt-oss Contribute Cookbook on GitHub Home OpenAI Developers plugin Docs MCP Categories Demo apps Videos Topics Agents Audio & Voice Computer Use Codex Evals gpt-oss Fine-tuning Image generation Scaling Tools Video generation Community Programs Codex Ambassadors Codex for Students Codex for Open Source OpenAI for Startups Spaces Events Developer Forum Discord Reddit X API Dashboard Try ChatGPT Model catalog Choose a model Pricing Model selection Text and code Text generation Code generation Structured output Prompting Overview Prompt engineering Citation formatting Migration guide Prompt generation Frontend prompting Reasoning Reasoning models Reasoning best practices Images Images and vision Image input cost calculator Image generation Overview Image prompting Realtime and audio Audio and speech Getting started Voice agents Specialized models Deep research Embeddings Moderation Models Choosing a model If you&#x27;re not sure where to start, use GPT-6 Astra , our flagship model for complex reasoning and coding. Choose GPT-6 Sol to balance intelligence and cost, or GPT-6 Luna for cost-sensitive, high-volume workloads. All latest OpenAI models support text and image input, text output, multilingual capabilities, and vision. Models are available via the Responses API and our Client SDKs . Flagship models Start with GPT-6 Astra for complex reasoning and coding, choose GPT-6 Sol to balance intelligence and cost, or use GPT-6 Luna for cost-sensitive, high-volume workloads. View all Compare models Astra GPT-6 Astra Our most capable model, built for the hardest end-to-end work Model ID gpt-6-astra Reasoning low medium high xhigh max Input price $10 / Input MTok Output price $50 / Output MTok Max output 128K tokens Context window 1.05M Knowledge cutoff Apr 30, 2026 Tools Fu"
+      "pulledAt": "2026-10-05T20:39:12.075Z",
+      "snippet": "Models | OpenAI API For the complete documentation index, see llms.txt . Markdown versions of documentation pages are available by appending .md to the page URL. ChatGPT Start searching API Dashboard Try ChatGPT Home API Overview Get started with the OpenAI API Models Explore models and compare capabilities Agents Build persistent agents on hosted infrastructure Tools Connect models to tools and data Audio & voice Build speech and realtime voice experiences Production Deploy and scale your API integrations API reference Explore endpoints, parameters, and responses ChatGPT Sign in with ChatGPT Apps powered by your user's ChatGPT plan Plugins Extend ChatGPT and Codex Workspace Agents Trigger published ChatGPT workspace agents Commerce Build commerce flows in ChatGPT Ads Publish and measure ads in ChatGPT ChatGPT + Codex user docs Guides and product docs for ChatGPT and Codex Use cases Example workflows and tasks teams can take on with ChatGPT or Codex Docs Use cases Training Resources Resources Showcase Demo apps to get inspired Blog Learnings and experiences from developers Cookbook Notebook examples for building with OpenAI models Learn Docs, videos, and demo apps for building with OpenAI Community Programs, meetups, and support for builders Overview Models Agents Tools Audio & voice Production API reference Search the API docs Search docs Suggested responses create reasoning_effort realtime prompt caching Primary navigation API ChatGPT Docs Use cases Training Resources Resources Search docs Suggested responses create reasoning_effort realtime prompt caching Overview Models Agents Tools Audio & voice Production API reference Overview Models Agents Tools Audio & voice Production API reference Docs Models Home Get started Quickstart Using GPT-6 Key concepts Core concepts Responses API Conversation state Background mode Streaming WebSocket mode Mid-turn steering Multi-agent Webhooks File inputs Compaction Counting tokens SDKs and CLI OpenAI SDK OpenAI CLI Resources Changelog Deprecations Supported countries OpenAI Crawlers Terms and policies Legacy APIs Agent Builder Overview Migration guide Node reference Safety in building agents Evals Getting started Working with evals Prompt optimizer External models Best practices Graders Fine-tuning Optimization cycle Supervised fine-tuning Vision fine-tuning Direct preference optimization Reinforcement fine-tuning RFT use cases Best practices Assistants API Migration guide Model catalog Choose a model Pricing Model selection Text and code Text generation Code generation Structured output Prompting Overview Prompt engineering Citation formatting Migration guide Prompt generation Frontend prompting Reasoning Reasoning models Reasoning best practices Images Images and vision Image input cost calculator Image generation Overview Image prompting Realtime and audio Audio and speech Getting started Voice agents Specialized models Deep research Embeddings Moderation Overview Agents API Overview Quickstart Architecture Configuring Agents Sessions Run and continue sessions Events and items Manage sessions Webhooks Environments and sandboxes OpenAI-hosted sandboxes Self-hosted sandboxes Sandbox lifecycle Sandbox security Files and artifacts Tools and integrations Web search Computer use Functions MCP connections Plugins Vaults Multi-agent Observability and usage Tracing Errors and recovery API reference Bedrock Managed Agents Agents SDK Overview Quickstart Agent definitions Models and providers Running agents Sandbox agents Orchestration Guardrails Results and state Integrations and observability Evaluate agent workflows ChatKit Overview Customize Widgets Actions Advanced integrations Overview Function calling Search and retrieval Web search File search Retrieval Connect tools and data MCP servers Secure MCP Tunnel Build tool workflows Skills Tool search Programmatic tool calling Async tool calling Computer and code Shell Computer use Apply Patch Local shell Code interpreter Media Image generation Overview GPT-Live Getting started Prompting Managing sessions Delegation and tools Migrate to GPT-Live Partner integrations Realtime API Getting started Prompting Managing conversations Voice activity detection Tools and MCP Build with voice Voice agents Custom voices Cost optimization Connections WebRTC WebRTC with WARP WebSockets Telephony and SIP Server-side controls Audio processing File transcription Live transcription Live translation Text to speech Audio in Chat Completions Go live Production best practices Deployment checklist Performance and quality Fast mode Ultrafast mode Latency optimization Predicted Outputs Accuracy optimization Cost and throughput Cost optimization Prompt caching Prompt cache diagnostics Batch Flex processing Safety and governance Safety best practices Red teaming Daybreak Safety checks Safety classifiers Cybersecurity checks Misalignment monitoring Enforcement notifications Under-18 guidance CSAM guidance Content provenance Your data Private Safety Processing Permissions Infrastructure and access Terraform provider Overview Projects and access Service accounts Rate limits and spend Model, tool, and data controls Import and reconciliation Private Link IP allowlist Organization blocking Mutual TLS Workload identity federation Federation rules X.509 certificates Kubernetes AWS Microsoft Azure Google Cloud Oracle Cloud Infrastructure GitHub Actions SPIFFE IP egress ranges Amazon Bedrock Operations Rate limits Spend limits Admin APIs Error codes Overview Sign in with ChatGPT Plugins Workspace Agents Commerce Ads ChatGPT + Codex user docs Use cases Overview Sign in with ChatGPT Plugins Workspace Agents Commerce Ads ChatGPT + Codex user docs Use cases Docs Overview Home Quickstart Request a client ID Identity On your website In your ChatGPT plugin ChatGPT plan usage Overview UI/UX guidelines Registration and sign-in Accounts and sessions Models and inference Codex app-server Self-hosted VMs Token reference Errors and recovery Preview limitations Home Quickstart Core concepts Plugin architecture Skills MCP server Plan Brainstorm use cases Define tools Build Build an MCP server Add UI to your MCP server (optional) Add events to your MCP server (optional) Extensions Authenticate users Build skills Package your plugin Examples Test and publish Connect and test your plugin Submit and publish Submission error reference Conversion specs Restaurant reservation spec Get Quote spec Product checkout spec Guides UI guidelines Optimize Metadata Submit a Claude Code plugin Security & Privacy Troubleshooting Resources Changelog Plugin guidelines MCP server review requirements Plugin UI reference Checkout API reference Home Get started Trigger workspace agent runs Authenticate with Workspace Agent access tokens Home Guides Get started Best practices File Upload Overview Products API Overview Feeds Products Promotions Ads Overview Measurement Measurement Pixel Multiple Pixels (Advanced) Image Tag Conversions API Supported Events Advertiser API Overview API Partner Setup Campaign Management Bidding & Budgets Targeting Product Feeds Hotel Feeds (limited beta) Conversion Tracking Reporting Troubleshooting Account Management API Reference Authentication Ad Account Audit Logs Campaigns Ad Groups Ads Insights Files Conversion Setup Overview Features Configuration Developers Security Administration Use Cases Resources Overview Features Configuration Developers Security Administration Use Cases Resources Docs Overview Home Get started Quickstart Use ChatGPT Get started with Work Meet dots Import from another agent Foundations Prompting Model selection Personalize ChatGPT Skills & Plugins Permissions Explore What's new Models Pricing Glossary Available on ChatGPT desktop app Remote ChatGPT on the web Codex CLI Codex IDE extension Codex Cloud Releases Changelog Feature Maturity Open Source Overview Workflows Projects and chats Sites Build plugins Visualizations Scheduled tasks Long-running work Notifications Pets Codex Micro Capabilities Browser Computer use Voice Plugins Sign in with ChatGPT Web search Image generation Image inputs Appshots Browser extension Work with files dots Meet dots Getting started Messaging Tasks and memory Computers and apps Controls ChatGPT Space Overview Getting started Pages Work with agents Collaboration Reference Commands Slash commands Settings Troubleshooting Overview Customization Overview Memories Computer History Config file Config Basics Advanced Config Config Reference Environment Variables Sample Config Agent configuration AGENTS.md Subagents Speed Rules Extend ChatGPT and Codex Record & Replay MCP Linux Desktop app Windows Desktop app Windows sandbox WSL Overview Development workflows Code review Integrated terminal Extend and automate Build skills Site tools (WebMCP) Annotations Extensibility Hooks Environments Modes Local environments Git worktrees Codex Cloud Cloud environments Build with Codex Codex SDK App Server GitHub Action Non-interactive mode Third-party integrations GitHub GitLab (Beta) Slack Linear Reference CLI customization Developer commands Developer settings Overview Permissions Profiles Sandboxing Auto-review Agent approvals & security Codex Security Overview Codex Security plugin Quickstart Run a security scan Run a deep scan Review code changes Use the Security workbench Triage a backlog Fix findings Propose security hardening Write vulnerability reports Export and track findings Changelog Codex Security CLI Quickstart Run bulk scans Run scans in CI GitLab CI/CD Reference FAQ TypeScript SDK Codex Security Cloud Setup Security Review Improving the threat model FAQ Cyber safety Models & Trusted Access Recommended configuration Overview Getting started Admin rollout guide Admin plugin Feature setup Dots Space Teams and Team Tasks ChatGPT in Slack and Teams Workspace connections Local computer access for Work Cloud and dots Sites Identity and access Authentication overview Groups and provisioning User lifecycle management Roles and workspace permissions Personal access tokens Service accounts Deployment and configuration Windows app deployment Manage app updates Managed configuration Remote connections Workspace model availability Amazon Bedrock Bedrock GovCloud configuration Connect to a gateway Deploy Codex through a gateway Gateway compatibility Bedrock through LiteLLM ChatGPT Work Overview Cloud security Local security Usage and cost Admin FAQ Collaboration and sharing GPTs and sharing Plugins and connections Plugin controls Plugin management Skill controls Migrate custom GPTs to plugins Usage and analytics Workspace analytics Usage Insights Analytics API Security and compliance Governance Agent security Prisma AIRS HIPAA configuration Compliance API and audit events Explore use cases Collections Home Videos Showcase OpenAI Academy Online trainings Community Codex Ambassadors Codex for Students Codex for Open Source Events Blog Company blog Developer blog Explore use cases Collections Home Videos Showcase OpenAI Academy Online trainings Community Codex Ambassadors Codex for Students Codex for Open Source Events Blog Company blog Developer blog Showcase Blog Cookbook Learn Community Showcase Blog Cookbook Learn Community Docs Select... All posts Recent Bringing my LED display to life with GPT-Live-1 and Codex Rethinking skills and prompts for GPT-6 Astra Architectural visualization with Astra Building games with Astra Meet Rosalind Workbench: Empowering every scientist to be their own research team Topics General API Apps SDK Audio Codex Life sciences Home Topics Sign-in with ChatGPT Agents Evals Multimodal Text Guardrails Optimization ChatGPT Codex gpt-oss Contribute Cookbook on GitHub Home OpenAI Developers plugin Docs MCP Categories Demo apps Videos Topics Agents Audio & Voice Computer Use Codex Evals gpt-oss Fine-tuning Image generation Scaling Tools Video generation Community Programs Codex Ambassadors Codex for Students Codex for Open Source OpenAI for Startups Spaces Events Developer Fo"
     },
     {
       "name": "Mistral models",
       "url": "https://docs.mistral.ai/getting-started/models/models_overview/",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.163Z",
-      "snippet": "Mistral Docs Docs & API Search docs ⌘K Vibe Studio Inference & Models Admin Resources API Reference Search docs ⌘K Toggle theme Reach out Try Studio Home Inference Models Pricing Model lifecycle policy Regional inference Priority Tier Labs Prompting Sampling API Reference ↗ Inference & Models Models Models Overview Mistral develops, or makes available, open-weight and commercial large language models. Explore the full lineup, compare benchmarks, and find the right model for your use case. Compare model capabilities Use the model selection guide to match models to your task, latency, and cost targets. Compare models Featured Models Copy section link Featured Models Mistral Medium 3.5 Our frontier-class multimodal model optimized for agentic and coding use cases. OCR 4.1 Our latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores. Z.ai GLM 5.3 A third-party open weight text model from Z.ai with a 1M-token context window. Mistral Small 4 Hybrid model unifying instruct, reasoning, and coding in a single efficient model. Voxtral Mini Transcribe 2 An efficient audio input model, pre-trained and optimized for transcription purposes. Voxtral Mini Transcribe Realtime An efficient audio input model, pre-trained and optimized for live transcription purposes. All models Copy section link All models A list of all available models, helping you explore their capabilities, performance, trade-offs, and more. Generalist models Copy section link Generalist models Text and multimodal models for broad reasoning, coding, tool use, and agentic tasks. Z.ai GLM 5.3 Open A third-party open weight text model from Z.ai with a 1M-token context window. v 5.3 Z.ai GLM 5.2 Open A third-party open weight text model from Z.ai with a 1M-token context window. v 5.2 Mistral Medium 3.5 Modified MIT Our frontier-class multimodal model optimized for agentic and coding use cases. v 26.04 Mistral Small 4 Apache 2.0 Hybrid model unifying instruct, reasoning, and coding in a single efficient model. v 26.03 Mistral Large 3 Apache 2.0 A state-of-the-art, open-weight, general-purpose multimodal model. v 25.12 Ministral 3 14B Apache 2.0 A powerful model offering best-in-class text and vision capabilities. v 25.12 Ministral 3 8B Apache 2.0 A powerful and efficient model offering best-in-class text and vision capabilities. v 25.12 Ministral 3 3B Apache 2.0 A tiny and efficient model offering best-in-class text and vision capabilities. v 25.12 OCR models Copy section link OCR models Models for document understanding, text extraction, and structured OCR outputs. OCR 4.1 Premier Our latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores. v 4.1 OCR 4.0 Premier Our latest OCR service with paragraph-level bounding boxes and structural block labels. v 4.0 OCR 3 Premier Our OCR service powering our Document AI stack. OCR 4 is available as the newer model. OCR 3 remains available for existing integrations and production workloads. v 25.12 Audio models Copy section link Audio models Models for speech transcription, realtime transcription, and speech generation. Voxtral TTS CC BY-NC 4.0 State-of-the-art TTS with zero-shot voice cloning and multilingual support. v 26.03 Voxtral Mini Transcribe 2 Premier An efficient audio input model, pre-trained and optimized for transcription purposes. v 26.02 Voxtral Mini Transcribe Realtime Apache 2.0 An efficient audio input model, pre-trained and optimized for live transcription purposes. v 26.02 Voxtral Small Apache 2.0 Our first model with audio input capabilities for instruct use cases. v 25.07 Code models Copy section link Code models Specialized models for code generation, completion, and software engineering agents. Codestral Premier Our cutting-edge language model for code completion released end of July 2025. v 25.08 Embedding models Copy section link Embedding models Models that turn text or code into vectors for retrieval and similarity search. Codestral Embed Premier Our state-of-the-art semantic for extracting representation of code extracts v 25.05 Mistral Embed Premier Our state-of-the-art semantic for extracting representation of code extracts v 23.12 Moderation and safety models Copy section link Moderation and safety models Models for safety filtering, moderation, and policy checks. Shieldstral 1.0 Apache 2.0 Compact multimodal moderation model for text and image safety classification. v 1.0 Mistral Moderation 2 Premier Our latest moderation model with 128k context window and jailbreaking detection. v 26.03 Other specialist models Copy section link Other specialist models Specialized models for focused domains and task-specific workloads. Leanstral 1.5 Apache 2.0 Updated code agent for Lean 4 formal proof engineering and automated theorem proving. v 1.5 Deprecated Copy section link Deprecated Deprecated & retired models Older models that have been deprecated or retired. Model Version API Deprecation Retirement Alternative Scroll for more Leanstral ↗ 26.03 labs-leanstral-2603 5/22/2026 6/30/2026 Leanstral 1.5 Mistral Medium 3.1 ↗ 25.08 mistral-medium-2508 5/22/2026 8/31/2026 Mistral Medium 3.5 Mistral Small 3.2 ↗ 25.06 mistral-small-2506 4/30/2026 7/31/2026 Mistral Small 4 Voxtral Mini Transcribe ↗ 25.07 voxtral-mini-2507 2/27/2026 5/31/2026 Voxtral Mini Transcribe 2 Devstral 2 ↗ 25.12 devstral-2512 5/22/2026 7/31/2026 Mistral Medium 3.5 Magistral Medium 1.1 ↗ 25.07 magistral-medium-2507 10/31/2025 11/30/2025 Mistral Medium 3.5 Mistral Small Creative ↗ 25.12 labs-mistral-small-creative 3/31/2026 4/30/2026 Ministral 3 8B Devstral Small 2 ↗ 25.12 labs-devstral-small-2512 2/27/2026 3/31/2026 Mistral Medium 3.5 Magistral Medium 1.2 ↗ 25.09 magistral-medium-2509 5/22/2026 7/31/2026 Mistral Medium 3.5 Magistral Small 1.2 ↗ 25.09 magistral-small-2509 4/30/2026 7/31/2026 Mistral Small 4 Magistral Small 1.1 ↗ 25.07 magistral-small-2507 10/31/2025 11/30/2025 Mistral Small 4 Voxtral Mini ↗ 25.07 voxtral-mini-2507 2/27/2026 5/31/2026 Voxtral Mini Transcribe 2 Devstral Medium 1.0 ↗ 25.07 devstral-medium-2507 2/27/2026 5/31/2026 Mistral Medium 3.5 Devstral Small 1.1 ↗ 25.07 devstral-small-2507 2/27/2026 5/31/2026 Mistral Small 4 Magistral Medium 1.0 ↗ 25.06 magistral-medium-2506 10/31/2025 11/30/2025 Mistral Medium 3.5 Magistral Small 1.0 ↗ 25.06 magistral-small-2506 10/31/2025 11/30/2025 Mistral Small 4 OCR 2 ↗ 25.05 mistral-ocr-2505 2/27/2026 5/31/2026 OCR 4.1 Devstral Small 1.0 ↗ 25.05 devstral-small-2505 10/31/2025 11/30/2025 Mistral Medium 3.5 Mistral Medium 3 ↗ 25.05 mistral-medium-2505 5/22/2026 8/31/2026 Mistral Medium 3.5 Mistral Small 3.1 ↗ 25.03 mistral-small-2503 11/6/2025 11/30/2025 Mistral Small 4 OCR ↗ 25.03 mistral-ocr-2503 12/2/2025 12/31/2025 OCR 4.1 Mistral Saba ↗ 25.02 mistral-saba-2502 6/10/2025 9/30/2025 Mistral Small 4 Mistral Small 3.0 ↗ 25.01 mistral-small-2501 11/6/2025 11/30/2025 Mistral Small 4 Codestral ↗ 25.01 codestral-2501 11/6/2025 11/30/2025 Codestral Mistral Large 2.1 ↗ 24.11 mistral-large-2411 2/27/2026 5/31/2026 Mistral Medium 3.5 Pixtral Large ↗ 24.11 pixtral-large-2411 2/27/2026 5/31/2026 Mistral Medium 3.5 Mistral Moderation ↗ 24.11 mistral-moderation-2411 3/31/2026 6/30/2026 Mistral Moderation 2 Ministral 3B ↗ 24.1 ministral-3b-2410 12/2/2025 12/31/2025 Ministral 3 3B Ministral 8B ↗ 24.1 ministral-8b-2410 12/2/2025 12/31/2025 Ministral 3 8B Mistral Small 2.0 ↗ 24.09 mistral-small-2409 11/6/2025 11/30/2025 Mistral Small 4 Pixtral 12B ↗ 24.09 pixtral-12b-2409 12/2/2025 12/31/2025 Ministral 3 14B Mistral Large 2.0 ↗ 24.07 mistral-large-2407 11/30/2024 3/30/2025 Mistral Large 3 Mistral Nemo 12B ↗ 24.07 open-mistral-nemo-2407 5/22/2026 7/31/2026 Ministral 3 8B Codestral Mamba 7B ↗ 0.1 open-codestral-mamba 6/6/2025 6/6/2025 Codestral Mathstral 7B ↗ 0.1 Mistral Small 4 Codestral ↗ 24.05 codestral-2405 12/2/2024 6/16/2025 Codestral Mistral 7B ↗ 0.3 open-mistral-7b 11/30/2024 3/30/2025 Ministral 3 8B Mixtral 8x22B ↗ 0.1-0.3 open-mixtral-8x22b 11/30/2024 3/30/2025 Mistral Small 4 Mistral Small 1.0 ↗ 24.02 mistral-small-2402 11/30/2024 6/16/2025 Mistral Small 4 Mistral Large 1.0 ↗ 24.02 mistral-large-2402 11/30/2024 6/16/2025 Mistral Large 3 Mistral Next ↗ Mistral Large 3 Mistral Medium 1.0 ↗ 23.12 mistral-medium-2312 11/30/2024 6/16/2025 Mistral Medium 3.5 Mixtral 8x7B ↗ 0.1 open-mixtral-8x7b 11/30/2024 3/30/2025 Mistral Small 4 Mistral 7B ↗ 0.2 open-mistral-7b 11/30/2024 3/30/2025 Ministral 3 8B Mistral 7B ↗ 0.1 11/30/2024 3/30/2025 Ministral 3 8B WHY MISTRAL About us Our customers Careers Contact us EXPLORE AI Solutions Partners Research DOCUMENTATION Documentation Ambassadors Cookbooks BUILD Studio Vibe Mistral Code Mistral Compute Try the API LEGAL Terms of service Privacy policy Legal notice Privacy Choices Brand COMMUNITY Discord ↗ X ↗ Github ↗ LinkedIn ↗ Ambassadors Mistral AI © 2026 Toggle theme"
+      "pulledAt": "2026-10-05T20:39:11.776Z",
+      "snippet": "Mistral Docs Docs & API Search docs ⌘K Vibe Studio Inference & Models Admin Resources API Reference Search docs ⌘K Toggle theme Reach out Try Studio Home Inference Models Pricing Model lifecycle policy Regional inference Priority Tier Labs Prompting Sampling API Reference ↗ Inference & Models Models Models Overview Mistral develops, or makes available, open-weight and commercial large language models. Explore the full lineup, compare benchmarks, and find the right model for your use case. Compare model capabilities Use the model selection guide to match models to your task, latency, and cost targets. Compare models Featured Models Copy section link Featured Models Mistral Medium 3.5 Our frontier-class multimodal model optimized for agentic and coding use cases. OCR 4.1 Our latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores. Z.ai GLM 5.3 A third-party open weight text model from Z.ai with a 1M-token context window. Mistral Small 4 Hybrid model unifying instruct, reasoning, and coding in a single efficient model. Voxtral Mini Transcribe 2 An efficient audio input model, pre-trained and optimized for transcription purposes. Voxtral Mini Transcribe Realtime An efficient audio input model, pre-trained and optimized for live transcription purposes. All models Copy section link All models A list of all available models, helping you explore their capabilities, performance, trade-offs, and more. Generalist models Copy section link Generalist models Text and multimodal models for broad reasoning, coding, tool use, and agentic tasks. Z.ai GLM 5.3 Open A third-party open weight text model from Z.ai with a 1M-token context window. v 5.3 Mistral Medium 3.5 Modified MIT Our frontier-class multimodal model optimized for agentic and coding use cases. v 26.04 Mistral Small 4 Apache 2.0 Hybrid model unifying instruct, reasoning, and coding in a single efficient model. v 26.03 Mistral Large 3 Apache 2.0 A state-of-the-art, open-weight, general-purpose multimodal model. v 25.12 Ministral 3 14B Apache 2.0 A powerful model offering best-in-class text and vision capabilities. v 25.12 Ministral 3 8B Apache 2.0 A powerful and efficient model offering best-in-class text and vision capabilities. v 25.12 Ministral 3 3B Apache 2.0 A tiny and efficient model offering best-in-class text and vision capabilities. v 25.12 OCR models Copy section link OCR models Models for document understanding, text extraction, and structured OCR outputs. OCR 4.1 Premier Our latest OCR service with paragraph-level bounding boxes, structural block labels, and block-level confidence scores. v 4.1 OCR 3 Premier Our OCR service powering our Document AI stack. OCR 4 is available as the newer model. OCR 3 remains available for existing integrations and production workloads. v 25.12 Audio models Copy section link Audio models Models for speech transcription, realtime transcription, and speech generation. Voxtral TTS CC BY-NC 4.0 State-of-the-art TTS with zero-shot voice cloning and multilingual support. v 26.03 Voxtral Mini Transcribe 2 Premier An efficient audio input model, pre-trained and optimized for transcription purposes. v 26.02 Voxtral Mini Transcribe Realtime Apache 2.0 An efficient audio input model, pre-trained and optimized for live transcription purposes. v 26.02 Voxtral Small Apache 2.0 Our first model with audio input capabilities for instruct use cases. v 25.07 Code models Copy section link Code models Specialized models for code generation, completion, and software engineering agents. Codestral Premier Our cutting-edge language model for code completion released end of July 2025. v 25.08 Embedding models Copy section link Embedding models Models that turn text or code into vectors for retrieval and similarity search. Codestral Embed Premier Our state-of-the-art semantic for extracting representation of code extracts v 25.05 Mistral Embed Premier Our state-of-the-art semantic for extracting representation of code extracts v 23.12 Moderation and safety models Copy section link Moderation and safety models Models for safety filtering, moderation, and policy checks. Shieldstral 1.0 Apache 2.0 Compact multimodal moderation model for text and image safety classification. v 1.0 Mistral Moderation 2 Premier Our latest moderation model with 128k context window and jailbreaking detection. v 26.03 Deprecated Copy section link Deprecated Deprecated & retired models Older models that have been deprecated or retired. Model Version API Deprecation Retirement Alternative Scroll for more Z.ai GLM 5.2 ↗ 5.2 zai-glm-5-2 9/29/2026 10/31/2026 Z.ai GLM 5.3 Leanstral 1.5 ↗ 1.5 labs-leanstral-1-5 9/29/2026 9/30/2026 Leanstral ↗ 26.03 labs-leanstral-2603 5/22/2026 6/30/2026 Leanstral 1.5 Mistral Medium 3.1 ↗ 25.08 mistral-medium-2508 5/22/2026 8/31/2026 Mistral Medium 3.5 Mistral Small 3.2 ↗ 25.06 mistral-small-2506 4/30/2026 7/31/2026 Mistral Small 4 OCR 4.0 ↗ 4.0 mistral-ocr-4-0 9/29/2026 9/30/2026 OCR 4.1 Voxtral Mini Transcribe ↗ 25.07 voxtral-mini-2507 2/27/2026 5/31/2026 Voxtral Mini Transcribe 2 Devstral 2 ↗ 25.12 devstral-2512 5/22/2026 7/31/2026 Mistral Medium 3.5 Magistral Medium 1.1 ↗ 25.07 magistral-medium-2507 10/31/2025 11/30/2025 Mistral Medium 3.5 Mistral Small Creative ↗ 25.12 labs-mistral-small-creative 3/31/2026 4/30/2026 Ministral 3 8B Devstral Small 2 ↗ 25.12 labs-devstral-small-2512 2/27/2026 3/31/2026 Mistral Medium 3.5 Magistral Medium 1.2 ↗ 25.09 magistral-medium-2509 5/22/2026 7/31/2026 Mistral Medium 3.5 Magistral Small 1.2 ↗ 25.09 magistral-small-2509 4/30/2026 7/31/2026 Mistral Small 4 Magistral Small 1.1 ↗ 25.07 magistral-small-2507 10/31/2025 11/30/2025 Mistral Small 4 Voxtral Mini ↗ 25.07 voxtral-mini-2507 2/27/2026 5/31/2026 Voxtral Mini Transcribe 2 Devstral Medium 1.0 ↗ 25.07 devstral-medium-2507 2/27/2026 5/31/2026 Mistral Medium 3.5 Devstral Small 1.1 ↗ 25.07 devstral-small-2507 2/27/2026 5/31/2026 Mistral Small 4 Magistral Medium 1.0 ↗ 25.06 magistral-medium-2506 10/31/2025 11/30/2025 Mistral Medium 3.5 Magistral Small 1.0 ↗ 25.06 magistral-small-2506 10/31/2025 11/30/2025 Mistral Small 4 OCR 2 ↗ 25.05 mistral-ocr-2505 2/27/2026 5/31/2026 OCR 4.1 Devstral Small 1.0 ↗ 25.05 devstral-small-2505 10/31/2025 11/30/2025 Mistral Medium 3.5 Mistral Medium 3 ↗ 25.05 mistral-medium-2505 5/22/2026 8/31/2026 Mistral Medium 3.5 Mistral Small 3.1 ↗ 25.03 mistral-small-2503 11/6/2025 11/30/2025 Mistral Small 4 OCR ↗ 25.03 mistral-ocr-2503 12/2/2025 12/31/2025 OCR 4.1 Mistral Saba ↗ 25.02 mistral-saba-2502 6/10/2025 9/30/2025 Mistral Small 4 Mistral Small 3.0 ↗ 25.01 mistral-small-2501 11/6/2025 11/30/2025 Mistral Small 4 Codestral ↗ 25.01 codestral-2501 11/6/2025 11/30/2025 Codestral Mistral Large 2.1 ↗ 24.11 mistral-large-2411 2/27/2026 5/31/2026 Mistral Medium 3.5 Pixtral Large ↗ 24.11 pixtral-large-2411 2/27/2026 5/31/2026 Mistral Medium 3.5 Mistral Moderation ↗ 24.11 mistral-moderation-2411 3/31/2026 6/30/2026 Mistral Moderation 2 Ministral 3B ↗ 24.1 ministral-3b-2410 12/2/2025 12/31/2025 Ministral 3 3B Ministral 8B ↗ 24.1 ministral-8b-2410 12/2/2025 12/31/2025 Ministral 3 8B Mistral Small 2.0 ↗ 24.09 mistral-small-2409 11/6/2025 11/30/2025 Mistral Small 4 Pixtral 12B ↗ 24.09 pixtral-12b-2409 12/2/2025 12/31/2025 Ministral 3 14B Mistral Large 2.0 ↗ 24.07 mistral-large-2407 11/30/2024 3/30/2025 Mistral Large 3 Mistral Nemo 12B ↗ 24.07 open-mistral-nemo-2407 5/22/2026 7/31/2026 Ministral 3 8B Codestral Mamba 7B ↗ 0.1 open-codestral-mamba 6/6/2025 6/6/2025 Codestral Mathstral 7B ↗ 0.1 Mistral Small 4 Codestral ↗ 24.05 codestral-2405 12/2/2024 6/16/2025 Codestral Mistral 7B ↗ 0.3 open-mistral-7b 11/30/2024 3/30/2025 Ministral 3 8B Mixtral 8x22B ↗ 0.1-0.3 open-mixtral-8x22b 11/30/2024 3/30/2025 Mistral Small 4 Mistral Small 1.0 ↗ 24.02 mistral-small-2402 11/30/2024 6/16/2025 Mistral Small 4 Mistral Large 1.0 ↗ 24.02 mistral-large-2402 11/30/2024 6/16/2025 Mistral Large 3 Mistral Next ↗ Mistral Large 3 Mistral Medium 1.0 ↗ 23.12 mistral-medium-2312 11/30/2024 6/16/2025 Mistral Medium 3.5 Mixtral 8x7B ↗ 0.1 open-mixtral-8x7b 11/30/2024 3/30/2025 Mistral Small 4 Mistral 7B ↗ 0.2 open-mistral-7b 11/30/2024 3/30/2025 Ministral 3 8B Mistral 7B ↗ 0.1 11/30/2024 3/30/2025 Ministral 3 8B WHY MISTRAL About us Our customers Careers Contact us EXPLORE AI Solutions Partners Research DOCUMENTATION Documentation Ambassadors Cookbooks BUILD Studio Vibe Mistral Code Mistral Compute Try the API LEGAL Terms of service Privacy policy Legal notice Privacy Choices Brand COMMUNITY Discord ↗ X ↗ Github ↗ LinkedIn ↗ Ambassadors Mistral AI © 2026 Toggle theme"
     },
     {
       "name": "DeepSeek docs",
       "url": "https://api-docs.deepseek.com/",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.106Z",
+      "pulledAt": "2026-10-05T20:39:11.784Z",
       "snippet": "Your First API Call | DeepSeek API Docs Skip to main content DeepSeek API Docs Resources Integrations API Status FAQ English English 中文（中国） DeepSeek Platform 中 Quick Start API Guides API Reference News Change Log Your First API Call Models & Pricing Token & Token Usage Rate Limit & Isolation Error Codes Agent Integrations DeepSeek Harness Claude Code Codex OpenCode OpenClaw Hermes Reasonix WorkBuddy/CodeBuddy Qoder Contribute Your Agent Integrations Your First API Call On this page Your First API Call The DeepSeek API uses an API format compatible with OpenAI/Anthropic. By modifying the configuration, you can use the OpenAI/Anthropic SDK or softwares compatible with the OpenAI/Anthropic API to access the DeepSeek API. PARAM VALUE base_url (OpenAI) https://api.deepseek.com base_url (Anthropic) https://api.deepseek.com/anthropic api_key apply for an API key model deepseek-flash (1) deepseek-v4-pro (1) Use deepseek-flash as the model name. The legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price. Integrate with Agent Tools ​ DeepSeek Harness is now in developer preview for agent harness developers worldwide. See the DeepSeek Harness Guide for details. The DeepSeek API is supported by many popular AI agent and coding assistant tools. If you use tools like Claude Code, GitHub Copilot, or OpenCode, you can use DeepSeek as the backend model directly — no code required. See the Agent Integrations Guide for details. Invoke The Chat API ​ Once you have obtained an API key, you can access the DeepSeek model using the following example scripts in the OpenAI API format. This is a non-stream example, you can set the stream parameter to true to get stream response. For examples using the Anthropic API format, please refer to Anthropic API . curl python nodejs curl https://api.deepseek.com/chat/completions \\ -H \"Content-Type: application/json\" \\ -H \"Authorization: Bearer ${DEEPSEEK_API_KEY}\" \\ -d &#x27;{ \"model\": \"deepseek-flash\", \"messages\": [ {\"role\": \"system\", \"content\": \"You are a helpful assistant.\"}, {\"role\": \"user\", \"content\": \"Hello!\"} ], \"thinking\": {\"type\": \"enabled\"}, \"reasoning_effort\": \"high\", \"stream\": false }&#x27; # Please install OpenAI SDK first: `pip3 install openai` import os from openai import OpenAI client = OpenAI ( api_key = os . environ . get ( &#x27;DEEPSEEK_API_KEY&#x27; ) , base_url = \"https://api.deepseek.com\" ) response = client . chat . completions . create ( model = \"deepseek-flash\" , messages = [ { \"role\" : \"system\" , \"content\" : \"You are a helpful assistant\" } , { \"role\" : \"user\" , \"content\" : \"Hello\" } , ] , stream = False , reasoning_effort = \"high\" , extra_body = { \"thinking\" : { \"type\" : \"enabled\" } } ) print ( response . choices [ 0 ] . message . content ) // Please install OpenAI SDK first: `npm install openai` import OpenAI from \"openai\" ; const openai = new OpenAI ( { baseURL : &#x27;https://api.deepseek.com&#x27; , apiKey : process . env . DEEPSEEK_API_KEY , } ) ; async function main ( ) { const completion = await openai . chat . completions . create ( { messages : [ { role : \"system\" , content : \"You are a helpful assistant.\" } ] , model : \"deepseek-flash\" , thinking : { \"type\" : \"enabled\" } , reasoning_effort : \"high\" , stream : false , } ) ; console . log ( completion . choices [ 0 ] . message . content ) ; } main ( ) ; Next Models & Pricing Integrate with Agent Tools Invoke The Chat API WeChat Official Account Community Email Discord Twitter More GitHub Copyright © 2026 DeepSeek, Inc."
     },
     {
       "name": "Ollama library (Llama)",
       "url": "https://ollama.com/library/llama4",
       "ok": true,
-      "pulledAt": "2026-09-29T02:43:13.248Z",
-      "snippet": "llama4 Models Docs Pricing Sign in Download Models Download Docs Pricing Sign in llama4 1.9M Downloads Updated 1 year ago Meta's latest collection of multimodal models. Meta's latest collection of multimodal models. Cancel vision tools 16x17b 128x17b CLI cURL Python JavaScript Documentation Documentation ollama run llama4 curl http://localhost:11434/api/chat \\ -d '{ \"model\": \"llama4\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello!\"}] }' from ollama import chat response = chat( model= 'llama4' , messages=[{ 'role' : 'user' , 'content' : 'Hello!' }], ) print (response.message.content) import ollama from 'ollama' const response = await ollama.chat({ model: 'llama4' , messages: [{role: 'user' , content: 'Hello!' }], }) console.log(response.message.content) Applications Claude Code ollama launch claude --model llama4 OpenCode ollama launch opencode --model llama4 Hermes Agent ollama launch hermes --model llama4 OpenClaw ollama launch openclaw --model llama4 Models View all &#8594; Name 11 models Size / Usage Context Input llama4:latest 67GB · 10M context window · Text, Image · 1 year ago llama4:latest 67GB 10M Text, Image llama4:16x17b latest 67GB · 10M context window · Text, Image · 1 year ago llama4:16x17b latest 67GB 10M Text, Image llama4:128x17b 245GB · 1M context window · Text, Image · 1 year ago llama4:128x17b 245GB 1M Text, Image Readme The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. These two models leverage a mixture-of-experts (MoE) architecture and support native multimodality (image input). Supported languages: Arabic, English, French, German, Hindi, Indonesian, Italian, Portuguese, Spanish, Tagalog, Thai, and Vietnamese. Input: multilingual text, image Output: multilingual text, code Models Llama 4 Scout ollama run llama4:scout 109B parameter MoE model with 17B active parameters Llama 4 Maverick ollama run llama4:maverick 400B parameter MoE model with 17B active parameters Intended Use Intended Use Cases: Llama 4 is intended for commercial and research use in multiple languages. Instruction tuned models are intended for assistant-like chat and visual reasoning tasks, whereas pretrained models can be adapted for natural language generation. For vision, Llama 4 models are also optimized for visual recognition, image reasoning, captioning, and answering general questions about an image. The Llama 4 model collection also supports the ability to leverage the outputs of its models to improve other models including synthetic data generation and distillation. The Llama 4 Community License allows for these use cases. Out-of-scope : Use in any manner that violates applicable laws or regulations (including trade compliance laws). Use in any other way that is prohibited by the Acceptable Use Policy and Llama 4 Community License. Use in languages or capabilities beyond those explicitly referenced as supported in this model card. Note: Llama 4 has been trained on a broader collection of languages than the 12 supported languages (pre-training includes 200 total languages ). Developers may fine-tune Llama 4 models for languages beyond the 12 supported languages provided they comply with the Llama 4 Community License and the Acceptable Use Policy. Developers are responsible for ensuring that their use of Llama 4 in additional languages is done in a safe and responsible manner. Llama 4 has been tested for image understanding up to 5 input images. If leveraging additional image understanding capabilities beyond this, Developers are responsible for ensuring that their deployments are mitigated for risks and should perform additional testing and tuning tailored to their specific applications. Benchmarks Category Benchmark # Shots Metric Llama 3.3 70B Llama 3.1 405B Llama 4 Scout Llama 4 Maverick Image Reasoning MMMU 0 accuracy No multimodal support 69.4 73.4 MMMU Pro^ 0 accuracy 52.2 59.6 MathVista 0 accuracy 70.7 73.7 Image Understanding ChartQA 0 relaxed_accuracy 88.8 90.0 DocVQA (test) 0 anls 94.4 94.4 Code LiveCodeBench (10/01/2024-02/01/2025) 0 pass@1 33.3 27.7 32.8 43.4 Reasoning & Knowledge MMLU Pro 0 macro_avg/acc 68.9 73.4 74.3 80.5 GPQA Diamond 0 accuracy 50.5 49.0 57.2 69.8 Multilingual MGSM 0 average/em 91.1 91.6 90.6 92.3 Long Context MTOB (half book) eng->kgv/kgv->eng - chrF Context window is 128K 42.2 / 36.6 54.0 / 46.4 MTOB (full book) eng->kgv/kgv->eng - chrF 39.7 / 36.3 50.8 / 46.7 *reported numbers for MMMU Pro is the average of Standard and Vision tasks Reference Meta Llama 4 post Write Preview ![image.png](/assets/library/llama4/e7b65449-da66-4a50-b36c-d0c2359295b4) The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. These two models leverage a mixture-of-experts (MoE) architecture and support native multimodality (image input). **Supported languages:** Arabic, English, French, German, Hindi, Indonesian, Italian, Portuguese, Spanish, Tagalog, Thai, and Vietnamese. **Input:** multilingual text, image **Output:** multilingual text, code ### Models #### Llama 4 Scout ``` ollama run llama4:scout ``` 109B parameter MoE model with 17B active parameters #### Llama 4 Maverick ``` ollama run llama4:maverick ``` 400B parameter MoE model with 17B active parameters ### Intended Use **Intended Use Cases:** Llama 4 is intended for commercial and research use in multiple languages. Instruction tuned models are intended for assistant-like chat and visual reasoning tasks, whereas pretrained models can be adapted for natural language generation. For vision, Llama 4 models are also optimized for visual recognition, image reasoning, captioning, and answering general questions about an image. The Llama 4 model collection also supports the ability to leverage the outputs of its models to improve other models including synthetic data generation and distillation. The Llama 4 Community License allows for these use cases. **Out-of-scope**: Use in any manner that violates applicable laws or regulations (including trade compliance laws). Use in any other way that is prohibited by the Acceptable Use Policy and Llama 4 Community License. Use in languages or capabilities beyond those explicitly referenced as supported in this model card. Note: 1. Llama 4 has been trained on a broader collection of languages than the 12 supported languages (pre-training includes [200 total languages](https://ai.meta.com/research/no-language-left-behind/)). Developers may fine-tune Llama 4 models for languages beyond the 12 supported languages provided they comply with the Llama 4 Community License and the Acceptable Use Policy. Developers are responsible for ensuring that their use of Llama 4 in additional languages is done in a safe and responsible manner. 2. Llama 4 has been tested for image understanding up to 5 input images. If leveraging additional image understanding capabilities beyond this, Developers are responsible for ensuring that their deployments are mitigated for risks and should perform additional testing and tuning tailored to their specific applications. ### Benchmarks <table> <tr> <th>Category</th> <th>Benchmark</th> <th># Shots</th> <th>Metric</th> <th>Llama 3.3 70B</th> <th>Llama 3.1 405B</th> <th>Llama 4 Scout</th> <th>Llama 4 Maverick</th> </tr> <tr> <td> Image Reasoning</td> <td>MMMU</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> No multimodal support </td> <td>69.4</td> <td>73.4</td> </tr> <tr> <td> </td> <td>MMMU Pro^</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> </td> <td>52.2</td> <td>59.6</td> </tr> <tr> <td> </td> <td>MathVista</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> </td> <td>70.7</td> <td>73.7</td> </tr> <tr> <td> Image Understanding </td> <td>ChartQA</td> <td>0</td> <td>relaxed_accuracy</td> <td colspan=&#34;2&#34;> </td> <td>88.8</td> <td>90.0</td> </tr> <tr> <td> </td> <td>DocVQA (test)</td> <td>0</td> <td>anls</td> <td colspan=&#34;2&#34;> </td> <td>94.4</td> <td>94.4</td> </tr> <tr> <td> Code </td> <td> LiveCodeBench (10/01/2024-02/01/2025) </td> <td>0</td> <td>pass@1</td> <td> 33.3 </td> <td> 27.7 </td> <td>32.8</td> <td>43.4</td> </tr> <tr> <td> Reasoning & Knowledge </td> <td> MMLU Pro</td> <td>0</td> <td>macro_avg/acc</td> <td> 68.9 </td> <td> 73.4 </td> <td>74.3</td> <td>80.5</td> </tr> <tr> <td> </td> <td> GPQA Diamond</td> <td>0</td> <td>accuracy</td> <td> 50.5 </td> <td> 49.0 </td> <td>57.2</td> <td>69.8</td> </tr> <tr> <td> Multilingual </td> <td> MGSM</td> <td>0</td> <td>average/em</td> <td> 91.1 </td> <td> 91.6</td> <td>90.6</td> <td>92.3</td> </tr> <tr> <td> Long Context </td> <td> MTOB (half book) eng->kgv/kgv->eng </td> <td>-</td> <td>chrF</td> <td colspan=&#34;2&#34;> Context window is 128K </td> <td>42.2 / 36.6</td> <td>54.0 / 46.4</td> </tr> <tr> <td> </td> <td> MTOB (full book) eng->kgv/kgv->eng </td> <td>-</td> <td>chrF</td> <td colspan=&#34;2&#34;> </td> <td>39.7 / 36.3</td> <td>50.8 / 46.7</td> </tr> </table> *reported numbers for MMMU Pro is the average of Standard and Vision tasks ### Reference - Meta Llama 4 [post](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) Paste, drop or click to upload images (.png, .jpeg, .jpg, .svg, .gif) © 2026 Ollama Download Blog Docs GitHub Discord X (Twitter) Support Careers Privacy Terms Blog Download Docs GitHub Discord X (Twitter) Meetups Careers Privacy Terms © 2026 Ollama Inc."
+      "pulledAt": "2026-10-05T20:39:11.812Z",
+      "snippet": "llama4 Models Docs Pricing Sign in Models Docs Pricing Sign in llama4 1.9M Downloads Updated 1 year ago Meta's latest collection of multimodal models. Meta's latest collection of multimodal models. Cancel vision tools 16x17b 128x17b CLI cURL Python JavaScript Documentation Documentation ollama run llama4 curl http://localhost:11434/api/chat \\ -d '{ \"model\": \"llama4\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello!\"}] }' from ollama import chat response = chat( model= 'llama4' , messages=[{ 'role' : 'user' , 'content' : 'Hello!' }], ) print (response.message.content) import ollama from 'ollama' const response = await ollama.chat({ model: 'llama4' , messages: [{role: 'user' , content: 'Hello!' }], }) console.log(response.message.content) Applications Claude Code ollama launch claude --model llama4 OpenCode ollama launch opencode --model llama4 Hermes Agent ollama launch hermes --model llama4 OpenClaw ollama launch openclaw --model llama4 Models View all &#8594; Name 11 models Size / Usage Context Input llama4:latest 67GB · 10M context window · Text, Image · 1 year ago llama4:latest 67GB 10M Text, Image llama4:16x17b latest 67GB · 10M context window · Text, Image · 1 year ago llama4:16x17b latest 67GB 10M Text, Image llama4:128x17b 245GB · 1M context window · Text, Image · 1 year ago llama4:128x17b 245GB 1M Text, Image Readme The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. These two models leverage a mixture-of-experts (MoE) architecture and support native multimodality (image input). Supported languages: Arabic, English, French, German, Hindi, Indonesian, Italian, Portuguese, Spanish, Tagalog, Thai, and Vietnamese. Input: multilingual text, image Output: multilingual text, code Models Llama 4 Scout ollama run llama4:scout 109B parameter MoE model with 17B active parameters Llama 4 Maverick ollama run llama4:maverick 400B parameter MoE model with 17B active parameters Intended Use Intended Use Cases: Llama 4 is intended for commercial and research use in multiple languages. Instruction tuned models are intended for assistant-like chat and visual reasoning tasks, whereas pretrained models can be adapted for natural language generation. For vision, Llama 4 models are also optimized for visual recognition, image reasoning, captioning, and answering general questions about an image. The Llama 4 model collection also supports the ability to leverage the outputs of its models to improve other models including synthetic data generation and distillation. The Llama 4 Community License allows for these use cases. Out-of-scope : Use in any manner that violates applicable laws or regulations (including trade compliance laws). Use in any other way that is prohibited by the Acceptable Use Policy and Llama 4 Community License. Use in languages or capabilities beyond those explicitly referenced as supported in this model card. Note: Llama 4 has been trained on a broader collection of languages than the 12 supported languages (pre-training includes 200 total languages ). Developers may fine-tune Llama 4 models for languages beyond the 12 supported languages provided they comply with the Llama 4 Community License and the Acceptable Use Policy. Developers are responsible for ensuring that their use of Llama 4 in additional languages is done in a safe and responsible manner. Llama 4 has been tested for image understanding up to 5 input images. If leveraging additional image understanding capabilities beyond this, Developers are responsible for ensuring that their deployments are mitigated for risks and should perform additional testing and tuning tailored to their specific applications. Benchmarks Category Benchmark # Shots Metric Llama 3.3 70B Llama 3.1 405B Llama 4 Scout Llama 4 Maverick Image Reasoning MMMU 0 accuracy No multimodal support 69.4 73.4 MMMU Pro^ 0 accuracy 52.2 59.6 MathVista 0 accuracy 70.7 73.7 Image Understanding ChartQA 0 relaxed_accuracy 88.8 90.0 DocVQA (test) 0 anls 94.4 94.4 Code LiveCodeBench (10/01/2024-02/01/2025) 0 pass@1 33.3 27.7 32.8 43.4 Reasoning & Knowledge MMLU Pro 0 macro_avg/acc 68.9 73.4 74.3 80.5 GPQA Diamond 0 accuracy 50.5 49.0 57.2 69.8 Multilingual MGSM 0 average/em 91.1 91.6 90.6 92.3 Long Context MTOB (half book) eng->kgv/kgv->eng - chrF Context window is 128K 42.2 / 36.6 54.0 / 46.4 MTOB (full book) eng->kgv/kgv->eng - chrF 39.7 / 36.3 50.8 / 46.7 *reported numbers for MMMU Pro is the average of Standard and Vision tasks Reference Meta Llama 4 post Write Preview ![image.png](/assets/library/llama4/e7b65449-da66-4a50-b36c-d0c2359295b4) The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. These two models leverage a mixture-of-experts (MoE) architecture and support native multimodality (image input). **Supported languages:** Arabic, English, French, German, Hindi, Indonesian, Italian, Portuguese, Spanish, Tagalog, Thai, and Vietnamese. **Input:** multilingual text, image **Output:** multilingual text, code ### Models #### Llama 4 Scout ``` ollama run llama4:scout ``` 109B parameter MoE model with 17B active parameters #### Llama 4 Maverick ``` ollama run llama4:maverick ``` 400B parameter MoE model with 17B active parameters ### Intended Use **Intended Use Cases:** Llama 4 is intended for commercial and research use in multiple languages. Instruction tuned models are intended for assistant-like chat and visual reasoning tasks, whereas pretrained models can be adapted for natural language generation. For vision, Llama 4 models are also optimized for visual recognition, image reasoning, captioning, and answering general questions about an image. The Llama 4 model collection also supports the ability to leverage the outputs of its models to improve other models including synthetic data generation and distillation. The Llama 4 Community License allows for these use cases. **Out-of-scope**: Use in any manner that violates applicable laws or regulations (including trade compliance laws). Use in any other way that is prohibited by the Acceptable Use Policy and Llama 4 Community License. Use in languages or capabilities beyond those explicitly referenced as supported in this model card. Note: 1. Llama 4 has been trained on a broader collection of languages than the 12 supported languages (pre-training includes [200 total languages](https://ai.meta.com/research/no-language-left-behind/)). Developers may fine-tune Llama 4 models for languages beyond the 12 supported languages provided they comply with the Llama 4 Community License and the Acceptable Use Policy. Developers are responsible for ensuring that their use of Llama 4 in additional languages is done in a safe and responsible manner. 2. Llama 4 has been tested for image understanding up to 5 input images. If leveraging additional image understanding capabilities beyond this, Developers are responsible for ensuring that their deployments are mitigated for risks and should perform additional testing and tuning tailored to their specific applications. ### Benchmarks <table> <tr> <th>Category</th> <th>Benchmark</th> <th># Shots</th> <th>Metric</th> <th>Llama 3.3 70B</th> <th>Llama 3.1 405B</th> <th>Llama 4 Scout</th> <th>Llama 4 Maverick</th> </tr> <tr> <td> Image Reasoning</td> <td>MMMU</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> No multimodal support </td> <td>69.4</td> <td>73.4</td> </tr> <tr> <td> </td> <td>MMMU Pro^</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> </td> <td>52.2</td> <td>59.6</td> </tr> <tr> <td> </td> <td>MathVista</td> <td>0</td> <td>accuracy</td> <td colspan=&#34;2&#34;> </td> <td>70.7</td> <td>73.7</td> </tr> <tr> <td> Image Understanding </td> <td>ChartQA</td> <td>0</td> <td>relaxed_accuracy</td> <td colspan=&#34;2&#34;> </td> <td>88.8</td> <td>90.0</td> </tr> <tr> <td> </td> <td>DocVQA (test)</td> <td>0</td> <td>anls</td> <td colspan=&#34;2&#34;> </td> <td>94.4</td> <td>94.4</td> </tr> <tr> <td> Code </td> <td> LiveCodeBench (10/01/2024-02/01/2025) </td> <td>0</td> <td>pass@1</td> <td> 33.3 </td> <td> 27.7 </td> <td>32.8</td> <td>43.4</td> </tr> <tr> <td> Reasoning & Knowledge </td> <td> MMLU Pro</td> <td>0</td> <td>macro_avg/acc</td> <td> 68.9 </td> <td> 73.4 </td> <td>74.3</td> <td>80.5</td> </tr> <tr> <td> </td> <td> GPQA Diamond</td> <td>0</td> <td>accuracy</td> <td> 50.5 </td> <td> 49.0 </td> <td>57.2</td> <td>69.8</td> </tr> <tr> <td> Multilingual </td> <td> MGSM</td> <td>0</td> <td>average/em</td> <td> 91.1 </td> <td> 91.6</td> <td>90.6</td> <td>92.3</td> </tr> <tr> <td> Long Context </td> <td> MTOB (half book) eng->kgv/kgv->eng </td> <td>-</td> <td>chrF</td> <td colspan=&#34;2&#34;> Context window is 128K </td> <td>42.2 / 36.6</td> <td>54.0 / 46.4</td> </tr> <tr> <td> </td> <td> MTOB (full book) eng->kgv/kgv->eng </td> <td>-</td> <td>chrF</td> <td colspan=&#34;2&#34;> </td> <td>39.7 / 36.3</td> <td>50.8 / 46.7</td> </tr> </table> *reported numbers for MMMU Pro is the average of Standard and Vision tasks ### Reference - Meta Llama 4 [post](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) Paste, drop or click to upload images (.png, .jpeg, .jpg, .svg, .gif) © 2026 Ollama Download Blog Docs GitHub Discord X (Twitter) Support Careers Privacy Terms Blog Download Docs GitHub Discord X (Twitter) Meetups Careers Privacy Terms © 2026 Ollama Inc."
     }
   ],
   "note": "Online refresh stored the raw snippets, but distillation failed (gemini failed (Gemini 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. ). Keeping the existing catalogue.",
   "lastDistill": {
-    "at": "2026-09-29T02:43:14.023Z",
-    "added": 0,
-    "updated": 0,
+    "at": "2026-10-05T20:39:31.908Z",
+    "added": 13,
+    "updated": 28,
     "sourcesUsed": [
       "Google Gemini models",
       "Anthropic Claude models",
@@ -1973,6 +1868,6 @@
       "DeepSeek docs",
       "Ollama library (Llama)"
     ],
-    "error": "gemini failed (Gemini 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. "
+    "error": ""
   }
 }

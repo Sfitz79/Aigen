@@ -8,6 +8,12 @@
   ],
   "headers": [
     {
+      "source": "/generated/(.*)",
+      "headers": [
+        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/tik_tok_verify.html(.*)",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
