@@ -34,12 +34,21 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$KeyFile = (Join-Path $env:TEMP 'groq-key.txt'),
-  [string]$EnvFile = (Join-Path $PSScriptRoot '..\.env.local'),
+  [string]$KeyFile,
+  [string]$EnvFile,
   [string]$Model   = 'llama-3.3-70b-versatile'
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Resolve defaults in the BODY, not the param block.
+# $PSScriptRoot is empty inside a param() default when the script is invoked as a
+# plain file, which made `Join-Path $PSScriptRoot '..\.env.local'` throw
+# "cannot bind argument to parameter 'Path' because it is an empty string" - and the
+# bug was invisible in testing because every test passed -EnvFile explicitly.
+if ([string]::IsNullOrWhiteSpace($KeyFile)) { $KeyFile = Join-Path $env:TEMP 'groq-key.txt' }
+if ([string]::IsNullOrWhiteSpace($EnvFile)) { $EnvFile = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\.env.local' }
+$EnvFile = [System.IO.Path]::GetFullPath($EnvFile)
 
 if (-not (Test-Path -LiteralPath $KeyFile)) {
   throw "Key file not found: $KeyFile`nCreate it first (Notepad is fine) containing ONLY your Groq key."

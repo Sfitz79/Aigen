@@ -87,3 +87,8 @@ pp*.txt
 *paypal*.txt
 .vercel
 .env*
+
+# Local credential drops. NEVER commit these - a key pasted here is a key in git history.
+creds.txt
+*.creds
+groq-key.txt
