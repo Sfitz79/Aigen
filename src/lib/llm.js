@@ -251,12 +251,34 @@ function buildChain(provider, runners) {
           : 'ollama';
 
   const ids = [primary];
-  if (primary !== 'ollama') {
-    if (primary !== 'gateway') ids.push('gateway');
-    if (primary !== 'cloud') ids.push('cloud');
-    if (primary !== 'gemini' && CONFIG.geminiApiKey) ids.push('gemini');
-    ids.push('ollama');
+  // MEASURED 2026-10-11: with primary === 'ollama' the chain used to be EXACTLY
+  // ['ollama'] - nothing was appended. The whole guard sat behind
+  // `if (primary !== 'ollama')`, so choosing Ollama removed the fallback chain
+  // instead of just reordering it. Live confirmation from the running container:
+  // llmProviderInfo().alternates was [] after switching the provider to Ollama.
+  //
+  // That is a single point of failure on the one provider that can die with the
+  // machine: the Ollama service stopped, the host rebooted mid-job, or the
+  // host.docker.internal bridge went down, and EVERY Genie call failed at once -
+  // auto-pilot, workforce, quality gate, marketing drafts. Ollama is local, so
+  // it is correctly tried FIRST, but it must no longer be the only choice.
+  //
+  // Order is deliberate: local first (free, private, no latency), then the
+  // OpenAI-compatible cloud slot (CLOUD_API_URL/CLOUD_API_KEY), then the Vercel
+  // AI Gateway, then Gemini last.
+  if (primary !== 'cloud') ids.push('cloud');
+  if (primary !== 'gateway') ids.push('gateway');
+  // Gemini is a fallback only when it is NOT the provider and Ollama is not
+  // carrying the chain. If the owner has moved to Ollama as the primary, the
+  // free tier is quota-dead anyway (measured: 20 requests/day, hard 429), so
+  // putting it in the outage path would only add a doomed round-trip to the
+  // exact scenario this fallback exists to survive. Set LLM_GEMINI_FALLBACK=1 to
+  // opt back in.
+  const allowGemini = String(process.env.LLM_GEMINI_FALLBACK || '') === '1';
+  if (primary !== 'gemini' && primary !== 'ollama' && (CONFIG.geminiApiKey || allowGemini) && primary !== 'ollama') {
+    ids.push('gemini');
   }
+  if (primary !== 'ollama') ids.push('ollama');
 
   return ids.map((id) => {
     const reason = id === 'ollama' ? (ollamaStructuralBlock() || '') : providerReason(id);

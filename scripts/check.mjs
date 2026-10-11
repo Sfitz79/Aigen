@@ -1073,6 +1073,28 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
       passOk('a provider swap is announced by name rather than silently changing the model');
     }
 
+    // PART 3b - choosing Ollama must REORDER the chain, not DELETE it.
+    //
+    // Measured 2026-10-11: buildChain() wrapped its entire fallback block in
+    // `if (primary !== 'ollama')`, so selecting Ollama produced the chain
+    // ['ollama'] and nothing else. Confirmed live - llmProviderInfo().alternates
+    // was []. Ollama is the one provider that dies WITH the machine (service
+    // stopped, host rebooting, host.docker.internal bridge down), so making it
+    // the only entry turned one outage into a total Genie outage: auto-pilot,
+    // workforce, quality gate and marketing drafts all failed together.
+    //
+    // Ollama must still be tried FIRST - it is local, free and private - but it
+    // must never be the only choice.
+    const chainBody = /function buildChain\([\s\S]*?\n\}/.exec(llm)?.[0] || '';
+    const fallbacksTrappedBehindOllama = /if\s*\(\s*primary\s*!==\s*'ollama'\s*\)\s*\{[\s\S]{0,400}?ids\.push\(\s*'(?:cloud|gateway)'/.test(chainBody);
+    if (fallbacksTrappedBehindOllama) {
+      fail("buildChain() puts the cloud/gateway fallbacks inside an `if (primary !== 'ollama')` guard - selecting Ollama then yields the chain ['ollama'] with NO fallback, so one local outage takes the whole Genie offline (measured: alternates=[])");
+    } else if (!/ids\.push\(\s*'cloud'\s*\)/.test(chainBody) || !/ids\.push\(\s*'ollama'\s*\)/.test(chainBody)) {
+      fail('buildChain() no longer appends both a cloud provider and ollama - the fallback chain has lost an arm');
+    } else {
+      passOk("the fallback chain survives an Ollama primary (cloud/gateway appended, ollama still last when it is not primary)");
+    }
+
     // PART 3 - the `think` flag must be TOP-LEVEL, never inside `options`.
     //
     // Both halves of this guard were live production bugs on 2026-10-10 that
