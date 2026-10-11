@@ -256,6 +256,11 @@ services:
       # correctly (offset -60), but only because Node has its own ICU data. The
       # tzdata package is therefore also installed in the Dockerfile.
       - TZ=Europe/London
+      # WHERE THE MOUNTED PRODUCT TREES LAND INSIDE THE CONTAINER. Read by
+      # productRoot() in src/lib/productControl.js to remap the Windows host roots,
+      # and by productTreeReachability() to report "checkable" rather than
+      # "unhealthy because it cannot see it".
+      - PCTG_PRODUCTS_ROOT=/products
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -308,6 +313,31 @@ services:
       # :ro is not optional. The container gets telemetry, not a writable handle on the
       # host's data directory.
       - ../../.local/host-bridge:/app/.host-bridge:ro
+      # SIBLING PRODUCT TREES. Measured 2026-10-11: the studio could not SEE four of
+      # its five products at all. Every PRODUCT root in src/lib/productControl.js is a
+      # Windows HOST path (C:/Users/simon/WebstormProjects/...) and this container is
+      # Linux, so product-qc scored four products unhealthy because it could not read
+      # them, and the R&D app-engineer refused every optimizer finding with
+      # "area ... is not one of the 0 offered areas ()" - an empty file list, i.e. its
+      # own blindness reported as a refusal to work.
+      #
+      # A mount alone is not enough: Docker cannot bind-mount a Windows path to the
+      # same string inside a Linux container. productRoot() in productControl.js does
+      # the other half, remapping the host path onto PCTG_PRODUCTS_ROOT (set below).
+      #
+      # SCOPED TO THE FOUR PRODUCT TREES, not all of WebstormProjects. Each is mounted
+      # under its own directory name, which is exactly what the mapping expects.
+      #
+      # READ-WRITE, deliberately. The app-engineer's flow is patch -> verify ->
+      # rollback and it writes the patched file in place (productControl.js ~line 614),
+      # with a backup taken first and a sanity check refusing invented paths. A
+      # read-only mount would leave the lane permanently half-working. The blast
+      # radius is these four trees and nothing else, and auto-apply stays gated on
+      # productEngineAutoApply (default: medium and above).
+      - ../../../pc-builder:/products/pc-builder
+      - ../../../pctg-system optimizer:/products/pctg-system optimizer
+      - ../../../crimsoncore-os-advert:/products/crimsoncore-os-advert
+      - ../../../pcpitstop-system optimizer:/products/pcpitstop-system optimizer
     depends_on:
       - listmonk
       - matomo
