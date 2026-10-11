@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-09-22T14:35:00.000Z",
-  "verifiedBy": "genie + live pctechguy.app API + UK street search",
+  "updatedAt": "2026-10-11T14:40:00.000Z",
+  "verifiedBy": "genie + live pctechguy.app pricing engine (/api/build/recommend) + live /builder/bands",
   "notes": "Refresh this file whenever live quotes/street prices change. The quality gate injects these facts into the worker-integrity check so the judge grounds claims in verified reality instead of guessing.",
   "facts": [
     {
@@ -8,8 +8,12 @@
       "supporting": "UK market guide Aug 2026 (webuildtheperfectpcforyoultd.co.uk): 'strong 1080p card that stretches to 1440p in less demanding titles'; RTX 5060 8GB and Arc B580 12GB are its newer priced alternatives."
     },
     {
-      "claim": "A complete UK build pairing Intel Core Ultra 5 225F with RTX 3060 12GB costs around £1,050-£1,200 all-in in 2026 (rival 3060 12GB builds start £1,051-£1,162, some with 3-yr warranty). PCTechGuy's live configurator was quoting £1,416.88-£1,499.12 for this pairing before the 2026-09-27 engine fix — that was OVERPRICED (stale £319.99 GPU price + inflated ECC RAM pick + £14.99 case from a 2% case share). After the fix the engine quotes honest builds: £971.95 (Asus DUAL OC), £1,155.06 (Gigabyte WINDFORCE OC), £1,551.04 (RX 9070 XT) all-in. Do NOT quote the old £1,416.88 anchor.",
-      "supporting": "Engine re-test 2026-09-27 after fixes (case share 0.02->0.05, case floor £25 minimum in every pick path, Asus RTX 3060 V2 OC price corrected £319.99->£259.95 vs PriceSpy/AWD-IT/Amazon/Currys street). Competitor: 3060 12GB complete builds from £1,119 (3-yr warranty, webuildtheperfectpcforyoultd) / £1,051-£1,162 band."
+      "claim": "RETIRED ANCHORS — do NOT quote either of these in any copy. (a) £1,416.88 for an Intel Core Ultra 5 225F + Asus Dual RTX 3060 V2 OC build: retired 2026-09-27 as OVERPRICED. (b) £971.95 / £1,155.06 (the 2026-09-27 replacement figures): ALSO STALE as of 2026-10-11, because the pricing engine has since moved to a different set of parts entirely — it no longer picks the RTX 3060 for the 1440p entry build at all. Quoting either number now is a brand-integrity failure.",
+      "supporting": "£1,416.88 retired on the 2026-09-27 engine re-test (case share 0.02->0.05, £25 case floor, Asus RTX 3060 V2 OC corrected £319.99->£259.95). £971.95/£1,155.06 aged out by 2026-10-11 — measured below."
+    },
+    {
+      "claim": "CURRENT ANCHOR (measured 2026-10-11 through the live AI Builder pricing engine, POST /api/build/recommend, resolution=1440P): the 1440p entry build is £1,180.96 all-in — AMD Ryzen 5 4500 + Asus DUAL OC GeForce RTX 5060 Ti 8GB, ADATA XPG SPECTRIX D35G RGB 32GB, Patriot P210 512GB, Gigabyte P850GM 850W, Montech AIR 100 ARGB, Gigabyte A520M K V2, ID-COOLING FROSTFLOW X. The live site publishes the 1440p band as 'from £1,190' (GET https://pctechguy.app/builder/bands returns 1440p min=1190, max=1630, measured=true), so £1,190 is the number a customer can verify on the page — quote that. The 1080p entry build measured £1,038.07 (Ryzen 5 4500 + Acer Nitro OC Arc B570 10GB), matching the published 1080p floor of £1,040. At budget 1500 the engine returns £1,523.49 (Intel Core Ultra 5 245KF + Gigabyte GAMING OC RTX 5060 Ti 8GB, 32GB DDR5-5600, NZXT H6 Flow RGB, ASRock H810M-X).",
+      "supporting": "Live /api/build/recommend at budgets 800/1000/1100 all returned the identical £1,180.96 build; 1500 returned £1,523.49. GET /builder/bands on the deployed site returned 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500, all measured=true. Note the £9.04 gap between the £1,180.96 engine total and the £1,190 published band floor is real and unresolved — quote £1,190."
     },
     {
       "claim": "The Intel Core Ultra 5 225F is a real Arrow Lake CPU (LGA 1851, 10 cores 6P+4E, up to 4.9GHz, 20MB cache, 65W base/121W turbo, no iGPU, ~£134-£180 street). It pairs naturally with B860/H810 boards and DDR5.",
@@ -26,9 +30,9 @@
     "referenceScan_ultra5_225f_rtx5070_12gb": "£1,349.99"
   },
   "pctgBuildFloor": {
-    "priceGbp": 1222.57,
-    "pairing": "Intel Core Ultra 5 250K Plus + MSI GeForce RTX 5060 VENTUS 2X OC + 32GB DDR5 + 850W PSU + 240mm AIO",
-    "positioning": "Cheapest genuine 1440p-capable complete rig after 2026-09-27 v3 engine fix (PSU resolution floors 750/850/1000W + future-proof scoring + premium-look cases + AIO preference + £50 PSU-shroud case floor + GPU brand/model). RTX 5050 build (~£1,166) is 1080p-class - NOT quoted as 1440p. v2 anchor £1,163.12 (CX550 550W) retired: fails the new 850W 1440p floor. Starter 1080p-ultra tier £1,002.68 (RTX 3050 6GB + 750W) - honest as 1080p only.",
-    "verified": "2026-09-27 engine re-test v3 (budget-1050 anchor: MSI RTX 5060 VENTUS 2X OC + Montech AIR 100 ARGB + P850GM 850W + A13 AIO), plus 800/1100/1500/1800/1000/600 tiers re-run with PSU floors, 32GB DDR5, AIO, shroud cases, premium-look top tiers and GPU identities"
+    "priceGbp": 1190,
+    "pairing": "AMD Ryzen 5 4500 + Asus DUAL OC GeForce RTX 5060 Ti 8GB + 32GB DDR5 + Gigabyte P850GM 850W + Montech AIR 100 ARGB",
+    "positioning": "1440p entry band. The engine's 1440p pick totals £1,180.96 all-in; the site publishes the band as from £1,190 (measured=true) — quote £1,190. The 2026-09-27 £1,222.57 / Ultra 5 250K Plus / RTX 5060 VENTUS pairing is RETIRED: the engine no longer returns it. The 1080p entry build measured £1,038.07 (Ryzen 5 4500 + Acer Nitro OC Arc B570 10GB), matching the published 1080p floor of £1,040.",
+    "verified": "2026-10-11 live re-measure through POST /api/build/recommend (budgets 800/1000/1100 identical at £1,180.96; 1500 -> £1,523.49) cross-checked against GET https://pctechguy.app/builder/bands (1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500, measured=true)"
   }
 }

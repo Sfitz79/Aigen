@@ -1821,10 +1821,21 @@ async function campaignProof({ content, reference = brandProofContext() }) {
 //  - Any other non-POST line continues the current post (a caption body).
 //  - Fallback: if NO POST: prefix appears anywhere, split per line as before
 //    (legacy single-line outputs still parse correctly).
+//
+// PREAMBLE FIX 2026-10-11. Measured on the live queue: three "marketing" drafts
+// queued at 13:28 whose entire body was model chatter - "Here are the revised
+// social media posts for Facebook and Instagram..." and "---". The cause was
+// the branch below: with a POST: prefix present ANYWHERE in the output, a
+// leading non-POST line fell through to pushLine() and became post #1, because
+// `hasPrefix && posts.length` is false while posts is still empty. The Boss was
+// then offered, as a ready-to-approve caption, the model's description of the
+// task instead of a post. Anything before the first POST: marker is now
+// discarded, and the legacy no-prefix fallback is untouched.
 function mergePostLines(rawLines, maxCount) {
   const posts = [];
   const wroteSome = lines => lines.some((l) => /^POST:\s*/i.test(l));
   const hasPrefix = wroteSome(rawLines);
+  let seenPost = false;
   const pushLine = (line) => {
     if (!line) return;
     if (!line.replace(/#[\w']+/g, '').trim()) {
@@ -1834,10 +1845,12 @@ function mergePostLines(rawLines, maxCount) {
     posts.push(line);
   };
   for (const raw of rawLines) {
+    const isPostLine = /^POST:\s*/i.test(raw);
     const line = raw.replace(/^POST:\s*/i, '').trim();
     if (!line) continue;
     // Explicit post delimiter (only meaningful when prefixes are in use).
-    if (hasPrefix && /^POST:\s*/i.test(raw)) {
+    if (hasPrefix && isPostLine) {
+      seenPost = true;
       // Quota reached on POSTS: stop at the NEXT delimiter, but never break on
       // the delimiter of the final post — its continuation lines must still
       // append so the last caption isn't truncated.
@@ -1845,6 +1858,8 @@ function mergePostLines(rawLines, maxCount) {
       pushLine(line);
       continue;
     }
+    // Model chatter before the first POST: marker. Never a caption.
+    if (hasPrefix && !seenPost) continue;
     if (hasPrefix && posts.length) {
       // Continuation line — append to the caption being built (don't create
       // a fragment; but keep punchy single-line output compact).
@@ -1861,6 +1876,38 @@ function mergePostLines(rawLines, maxCount) {
 // Backwards-compatible wrapper used by callers & the strict re-generation path.
 function mergeHashtagLines(lines, maxCount) {
   return mergePostLines(lines, maxCount);
+}
+
+/**
+ * A queued draft is read by the Boss as "ready to approve and post to
+ * customers". Model chatter is not a caption, and it must never reach that
+ * queue — a rejected draft wastes the Boss's time, but an approved one puts
+ * "Here are the revised social media posts for Facebook and Instagram" on the
+ * business's Facebook page.
+ *
+ * MEASURED 2026-10-11 on the live queue: three drafts whose entire body was
+ * task chatter ("Here are the revised social media posts...", "---", and a
+ * "* **Layout:** Split screen or carousel..." brief). mergePostLines is fixed
+ * for the preamble case, but this guard is deliberately independent of the
+ * parser so a future parsing change cannot quietly reopen the hole.
+ */
+function looksLikeCaption(text) {
+  const s = String(text || '').trim();
+  if (s.length < 40) return false;
+  if (/^(here (are|is)|here'?s |sure\b|certainly|absolutely|below are|following (are|is)|these (posts?|captions?)|i(?:'|’)?ll\b|of course)/i.test(s)) return false;
+  // Labelled layout/brief blocks ("* **Layout:** ...", "**Platform:** ...").
+  if (/(^|\n)\s*[*_-]?\s*\*\*(layout|platform|caption|post|visual|hashtags?|cta)\b/i.test(s)) return false;
+  return true;
+}
+
+function separateCaptions(posts) {
+  const kept = [];
+  const rejected = [];
+  for (const p of posts) {
+    if (looksLikeCaption(p)) kept.push(p);
+    else rejected.push(String(p || '').trim().slice(0, 120));
+  }
+  return { kept, rejected };
 }
 
 // Boss mandate 2026-09-23 + 2026-09-26: marketing visuals are MANUALLY-SUPPLIED
@@ -1920,8 +1967,19 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   // The LLM frequently breaks a caption's trailing hashtags onto their own line,
   // which the splitter would otherwise promote into an empty hashtag-only post.
   // Merge hashtag-only lines into the preceding post; drop them if leading.
-  const posts = mergePostLines(rawLines, n);
-  if (!posts.length) throw new Error('No usable posts were generated.');
+  const rawPosts = mergePostLines(rawLines, n);
+  if (!rawPosts.length) throw new Error('No usable posts were generated.');
+  // Never queue model chatter as a Boss-approvable caption (see looksLikeCaption).
+  const firstPass = separateCaptions(rawPosts);
+  const posts = firstPass.kept;
+  if (!posts.length) {
+    throw new Error(
+      `The generator returned no real captions (${firstPass.rejected.length} rejected as model chatter/too short). Nothing was queued. First rejected: "${firstPass.rejected[0] || 'n/a'}"`
+    );
+  }
+  if (firstPass.rejected.length) {
+    console.warn(`[genie] dropped ${firstPass.rejected.length} non-caption draft(s): ${firstPass.rejected.join(' | ').slice(0, 300)}`);
+  }
 
   // Brand-proof all posts before scheduling (deterministic heuristic hard gate + LLM floor)
   const proof = await campaignProof({ content: posts.join('\n\n') });
@@ -1929,8 +1987,15 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
     // Re-inject stricter brand constraints and regenerate
     const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (heuristic ${proof.heuristicScore}/80, LLM ${proof.score}/75). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
     const strictOut = await llmWrite(strictSys, `Topic: ${topic}\nPlatforms: ${platList.join(', ')}\nYou MUST pass brand proofing. Score 85+.`);
-    const strictPosts = mergePostLines(strictOut.split(/\r?\n/).map((l) => l.trim()), n);
+    const strictRaw = mergePostLines(strictOut.split(/\r?\n/).map((l) => l.trim()), n);
+    // The retry is a fresh generation, so it needs the same chatter guard —
+    // otherwise a chatty model just routes around the fix.
+    const strictPass = separateCaptions(strictRaw);
+    const strictPosts = strictPass.kept;
     if (strictPosts.length) posts.splice(0, posts.length, ...strictPosts);
+    if (strictPass.rejected.length) {
+      console.warn(`[genie] strict retry dropped ${strictPass.rejected.length} non-caption draft(s): ${strictPass.rejected.join(' | ').slice(0, 300)}`);
+    }
     // Verify the regenerated batch actually passes — never schedule sub-standard copy.
     const reProof = await campaignProof({ content: posts.join('\n\n') });
     if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (heuristic ${proof.heuristicScore}/${reProof.heuristicScore} vs 80 gate, LLM ${proof.score}/${reProof.score} vs 60 floor) and were not scheduled. First-round issues: ${(proof.issues || []).slice(0, 6).join(' | ') || 'none listed'}. Second-round issues: ${(reProof.issues || []).slice(0, 6).join(' | ') || 'none listed'}.`);
