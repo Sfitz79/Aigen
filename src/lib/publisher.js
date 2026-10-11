@@ -6,6 +6,7 @@ import { CONFIG, dataFile } from './config.js';
 import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore.js';
 import { pushPublishEvent, distributePost } from './socialPipeline.js';
 import { gateProduction, qualityGateEnabled } from './qualityGate.js';
+import { explainGateFailure, gateFailureMessage } from './gateFailure.js';
 import { isPlatformEnabled, disabledPlatforms, publishingBlockedReason, isPublishingEnabled } from './platformAvailability.js';
 
 // published.json is MUTABLE runtime state (recordPublished appends to it), so it
@@ -126,8 +127,23 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
           console.error(`[publisher] could not record the override in the published store: ${e?.message || e}`);
         }
       } else {
+        /*
+         * THE FAILURE MUST NAME THE PROBLEM.
+         *
+         * This used to store one line - "Quality gate block: Worker integrity test failed
+         * (0/100)" - which told the Boss a score and nothing else. The real captured
+         * failure was a 49-character markdown HEADING with no caption body, and the
+         * message gave no way to learn that. explainGateFailure() groups the gate's own
+         * issues into named categories, quotes the offending text and states the edit
+         * that clears each one. A note that cannot be acted on is a bug.
+         *
+         * gateReport is attached to every result so the Owner Portal can show the list
+         * properly; error stays a single string for the draft's lastPublishError field.
+         */
+        const gateReport = explainGateFailure(verdict, message);
+        const gateMessage = gateFailureMessage(verdict, message);
         const blocked = gatePlatforms.map((p) => {
-          return { platform: p, ok: false, error: `Quality gate block: ${verdict.summary}`, qualityGate: verdict };
+          return { platform: p, ok: false, error: gateMessage, qualityGate: verdict, gateReport };
         });
         return results.concat(blocked);
       }
