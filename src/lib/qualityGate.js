@@ -144,18 +144,62 @@ function mediaLiveness(media) {
  */
 function mediaGroundTruth(media) {
   const lines = [];
+
+  /*
+   * TURN A MEDIA URL BACK INTO A PATH ON DISK.
+   *
+   * MEASURED BUG, 2026-10-12: schedule.runDue() calls
+   *     publishPost({ imageUrl: absolutizeMedia(s.imageUrl), ... })
+   * because Meta and TikTok will not fetch a root-relative "/uploads/x.jpg" - they need
+   * an absolute https URL. absolutizeMedia() therefore hands this function
+   *     https://aigen.pctechguy.app/uploads/x.jpg
+   * and the old code did path.join(cwd, 'public', 'https://aigen.pctechguy.app/uploads/x.jpg'),
+   * which resolved to the nonsense path
+   *     /app/public/https:/aigen.pctechguy.app/uploads/x.jpg
+   * statSync threw, every line was dropped, and the function returned
+   *     "No media files attached."
+   *
+   * The result was that EVERY publish with attached media was told by the Genie review
+   * stage that no media existed - a Boss-approved advert blocked for a reason that was
+   * not true. The file was on disk and served HTTP 200. This is the worst kind of bug:
+   * fail-closed on a false fact.
+   *
+   * So an absolute URL is now reduced back to its PATHNAME before the stat. Both shapes
+   * are tried, and if neither resolves the miss is stated plainly rather than dropped,
+   * because a silent miss reads as "no media" rather than "could not check".
+   */
+  const toLocalPath = (url) => {
+    let rel = String(url);
+    try {
+      if (/^https?:\/\//i.test(rel)) rel = new URL(rel).pathname;
+    } catch {
+      // Not a parseable absolute URL - fall through and treat it as a path as-is.
+    }
+    const file = rel.replace(/^\/public\//, '').replace(/^\//, '');
+    if (!file) return null;
+    return { file, abs: path.join(process.cwd(), 'public', file) };
+  };
+
   const emit = (label, url) => {
     if (!url) return;
-    const file = String(url).replace(/^\/public\//, '');
-    const abs = path.join(process.cwd(), 'public', file.replace(/^\//, ''));
+    const resolved = toLocalPath(url);
+    if (!resolved) return;
     try {
-      const st = fs.statSync(abs);
-      if (st.isFile()) lines.push(`${label} ${file} — PRESENT on disk (${Math.round(st.size / 1024)} KB).`);
-    } catch {}
+      const st = fs.statSync(resolved.abs);
+      if (st.isFile()) {
+        lines.push(`${label} ${resolved.file} — PRESENT on disk (${Math.round(st.size / 1024)} KB).`);
+        return;
+      }
+      lines.push(`${label} ${resolved.file} — PRESENT but is not a regular file.`);
+    } catch {
+      // Announce the miss instead of dropping it: a silently dropped line is
+      // indistinguishable from "no media was attached", which is how this hid.
+      lines.push(`${label} ${resolved.file} — NOT FOUND on disk at ${resolved.abs} (could not verify; treat the media as unconfirmed).`);
+    }
   };
   emit('IMAGE:', media?.imageUrl);
   emit('VIDEO:', media?.videoUrl);
-  if (!lines.length) return 'No media files attached.';
+  if (!lines.length) return 'No media files attached (no image or video URL was supplied at all).';
   return lines.join('\n');
 }
 
