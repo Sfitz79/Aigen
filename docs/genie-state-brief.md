@@ -8,7 +8,7 @@
 ## Session Status
 - **Status:** OPTIMIZER DELIVERY UNBLOCKED AND VERIFIED LIVE (2026-10-11). The product took money but delivered nothing - both download routes 302 into a GitHub 404 because no Release existed. Published v1.3.0 with the real installer and a correctly named portable zip; both routes now resolve and the portable downloads byte-for-byte. Also stripped the internal key-minting tool out of the customer binary and rebuilt. One real end-to-end purchase is still untested (spends the Boss money).
 - **Session id:** 048-optimizer-saleable
-- **State last written:** 2026-10-13T10:59:21.398Z
+- **State last written:** 2026-10-13T11:49:52.655Z
 
 ## Current Focus
 - **Task:** PCTG OPTIMIZER IS SALEABLE AS OF 2026-10-11, WITH ONE LINK IN THE CHAIN STILL UNTESTED. Delivery is fixed and measured: v1.3.0 is published, both download routes resolve, the portable zip downloads 200 / 163892293 bytes matching the local artifact, and /download follows the whole redirect chain to the real installer. Checkout creates live PayPal orders, /api/validate answers correctly from Postgres, a forged order mints no key, and the public asar passes 14 ship gates including the licence-bypas...
@@ -56,17 +56,18 @@
 - **Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix.** [aigen] (medium)
 
 ## Queued Tasks (open)
-1. **LOW** - Decide whether the Facebook leg of the Optimizer advert should carry the VIDEO, not just the image
-2. **MEDIUM** - Check the TikTok app state in the Developer Portal - authorisation is NOT the problem
-3. **LOW** - Confirm /app/public/schedule/published.json is unread, then remove it
-4. **MEDIUM** - Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another
+1. **HIGH** - Add a trusted-UK-retailer allowlist to components:refresh-prices before any write run
+2. **LOW** - Decide whether the Facebook leg of the Optimizer advert should carry the VIDEO, not just the image
+3. **MEDIUM** - Check the TikTok app state in the Developer Portal - authorisation is NOT the problem
+4. **LOW** - Confirm /app/public/schedule/published.json is unread, then remove it
 5. **MEDIUM** - Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another
-6. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
+6. **MEDIUM** - Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another
 7. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
 8. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
-9. **LOW** - Decide how the R&D app-engineer is driven now that it can see products: /api/rd-scout POST is behind the session-cookie proxy, so either add a CRON_SECRET-authenticated service lane (already done for /api/cron/workforce) or drive it from an authenticated session. Verified meanwhile that plain `node` cannot import the app's modules (extensionless imports need the Next bundler).
-10. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
-11. **LOW** - Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers.
+9. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
+10. **LOW** - Decide how the R&D app-engineer is driven now that it can see products: /api/rd-scout POST is behind the session-cookie proxy, so either add a CRON_SECRET-authenticated service lane (already done for /api/cron/workforce) or drive it from an authenticated session. Verified meanwhile that plain `node` cannot import the app's modules (extensionless imports need the Next bundler).
+11. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
+12. **LOW** - Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers.
 
 ## Environment
 - neon: WORKING. Verified live 2026-10-09: php scripts/genie-prod-verify-readonly.php ran against real production Postgres and returned 2708 active components with workableBands measured=YES for all three bands - 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500 (contiguous ladder) - matching the new pricing model. bandEntryPrice() now equals the measured floor. (The earlier 2026-10-08 run reported the then-current 4K floor of GBP 1860.00.)
@@ -75,10 +76,10 @@
 - studio: Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing. Tunnel hardened 2026-10-10 after the 16:23Z heartbeat 530: protocol: http2 + dns-resolver-addrs 1.1.1.1/1.0.0.1 in ~/.cloudflared/config.yml, cloudflared restarted 17:17Z PID 13656, edge protocol=http2, 0 errors, 5/5 health 200. Heartbeat workflow (Sfitz79/Aigen 906ed52f, dispatch PASSED) now retries 3x on 5xx/530. comfyui/ollama public hosts LIVE via fail-closed token proxies (8189/11435, tokens regenerated 2026-10-10, arms 5e405f1bb488 / e6e6f1601387 stored in %TEMP% + stable ~/.aigen/tokens); 401 without token, 200 through, real upstream bodies verified. Autostart shipped 2026-10-10: scheduled task aigen-tunnel-services (logon, 20s delay) runs scripts/start-tunnel-services.ps1 - starts cloudflared + both proxies at logon, idempotent, verified no double-launch. R&D findings store updated 2026-10-10: 4 S-effort optimizer findings marked implemented with engineer evidence (assignee 'Genie (direct, host-side)'), pre-write backup rd-scout-20261010T195750Z.json. NOTE - the studio app-engineer CANNOT see product code: PRODUCTS roots are Windows host paths and this is a Linux container, so implementFinding returns '0 offered areas' for every product (same blindness the Oct product-qc comments describe). Findings are being delivered by direct host-side edits until a PCTG_PRODUCTS_ROOT path-mapping fix lands (queued). RECREATED 2026-10-11 to pick up the product-tree mounts: `docker compose build aigen` then `docker compose up -d aigen` (aigen_app only, other services untouched). Healthy, /api/health 200 {ollama:true,comfy:true}, public host 200, .local preserved 41/41, 5 implemented findings of 59. The four host product trees are now mounted at /products and PCTG_PRODUCTS_ROOT=/products is set. The long-standing 'docker compose build blocked by a Docker Desktop build-context permission' blocker did NOT recur.
 
 ## Recent Completed (latest first)
+- PRICE-REFRESH VERIFIED AGAINST UK RETAILERS AND REJECTED (2026-10-13). The 15-day-stale catalogue looked urgent (20 of 25 sampled rows had drifted), but the corrections the automat...
 - MASTER PROGRAMMER INTEGRITY AUTHORITY BUILT, AND THE WORKFORCE WINDOW OVERRIDDEN (2026-10-13). Boss directive: concentrate on getting fixes researched and implemented urgently, ove...
 - ADVERT NOW REACHES THREADS AS WELL AS FACEBOOK AND INSTAGRAM (2026-10-13), AND TWO REAL PUBLISHING BUGS WERE FIXED EN ROUTE. The Boss asked why Threads and TikTok were missing: tha...
 - PCTG OPTIMIZER ADVERT PUBLISHED LIVE TO FACEBOOK AND INSTAGRAM (2026-10-12). Boss-supplied artwork, Boss-approved. facebook-page id 1097779849514822, instagram id 18139529275618345...
-- QUALITY GATE FAILURES NOW NAME THE PROBLEM, AND THE BROKEN DRAFT IS REPAIRED AND VERIFIED (2026-10-11). The Boss approved a draft and got "Quality gate block: Worker integrity test...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
