@@ -1,0 +1,58 @@
+{
+  "_note": "Business-owned assets: the domains WE own, the brand name, approved taglines and sub-affiliates. Distinct from public/content/seo-domains.json, which holds COMPETITOR/RETAILER domains used for price sourcing - do not mix the two. Sourced from the owner's list 2026-10-13 ('D:\\fixes  improvements needed.txt').",
+  "updatedAt": "2026-10-13T00:00:00.000Z",
+  "brand": {
+    "name": "PCTECHGUYONLINE",
+    "primaryDomain": "pctechguyonline.com",
+    "appDomain": "pctechguy.app"
+  },
+  "taglines": {
+    "approved": [
+      "The Gamers Edge",
+      "Get The Gamers Edge",
+      "Get Your Gamers Edge"
+    ],
+    "note": "Approved by the owner 2026-10-13. Use verbatim; do not invent variants and do not mutate punctuation or capitalisation."
+  },
+  "ownedDomains": [
+    {
+      "domain": "www.pctechguyonline.com",
+      "role": "primary storefront and blog"
+    },
+    {
+      "domain": "www.pctechguyonline.co.uk",
+      "role": "UK storefront variant"
+    },
+    {
+      "domain": "www.pctechguy.co.uk",
+      "role": "short UK brand domain"
+    },
+    {
+      "domain": "www.pctechguy.app",
+      "role": "AI Builder web app (Laravel configurator)"
+    },
+    {
+      "domain": "www.thepcguy.co.uk",
+      "role": "alternate brand domain"
+    },
+    {
+      "domain": "thepctechguy.co.uk",
+      "role": "alternate brand domain (non-www form)"
+    }
+  ],
+  "subAffiliates": [
+    {
+      "id": "pcpitstop",
+      "name": "PcPitStop CIC",
+      "domains": [
+        "www.pcpitstop-cic.com",
+        "pcpitstop-cic.com"
+      ],
+      "relationship": "Separate community interest company started by PCTechGuyOnline. Shares a director only. Repair work is CONTRACTED from PcPitStop to PCTechGuyOnline, making PcPitStop both a third-party customer and a referral source. It is NOT a trading name of the main business.",
+      "source": "public/content/pcpitstop.json"
+    }
+  ],
+  "integrity": {
+    "note": "The owner's list repeated 'www.pcpitstop-cic.com' twice and listed both www and non-www forms of several domains. Duplicates are collapsed here into one entry per host, with both host forms retained under subAffiliates.domains. No domain was added that the owner did not list."
+  }
+}

@@ -16,6 +16,7 @@ const CODEBASE_FILE = path.join(process.cwd(), 'public', 'content', 'codebase.js
 const PCPITSTOP_FILE = path.join(process.cwd(), 'public', 'content', 'pcpitstop.json');
 const MARKETING_BRAIN_FILE = path.join(process.cwd(), 'public', 'content', 'marketing-brain.json');
 const MANUAL_BRAIN_FILE = path.join(process.cwd(), 'public', 'content', 'manual-brain.json');
+const BUSINESS_ASSETS_FILE = path.join(process.cwd(), 'public', 'content', 'business-assets.json');
 
 /*
  * THE BRAND BRAIN, ON DURABLE STORAGE.
@@ -236,6 +237,46 @@ export function readPcpitstop() {
   } catch {
     return null;
   }
+}
+
+/**
+ * Domains we OWN, the brand name, approved taglines and sub-affiliates.
+ *
+ * Added 2026-10-13 from the owner's own list. This is deliberately a SEPARATE document from
+ * seo-domains.json, which holds competitor and retailer domains used for price sourcing -
+ * mixing the two would put third-party retailers into "our domains", which is exactly the
+ * kind of brand-integrity error the Brand Brain exists to prevent.
+ *
+ * Taglines are reproduced verbatim. They are approved copy, not a starting point: no agent
+ * should invent a variant or re-punctuate one.
+ */
+export function readBusinessAssets() {
+  try {
+    return JSON.parse(fs.readFileSync(BUSINESS_ASSETS_FILE, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    return null;
+  }
+}
+
+/** Compact block for prompt injection, so the Genie quotes our real domains and taglines. */
+export function businessAssetsContext() {
+  const a = readBusinessAssets();
+  if (!a) return '';
+
+  const domains = (a.ownedDomains || []).map((d) => `- ${d.domain} — ${d.role || 'owned'}`).join('\n');
+  const taglines = (a.taglines?.approved || []).map((t) => `- "${t}"`).join('\n');
+  const affiliates = (a.subAffiliates || [])
+    .map((s) => `- ${s.name} (${(s.domains || []).join(', ')}): ${s.relationship || ''}`)
+    .join('\n');
+
+  return `\n\n=== BUSINESS ASSETS (owner-supplied, use verbatim) ===
+Brand: ${a.brand?.name || 'PCTECHGUYONLINE'}
+Approved taglines (reproduce EXACTLY, never invent a variant):
+${taglines}
+Domains we OWN:
+${domains}
+Sub-affiliates (separate entities — never describe as the same business):
+${affiliates}`;
 }
 
 export function pcpitstopContext() {
@@ -669,16 +710,20 @@ export function brandContext() {
   const b = readBrief();
   const domains = getDomains();
   const primary = getPrimaryDomain();
-  const manual = manualBrainContext();
-  const kit = brandKitContext();
-  const scenarios = scenarioContext();
+    const manual = manualBrainContext();
+    const kit = brandKitContext();
+    const scenarios = scenarioContext();
+    // Owner-supplied owned domains, brand name, verbatim taglines and sub-affiliates.
+    // Without this the generators had no authoritative list of OUR domains, which is how
+    // third-party retailers end up quoted as if they were ours.
+    const assets = businessAssetsContext();
   const liveFacts =
     b && Array.isArray(b.liveFactsOverride?.facts) && b.liveFactsOverride.facts.length
       ? `\n\n=== LIVE-FACTS OVERRIDE (AUTHORITATIVE — Boss-corrected, verified ${b.liveFactsOverride.updatedAt || 'recently'}) ===\nWhere these conflict with training data, earlier turns or other context, THESE WIN. Quote accurately; never re-assert the opposite; never recycle the Boss's credentials as the Genie's own work.\n${b.liveFactsOverride.facts
           .map((f, i) => `${i + 1}. ${f}`)
           .join('\n')}\n${(Array.isArray(b.liveFactsOverride.alwaysReflect) ? b.liveFactsOverride.alwaysReflect : []).map((r, i) => `${i + 1}. ${r}`).join('\n')}\n`
       : '';
-  if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}${liveFacts}`;
+    if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}${assets}${liveFacts}`;
   return `\n\n=== BRAND VOICE — learned from your past marketing (website, Facebook, Instagram, advert studio runs, published posts, and your local ad files) ===
 Brand: ${primary} (UK custom gaming PC builder)
 All domains: ${domains.join(', ')}
@@ -692,7 +737,7 @@ Post formats that recur: ${(b.formats || []).join('; ')}
 CTA style: ${b.cta}
 Do: ${(b.doList || []).join('; ')}
 Avoid: ${(b.dontList || []).join('; ')}
-Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}${liveFacts}`;
+  Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}${assets}${liveFacts}`;
 }
 
 // ── Manual Brain ──────────────────────────────────────────────────────────────
