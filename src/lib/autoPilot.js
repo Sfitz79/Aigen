@@ -56,7 +56,43 @@ export function connectedPlatforms() {
   if (s.accounts?.instagram?.accountId) plats.push('instagram');
   if (s.connected?.x) plats.push('x');
   if (s.connected?.linkedin) plats.push('linkedin');
+  // Threads was MISSING from this list, which is why the creator-repost lane below could not
+  // find anywhere to post. Threads is connected (measured live 2026-10-13: threads=true,
+  // @pctechguyonline) and is text-native, which is exactly what a credited repost needs.
+  if (s.connected?.threads) plats.push('threads');
+  if (s.connected?.reddit) plats.push('reddit');
   return [...new Set(plats)];
+}
+
+/**
+ * Platforms that can actually carry a TEXT-ONLY post right now.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The repost lane was hardcoded to X only, because Facebook and Instagram hard-reject
+ * text-only posts and a credit link has no media. That was a sound observation and a fatal
+ * destination: measured live 2026-10-13, X reports x=false / xReadOnly=true - an app-only
+ * token with no user grant - so every repost was sent to the one platform that structurally
+ * cannot publish. The result was 61 items consumed from the creator feed, 8 posts left in
+ * the queue all in error, and ZERO ever published.
+ *
+ * Threads and Reddit are both connected and both accept text-only posts, so the lane now
+ * prefers them and treats X as a bonus only while it holds a real user token.
+ *
+ * The lesson is the platform-status one again: credentials present is not the same as able
+ * to post. `xReadOnly` exists precisely to say that, and it was being ignored here.
+ */
+export function textNativePostablePlatforms() {
+  const s = socialAuthStatus();
+  const out = [];
+  // Threads: connected, text-native, no media required.
+  if (s.connected?.threads) out.push('threads');
+  // Reddit: connected, text-native (link posts), so a credited share fits.
+  if (s.connected?.reddit) out.push('reddit');
+  // X only while it has a USER token. s.connected.x is false for an app-only token, so this
+  // cannot accidentally re-admit the read-only case that broke the lane.
+  if (s.connected?.x && !s.connected?.xReadOnly) out.push('x');
+  return [...new Set(out)];
 }
 
 function pickCampaignTopic() {
@@ -484,6 +520,9 @@ async function scheduleCreatorRepostsInner({ limit = 2 } = {}) {
   );
   const used = new Set(pending.map((s) => (s.message || '').match(/https?:\/\/\S+/)?.[0] || ''));
   const created = [];
+  // Feed items we could not post because no platform could carry them. Reported, and left
+  // retryable, rather than silently consumed.
+  const skippedUnpublishable = [];
   let slotIdx = 0;
   for (const it of fresh) {
     if (used.has(it.link)) continue;
@@ -507,23 +546,35 @@ async function scheduleCreatorRepostsInner({ limit = 2 } = {}) {
       imageUrl: '',
       videoUrl: '',
       mediaError: '',
-      // Text-first lane: X only. Facebook/Instagram hard-reject text-only posts
-      // (publisher IMAGE_REQUIRED) and a credit-link repost has no media, so it
-      // must only ever target the text-native platform. Campaign posts still
-      // carry fb+ig+x with their own media.
-      platforms: ['x'].filter((p) => connectedPlatforms().includes(p)),
+        // Text-first lane. Facebook/Instagram hard-reject text-only posts
+        // (publisher IMAGE_REQUIRED) and a credit-link repost has no media, so the
+        // destination must be a platform that genuinely accepts text. That used to mean X
+        // alone - which is why this lane published nothing: X holds an app-only token and
+        // cannot post. Threads and Reddit are connected and text-native, so they lead.
+        platforms: textNativePostablePlatforms(),
       scheduledFor,
       status: 'pending',
       createdAt: new Date().toISOString(),
       error: '',
       platformResults: null,
     };
-    if (!entry.platforms.length) {
-      used.add(it.link);
-      done[it.link] = { at: new Date().toISOString(), scheduledFor: null, creator: it.creatorName || it.creatorHandle || '', skipped: 'no text-native platform connected' };
-      slotIdx++;
-      continue;
-    }
+      if (!entry.platforms.length) {
+        // Do NOT record the item as reposted when nothing could carry it.
+        //
+        // The original code wrote `used.add(it.link)` and `done[it.link] = {...}` here, which
+        // consumed the feed item permanently even though no post was ever created. That is
+        // how the lane could report steady activity while publishing nothing: the ledger grew
+        // and the queue stayed empty. A skipped item must be retryable, or "no platform" is
+        // indistinguishable from "already done" and the feed drains into a void.
+        //
+        // Marked as SKIPPED (not done) so the next tick retries it if a text-native platform
+        // becomes available, and `skipped` is reported so the cause is visible rather than
+        // silent.
+        const reason = 'no text-native platform can carry this post (Facebook/Instagram need media)';
+        skippedUnpublishable.push({ link: it.link, creator: it.creatorName || it.creatorHandle || '', reason });
+        slotIdx++;
+        continue;
+      }
     const list = readSchedule();
     list.push(entry);
     writeSchedule(list);
@@ -534,7 +585,17 @@ async function scheduleCreatorRepostsInner({ limit = 2 } = {}) {
     slotIdx++;
   }
   writeReposted(done);
-  return { ran: true, selected: fresh.length, created, reason: `${created.length} creator repost(s) scheduled into the daily cadence.` };
+  const reason = skippedUnpublishable.length
+    ? `${created.length} creator repost(s) scheduled; ${skippedUnpublishable.length} left UNPOSTED because no connected text-native platform could carry them.`
+    : `${created.length} creator repost(s) scheduled into the daily cadence.`;
+  return {
+    ran: true,
+    selected: fresh.length,
+    created,
+    // Surfaced so a silent no-op can never again look like progress.
+    skippedUnpublishable,
+    reason,
+  };
 }
 
 /**
