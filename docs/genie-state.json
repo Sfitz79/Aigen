@@ -31,19 +31,9 @@
       "detail": "Both were printed in full into a chat transcript on 2026-10-13 by docker exec printenv. They are live. Rotating BLOB_READ_WRITE_TOKEN means re-pointing every durable key in the studio; VERCEL_OIDC_TOKEN is short-lived (exp 2026-10-13T10:22Z) so it may already be dead, which should be confirmed rather than assumed. Repeat offender: this is the second credential leak in the studio, both times mine, both times from dumping an env or settings file instead of extracting a single field."
     },
     {
-      "title": "Add a trusted-UK-retailer allowlist to components:refresh-prices before any write run",
-      "priority": "high",
-      "detail": "The refresh currently accepts PCPP offers from amazonuk and newegguk, whose prices run far above UK mainstream. Measured: it would write the i7-13700K at GBP 485 against Overclockers UK GBP 349.99 and a PriceSpy best of GBP 382.45. Until the source is constrained to sellers we can actually buy from (Scan, Overclockers UK, Box, eBay UK, Clove, Orbit, MorethanPC), the catalogue must stay stale rather than become 39-62 percent overpriced. This is the single biggest revenue risk found on 2026-10-13, and it is a SAFETY fix, not a feature."
-    },
-    {
       "title": "Decide whether the Facebook leg of the Optimizer advert should carry the VIDEO, not just the image",
       "priority": "low",
       "detail": "Measured on the live publish: Facebook stored the post as a photo (graph link ends photo.php?fbid=...&type=3) so it took the image only, while Instagram took the video as a Reel. The demo video is the stronger advert. Needs a decision on which media Facebook should receive."
-    },
-    {
-      "title": "Check the TikTok app state in the Developer Portal - authorisation is NOT the problem",
-      "priority": "medium",
-      "detail": "NOT an audit/token problem. creator_info/query proves the account is authorised for PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS and SELF_ONLY with error code \"ok\". What fails is content/init, which rejects every payload shape including TikTok own documented minimal one with \"Invalid media_type or post_mode\", and video/list returns \"Unsupported path(Janus)\". Most likely: the app is still in Development rather than Live mode, or the Content Posting API product is not enabled for it. Both are Developer Portal settings only the Boss can change."
     },
     {
       "title": "Confirm /app/public/schedule/published.json is unread, then remove it",
@@ -51,41 +41,21 @@
       "detail": "Stale legacy store: 69 posts, newest 2026-08-23. The live store is /app/.local/schedule/published.json. publishedFilePath() is the single owner and publisher.js writes through it, so this looks like dead data rather than a split brain - but confirm before deleting, per the standing rule against destructive single-source conclusions."
     },
     {
-      "title": "Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another",
-      "priority": "medium",
-      "detail": "The same input has produced approve/reject/approve across three runs. Variance tracked content quality rather than being pure noise, so this is not yet shown to be a live defect - but a borderline draft can still flip and the Boss has no way to know whether a rejection was the copy or the dice. The review lane runs gpt-oss:20b at temperature 0.2 with thinking:true, which is the most likely source. Measure before changing it."
-    },
-    {
-      "title": "Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another",
-      "priority": "medium",
-      "detail": "The same input has produced approve/reject/approve across three runs. Variance tracked content quality rather than being pure noise, so this is not yet shown to be a live defect - but a borderline draft can still flip and the Boss has no way to know whether a rejection was the copy or the dice. The review lane runs gpt-oss:20b at temperature 0.2 with thinking:true, which is the most likely source. Measure before changing it."
-    },
-    {
-      "title": "Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine",
-      "priority": "medium",
-      "detail": "The only untested link in the money path. Everything before payment is now measured: shop-order creates a live order, the delivery page renders, both downloads resolve, and a forged order correctly mints nothing. Spends the Boss money, so it needs his go-ahead. Use a spare machine or a fresh Windows user profile so the HWID binding is genuinely tested rather than reusing an already-activated install."
-    },
-    {
-      "title": "Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine",
-      "priority": "medium",
-      "detail": "The only untested link in the money path. Everything before payment is now measured: shop-order creates a live order, the delivery page renders, both downloads resolve, and a forged order correctly mints nothing. Spends the Boss money, so it needs his go-ahead. Use a spare machine or a fresh Windows user profile so the HWID binding is genuinely tested rather than reusing an already-activated install."
-    },
-    {
       "title": "Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine",
       "priority": "medium",
       "detail": "The only untested link in the money path. Everything before payment is now measured: shop-order creates a live order, the delivery page renders, both downloads resolve, and a forged order correctly mints nothing. Spends the Boss money, so it needs his go-ahead. Use a spare machine or a fresh Windows user profile so the HWID binding is genuinely tested rather than reusing an already-activated install."
     },
     {
       "priority": "LOW",
-      "task": "Decide how the R&D app-engineer is driven now that it can see products: /api/rd-scout POST is behind the session-cookie proxy, so either add a CRON_SECRET-authenticated service lane (already done for /api/cron/workforce) or drive it from an authenticated session. Verified meanwhile that plain `node` cannot import the app's modules (extensionless imports need the Next bundler)."
+      "title": "Decide how the R&D app-engineer is driven now that it can see products: /api/rd-scout POST is behind the session-cookie proxy, so either add a CRON_SECRET-authenticated service lane (already done for /api/cron/workforce) or drive it from an authenticated session. Verified meanwhile that plain `node` cannot import the app's modules (extensionless imports need the Next bundler)."
     },
     {
       "priority": "MEDIUM",
-      "task": "After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget."
+      "title": "After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget."
     },
     {
       "priority": "LOW",
-      "task": "Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers."
+      "title": "Scraping data quality: a Scan brand-listing page quoted IronWolf 12TB at 237.98 while the product page says 437.99. Any pipeline trusting listing pages over product pages publishes wrong numbers."
     },
     {
       "title": "Decide whether the Optimizer shop and AI Builder should be self-hosted off Vercel",
@@ -296,5 +266,21 @@
     "(2026-10-11) I wrote that the optimizer app source was gitignored and therefore 'nothing reaches customers until a build+release'. Partly wrong: pctg-optimizer/ is ignored by the PARENT repo but is its own repository with its own origin (github.com/Sfitz79/pctg-system-optimizer.git) and it does track app/, lib/ and main.js, so the changes are versioned and committed (d33d49b) and do ship on the next build. The standing state line 'the app repo also has no remote' was also wrong - it has one. Measured, not assumed.",
     "RETRACTED: \"the RTX 5070 Ti does not exist\". I raised this from my OWN probe caption, not from the Boss's post - the GeForce RTX 5070 Ti is a real product. The accuracy test behaved correctly by flagging it as unknown inside a fabricated test string. I then repeated the error by letting it stand in a staff brief as though it were a finding in our marketing copy.",
     "RETRACTED: \"the RTX 5070 Ti does not exist\". I raised this from my OWN probe caption, not from the Boss's post - the GeForce RTX 5070 Ti is a real product. The accuracy test behaved correctly by flagging it as unknown inside a fabricated test string. I then repeated the error by letting it stand in a staff brief as though it were a finding in our marketing copy."
-  ]
+  ],
+  "queuedTasksSchema": "title + priority + detail (all entries normalised 2026-10-13; the file previously mixed `title` and `task`, which hid 3 of 8 tasks from `.title` readers)",
+  "lastCleanup": {
+    "at": "2026-10-13T13:47:06.505Z",
+    "duplicatesRemoved": [
+      "Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another",
+      "Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine",
+      "Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine"
+    ],
+    "resolvedAndRemoved": [
+      "Add a trusted-UK-retailer allowlist to components:refresh-prices before any write run",
+      "Check the TikTok app state in the Developer Portal - authorisation is NOT the problem",
+      "Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another"
+    ],
+    "schemaNormalised": 3,
+    "note": "Duplicates removed by exact title match (first occurrence kept). Resolved items removed and recorded in completed. 3 entries migrated from `task` to `title`. Queue length 14 -> 8."
+  }
 }
