@@ -389,7 +389,28 @@ export async function tiktokPublish({
   }
 
   const videoSize = useFileUpload ? fs.default.statSync(videoPath).size : 0;
-  const totalChunkCount = useFileUpload ? Math.ceil(videoSize / TIKTOK_CHUNK_SIZE) : undefined;
+
+  /*
+   * CHUNK SIZE MUST NEVER EXCEED THE FILE.
+   *
+   * MEASURED 2026-10-13: TikTok rejected the upload with
+   *   "The chunk size is invalid (invalid_params)"
+   * for a 2,590,478-byte advert. The chunk size was hardcoded to 10 MB, so
+   * total_chunk_count computed to ceil(2590478 / 10485760) = 1 - a single "chunk" that
+   * claimed to be 10 MB for a 2.5 MB file. TikTok requires every non-final chunk to be a
+   * multiple of 524288 bytes and the final chunk to be the exact remaining bytes; a
+   * one-chunk upload whose declared size exceeds the file is not valid.
+   *
+   * This breaks EVERY video smaller than 10 MB, which is most advert creative, so it was
+   * never a TikTok account problem - it was this constant.
+   *
+   * The fix: clamp the chunk size to the file size and use that SAME value for the
+   * declared chunk_size, the chunk count and the read window. Using one variable for all
+   * three is deliberate - they were three separate uses of the same constant, and that
+   * is how they drifted apart.
+   */
+  const chunkSize = useFileUpload ? Math.min(TIKTOK_CHUNK_SIZE, videoSize) : TIKTOK_CHUNK_SIZE;
+  const totalChunkCount = useFileUpload ? Math.max(1, Math.ceil(videoSize / chunkSize)) : undefined;
 
   const postInfo = {
     title: (title || caption || '').slice(0, 2200),
@@ -407,7 +428,7 @@ export async function tiktokPublish({
     ? {
         source: 'FILE_UPLOAD',
         video_size: videoSize,
-        chunk_size: TIKTOK_CHUNK_SIZE,
+        chunk_size: chunkSize,
         total_chunk_count: totalChunkCount,
       }
     : {
@@ -441,8 +462,11 @@ export async function tiktokPublish({
   // Chunked file upload
   const videoBuf = fs.default.readFileSync(videoPath);
   for (let chunkIndex = 0; chunkIndex < totalChunkCount; chunkIndex++) {
-    const start = chunkIndex * TIKTOK_CHUNK_SIZE;
-    const end = Math.min(start + TIKTOK_CHUNK_SIZE, videoSize) - 1;
+    // Must use the SAME clamped chunkSize that was declared in the init request.
+    // Using the 10MB constant here while declaring a clamped size would send the wrong
+    // byte range and TikTok would reject it as a size mismatch.
+    const start = chunkIndex * chunkSize;
+    const end = Math.min(start + chunkSize, videoSize) - 1;
     const chunk = videoBuf.subarray(start, end + 1);
 
     const chunkRes = await fetch(upload_url, {
