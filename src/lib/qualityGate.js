@@ -255,7 +255,16 @@ Check hard: (1) No invented £ prices, GPU/SKU models, benchmark numbers, wattag
   const raw = await generateText({ system, prompt, json: true, temperature: 0.2, maxTokens: 900, task: 'json' });
   const parsed = extractJson(raw);
   if (!parsed || typeof parsed.score !== 'number') {
-    return { score: 0, passed: false, issues: ['Worker integrity test returned no usable result.'], method: 'worker-llm' };
+    // The judge RAN but produced nothing parseable. That is a judge-side fault - a truncated
+    // or empty local completion - NOT a statement about the copy, so it is flagged unusable
+    // and the caller retries it instead of recording a permanent content rejection.
+    return {
+      score: 0,
+      passed: false,
+      unusable: true,
+      issues: ['Worker integrity test returned no usable result.'],
+      method: 'worker-llm',
+    };
   }
   const score = Math.max(0, Math.min(100, parsed.score));
   return {
@@ -358,25 +367,73 @@ export async function gateProduction({ content, media = {}, platforms = [], topi
   }
 
   let integrity;
-  try {
-    integrity = await workerIntegrityCheck({ content, media, platforms, topic, kind });
-  } catch (err) {
+  // The judge is a LOCAL model (Ollama). It can be down, mid-load, out of VRAM or slow, and
+  // when it is, it returns nothing usable - which is reported as score 0, indistinguishable
+  // from "the judge ran and scored this 0". That conflation is why 51 posts sat blocked with
+  // "Worker integrity test failed (0/100)": a transient infrastructure fault had silently
+  // become 51 permanent content rejections, and the campaign-ops view grouped them together
+  // with real quality decisions.
+  //
+  // Fail-closed stays - blocking an unverified post is correct and I will not weaken it. What
+  // changes is that we RETRY first, and that an infrastructure failure is labelled as one so
+  // an operator can tell "this copy is bad" from "the judge was unavailable", and re-run the
+  // latter once the box is healthy.
+  const INTEGRITY_ATTEMPTS = 3;
+  let lastErr = null;
+
+  for (let attempt = 1; attempt <= INTEGRITY_ATTEMPTS; attempt += 1) {
+    try {
+      integrity = await workerIntegrityCheck({ content, media, platforms, topic, kind });
+      lastErr = null;
+      // "Ran but returned nothing usable" is the same class of fault as an outright throw:
+      // the judge could not deliver a verdict. Retry it, then report it as an outage.
+      if (integrity && integrity.unusable) {
+        lastErr = new Error('judge returned no usable result');
+        integrity = null;
+        if (attempt < INTEGRITY_ATTEMPTS) {
+          console.warn(`[qualityGate] worker integrity returned no usable result (attempt ${attempt}/${INTEGRITY_ATTEMPTS})`);
+          await new Promise((r) => setTimeout(r, 2000 * attempt));
+          continue;
+        }
+        break;
+      }
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[qualityGate] worker integrity unavailable (attempt ${attempt}/${INTEGRITY_ATTEMPTS}): ${String(err?.message || err).slice(0, 200)}`);
+      if (attempt < INTEGRITY_ATTEMPTS) {
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
+    }
+  }
+
+  if (lastErr) {
     return {
       passed: false,
       stage: 'worker-integrity',
       score: 0,
-      issues: [`Worker integrity test unavailable: ${String(err?.message || err).slice(0, 200)}`],
+      // 'judge-unavailable' is an INFRASTRUCTURE verdict, not a content verdict. The campaign
+      // ops view groups by cause, and this label keeps a box-level outage from being read as
+      // 50-odd separate editorial failures - and from being counted against the copy.
+      verdict: 'judge-unavailable',
+      retryable: true,
+      issues: [`Worker integrity test unavailable after ${INTEGRITY_ATTEMPTS} attempts: ${String(lastErr?.message || lastErr).slice(0, 200)}`],
       mechanical,
       integrity: null,
       review: null,
-      summary: 'Fail-closed: the worker integrity test could not run, so this production is NOT published.',
+      summary: 'Fail-closed: the worker integrity test could not run, so this production is NOT published. This is a JUDGE OUTAGE, not a judgement on the copy - retry once the studio model is back.',
     };
   }
+
+  // The judge ran. A score of 0 here is the judge genuinely returning an unusable payload,
+  // which is a content-side problem and must keep blocking.
   if (!integrity.passed) {
     return {
       passed: false,
       stage: 'worker-integrity',
       score: integrity.score,
+      verdict: 'content-rejected',
+      retryable: false,
       issues: integrity.issues,
       integrity,
       review: null,
