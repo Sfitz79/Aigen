@@ -28,7 +28,15 @@ export async function POST(request) {
     let { prompt, mode = 'image', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits, caseName = '', part = '', categoryHint = '', reference = null, denoise, scene = '', noRef = false, ipWeight = null } =
       parsed;
 
-    if (!prompt && !reference) return NextResponse.json({ error: 'Prompt (or a reference image) is required.' }, { status: 400 });
+    // A caller supplying REAL PART NAMES is allowed through with no prompt of its own.
+    // The code below exists precisely to compose a true-to-product prompt from `parts`
+    // (and to anchor on the real product photo from the parts DB), so requiring a
+    // prompt here contradicted the endpoint's own design: a caller that knew the exact
+    // GPU, case and CPU but wanted the studio to write the visual brief - which is the
+    // pc-builder render bridge - was rejected with "Prompt is required".
+    const hasParts = parts && typeof parts === 'object' && Object.values(parts).some(Boolean);
+    if (!prompt && !reference && !hasParts)
+      return NextResponse.json({ error: 'Prompt (or a reference image, or a parts list) is required.' }, { status: 400 });
 
     // noRef: caller explicitly wants a clean text-to-image render (like
     // Copilot) with NO img2img anchor. Kills all reference resolution below —
