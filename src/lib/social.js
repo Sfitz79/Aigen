@@ -107,6 +107,37 @@ export async function fbPublishPage(pageId, message, token, imageUrl = '') {
   return graph(token, `/${pageId}/feed`, 'POST', { message });
 }
 
+/**
+ * Publish a VIDEO to a Facebook Page.
+ *
+ * WHY THIS EXISTS: fbPublishPage() only ever called /photos or /feed, so a Facebook Page
+ * could not post video at all. Measured on the real Optimiser Pro advert (2026-10-13):
+ * Instagram published the 30.3s cut as a Reel and Facebook published only the still
+ * image, because there was no code path that could do otherwise. The advert's strongest
+ * asset was therefore missing from the platform with the biggest reach.
+ *
+ * WHY file_url RATHER THAN THE RESUMABLE UPLOAD
+ * ---------------------------------------------
+ * Meta supports two ways to publish a Page video:
+ *   1. POST /{page-id}/videos with file_url - Meta fetches the file itself. One request.
+ *   2. The resumable upload flow (rupload.facebook.com) for files Meta cannot fetch.
+ * We already absolutize media to a public https URL that Meta demonstrably CAN fetch -
+ * it fetched our Instagram media in the same run - so option 1 is the correct one here.
+ * The resumable flow adds a Content-Range upload state machine for no benefit and would
+ * need its own chunked-upload tests.
+ *
+ * Meta's model is ONE media item per feed post, so image+video cannot be a single
+ * Facebook post. A caller wanting both posts twice.
+ */
+export async function fbPublishVideo(pageId, message, token, videoUrl) {
+  if (!videoUrl) throw new Error('Facebook video posting requires a public video URL.');
+  return graph(token, `/${pageId}/videos`, 'POST', {
+    file_url: videoUrl,
+    description: String(message || ''),
+    privacy: 'PUBLIC',
+  });
+}
+
 export async function fbPublishGroup(groupId, message, token) {
   return graph(token, `/${groupId}/feed`, 'POST', { message });
 }
