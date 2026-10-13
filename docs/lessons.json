@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "L1-no-single-sample",
+      "ops": [
+        "claim-from-data",
+        "catalogue-claim"
+      ],
+      "rule": "Do not state a general conclusion from one row, one file or one filter result. State the sample size alongside the number.",
+      "check": "Report n= with every figure derived from a dataset, and say what was NOT covered.",
+      "evidence": "Filtered gpu.json on the top-level `chipset` field, which does not exist on most rows, and concluded \"only 1 of 67 GPUs is priced\". Correct read: 53 of 67. The false finding would have become a queued task.",
+      "instances": 2
+    },
+    {
+      "id": "L2-check-field-exists",
+      "ops": [
+        "claim-from-data",
+        "catalogue-claim"
+      ],
+      "rule": "Before filtering or reading a field, confirm it is present on the rows you are about to read it from.",
+      "check": "Count rows where the field is defined before quoting anything computed from it.",
+      "evidence": "Same bug as L1. The field lived in specs.* for most rows and top-level for a few.",
+      "instances": 2
+    },
+    {
+      "id": "L3-measure-before-asserting",
+      "ops": [
+        "external-assertion"
+      ],
+      "rule": "Never assert a cause about a third party without a live probe that distinguishes the causes.",
+      "check": "Run the probe, read the actual status code and payload shape, then state the cause.",
+      "evidence": "Asserted \"TikTok needs an API audit\" without probing. The Boss pushed back. A live creator_info/query returned HTTP 200, error code \"ok\", with PUBLIC_TO_EVERYONE permitted - the account was fully authorised. My earlier probe used GET and returned a bare nginx 404, which I misread as \"no capability\".",
+      "instances": 1
+    },
+    {
+      "id": "L4-artefact-must-fit",
+      "ops": [
+        "restore-file",
+        "destructive-write"
+      ],
+      "rule": "Before restoring or running an archived artefact, confirm the layout it targets still exists.",
+      "check": "Enumerate every path the artefact resolves and confirm each exists BEFORE restoring.",
+      "evidence": "Restored pc-builder/master-update.js from git and reported it working. It targets a pre-Laravel layout (src/, src/data, scraped_data/) - none of which exist in the current repo, which is Laravel. The real updater is app/Console/Commands/RefreshComponentPrices.php. The restoration was wrong and would have re-broken the two scheduled tasks.",
+      "instances": 1
+    },
+    {
+      "id": "L5-do-not-promote-test-data",
+      "ops": [
+        "claim-from-data",
+        "catalogue-claim",
+        "publish"
+      ],
+      "rule": "Never present a finding from a fixture, a probe string or a test caption as a finding about real customer-facing data.",
+      "check": "Label the source of every quoted string as production data or test data.",
+      "evidence": "Wrote \"RTX 5070 Ti, which is not a real product\" into my own probe caption, then let that stand in a staff brief as though it were a defect in the Boss's marketing copy. The card is real; the finding was entirely self-inflicted.",
+      "instances": 1
+    },
+    {
+      "id": "L6-retract-immediately",
+      "ops": [
+        "claim-from-data",
+        "external-assertion",
+        "catalogue-claim",
+        "publish"
+      ],
+      "rule": "When evidence contradicts a claim already made, retract it in the same reply. Do not let it stand while a later paragraph quietly corrects it.",
+      "check": "If a correction appears anywhere in the response, the original claim must be named and withdrawn.",
+      "evidence": "The TikTok audit claim and the GBP 643.94 GPU price were both corrected only after the Boss pressed, several turns later.",
+      "instances": 3
+    },
+    {
+      "id": "L7-verify-the-live-path",
+      "ops": [
+        "publish",
+        "catalogue-claim"
+      ],
+      "rule": "A green local result is not a green production result. Verify against the code path that actually runs.",
+      "check": "Exercise the real route/CLI/API that ships, not an import of the module directly.",
+      "evidence": "Fixed mediaGroundTruth in source and declared success while the RUNNING BUILD still contained the old code. Also published through a direct `node` harness that cannot resolve the app's extensionless imports - a failure that never happens in production.",
+      "instances": 3
+    },
+    {
+      "id": "L8-rate-limit-is-not-validation",
+      "ops": [
+        "external-assertion"
+      ],
+      "rule": "A 429 proves the request reached the limiter. It proves nothing about whether the payload was valid.",
+      "check": "Never treat a rate-limit response as evidence that a request shape is correct.",
+      "evidence": "A minimal TikTok payload returned HTTP 429 and I briefly read that as \"the shape passed validation\". The limiter short-circuits before validation, so it said nothing at all.",
+      "instances": 1
+    },
+    {
+      "id": "L1-measure-through-the-consumer",
+      "ops": [
+        "claim-from-data",
+        "catalogue-claim"
+      ],
+      "rule": "Measure data quality through the code path that WILL USE IT, against every field it could read - not the first field that looks plausible.",
+      "check": "Identify the exact reader, list every field it can read, and measure across all of them before declaring a defect.",
+      "evidence": "Declared \"72% of the catalogue is unidentifiable\" by testing the `name` field, then nearly deleted every GPU, RAM and storage row. The consumer read specs.chipset / specs.capacity, which were fully populated - GPU was 306/306 recoverable, not 9.\n    [instance 2] Declared \"72% of the catalogue is unidentifiable\" by testing the `name` field, then nearly deleted every GPU, RAM and storage row. The consumer read specs.chipset / specs.capacity, which were fully populated - GPU was 306/306 recoverable, not 9.",
+      "instances": 2
+    },
+    {
+      "id": "L2-no-destructive-single-sample",
+      "ops": [
+        "destructive-write"
+      ],
+      "rule": "Never make a destructive write from a single-field or single-sample conclusion.",
+      "check": "Gate every destructive write behind production measurement, a cross-check of every field the consumer reads, and a dry run that was actually read.",
+      "evidence": "Real and serious: a data-quality conclusion built on one field nearly emptied live product categories.\n    [instance 2] Real and serious: a data-quality conclusion built on one field nearly emptied live product categories.",
+      "instances": 2
+    },
+    {
+      "id": "L3-shell-mangles-payloads",
+      "ops": [
+        "external-assertion",
+        "publish"
+      ],
+      "rule": "Windows PowerShell strips double quotes from JSON passed to a native executable. Suspect the shell before suspecting the service.",
+      "check": "Send payloads from a file with --data-binary, or -Body ($obj | ConvertTo-Json). Never pass inline JSON to curl.exe.",
+      "evidence": "curl.exe -d $json stripped quotes, so Byparr received malformed JSON and returned JSONDecodeError / HTTP 500 - an error that looked like a server bug and was entirely mine. It broke three separate calls. Repeated in this session: the same shell mangled a Twitch-style inline JSON body into \"No key provided\" for every value including deliberately wrong ones.\n    [instance 2] curl.exe -d $json stripped quotes, so Byparr received malformed JSON and returned JSONDecodeError / HTTP 500 - an error that looked like a server bug and was entirely mine. It broke three separate calls. Repeated in this session: the same shell mangled a Twitch-style inline JSON body into \"No key provided\" for every value including deliberately wrong ones.",
+      "instances": 2
+    },
+    {
+      "id": "L4-verify-shapes-from-live-payload",
+      "ops": [
+        "external-assertion"
+      ],
+      "rule": "Verify every API response shape from a live payload, never from memory. A green health endpoint proves nothing about the real endpoint.",
+      "check": "Make one real call, dump the actual top-level keys and value lengths, and confirm before writing a client.",
+      "evidence": "Read Byparr's `message` field (a 7-char status string) and concluded the fetch was broken. The real page was 183,581 characters, in `solution.response`. Byparr answered /health 200 while every /v1 POST returned 500.\n    [instance 2] Read Byparr's `message` field (a 7-char status string) and concluded the fetch was broken. The real page was 183,581 characters, in `solution.response`. Byparr answered /health 200 while every /v1 POST returned 500.",
+      "instances": 2
+    },
+    {
+      "id": "L5-silent-fallbacks-must-speak",
+      "ops": [
+        "publish",
+        "catalogue-claim",
+        "claim-from-data"
+      ],
+      "rule": "A silent fallback that changes the quality or completeness of a result is a failure, not a success.",
+      "check": "Log a warning naming every fallback taken; treat 403/404 on a CONSTRUCTED url as \"you built it wrong\" first.",
+      "evidence": "A one-character bug made every image silently fall back to a 256px thumbnail; images \"succeeded\" at the wrong quality for several iterations with nothing in the logs.\n    [instance 2] A one-character bug made every image silently fall back to a 256px thumbnail; images \"succeeded\" at the wrong quality for several iterations with nothing in the logs.",
+      "instances": 2
+    },
+    {
+      "id": "L6-fail-closed-for-customer-promises",
+      "ops": [
+        "publish",
+        "catalogue-claim",
+        "destructive-write"
+      ],
+      "rule": "Fail OPEN is never safe for a customer promise. Unknown must never equal permitted.",
+      "check": "Make the gate default to refusal, and prefer an explicit low-but-real classification over silence.",
+      "evidence": "gpuPerformanceTier() returned 0 for an unrecognised card and the band gate treated 0 as \"no opinion\", allowing it into the 1080p band. An unknown card inherited whatever the customer was promised.\n    [instance 2] gpuPerformanceTier() returned 0 for an unrecognised card and the band gate treated 0 as \"no opinion\", allowing it into the 1080p band. An unknown card inherited whatever the customer was promised.",
+      "instances": 2
+    },
+    {
+      "id": "L7-verify-on-the-real-db",
+      "ops": [
+        "destructive-write",
+        "catalogue-claim"
+      ],
+      "rule": "Local SQLite is not production Postgres. Verify on the real DB.",
+      "check": "Re-verify any data-dependent guarantee against Neon before trusting it.",
+      "evidence": "where('active', 1) works in SQLite and throws SQLSTATE 42883 on Postgres. Three separate production-only defects got through a passing SQLite suite.\n    [instance 2] where('active', 1) works in SQLite and throws SQLSTATE 42883 on Postgres. Three separate production-only defects got through a passing SQLite suite.",
+      "instances": 2
+    },
+    {
+      "id": "L8-retract-what-you-got-wrong",
+      "ops": [
+        "claim-from-data",
+        "external-assertion",
+        "catalogue-claim",
+        "publish"
+      ],
+      "rule": "Assert what you verified; retract what you got wrong, with the number, the method and the sample.",
+      "check": "Name the original claim and withdraw it in the same reply as the correction.",
+      "evidence": "Repeatedly corrected only after the Boss pressed: the optimiser app \"has no remote\" (it has one), the GPU price, the TikTok audit claim, and the RTX 5070 Ti.\n    [instance 2] Repeatedly corrected only after the Boss pressed: the optimiser app \"has no remote\" (it has one), the GPU price, the TikTok audit claim, and the RTX 5070 Ti.",
+      "instances": 2
+    },
+    {
+      "id": "R1-withdrawn-claim",
+      "ops": [
+        "external-assertion",
+        "claim-from-data"
+      ],
+      "rule": "Withdrawn claim on a external-assertion: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "RETRACTED (2026-10-13): \"TikTok needs an API audit before it can post\". That was WRONG and I should not have asserted it without measuring. The Boss pushed back, correctly. MEASURED FACTS: the token is valid and resolves to creator @pctechguyonline (display_name \"PcTechguyOnline.com (Simon)\"); creator_info/query returns HTTP 200 with error code \"ok\" and privacy_level_options = [\"PUBLIC_TO_EVERYONE\",\"MUTUAL_FOLLOW_FRI",
+      "instances": 1
+    },
+    {
+      "id": "R2-withdrawn-claim",
+      "ops": [
+        "external-assertion",
+        "claim-from-data"
+      ],
+      "rule": "Withdrawn claim on a external-assertion: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "RETRACTED: 'the ECC RAM price of GBP 1319.99 per 32GB stick is almost certainly wrong'. The subagent's sanity check compared it to a US seller at 525 USD and rejected the figure. That check was the error. Seven independent UK sources agree: Scan SK hynix 32GB ECC UDIMM 4800 2Rx8 at 1319.99; Scan Samsung 32GB ECC RDIMM 4800 at 1199.99; Scan Silicon Power 32GB ECC RDIMM 4800 at 1079.99; Mr Memory 32GB ECC UDIMM 5600 at",
+      "instances": 1
+    },
+    {
+      "id": "R3-withdrawn-claim",
+      "ops": [
+        "external-assertion",
+        "claim-from-data"
+      ],
+      "rule": "Withdrawn claim on a external-assertion: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "RETRACTED: 'Neon egress is blocked'. TCP 5432 was open when re-probed, and genie-prod-verify-readonly.php then ran against real production Postgres for the first time. The earlier timeouts were transient, not a standing block.",
+      "instances": 1
+    },
+    {
+      "id": "R4-withdrawn-claim",
+      "ops": [
+        "external-assertion",
+        "claim-from-data"
+      ],
+      "rule": "Withdrawn claim on a external-assertion: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "RETRACTED: 'Two fixture prices in BudgetBandsTest contradict reality' (Sapphire PULSE RX 9060 XT 389.99 vs 469.99 real, plus a productName collision). Measured against database/scraped/gpu.json: the real Sapphire PULSE RX 9060 XT ships in 8 GB at exactly GBP 389.99 (line 2795-2797) and 16 GB at GBP 469.99 (line 128-130); the XFX Swift OC 16 GB is also 469.99 (line 252-254). The fixture row is the 8 GB card at 389.99,",
+      "instances": 1
+    },
+    {
+      "id": "R5-withdrawn-claim",
+      "ops": [
+        "external-assertion",
+        "claim-from-data"
+      ],
+      "rule": "Withdrawn claim on a external-assertion: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "(2026-10-11) I wrote that the optimizer app source was gitignored and therefore 'nothing reaches customers until a build+release'. Partly wrong: pctg-optimizer/ is ignored by the PARENT repo but is its own repository with its own origin (github.com/Sfitz79/pctg-system-optimizer.git) and it does track app/, lib/ and main.js, so the changes are versioned and committed (d33d49b) and do ship on the next build. The standi",
+      "instances": 1
+    },
+    {
+      "id": "R6-withdrawn-claim",
+      "ops": [
+        "claim-from-data",
+        "publish"
+      ],
+      "rule": "Withdrawn claim on a claim-from-data: do not repeat it without re-proving it.",
+      "check": "Check docs/genie-state.json retractions[] before asserting anything about this topic.",
+      "evidence": "RETRACTED: \"the RTX 5070 Ti does not exist\". I raised this from my OWN probe caption, not from the Boss's post - the GeForce RTX 5070 Ti is a real product. The accuracy test behaved correctly by flagging it as unknown inside a fabricated test string. I then repeated the error by letting it stand in a staff brief as though it were a finding in our marketing copy.",
+      "instances": 1
+    }
+  ]
+}

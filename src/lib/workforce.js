@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import path from 'node:path';
 import { readLeads, parseLeadRow, updateLead } from './leads.js';
 import { runKeywordSearch } from './leadSearch.js';
@@ -111,7 +111,7 @@ export function isGameProcess(name) {
 const UNATTENDED_WINDOW = { startHour: 0, endHour: 9 };
 
 // Overridable for testing and for a different schedule without a code edit.
-function windowHours() {
+export function windowHours() {
   const raw = String(process.env.WORKFORCE_WINDOW || '').trim();
   if (raw) {
     const m = raw.match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);

@@ -13,7 +13,7 @@
     "build:turbopack": "next build",
     "start": "node server.js",
     "start:http": "next start",
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && npm run verify:master",
     "check:mutate": "node scripts/mutate-durable-guards.mjs",
     "check:mutate:queue": "node scripts/mutate-queue-guards.mjs",
     "verify:queue": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-queue-coldstart.mjs",
@@ -32,7 +32,9 @@
     "audit:server": "node scripts/audit-server.mjs",
     "audit:mutate:panels": "node scripts/mutate-panel-audit.mjs",
     "audit:mutate:server": "node scripts/mutate-server-audit.mjs",
-    "verify:coldstart": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-queue-coldstart.mjs"
+    "verify:coldstart": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-queue-coldstart.mjs",
+    "verify:master": "node scripts/test-master-programmer.mjs",
+    "harvest:lessons": "node scripts/harvest-lessons.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
