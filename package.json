@@ -34,7 +34,8 @@
     "audit:mutate:server": "node scripts/mutate-server-audit.mjs",
     "verify:coldstart": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-queue-coldstart.mjs",
     "verify:master": "node scripts/test-master-programmer.mjs",
-    "harvest:lessons": "node scripts/harvest-lessons.mjs"
+    "harvest:lessons": "node scripts/harvest-lessons.mjs",
+    "verify:tiktok-unaudited": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-tiktok-unaudited.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

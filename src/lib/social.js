@@ -415,6 +415,18 @@ export async function tiktokPublish({
 
   // Determine source type
   const useFileUpload = !videoUrl;
+  // PULL_FROM_URL is only legal once we have verified ownership of the URL domain in the
+  // TikTok developer portal, which we have not. Until then a URL pull is a CERTAIN
+  // rejection (url_ownership_unverified), not a slower option - so refuse it loudly at the
+  // call site rather than sending a request we know cannot succeed.
+  if (!useFileUpload) {
+    const { canUsePullFromUrl } = await import('./tiktokPublishRules');
+    if (!canUsePullFromUrl()) {
+      throw new Error(
+        'TikTok will not pull video from a URL unless the URL domain is verified as ours in the developer portal, and that verification has not been done. Send the video as a file upload instead of a URL.'
+      );
+    }
+  }
   if (useFileUpload && (!videoPath || !fs.default.existsSync(videoPath))) {
     throw new Error('Video file not found: ' + videoPath);
   }
@@ -478,9 +490,19 @@ export async function tiktokPublish({
   });
   const initDataRes = await initData.json().catch(() => ({}));
   if (!initData.ok || initDataRes.error?.code !== 'ok') {
-    const errMsg = initDataRes?.error?.message || `TikTok init HTTP ${initData.status}`;
-    const errCode = initDataRes?.error?.code || '';
-    throw new Error(`${errMsg}${errCode ? ` (${errCode})` : ''}`);
+    // Explain the failure instead of relaying TikTok's raw text. The most common
+    // message here is "Invalid media_type or post_mode" - TikTok's catch-all invalid_param,
+    // which names two fields and is usually about neither. See explainTikTokInitFailure.
+    const { explainTikTokInitFailure } = await import('./tiktokPublishRules');
+    const explained = explainTikTokInitFailure({
+      code: initDataRes?.error?.code || '',
+      message: initDataRes?.error?.message || '',
+      status: initData.status,
+    });
+    const err = new Error(`${explained.guidance}${explained.raw ? ` (TikTok said: ${explained.raw})` : ''}`);
+    err.tiktokCode = explained.code;
+    err.tiktokPermanent = explained.permanent;
+    throw err;
   }
   const { upload_url, publish_id } = initDataRes.data || {};
   if (!publish_id) throw new Error('TikTok did not return a publish_id.');

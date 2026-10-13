@@ -312,6 +312,126 @@ export function buildTikTokPayload(form, creator) {
  * label is only correct when the video really is AI-generated, so this is a
  * per-post question for the creator and never an application-wide assumption.
  */
+/**
+ * Turn a TikTok /video/init/ failure into something the operator can actually act on.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The publish lane used to throw whatever TikTok's raw message happened to be. The message
+ * that came back most often was "Invalid media_type or post_mode", which is not in TikTok's
+ * documented error list at all - it is the *message* of a generic 400 invalid_param, so it
+ * names two fields and neither of them is the field that is actually wrong. An operator
+ * reading that has no idea what to change, and "try again" is the only remaining move.
+ *
+ * TikTok publishes the real cause as error.code. These are the documented codes for
+ * POST /v2/post/publish/video/init/ (developers.tiktok.com, Direct Post reference, fetched
+ * 2026-10-13), each mapped to the action that actually clears it.
+ *
+ * We are deliberately on the UNAUDITED tier (see docs/genie-state.md, 2026-10-13). Two of
+ * these codes are therefore expected, not exceptional, and they are permanent for us until
+ * an audit is passed:
+ *   - unaudited_client_can_only_post_to_private_accounts
+ *   - url_ownership_unverified (only reachable if PULL_FROM_URL is used)
+ *
+ * @returns {{ code: string, permanent: boolean, guidance: string, raw: string }}
+ */
+export function explainTikTokInitFailure({ code = '', message = '', status = 0 } = {}) {
+  const c = String(code || '').trim();
+  const raw = String(message || (c ? `TikTok HTTP ${status}` : 'TikTok rejected the request')).trim();
+
+  const known = {
+    // THE ONE THAT ACTUALLY BLOCKS US. TikTok refuses the init call outright when the
+    // connected TikTok account is not private. No code change can clear this - the
+    // account owner has to switch the account to private in the TikTok app. It is the
+    // single most likely reason an otherwise-correct init is rejected on the unaudited
+    // tier, and it is invisible in the raw error, which just says invalid_param.
+    unaudited_client_can_only_post_to_private_accounts: {
+      permanent: true,
+      guidance:
+        'TikTok only allows unaudited apps to post from a PRIVATE account. Open TikTok → Profile → Settings → Privacy → Account Privacy → set "Private account" to ON, then reconnect the account and try again.',
+    },
+    // PULL_FROM_URL is only legal once the developer has verified ownership of the URL
+    // domain through the Manage Apps → Manage URL properties flow. Our media is served
+    // from our own domains but that verification has not been done, so any init that
+    // asks TikTok to PULL a URL will be rejected. FILE_UPLOAD sidesteps this entirely.
+    url_ownership_unverified: {
+      permanent: true,
+      guidance:
+        'TikTok will only pull a video from a URL domain it has verified as ours. That verification is not done, so this post must be sent as a file upload instead of a URL pull.',
+    },
+    privacy_level_option_mismatch: {
+      permanent: false,
+      guidance:
+        'TikTok refused the privacy level because it is not one of the options this account actually has. Reconnect the account to refresh the options, then pick again.',
+    },
+    reached_active_user_cap: {
+      permanent: true,
+      guidance:
+        'TikTok has capped how many different people can post through this app in a 24 hour window. Try again tomorrow.',
+    },
+    spam_risk_too_many_posts: {
+      permanent: false,
+      guidance:
+        'TikTok says this account has hit its posting limit. Wait for the daily cap to clear, then try again.',
+    },
+    spam_risk_user_banned_from_posting: {
+      permanent: true,
+      guidance: 'TikTok has this account blocked from posting. That has to be resolved on the TikTok account itself.',
+    },
+    access_token_invalid: {
+      permanent: false,
+      guidance: 'The TikTok connection has expired or was revoked. Reconnect TikTok to get a fresh token.',
+    },
+    scope_not_authorized: {
+      permanent: false,
+      guidance:
+        'The TikTok connection is missing permission to post video. Reconnect TikTok and accept the posting permission when asked.',
+    },
+    rate_limit_exceeded: {
+      permanent: false,
+      guidance: 'TikTok is rate limiting this account (6 requests a minute). Wait a moment and try again.',
+    },
+    invalid_param: {
+      permanent: false,
+      // invalid_param is TikTok's catch-all 400 and its message frequently names fields
+      // that are not the problem. Say so, instead of forwarding a red herring.
+      guidance:
+        'TikTok rejected the request as malformed but did not say which field. Check the video is a real MP4 under the size limit and the caption is under 2200 characters.',
+    },
+  };
+
+  const hit = known[c];
+  if (hit) {
+    return { code: c, permanent: hit.permanent, guidance: hit.guidance, raw };
+  }
+
+  // Unmapped: keep the raw text, but do not pretend we understood it. My rule is that a
+  // silent fallback must announce itself - an unknown TikTok error is exactly the case
+  // where a confident-but-wrong explanation is worse than none.
+  return {
+    code: c,
+    permanent: false,
+    guidance: c
+      ? `TikTok returned an unrecognised error "${c}". The raw response is kept in the log so it can be mapped.`
+      : `TikTok returned HTTP ${status} with no error code. The raw response is kept in the log.`,
+    raw,
+  };
+}
+
+/**
+ * Whether a URL pull is even legal for us right now.
+ *
+ * PULL_FROM_URL requires verified ownership of the URL prefix. We have not done that
+ * verification, so a URL pull is a guaranteed rejection - not a slower, riskier option,
+ * but a certain one. This exists so a future caller passing videoUrl cannot reintroduce
+ * the failure quietly, and so the reason is written down where the choice is made.
+ */
+export function canUsePullFromUrl() {
+  // Flip to true ONLY after "Manage URL properties" verification is completed in the
+  // TikTok developer portal and recorded in docs/genie-state.md.
+  return false;
+}
+
 export function aigcDisclosure(form) {
   const declared = form.isAigc === true;
   return {
