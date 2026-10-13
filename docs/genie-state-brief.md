@@ -8,7 +8,7 @@
 ## Session Status
 - **Status:** OPTIMIZER DELIVERY UNBLOCKED AND VERIFIED LIVE (2026-10-11). The product took money but delivered nothing - both download routes 302 into a GitHub 404 because no Release existed. Published v1.3.0 with the real installer and a correctly named portable zip; both routes now resolve and the portable downloads byte-for-byte. Also stripped the internal key-minting tool out of the customer binary and rebuilt. One real end-to-end purchase is still untested (spends the Boss money).
 - **Session id:** 048-optimizer-saleable
-- **State last written:** 2026-10-13T10:13:08.361Z
+- **State last written:** 2026-10-13T10:29:13.524Z
 
 ## Current Focus
 - **Task:** PCTG OPTIMIZER IS SALEABLE AS OF 2026-10-11, WITH ONE LINK IN THE CHAIN STILL UNTESTED. Delivery is fixed and measured: v1.3.0 is published, both download routes resolve, the portable zip downloads 200 / 163892293 bytes matching the local artifact, and /download follows the whole redirect chain to the real installer. Checkout creates live PayPal orders, /api/validate answers correctly from Postgres, a forged order mints no key, and the public asar passes 14 ship gates including the licence-bypas...
@@ -57,7 +57,7 @@
 
 ## Queued Tasks (open)
 1. **LOW** - Decide whether the Facebook leg of the Optimizer advert should carry the VIDEO, not just the image
-2. **MEDIUM** - Apply for TikTok Content Posting API audit - the app cannot post at all until then
+2. **MEDIUM** - Check the TikTok app state in the Developer Portal - authorisation is NOT the problem
 3. **LOW** - Confirm /app/public/schedule/published.json is unread, then remove it
 4. **MEDIUM** - Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another
 5. **MEDIUM** - Decide the run-to-run variance in the quality gate: 92/78/92 on one draft, 98/96 five times out of five on another
