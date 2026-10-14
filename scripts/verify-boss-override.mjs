@@ -45,9 +45,11 @@ console.log('\n=== it records rather than hides ===');
 
 console.log('\n=== machine lanes cannot set it ===');
 {
-  // These call publishPost directly from library code. If any of them could pass
-  // bossOverride, a worker could wave its own work through the gate.
-  for (const f of ['src/lib/autoPilot.js', 'src/lib/schedule.js', 'src/lib/run_social.js']) {
+  // The scheduler can forward only the one-time flag attached by the explicit
+  // authenticated Boss draft-approval lane. Worker lanes never create the flag.
+  const schedule = read('src/lib/schedule.js');
+  eq(/bossOverride:\s*s\.bossOverride\s*\|\|\s*null/.test(schedule), true, 'schedule forwards only an explicit entry override');
+  for (const f of ['src/lib/autoPilot.js', 'src/lib/run_social.js']) {
     const src = read(f);
     eq(/bossOverride/.test(src), false, `${f} never passes bossOverride`);
   }
@@ -64,13 +66,18 @@ console.log('\n=== only authenticated manual routes can pass it ===');
     eq(/bossOverride/.test(src), true, `${f} forwards it (manual lane)`);
     eq(/acknowledged === true/.test(src), true, `${f} normalises it to an explicit acknowledgement`);
   }
+  const draftRoute = read('src/app/api/boss-inbox/route.js');
+  eq(/requireAuth/.test(draftRoute), true, 'draft approval route requires authentication');
+  eq(/body\.manualOverride\?\.acknowledged !== true/.test(draftRoute), true, 'draft override requires explicit acknowledgement');
+  eq(/!reason/.test(draftRoute), true, 'draft override requires a non-empty reason');
+  eq(/bossOverride\s*\}\)/.test(draftRoute), true, 'only the validated owner draft override is forwarded');
 }
 
 console.log('\n=== the gate itself is unchanged for everyone else ===');
 {
   const gate = read('src/lib/qualityGate.js');
   eq(/INTEGRITY_PASS = 75/.test(gate), true, 'the integrity threshold is still 75');
-  eq(/score: 0, passed: false/.test(gate), true, 'an unusable integrity result still scores 0 and fails');
+  eq(/score:\s*0,[\s\S]{0,80}passed:\s*false/.test(gate), true, 'an unusable integrity result still scores 0 and fails');
   eq(/Fail-closed/.test(gate), true, 'the fail-closed behaviour is intact');
   // The corruption I found and repaired: a mid-sentence splice that garbled the
   // media instruction and could depress the score for the wrong reason.

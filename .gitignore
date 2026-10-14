@@ -87,6 +87,9 @@ pp*.txt
 *paypal*.txt
 .vercel
 .env*
+.release/
+release/
+installer/output/
 
 # Local credential drops. NEVER commit these - a key pasted here is a key in git history.
 creds.txt

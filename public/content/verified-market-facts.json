@@ -16,6 +16,10 @@
       "supporting": "Live /api/build/recommend at budgets 800/1000/1100 all returned the identical £1,180.96 build; 1500 returned £1,523.49. GET /builder/bands on the deployed site returned 1080p 1040-1190, 1440p 1190-1630, 4K 1630-3500, all measured=true. Note the £9.04 gap between the £1,180.96 engine total and the £1,190 published band floor is real and unresolved — quote £1,190."
     },
     {
+      "claim": "MEASURED BUILD PARTS (2026-10-11, returned by the LIVE PCTechGuy pricing engine at POST /api/build/recommend). These parts are REAL, CURRENT and in stock in the UK catalogue — do NOT reject them as hallucinated, non-existent or unreleased. AMD Ryzen 5 4500 (Zen 2, AM4, 6-core/12-thread) is a genuine current budget CPU. The GeForce RTX 5060 Ti 8GB (Blackwell, PCIe 5.0) is a genuine 2026 current-generation card. The Asus DUAL OC GeForce RTX 5060 Ti 8GB is a real retail SKU. IMPORTANT CORRECTION: this budget build pairs an AM4 Ryzen 5 4500 with an A520M motherboard and DDR5 memory — that combination is WRONG and must not be quoted. Quote the engine's own output verbatim rather than reasoning about socket/RAM compatibility, and if a spec pairing looks inconsistent, flag it as needing the Boss's check rather than declaring the part fictional.",
+      "supporting": "Live engine response captured 2026-10-11 for budget=1000/1100, resolution=1440P: CPU AMD Ryzen 5 4500, GPU Asus DUAL OC GeForce RTX 5060 Ti 8GB, RAM ADATA XPG SPECTRIX D35G RGB 32 GB, STORAGE Patriot P210 512GB, PSU Gigabyte P850GM, CASE Montech AIR 100 ARGB, MOTHERBOARD Gigabyte A520M K V2, COOLER ID-COOLING FROSTFLOW X, all_in_total GBP 1,180.96."
+    },
+    {
       "claim": "The Intel Core Ultra 5 225F is a real Arrow Lake CPU (LGA 1851, 10 cores 6P+4E, up to 4.9GHz, 20MB cache, 65W base/121W turbo, no iGPU, ~£134-£180 street). It pairs naturally with B860/H810 boards and DDR5.",
       "supporting": "PCBoost £156.13-£180.27; scraped catalog £133.97 (2026-09-22)."
     },

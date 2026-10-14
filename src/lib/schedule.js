@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { publishPost } from './publisher.js';
-import { absolutizeMedia, resolveGeneratedFile } from './mediaUrl.js';
+import { absolutizeMedia, isSignedPrivateMediaUrl, resolveGeneratedFile } from './mediaUrl.js';
+import { createSignedMediaUrl } from './mediaLinks.js';
 import { makeDurable } from './durable.js';
 import { dataFile, ensureDir } from './config.js';
 
@@ -120,12 +121,24 @@ export async function runDue() {
       s.status = 'publishing';
       s.publishingStartedAt = new Date().toISOString();
       writeSchedule(list);
+      for (const [urlKey, blobKey] of [['imageUrl', 'imageBlobUrl'], ['videoUrl', 'videoBlobUrl']]) {
+        if (!s[blobKey]) continue;
+        const origin = new URL(s[urlKey]).origin;
+        const signed = await createSignedMediaUrl({
+          pathname: s[blobKey],
+          origin,
+          route: '/api/public/upload-media',
+          authPassword: process.env.AUTH_PASSWORD,
+        });
+        if (!signed.ok) throw new Error(signed.error);
+        s[urlKey] = signed.url;
+      }
       // Never hand platforms a URL to a media file that no longer exists — that
       // is the #1 cause of "The media could not be fetched from this URI"
       // failures. Drop the dead reference and record why.
       const missing = [];
-      if (s.imageUrl && resolveGeneratedFile(s.imageUrl) === null) missing.push(`image ${s.imageUrl}`);
-      if (s.videoUrl && resolveGeneratedFile(s.videoUrl) === null) missing.push(`video ${s.videoUrl}`);
+      if (s.imageUrl && resolveGeneratedFile(s.imageUrl) === null && !(await isSignedPrivateMediaUrl(s.imageUrl))) missing.push(`image ${s.imageUrl}`);
+      if (s.videoUrl && resolveGeneratedFile(s.videoUrl) === null && !(await isSignedPrivateMediaUrl(s.videoUrl))) missing.push(`video ${s.videoUrl}`);
       const needsImage = (s.platforms || []).some((p) => IMAGE_REQUIRED.has(p));
       if (missing.length) {
         if (needsImage) {
@@ -138,7 +151,14 @@ export async function runDue() {
         s.videoUrl = '';
         s.mediaError = `Media file missing at publish time — ${missing.join('; ')}. Posting without media.`;
       }
-      const results = await publishPost({ message: s.message, imageUrl: absolutizeMedia(s.imageUrl), videoUrl: absolutizeMedia(s.videoUrl), platforms: s.platforms, kind: s.kind });
+      const results = await publishPost({
+        message: s.message,
+        imageUrl: absolutizeMedia(s.imageUrl),
+        videoUrl: absolutizeMedia(s.videoUrl),
+        platforms: s.platforms,
+        kind: s.kind,
+        bossOverride: s.bossOverride || null,
+      });
       // Honest status: 'published' only when EVERY targeted platform took the
       // post; 'partial' when at least one succeeded but others failed (so a
       // Facebook win no longer masks a silent X/IG failure); 'error' when none.

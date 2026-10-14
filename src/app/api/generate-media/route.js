@@ -4,6 +4,7 @@ import { loadWorkflow, injectWorkflow, queueWorkflow } from '@/lib/comfy';
 import { composePcAdvertVisual, buildTrueToProductPrompt, hardenBuildMockupPrompt } from '@/lib/advertVisual';
 import { fetchCaseBuildReference, lookupPartImage } from '@/lib/buildRef';
 import { pcbPartRenderTraits } from '@/lib/pcbPartsIntelScout';
+import { isAuthorizedMediaRequest } from '@/lib/serviceToken';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -24,6 +25,9 @@ function isSdxlCheckpoint(ckpt) {
 
 export async function POST(request) {
   try {
+    if (!await isAuthorizedMediaRequest(request)) {
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
     const parsed = await request.json();
     let { prompt, mode = 'image', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits, caseName = '', part = '', categoryHint = '', reference = null, denoise, scene = '', noRef = false, ipWeight = null } =
       parsed;

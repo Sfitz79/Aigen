@@ -11,6 +11,7 @@ export const PANEL_REGISTRY = {
   advert: dynamic(() => import('./AdvertPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   marketing: dynamic(() => import('./MarketingPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   build: dynamic(() => import('./BuildPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
+  shopify: dynamic(() => import('./ShopifyPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   poster: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   image: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   video: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),

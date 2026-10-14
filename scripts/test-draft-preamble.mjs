@@ -97,6 +97,10 @@ const junk = [
   'Here are the tailored social media posts for Facebook and Instagram, strictly adhering to your brand kit.',
   '---',
   '* **Layout:** Split screen or carousel. Left side: screenshot of the product listing. Right side: build photo.',
+  // Measured 2026-10-11: this one survived the first round of the guard and was
+  // queued as a draft. The model ignored "no labels" and emitted a report.
+  '### \u{1F7E3} Post 1: Facebook (Community & Trust Focus)\n\nA long enough body that it would otherwise pass a length check on its own.',
+  'Post 1: Facebook\n\nAnother long body paragraph that is long enough to clear the minimum length check.',
 ];
 for (const j of junk) {
   check(`rejects chatter: "${j.slice(0, 42)}..."`, looksLikeCaption(j), false);

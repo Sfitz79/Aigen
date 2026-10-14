@@ -26,6 +26,7 @@ import { gateSelfTest } from './gateSelfTest.js';
 import { dataFile } from './config.js';
 import { makeDurable } from './durable.js';
 import { recordEvent } from './store.js';
+import { readGenieState } from './genieState.js';
 
 // These are MUTABLE runtime state. process.cwd() (/var/task) is READ-ONLY on
 // Vercel serverless, so writing here threw EROFS and made /api/workforce 500.
@@ -218,15 +219,13 @@ async function runMarketPulse() {
 
 async function runSelfPlan() {
   let plan = [];
-  try {
-    const genieState = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8').replace(/^\uFEFF/, ''));
-    const focus = genieState.currentFocus || {};
-    const queued = Array.isArray(genieState.queuedTasks) ? genieState.queuedTasks : [];
-    const active = Array.isArray(genieState.activeTasks) ? genieState.activeTasks : [];
-    if (active.length) plan.push(`Active: ${active.map((t) => t.title || t.name || t).join('; ')}`);
-    if (queued.length) plan.push(`Queued: ${queued.slice(0, 5).map((t) => t.title || t.name || JSON.stringify(t)).join('; ')}`);
-    if (focus.nextStep) plan.push(`Next step: ${focus.nextStep}`);
-  } catch {}
+  const genieState = readGenieState();
+  const focus = genieState.currentFocus || {};
+  const queued = genieState.queuedTasks || [];
+  const active = genieState.activeTasks || [];
+  if (active.length) plan.push(`Active: ${active.map((t) => t.title).join('; ')}`);
+  if (queued.length) plan.push(`Queued: ${queued.slice(0, 5).map((t) => t.title).join('; ')}`);
+  if (focus.nextStep) plan.push(`Next step: ${focus.nextStep}`);
   const autopilot = (() => {
     try {
       return JSON.parse(fs.readFileSync(dataFile('auto-pilot.json'), 'utf8').replace(/^\uFEFF/, ''));

@@ -42,6 +42,111 @@ function ensureSelfSignedCert() {
   return { key, cert: pem };
 }
 
+/**
+ * Serve /uploads/* and /generated/* straight off disk, BEFORE Next sees the
+ * request.
+ *
+ * MEASURED 2026-10-11 (this is the "the Boss attached an image and it was
+ * refused" bug). Next.js builds a file-tracing snapshot at build time and
+ * REWRITES fs.existsSync/readFileSync calls that use statically-resolvable
+ * paths to read that snapshot. The split was exact and reproducible:
+ *
+ *   files present in the build trace snapshot  ->  200
+ *   files written AFTER the image was built   ->  404, body "Not found"
+ *
+ * The 404 came from our own route's not-found branch (that literal string), so
+ * the route was running and reporting a file missing that was on disk with the
+ * full 395,242 bytes. Verified in the same container: running the route's exact
+ * resolution logic under `node -e` returned exists=true for every file the route
+ * 404'd. Only Next's rewritten snapshot disagreed.
+ *
+ * That is why the Boss's images kept being refused: he attached an image, the
+ * file saved correctly, and the very next request 404'd - so the Marketing
+ * Drafts library showed a placeholder and the publish died.
+ *
+ * The fix reads the file per request in plain Node, so a file that exists right
+ * now is served right now, with no rebuild and no restart. Range is honoured
+ * too, which the static handler does not do for video (platforms fetch media
+ * with Range and reject a whole-file 200).
+ */
+const MEDIA_DIRS = new Set(['uploads', 'generated']);
+const MEDIA_TYPES = {
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+  '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp',
+  '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.mov': 'video/quicktime',
+  '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4', '.pdf': 'application/pdf', '.txt': 'text/plain',
+};
+
+function serveMedia(req, res) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    return false;
+  }
+  const m = pathname.match(/^\/(uploads|generated)\/(.+)$/);
+  if (!m) return false;
+  if (!MEDIA_DIRS.has(m[1])) return false;
+
+  // Containment: the resolved path must stay inside the requested media dir.
+  const root = path.resolve(process.cwd(), 'public', m[1]);
+  const resolved = path.resolve(root, m[2]);
+  const rel = path.relative(root, resolved);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    res.writeHead(403, { 'content-type': 'text/plain' });
+    res.end('Forbidden');
+    return true;
+  }
+
+  let stat;
+  try {
+    stat = fs.statSync(resolved);
+    if (!stat.isFile()) throw new Error('not a file');
+  } catch {
+    // Deliberately NOT a Next-rendered 404: this is the exact branch that made
+    // every post-boot upload look like a missing file.
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    res.end('Not found');
+    return true;
+  }
+
+  const type = MEDIA_TYPES[path.extname(resolved).toLowerCase()] || 'application/octet-stream';
+  const range = String(req.headers.range || '');
+  const mRange = range.match(/^bytes=(\d*)-(\d*)$/);
+  if (mRange) {
+    const start = mRange[1] ? parseInt(mRange[1], 10) : 0;
+    const end = mRange[2] ? parseInt(mRange[2], 10) : stat.size - 1;
+    if (Number.isNaN(start) || start >= stat.size || end < start) {
+      res.writeHead(416, { 'content-range': `bytes */${stat.size}` });
+      res.end();
+      return true;
+    }
+    res.writeHead(206, {
+      'content-type': type,
+      'content-length': String(end - start + 1),
+      'content-range': `bytes ${start}-${end}/${stat.size}`,
+      'accept-ranges': 'bytes',
+      'cache-control': 'public, max-age=31536000, immutable',
+    });
+    fs.createReadStream(resolved, { start, end }).pipe(res);
+    return true;
+  }
+
+  res.writeHead(200, {
+    'content-type': type,
+    'content-length': String(stat.size),
+    'accept-ranges': 'bytes',
+    'cache-control': 'public, max-age=31536000, immutable',
+  });
+  if (req.method === 'HEAD') {
+    res.end();
+    return true;
+  }
+  fs.createReadStream(resolved).pipe(res);
+  return true;
+}
+
 async function main() {
   const next = require('next');
   const dev = process.env.NODE_ENV !== 'production';
@@ -49,7 +154,19 @@ async function main() {
   const handle = app.getRequestHandler();
   await app.prepare();
 
-  const httpServer = http.createServer(handle);
+  const httpServer = http.createServer((req, res) => {
+    try {
+      if (serveMedia(req, res)) return;
+    } catch (e) {
+      console.error('[media] handler error:', e?.message || e);
+      try {
+        res.writeHead(500, { 'content-type': 'text/plain' });
+        res.end('Media error');
+      } catch {}
+      return;
+    }
+    handle(req, res);
+  });
   httpServer.listen(port, host, () => {
     console.log(`Aigen Studio ready at http://localhost:${port}`);
   });
@@ -107,7 +224,19 @@ async function main() {
   const useHttps = process.env.HTTPS === '1' || process.env.USE_HTTPS === '1' || fs.existsSync(keyPath);
   if (useHttps) {
     const creds = ensureSelfSignedCert();
-    const httpsServer = https.createServer({ key: creds.key, cert: creds.cert }, handle);
+    const httpsServer = https.createServer({ key: creds.key, cert: creds.cert }, (req, res) => {
+      try {
+        if (serveMedia(req, res)) return;
+      } catch (e) {
+        console.error('[media] handler error:', e?.message || e);
+        try {
+          res.writeHead(500, { 'content-type': 'text/plain' });
+          res.end('Media error');
+        } catch {}
+        return;
+      }
+      handle(req, res);
+    });
     httpsServer.listen(httpsPort, host, () => {
       console.log(`Aigen Studio HTTPS ready at https://localhost:${httpsPort}`);
     });

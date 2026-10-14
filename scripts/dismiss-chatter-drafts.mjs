@@ -29,6 +29,8 @@ function looksLikeCaption(text) {
   if (s.length < 40) return false;
   if (/^(here (are|is)|here'?s |sure\b|certainly|absolutely|below are|following (are|is)|these (posts?|captions?)|i(?:'|’)?ll\b|of course)/i.test(s)) return false;
   if (/(^|\n)\s*[*_-]?\s*\*\*(layout|platform|caption|post|visual|hashtags?|cta)\b/i.test(s)) return false;
+  if (/^#{1,6}\s/.test(s)) return false;
+  if (/^(post\s*\d|platform|caption|facebook|instagram|version)\s*[:\-–]/i.test(s)) return false;
   return true;
 }
 
@@ -68,6 +70,11 @@ const next = live.map((d) => (junkIds.has(d.id)
 
 fs.writeFileSync(INBOX, JSON.stringify(next, null, 2), 'utf8');
 console.log(`\nDismissed ${junk.length} chatter drafts. Backup: ${backup}`);
-const remaining = next.filter((d) => !looksLikeCaption(d.message));
-console.log(`Post-write check: ${remaining.length} chatter drafts remain${remaining.length ? ' (UNEXPECTED)' : ' - clean'}.`);
+// The post-write check must only look at drafts that are STILL ACTIONABLE.
+// An earlier version of this script counted every draft regardless of status and
+// printed "UNEXPECTED" on a perfectly correct write, which reads as a failure
+// when nothing was wrong.
+const stillActionable = next.filter((d) => d.status !== 'dismissed' && !looksLikeCaption(d.message));
+console.log(`Post-write check: ${stillActionable.length} ACTIONABLE chatter drafts remain${stillActionable.length ? ' (UNEXPECTED)' : ' - clean'}.`);
+for (const d of stillActionable) console.log(`  still actionable: ${d.id} [${d.status}]`);
 console.log(`Still awaiting image: ${next.filter((d) => d.status === 'awaiting-image').length}`);

@@ -121,15 +121,23 @@ function mediaLiveness(media) {
   const issues = [];
   const urls = [media?.imageUrl, media?.videoUrl].filter(Boolean);
   for (const url of urls) {
-    if (!url.startsWith('/')) continue;
-    const abs = path.join(process.cwd(), 'public', url.replace(/^\/public\//, ''));
+    const value = String(url);
+    if (!value.startsWith('/')) continue;
+    let relative = value.replace(/^\/public\//, '');
+    try {
+      relative = decodeURIComponent(relative);
+    } catch {
+      issues.push(`Media URL could not be decoded safely: ${value}`);
+      continue;
+    }
+    const abs = path.join(process.cwd(), 'public', relative);
     if (!fs.existsSync(abs)) {
-      issues.push(`Media file missing on disk: ${url}`);
+      issues.push(`Media file missing on disk: ${value}`);
       continue;
     }
     try {
       const size = fs.statSync(abs).size;
-      if (size < 10 * 1024) issues.push(`Media file suspiciously small (${Math.round(size / 1024)} KB): ${url}`);
+      if (size < 10 * 1024) issues.push(`Media file suspiciously small (${Math.round(size / 1024)} KB): ${value}`);
     } catch {}
   }
   return issues;
@@ -175,6 +183,11 @@ function mediaGroundTruth(media) {
     } catch {
       // Not a parseable absolute URL - fall through and treat it as a path as-is.
     }
+    try {
+      rel = decodeURIComponent(rel);
+    } catch {
+      return null;
+    }
     const file = rel.replace(/^\/public\//, '').replace(/^\//, '');
     if (!file) return null;
     return { file, abs: path.join(process.cwd(), 'public', file) };
@@ -182,6 +195,15 @@ function mediaGroundTruth(media) {
 
   const emit = (label, url) => {
     if (!url) return;
+    try {
+      const parsed = new URL(String(url));
+      if (parsed.pathname === '/api/public/upload-media') {
+        lines.push(`${label} — attached through a signed private-media link.`);
+        return;
+      }
+    } catch {
+      // Local paths are not absolute URLs; continue to the filesystem check.
+    }
     const resolved = toLocalPath(url);
     if (!resolved) return;
     try {

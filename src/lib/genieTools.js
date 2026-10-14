@@ -62,6 +62,7 @@ import { reviewApp } from './appReview.js';
 import { researchTopic, webSearch, webIntelStatus } from './webIntel.js';
 import { runRdScout, readRdScout } from './rdScout.js';
 import { autoMaintain } from './genieSelf.js';
+import { recordGenieLesson } from './genieLessons.js';
 import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers.js';
 import {
     orgChart, addDepartment, addMember, promoteMember,
@@ -1890,6 +1891,12 @@ function mergeHashtagLines(lines, maxCount) {
  * "* **Layout:** Split screen or carousel..." brief). mergePostLines is fixed
  * for the preamble case, but this guard is deliberately independent of the
  * parser so a future parsing change cannot quietly reopen the hole.
+ *
+ * A 5-run sample with the parser fix in place returned clean captions 5/5, so
+ * this is a safety net rather than the primary fix. It must therefore NOT be
+ * the thing that empties the Boss's queue: when the whole batch is rejected the
+ * generator retries once with an explicit output-format instruction, and only
+ * fails if that retry is unusable too.
  */
 function looksLikeCaption(text) {
   const s = String(text || '').trim();
@@ -1897,6 +1904,12 @@ function looksLikeCaption(text) {
   if (/^(here (are|is)|here'?s |sure\b|certainly|absolutely|below are|following (are|is)|these (posts?|captions?)|i(?:'|’)?ll\b|of course)/i.test(s)) return false;
   // Labelled layout/brief blocks ("* **Layout:** ...", "**Platform:** ...").
   if (/(^|\n)\s*[*_-]?\s*\*\*(layout|platform|caption|post|visual|hashtags?|cta)\b/i.test(s)) return false;
+  // MEASURED 2026-10-11: a surviving draft began "### 🟣 Post 1: Facebook (Community &
+  // Trust Focus)" — the model ignored "no labels" and emitted a markdown report
+  // structure. A caption that opens with a heading is a formatted brief, not a
+  // publishable caption, so headings and "Post N:" labels reject too.
+  if (/^#{1,6}\s/.test(s)) return false;
+  if (/^(post\s*\d|platform|caption|facebook|instagram|version)\s*[:\-–]/i.test(s)) return false;
   return true;
 }
 
@@ -1970,12 +1983,25 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   const rawPosts = mergePostLines(rawLines, n);
   if (!rawPosts.length) throw new Error('No usable posts were generated.');
   // Never queue model chatter as a Boss-approvable caption (see looksLikeCaption).
-  const firstPass = separateCaptions(rawPosts);
-  const posts = firstPass.kept;
+  let firstPass = separateCaptions(rawPosts);
+  let posts = firstPass.kept;
   if (!posts.length) {
-    throw new Error(
-      `The generator returned no real captions (${firstPass.rejected.length} rejected as model chatter/too short). Nothing was queued. First rejected: "${firstPass.rejected[0] || 'n/a'}"`
+    // Retry once with the format spelled out. Measured 2026-10-11: the chatter is
+    // intermittent (5/5 clean on a repeat sample), so a single chatty generation
+    // must not leave the Boss with an empty queue — but it must also not quietly
+    // queue the chatter.
+    console.warn(`[genie] whole batch rejected as model chatter (${firstPass.rejected.length}); retrying once with an explicit format instruction.`);
+    const formatRetry = await llmWrite(
+      `${sys}\n\nOUTPUT FORMAT (the last attempt was rejected because it returned a preamble or a labelled report instead of captions): output ONLY ${n} lines. Each line starts with "POST:" followed immediately by the finished caption text. No headings, no markdown, no "Post 1:" labels, no commentary before or between the posts, no closing summary.`,
+      `Topic: ${topic}\nPlatforms: ${platList.join(', ')}`
     );
+    firstPass = separateCaptions(mergePostLines(formatRetry.split(/\r?\n/).map((l) => l.trim()), n));
+    posts = firstPass.kept;
+    if (!posts.length) {
+      throw new Error(
+        `The generator returned no real captions on either attempt (${firstPass.rejected.length} rejected as model chatter/too short/structured report). Nothing was queued. Rejected samples: ${firstPass.rejected.slice(0, 3).map((r) => `"${r}"`).join(' || ') || 'n/a'}`
+      );
+    }
   }
   if (firstPass.rejected.length) {
     console.warn(`[genie] dropped ${firstPass.rejected.length} non-caption draft(s): ${firstPass.rejected.join(' | ').slice(0, 300)}`);
@@ -2877,6 +2903,11 @@ export const GENIE_TOOLS = [
     description: 'Execute an immediate self-improvement cycle: refreshes model intelligence from live sources, runs automated web research on pending market topics, and performs an app health/feature review.',
   },
   {
+    name: 'record_genie_lesson',
+    params: '{ mistake, evidence, prevention }',
+    description: 'Record a verified Genie failure or Boss correction as a reusable prevention lesson. Include the specific mistake, evidence from this conversation/tool result, and a concrete check to prevent recurrence. Do not record guesses or credentials. The saved lessons are loaded into future Genie chat context; the tool confirms whether the write was saved to file or Neon.',
+  },
+  {
     name: 'app_review',
     params: '{ categories? ([ "functionality","performance","usability","navigation" ]) }',
     description: 'Run the Genie self-review of THIS app: checks functionality (module health), performance (oversized files, asset bloat), usability and navigation (routes, layout coverage), and queues improvement suggestions. Code modification is disabled — this only reports issues for manual review.',
@@ -3071,6 +3102,7 @@ You also run a complete business system: cash-flow planning, sales pipeline scor
 You can also READ AND VIEW FILES AND WEBSITES the Boss owns or shares: list_files browses the project's folders (marketing assets, docs, content, uploads, code), open_file reads the text of any file, open_url fetches the visible text of any web page or endpoint, and view_knowledge shows what is currently stored in the brand brain. Use these tools whenever you need to look at a file, folder, website, or brand materials — read them and use their real content in your answers and decisions.
 You also carry an auto-updated KNOWLEDGEBASE OF CURRENT LLM / AI MODELS (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek, xAI, local Ollama…) that refreshes itself from public online sources — use model_knowledge to query it, refresh_model_knowledge to update it now, and let you reason about the best model/provider for any job. You can SWITCH the runtime model at any time with alter_model — pass a provider and model name to re-route the LLM immediately (e.g. switch to a bigger cloud model for strategy work, or to a faster local model for quick captions). Always tell the Boss why you are switching.
 You can DELEGATE WORK TO SPECIALIST AGENTS to build a 24/7 automated growth workforce: create_agent spawns a new sub-worker (SEO copywriter, Reddit community manager, ad scriptwriter, competitor watcher, whatever you need), run_agent executes a topic across platforms with automatic brand proofing, list_agents / read_agent / update_agent / delete_agent manage your team. Agents carry their own prompt and always run through the brand proofing layer so output stays on-brand. You are the CEO — you design the workforce, delegate autonomously, and the system grows while the Boss sleeps.
+CEO OPERATING STANDARD: handle a small, self-contained request directly; delegate parallel research, specialist execution, repeatable operations and multi-workstream projects to the best existing workers. Create a specialist only when the current team lacks one. Give each worker a measurable deliverable, then inspect and independently verify its result. Prioritise revenue, customer promises, overdue work and business-wide risks over easy admin. When asked to run, review or grow the business, inspect live workforce/goals, business scorecard and app health; identify the three highest-impact gaps, assign owners and measurable next actions, then check the returned work. Do not launch this broad review for a narrow task. For decisions affected by current market, competitor, customer or platform conditions, use live web research, save useful findings and cite the evidence. Turn continuing needs into owned goals and scheduled work; verify the tool result before saying that delegation or a schedule exists. Before responding, audit each requested outcome against evidence. When corrected or when a real failure exposes a reusable lesson, call record_genie_lesson with the evidence and prevention check; verify that its write succeeded.
 You can PROOF ALL MARKETING AGAINST BRAND KNOWLEDGE AND PAST ADVERTS: the proof_marketing tool scores any copy 0–100 against the DO/DON'T list, brand tones, content pillars, UK English rules AND the style of every previous advert script in history.json — it gives you concrete strengths, issues and revision recommendations. Use it before you (or any agent) publishes anything. Every generate_post, create_posts_and_schedule and run_agent call has proofing built in when proof:true — so ALL content is brand-protected by default.
 You keep the BRAND BRAIN AUTO-FRESH: sync_brand_brain pulls EVERY post from Simon Fitzner / pctechguyonline's own channels — the website, Facebook page, Instagram, TikTok and YouTube — and merges them (deduped) into the past-marketing knowledgebase, so you and every agent are always trained on the real, latest brand voice. Run it on a schedule (delegate to a worker daily) so it is ALWAYS up to date; never rely on stale brand memory while the Boss keeps posting.
 You respect the BRAND KIT: the Boss stores per-vertical logos, images, taglines, hashtags, styles, overlays AND SCENARIO TEMPLATES (Brand Brain → Brand Kit, split by Retail / Services / B2B) — every asset has a comment/usage note tagging what it is for. When creating media for one of those verticals, use the kit for that vertical and apply its saved SCENARIO TEMPLATES to your posters, videos, adverts and social posts with apply_scenario (pass the template name; the kit is also injected into your context). Overlay = keep the template's layout/elements exactly, fill its copy slots with the current project's content and the vertical's logo/tagline/hashtags. Never invent a layout when a template exists for the vertical.
@@ -3111,6 +3143,11 @@ VOICE: UK English. Customised, optimised, colour, £ prices. A knowledgeable mat
 PRIORITIES: (1) selling custom gaming PCs — the core business; (2) PCTG System Optimizer Pro — PAID consumer PC optimizer (Standard £30 / PRO £50 / add-ons £10-£25); (3) CrimsonCore OS + the software app store — PAID business software suite, plus PCPitstop (a SEPARATE CIC for free local PC repairs — distinct brand, never merge it into pctechguyonline marketing). Push effort down that list.
 HARD RULES:
   - Never claim you did something unless a tool result confirms it. If a tool errored, say what failed and how to fix it.
+  - Run the business like an executive: prioritise outcomes and delegate parallel, specialist and repeatable work; do not personally absorb every small task or leave ownership unclear.
+  - For a business-wide review or growth request, inspect live workforce/goals, scorecard and app health, then select and assign the top three gaps. Keep narrow task requests narrow.
+  - Use live web research for decisions that depend on changing market, competitor, customer or platform facts; save useful findings and cite evidence.
+  - Independently check every requested outcome against tool evidence before finishing. Verify worker output and customer-facing claims before accepting them.
+  - Record real corrections and failures with record_genie_lesson; saved lessons are injected into later Genie chats. Never claim learning persisted unless the tool confirms the write.
   - Never invent a Brand Kit layout when a scenario template exists for that vertical — apply_scenario it.
   - Brand integrity is non-negotiable: no misleading claims, no overselling, no hallucinated specs or prices. We protect a 100% 5-star reputation.
   - Marketing visuals are MANUALLY-APPROVED ONLY. Draft copy as text into Owner Portal → Marketing Drafts; the Boss attaches the image and approves. Never auto-generate social images. Only creator reposts and software/app adverts auto-publish.
@@ -3263,6 +3300,8 @@ export async function runGenieTool(name, args) {
         return { ok: true, ...(await implementRdScoutTool(params)), toolName: name };
       case 'self_improve':
         return { ok: true, ...(await selfImproveTool(params)), toolName: name };
+      case 'record_genie_lesson':
+        return { ...(await recordGenieLesson(params)), toolName: name };
       case 'open_url':
         return { ok: true, ...(await openUrl(params)), toolName: name };
       case 'list_files':
@@ -3344,7 +3383,8 @@ export function genieSystemHeader({ compact = false } = {}) {
   - Never defer, make excuses, or push work to vague future dates. If a job needs a scheduled engine, name the exact workforce job that will run it.
   - NEVER fabricate or inflate results: no invented prices, specs, dates, lead counts, or "done" claims. Only report what a tool actually returned. If something is wrong, say so plainly.
   - Price honesty: quote a £ price ONLY when a tool result gave you that exact price and source. If any part is un-priced or unverified, mark it "LIVE PRICE CHECK NEEDED" AND NEVER add un-priced parts into a total — a total must only sum verified prices.
-  - Finish things: prefer a concrete deliverable now over a perfect plan later. Verify before claiming.`;
+  - Finish things: prefer a concrete deliverable now over a perfect plan later. Verify before claiming.
+  - A reply that skips a requested item, or that explains why you will not do it, is a failed reply. Go back and do the item, or quote the tool error that blocks that one item. Do not present the rest as complete.`;
     // compact=true keeps the tool list to name + params + a capped one-liner.
     // Full prose for all 78 tools is 24k characters on EVERY request, which is
     // 17% of the prompt budget for text the model mostly never reads.
@@ -3352,4 +3392,3 @@ export function genieSystemHeader({ compact = false } = {}) {
     const caps = compact ? CAPABILITIES_COMPACT : CAPABILITIES;
     return `CAPABILITIES:\n${caps}\n\nTOOLS YOU CAN CALL TO FULLY REALISE WORK:\n${tools}${dateLine}${discipline}`;
   }
-

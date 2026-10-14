@@ -57,14 +57,19 @@ Add-Line ''
 
 # ---- Current Focus ----
 Add-Line '## Current Focus'
-if ($state.currentFocus -and $state.currentFocus.task) {
-    $focusTask = [string]$state.currentFocus.task
+$focus = $state.currentFocus
+if ($focus -is [System.Array]) {
+    $focus = @($focus | Select-Object -First 1)[0]
+}
+if ($focus -and $focus.task) {
+    $focusTask = [string]$focus.task
     if ($focusTask.Length -gt 500) { $focusTask = $focusTask.Substring(0,500) + '...' }
     $s = '- **Task:** {0}' -f $focusTask; Add-Line $s
-    if ($state.currentFocus.project) { $s = '- **Project:** {0}' -f $state.currentFocus.project; Add-Line $s }
-    if ($state.currentFocus.priority) { $s = '- **Priority:** {0}' -f $state.currentFocus.priority; Add-Line $s }
-    if ($state.currentFocus.notes)   {
-        $focusNotes = [string]$state.currentFocus.notes
+    if ($focus.project) { $s = '- **Project:** {0}' -f $focus.project; Add-Line $s }
+    if ($focus.priority) { $s = '- **Priority:** {0}' -f $focus.priority; Add-Line $s }
+    if ($focus.nextStep) { $s = '- **Next:** {0}' -f $focus.nextStep; Add-Line $s }
+    if ($focus.notes)   {
+        $focusNotes = [string]$focus.notes
         if ($focusNotes.Length -gt 300) { $focusNotes = $focusNotes.Substring(0,300) + '...' }
         $s = '- **Notes:** {0}' -f $focusNotes; Add-Line $s
     }
@@ -113,7 +118,8 @@ Add-Line ''
 Add-Line '## Active Tasks'
 if ($state.activeTasks -and @($state.activeTasks).Count -gt 0) {
     foreach ($t in $state.activeTasks) {
-        $line = '- **{0}**' -f $t.task
+        $taskTitle = if ($t.title) { $t.title } elseif ($t.task) { $t.task } else { '(untitled task)' }
+        $line = '- **{0}**' -f $taskTitle
         if ($t.project)  { $line += ' [{0}]' -f $t.project }
         if ($t.priority) { $line += ' ({0})' -f $t.priority }
         Add-Line $line

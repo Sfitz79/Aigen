@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verify, SESSION_COOKIE } from '@/lib/auth';
+import { matchesBearerToken } from '@/lib/serviceToken';
 
 /**
  * Network-boundary auth gate.
@@ -117,6 +118,12 @@ const PUBLIC_PATTERNS = [
    * /api/public/media/anything-else, which does not exist yet but will.
    */
   /^\/api\/public\/media\/?$/,
+  /*
+   * Owner-uploaded images and videos are stored in the private Blob store. Social
+   * platforms cannot present a studio session cookie, so these capability URLs
+   * are public only when the HMAC, expiry and private Blob pathname all validate.
+   */
+  /^\/api\/public\/upload-media\/?$/,
 ];
 
 const PUBLIC_EXACT = new Set([
@@ -238,6 +245,15 @@ export async function proxy(request) {
   if (!password) return NextResponse.next();
 
   const { pathname } = request.nextUrl;
+
+  if (
+    request.method === 'POST' &&
+    pathname === '/api/generate-media' &&
+    matchesBearerToken(
+      request.headers.get('authorization'),
+      process.env.AIGEN_MEDIA_SERVICE_TOKEN
+    )
+  ) return NextResponse.next();
 
   if (isPublic(pathname)) return NextResponse.next();
   if (ASSET_PATH.test(pathname)) return NextResponse.next();

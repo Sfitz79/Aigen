@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONFIG } from './config.js';
+import { verifySignedMedia } from './mediaLinks.js';
 
 export function publicBaseUrl() {
   const cfg = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
@@ -30,13 +31,18 @@ const MEDIA_DIRS = [
 ];
 
 function matchMediaDir(url) {
-  const s = String(url || '').trim();
+  let s = String(url || '').trim();
+  try {
+    s = decodeURIComponent(new URL(s, 'http://media.local').pathname);
+  } catch {
+    return null;
+  }
   for (const entry of MEDIA_DIRS) {
     if (!s.startsWith(entry.prefix)) continue;
     const name = s.slice(entry.prefix.length);
     // Reject traversal and nested paths: a media reference is always one filename.
     if (!name || name.includes('/') || name.includes('\\') || name.includes('..')) return null;
-    if (!/^[\w[\].-]+\.\w+$/.test(name)) return null;
+    if (!/^[\w .()[\]-]+\.\w+$/.test(name)) return null;
     return { name, dir: entry.dir, prefix: entry.prefix };
   }
   return null;
@@ -51,6 +57,27 @@ export function resolveGeneratedFile(url) {
   if (!hit) return null;
   const abs = path.join(process.cwd(), 'public', hit.dir, hit.name);
   return fs.existsSync(abs) ? hit.name : null;
+}
+
+export async function isSignedPrivateMediaUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || ''));
+  } catch {
+    return false;
+  }
+  if (url.pathname !== '/api/public/upload-media') return false;
+  const pathname = url.searchParams.get('p') || '';
+  if (!/^https:\/\/[a-z0-9-]+\.private\.blob\.vercel-storage\.com\/(?:images|videos)\/[a-zA-Z0-9._/-]+$/i.test(pathname) || pathname.includes('..')) {
+    return false;
+  }
+  const verdict = await verifySignedMedia({
+    pathname,
+    expiresAt: url.searchParams.get('exp'),
+    sig: url.searchParams.get('sig'),
+    authPassword: process.env.AUTH_PASSWORD,
+  });
+  return verdict.ok;
 }
 
 export function absolutizeMedia(url) {

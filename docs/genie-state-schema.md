@@ -4,6 +4,15 @@
 
 The Genie maintains persistent state across sessions/restarts using `docs/genie-state.json`. This ensures the Genie remembers what it was doing, where it left off, and can seamlessly continue work after any interruption.
 
+The canonical current schema uses an object for `currentFocus`, an object array for
+`activeTasks` and `queuedTasks` (each task has a `title`), a string for `nextStep`,
+and one of `active`, `paused`, `completed` or `interrupted` for `session.status`.
+`nextStepsHistory` preserves older accumulated next-step notes. Readers in
+`src/lib/genieState.js` tolerate the earlier array/string shapes while state is
+migrated. Run `node scripts/normalise-genie-state.mjs` for a preview, then add
+`--apply` to back up and normalise the local state; regenerate the injected brief
+with `scripts/update-genie-state-brief.ps1`.
+
 ## File Location
 
 ```

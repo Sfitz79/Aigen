@@ -86,7 +86,7 @@ function stripComments(src) {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-const { primeInbox, flushInbox, readInbox, approveDraft, reopenDraft } = await import('../src/lib/bossInbox.js');
+const { primeInbox, flushInbox, readInbox, approveDraft, reopenDraft, updateDraftMedia } = await import('../src/lib/bossInbox.js');
 const { primeSchedule, flushSchedule, readSchedule, runDue } = await import('../src/lib/schedule.js');
 const { publishingBlockedReason } = await import('../src/lib/platformAvailability.js');
 
@@ -102,11 +102,22 @@ await primeInbox();
 await primeSchedule();
 check('one draft is awaiting', readInbox().filter((d) => d.status === 'awaiting-image').length, 1);
 
+console.log('\n=== image and video attachments persist before approval ===');
+const attached = updateDraftMedia(DRAFT.id, { imageUrl: '/uploads/proof-image.jpg', videoUrl: '/uploads/proof-video.mp4' });
+check('media attachment is saved without approving', attached?.status, 'awaiting-image');
+await flushInbox();
+const reloadedDraft = JSON.parse(fs.readFileSync(path.join(SANDBOX, 'boss-inbox.json'), 'utf8')).find((d) => d.id === DRAFT.id);
+check('image survives reload', reloadedDraft?.imageUrl, '/uploads/proof-image.jpg');
+check('video survives reload', reloadedDraft?.videoUrl, '/uploads/proof-video.mp4');
+
 console.log('\n=== THE FABRICATION: approving must NOT claim a publish ===');
-const entry = approveDraft(DRAFT.id, { imageUrl: '/uploads/proof-image.jpg', immediate: true });
+const entry = approveDraft(DRAFT.id, { immediate: true, bossOverride: { acknowledged: true, reason: 'Verified proof override' } });
 check('approveDraft returned an entry', Boolean(entry), true);
 check('the entry is NOT marked published', entry.status, 'pending');
 check('the entry is due now', new Date(entry.scheduledFor).getTime() <= Date.now() + 1000, true);
+check('approval uses the persisted image', entry.imageUrl, '/uploads/proof-image.jpg');
+check('approval uses the persisted video', entry.videoUrl, '/uploads/proof-video.mp4');
+check('explicit override is carried on the owner-approved schedule entry', entry.bossOverride?.reason, 'Verified proof override');
 
 const onDisk = JSON.parse(fs.readFileSync(path.join(SANDBOX, 'schedule.json'), 'utf8'));
 check('nothing in the queue claims to be published',

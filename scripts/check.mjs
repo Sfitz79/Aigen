@@ -221,6 +221,19 @@ console.log('\n=== 4. Studio tab id consistency ===');
     } else {
       passOk('StudioTabClient has no silent Home fallback');
     }
+
+    const genieFile = path.join(root, 'src/components/studio/panels/GeniePanel.js');
+    const genieContextFile = path.join(root, 'src/components/studio/StudioContext.js');
+    const genieRouteFile = path.join(root, 'src/app/api/genie/chat/route.js');
+    const geniePanel = fs.existsSync(genieFile) ? fs.readFileSync(genieFile, 'utf8') : '';
+    const genieContext = fs.existsSync(genieContextFile) ? fs.readFileSync(genieContextFile, 'utf8') : '';
+    const genieRoute = fs.existsSync(genieRouteFile) ? fs.readFileSync(genieRouteFile, 'utf8') : '';
+    const ceoRequests = geniePanel.match(/target:\s*'ceo',\s*role:\s*'ceo'/g) || [];
+    if (ceoRequests.length === 2 && geniePanel.includes("fetch('/api/genie/chat'") && genieContext.includes("I'm Genie, your AI chief executive") && genieRoute.includes("body.role === 'marketing' ? 'marketing' : 'ceo'")) {
+      passOk('Genie greeting, welcome and chat all use the CEO role through /api/genie/chat');
+    } else {
+      fail('Genie greeting, welcome and chat must all use the CEO role');
+    }
   }
 }
 

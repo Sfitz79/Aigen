@@ -2,10 +2,15 @@
 node_modules
 .next
 out
+release
+installer/output
 ffmpeg
 voices
 .git
+.github
+.idea
 .opencode
+mcp
 .local
 # Customer PII (lead_name + phone + message_snippet). leads.js reads
 # src/data/leads.csv now. If this ever ships, Vercel's CDN serves it BEFORE
@@ -19,6 +24,7 @@ deployment
 public/generated
 public/uploads
 public/builder
+scripts/backups
 # Keep static brand/content/image assets that the storefront needs
 !public/content/**
 !public/brand/**

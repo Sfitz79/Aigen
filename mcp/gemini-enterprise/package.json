@@ -1,0 +1,17 @@
+{
+  "name": "gemini-enterprise-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that exposes a Gemini Enterprise (Agentspace / Discovery Engine) assistant as a tool.",
+  "bin": {
+    "gemini-enterprise-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "zod": "^4.6.7"
+  }
+}

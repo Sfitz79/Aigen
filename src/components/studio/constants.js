@@ -32,6 +32,7 @@ export const TABS = [
   { id: 'advert', name: 'Advert Studio', icon: 'Megaphone', desc: 'One-click video adverts: script → AI video → music → voiceover → final MP4.' },
   { id: 'marketing', name: 'Marketing Suite', icon: 'FileText', desc: 'Ads, social posts, blogs, SEO packs and product copy — tuned for pctechguyonline.com.' },
   { id: 'build', name: 'Build Studio', icon: 'Cpu', desc: 'Embedded PC builder. Import builds, make accurate mockups, export CSV, market them.' },
+  { id: 'shopify', name: 'Shopify', icon: 'Boxes', desc: 'Review the connected Shopify catalogue and create unpublished product drafts from verified PC builds.' },
   { id: 'poster', name: 'Poster Creator', icon: 'Wand2', desc: 'AI image + headline overlay for ads and social posts.' },
   { id: 'image', name: 'Image Studio', icon: 'Image', desc: 'Create images via ComfyUI (Flux or SD1.5/SDXL checkpoints).' },
   { id: 'editImage', name: 'Image Editor', icon: 'Scissors', desc: 'Remove backgrounds, replace scenes, or generate new backgrounds for product photos using AI.' },
@@ -88,7 +89,7 @@ export const EXECUTIVE_TABS = [
 
 export const TAB_GROUP_BY_ID = {
   genie: 'overview', home: 'overview', hub: 'overview', market: 'overview', brain: 'overview',
-  advert: 'create', marketing: 'create', build: 'create', poster: 'create', image: 'create', editImage: 'create', video: 'create', audio: 'create', custom: 'create',
+  advert: 'create', marketing: 'create', build: 'create', shopify: 'optimise', poster: 'create', image: 'create', editImage: 'create', video: 'create', audio: 'create', custom: 'create',
   social: 'publish', content: 'publish', creators: 'publish', trends: 'publish', competitors: 'publish',
   seo: 'optimise', suppliers: 'optimise', margin: 'optimise', landing: 'optimise', reviews: 'optimise',
   alerts: 'manage', mail: 'manage', crm: 'manage', business: 'manage', ops: 'manage', agents: 'manage', models: 'system', workforce: 'system', org: 'system', owner: 'overview',

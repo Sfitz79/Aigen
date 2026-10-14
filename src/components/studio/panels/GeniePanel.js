@@ -140,16 +140,16 @@ function CreatedPostsBlock({ posts, onUpdate }) {
 }
 
 const GENIE_SUGGESTIONS = [
-  'Create a TikTok/Reels script for a £1,499 RTX 5070 gaming build',
-  'Write 5 Facebook ad hooks highlighting free build & 2-year warranty',
-  'Generate an SEO pack + FAQ schema for custom gaming PCs in the UK',
-  'Draft a week of social posts for Facebook, Instagram, and X',
-  'Search the web for current UK RTX 5080 GPU prices and build deals',
-  'Prepare a marketing campaign draft for AI CEO review & quality sign-off',
-  'Align this week\'s marketing workload with CEO business priorities',
-  'Create an e-commerce product description for an esports PC',
-  'Write a launch announcement for PCTG System Optimizer v2',
-  'Research trending UK gaming PC buying requests on forums and Reddit',
+  'Review our business priorities, open commitments, and workforce capacity',
+  'Find the three biggest current blockers to more custom PC sales',
+  'Delegate a measurable market-research task and check the evidence',
+  'Investigate a customer-facing issue and verify the fix end to end',
+  'Review current UK GPU prices and save sourced findings to our knowledge base',
+  'Check whether any workforce tasks are overdue or lack an integrity check',
+  'Build a practical, zero-budget plan to increase qualified PC enquiries',
+  'Review a marketing draft for accurate specs, pricing, and brand fit',
+  'Identify one recurring mistake and record a prevention lesson',
+  'Inspect the health of our apps and report concrete failures',
 ];
 
 export default function GeniePanel() {
@@ -262,7 +262,7 @@ export default function GeniePanel() {
     } catch {}
     sessionIdRef.current = 'current';
     setPreviewSession(null);
-    setMessages([{ role: 'assistant', content: "Hey! I'm your Marketing Master agent — your dedicated AI Product & Marketing Specialist. I create high-converting TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns for pctechguyonline. Tell me what build, campaign, or offer you want to market!" }]);
+    setMessages([{ role: 'assistant', content: "Hi, Boss. I'm Genie, your AI chief executive. Give me an outcome and I'll check the current state, do the work through the right tools or workforce, and verify what actually got done. I'll call out anything still blocked rather than claiming it's finished." }]);
     welcomeLoadedRef.current = false;
   };
 
@@ -405,7 +405,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ welcome: true, target: 'marketing', agent: 'marketing_master' }),
+        body: JSON.stringify({ welcome: true, target: 'ceo', role: 'ceo' }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.result) {
@@ -451,7 +451,7 @@ export default function GeniePanel() {
       const res = await fetch('/api/genie/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, attachments: userAttachments, target: 'marketing', agent: 'marketing_master' }),
+        body: JSON.stringify({ messages: next, attachments: userAttachments, target: 'ceo', role: 'ceo' }),
         signal: ctrl.signal,
       });
       const parseStream = async () => {
@@ -718,7 +718,7 @@ export default function GeniePanel() {
               </div>
               <div className="flex gap-2">
                 <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-                  placeholder={busy ? 'Genie is working… (click ⏹ to stop)' : 'Ask the Marketing Master anything… (Enter to send, Shift+Enter for a new line)'}
+                  placeholder={busy ? 'Genie is working… (click ⏹ to stop)' : 'Ask Genie to run, delegate, or verify work… (Enter to send, Shift+Enter for a new line)'}
                   rows={2}
                   disabled={busy}
                   className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none disabled:opacity-50" />

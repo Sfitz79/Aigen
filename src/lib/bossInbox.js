@@ -109,7 +109,7 @@ export function queueDraft({ kind = 'marketing', topic = '', message, platforms 
 }
 
 /**
- * Boss approves a draft by attaching/selecting an image. The draft moves into
+ * Boss approves a draft by attaching/selecting an image or video. The draft moves into
  * the real schedule (pending) so the auto-pilot publishes it at its slot.
  * `immediate` makes it due NOW, so the scheduler runs it on this very request
  * instead of waiting for the next tick.
@@ -125,17 +125,19 @@ export function queueDraft({ kind = 'marketing', topic = '', message, platforms 
  *
  * Returns the pending schedule entry, or null if the draft wasn't found.
  */
-export function approveDraft(id, { imageUrl = '', videoUrl = '', immediate = false } = {}) {
+export function approveDraft(id, { imageUrl, videoUrl, immediate = false, bossOverride = null } = {}) {
   const list = readInbox();
   const idx = list.findIndex((d) => d.id === id && d.status === 'awaiting-image');
   if (idx < 0) return null;
   const draft = list[idx];
-  if (!imageUrl && !videoUrl) {
-    throw new Error('Cannot approve a marketing draft without an image — the Boss must create or select the visual first.');
+  const attachedImage = imageUrl === undefined ? draft.imageUrl || '' : String(imageUrl || '');
+  const attachedVideo = videoUrl === undefined ? draft.videoUrl || '' : String(videoUrl || '');
+  if (!attachedImage && !attachedVideo) {
+    throw new Error('Cannot approve a marketing draft without an image or video — the Boss must create or select the visual first.');
   }
   draft.status = 'approved';
-  draft.imageUrl = String(imageUrl || '');
-  draft.videoUrl = String(videoUrl || '');
+  draft.imageUrl = attachedImage;
+  draft.videoUrl = attachedVideo;
   draft.approvedAt = new Date().toISOString();
   writeInbox(list);
 
@@ -158,10 +160,37 @@ export function approveDraft(id, { imageUrl = '', videoUrl = '', immediate = fal
     platformResults: null,
     kind: draft.kind,
     specs: draft.specs || '',
+    ...(draft.imageBlobUrl ? { imageBlobUrl: draft.imageBlobUrl } : {}),
+    ...(draft.videoBlobUrl ? { videoBlobUrl: draft.videoBlobUrl } : {}),
+    ...(bossOverride ? { bossOverride: { acknowledged: true, reason: String(bossOverride.reason).trim().slice(0, 300) } } : {}),
   };
   scheduleList.push(entry);
   writeSchedule(scheduleList);
   return entry;
+}
+
+export function updateDraftMedia(id, { imageUrl, videoUrl, imageBlobUrl = '', videoBlobUrl = '' } = {}) {
+  const list = readInbox();
+  const idx = list.findIndex((d) => d.id === id);
+  if (idx < 0) return { error: `No draft with id ${id}.` };
+  if (list[idx].status !== 'awaiting-image') {
+    return { error: 'Only drafts awaiting approval can have media changed.' };
+  }
+  if (typeof imageUrl !== 'string' || typeof videoUrl !== 'string') {
+    return { error: 'Provide both imageUrl and videoUrl as strings; use an empty string to clear either attachment.' };
+  }
+  if (imageUrl.length > 2048 || videoUrl.length > 2048) {
+    return { error: 'Media URLs must be no longer than 2048 characters.' };
+  }
+  list[idx].imageUrl = imageUrl;
+  list[idx].videoUrl = videoUrl;
+  list[idx].imageBlobUrl = imageBlobUrl;
+  list[idx].videoBlobUrl = videoBlobUrl;
+  list[idx].lastPublishError = '';
+  list[idx].lastPublishGateReport = null;
+  list[idx].mediaUpdatedAt = new Date().toISOString();
+  writeInbox(list);
+  return list[idx];
 }
 
 /**
@@ -177,13 +206,14 @@ export function approveDraft(id, { imageUrl = '', videoUrl = '', immediate = fal
  * NOT called on 'partial' - if some platforms took the post, the item is not
  * untouched work, and re-queueing it invites a double post.
  */
-export function reopenDraft(id, reason = '') {
+export function reopenDraft(id, reason = '', gateReport = null) {
   const list = readInbox();
   const idx = list.findIndex((d) => d.id === id && d.status === 'approved');
   if (idx < 0) return null;
   list[idx].status = 'awaiting-image';
   list[idx].reopenedAt = new Date().toISOString();
   list[idx].lastPublishError = String(reason || '').slice(0, 400);
+  list[idx].lastPublishGateReport = gateReport && typeof gateReport === 'object' ? gateReport : null;
   writeInbox(list);
   return list[idx];
 }

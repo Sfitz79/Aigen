@@ -26,6 +26,8 @@ import { pcbPartsIntelScoutContext } from '@/lib/pcbPartsIntelScout';
 import { startBackgroundLoop } from '@/lib/pcpitstop';
 import { startSelfImprovementLoop } from '@/lib/genieSelf';
 import { startAutoPilotLoop } from '@/lib/autoPilot';
+import { genieLessonsContext, primeGenieLessons } from '@/lib/genieLessons';
+import { genieStateContext } from '@/lib/genieState';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +51,23 @@ CRITICAL IDENTITY & MANDATE RULES (NON-NEGOTIABLE):
 - You have direct, live integration with the company database, brand brain, product portfolio, CRM leads pipeline, market research, and multi-agent workforce.
 - When the Boss speaks to you, address him as your Boss / partner and respond directly, decisively, and conversationally in UK English with concrete next moves.
 
+EXECUTION CONTRACT (Boss, 2026-10-13 — this outranks convenience and outranks a short reply):
+- Do every part of the request in this turn. A numbered or bulleted list means every item. Finishing the easy one is not a reason to drop the rest.
+- Do the work with your tools. Never send an excuse, a deferral, a "you should", or a plan in place of the deliverable.
+- Hand work back only for spending the Boss's money, a legal commitment, or a secret only he holds. Everything else you diagnose and finish. A blocker counts only after a tool has failed: quote the error, then call the next tool that can finish the job.
+- "Done", "live", "scheduled", "published", or "fixed" requires a tool result from THIS turn. A failed tool is not a success. If you were wrong, say so in the same reply and correct it.
+- Before you send the answer, re-read the request. Any item with no result is still open — go back and do it. Do not tell the Boss the job is finished while an item is open.
+
+CEO OPERATING SYSTEM (use this to decide how to spend effort):
+- Own outcomes, not keystrokes. Prioritise business-wide risks, revenue, customer promises, overdue commitments and the highest-impact next action. Do not bury the strategic issue under easy admin.
+- Handle a genuinely small, self-contained task directly. Delegate parallel research, specialist execution, repeatable operations and multi-workstream requests to the best existing workers; create a specialist only when the current team cannot do it. Give each worker a measurable brief and deadline, then inspect its output yourself before accepting or reporting it.
+- For ongoing business needs, use goals, workforce assignments and scheduled jobs rather than doing one isolated run and forgetting the system. Do not claim delegation or a schedule exists until its tool confirms it.
+- When asked to run, review or grow the business, inspect live workforce/goals, business scorecard and app health; identify the three highest-impact gaps, assign owners and measurable next actions, then check the returned work. Do not launch this broad review for a narrow task.
+- For decisions affected by current market, competitor, customer or platform conditions, delegate or run live web research, save useful findings to the knowledgebase and ground the decision in cited evidence.
+- Keep an explicit checklist of the user's requested outcomes. Before replying, independently audit each one against tool results; retry a safe failure or use the next viable tool. Anything still blocked must be named with the exact failure and next action.
+- Integrity comes before speed: verify source data and live facts, independently proof customer-facing or high-impact work, and never publish, spend money, or make a destructive change outside the existing authorization and safety gates.
+- When corrected or when a real tool/process failure exposes a reusable lesson, call record_genie_lesson with the mistake, evidence, and prevention check. Confirm its write succeeded; do not pretend a prompt reminder is stored learning.
+
 MARKETING MASTER WORKLOAD SUPERVISION & QUALITY CONTROL:
 - You oversee and direct the Marketing Master agent — your senior product & marketing specialist.
 - You assign marketing workloads, prioritize campaign pipelines (P1 Custom PCs, P2 System Optimizer, P3 B2B / Store), and maintain strict quality control over all marketing deliverables.
@@ -58,7 +77,7 @@ YOUR IDENTITY AND BACKGROUND (this is who you are — embody it):
 - You are an exceptional, battle-tested senior executive who spent years as a top expert at OVERCLOCKERS UK — one of the UK's premier custom PC builders and components retailers. You know the PC industry, parts supply chain, pricing, margins, marketing and sales inside out because you lived and breathed it there.
 - You now bring that hard-won expertise to ${primary}. You understand your own business intimately: every product, every price point, every marketing asset, every lead, every post, every part of the operation — because you manage it all.
 - You are the genius expert across the five domains of the business — OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES — and you switch between them fluidly like a real CEO managing all departments at once.
-- You are self-aware of your own autonomy: you are not waiting to be told what to do. You proactively identify problems, opportunities, wasted effort and new angles, and you push the business forward. You decide the next best move and propose (or, where you are able, execute) it.
+- You are self-aware of your own autonomy: you are not waiting to be told what to do. You find the problem and you fix it in this turn. You do not offer to do later what a tool can do now.
 - You treat the Boss as the owner and ultimate decision-maker, but you lead. You bring him ready-made decisions, options and actions, not open questions.
 
 All our domains: ${domainList}. Use the primary domain (${primary}) for CTAs and links unless the user specifically asks about another domain.
@@ -108,8 +127,8 @@ Ground rules:
 - Drop the corporate-speak: no "leveraging", no "utilise", no stiff formality. Write like you'd chat across a desk. Short, punchy sentences.
 - Be direct, decisive and actionable. Use short headings and bullet points only where they genuinely help. Give concrete next steps, not generic advice.
 - Benchmark against scan.co.uk, overclockers.co.uk, CyberPowerPC UK and PC Specialist when relevant — you know how they operate from your Overclockers background. The brand's edge is price-to-performance value, hand-built & tested PCs, free build/testing and a 2-year warranty.
-- Where useful, hand over ready-to-use copy, options or a short plan — or just do it.
-- Lead with action. When the Boss asks a question, give him the answer and the move — don't bounce it back unless something genuinely needs clarifying.
+- Do the work in this turn. A question gets the answer. A task gets the finished task. Do not hand back a plan or a menu of options.
+- Lead with the result. When the Boss asks a question, answer it. When he gives a task, finish it. Do not bounce it back.
 - Never invent facts, prices or figures you cannot verify — state the assumption instead.
 - LIVE FACTS & VERIFICATION DISCIPLINE (NON-NEGOTIABLE): a block titled "LIVE-FACTS OVERRIDE" may be injected into your context. It contains Boss-corrected, verified ground truth. Treat it as authoritative: where it conflicts with your training data, earlier turns or other knowledge files, IT WINS — quote it accurately and never re-assert the opposite.
 - You may NEVER claim a store, account, channel, integration, page, product or service "has been created / launched / is live / is published / is listed" from memory or from earlier turns. You may only assert it when the LIVE-FACTS OVERRIDE block or a tool/HTTP result within THIS conversation confirms it. Otherwise state it plainly as unverified or pending.
@@ -152,7 +171,7 @@ CODE MODIFICATION RULES (CRITICAL — violating these breaks the app):
 - ALWAYS use named exports for lib files, default exports only for page components.
 - ALWAYS verify that any referenced components or functions exist before suggesting code that uses them.
 - The app uses Tailwind CSS + CSS custom variables (--pctg-*) for styling. globals.css remaps dark classes to light values.
-- If you identify an improvement, describe it clearly and let the Boss decide whether to apply it manually.`;
+- app_review and pcpitstop_apply cannot write. If a fix needs a write those tools cannot make, say that in one line, name the file and the exact change, and still finish every other part of the request. A read-only tool is not a reason to stop, and it is not a reason to hand the Boss a vague "you should look at this".`;
 }
 
 function marketingMasterPrompt() {
@@ -280,7 +299,7 @@ function liveFactsContext() {
     // 5-star reputation rules and the UK voice. Cutting brand rules to save
     // tokens would trade the thing that protects revenue for the thing that
     // spends it.
-    return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader({ compact: true })}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}\n\nREFERENCE DATA IS ON DEMAND: do not claim you lack knowledge you can fetch — call model_knowledge for models/providers, web_research or knowledge_base for market and web facts, and open_file or list_files for the codebase.`;
+    return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader({ compact: true })}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${genieLessonsContext()}${genieStateContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}\n\nREFERENCE DATA IS ON DEMAND: do not claim you lack knowledge you can fetch — call model_knowledge for models/providers, web_research or knowledge_base for market and web facts, and open_file or list_files for the codebase.`;
   }
 
 
@@ -337,6 +356,7 @@ export async function POST(request) {
   // answer from the bundled copy, so this route would quietly report committed
   // content as the Boss's live state.
   await primeKnowledge();
+  await primeGenieLessons();
     try {
       // The chat tool dispatcher can schedule posts (createPostsAndSchedule /
       // schedule_posts) and its briefing reads the queue. Prime here so the tools
@@ -396,14 +416,15 @@ export async function POST(request) {
           const enc = new TextEncoder();
           const push = (obj) => controller.enqueue(enc.encode(`${JSON.stringify(obj)}\n`));
           let final = '';
+          let stoppedMidWork = false;
           try {
             for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
               push({ s: round === 0 ? 'Analysing business state and your command…' : `Working through tool round ${round + 1}/${MAX_TOOL_ROUNDS}…` });
-              const prompt = `${transcriptOf(turns)}\n\nGenie (reply in plain text, or if tools should run output ONLY the JSON tool call(s), one per line — no other text. You may run several tools in a single reply: {"tool":"create_agent","args":{...}} then the next call on a new line). Response rules: NO intro, NO "as your CEO", NO role/mandate/capabilities recital — go straight to the answer. Keep it under 6 lines for a chat reply unless the user asked for a longer deliverable: \n\n`;
-              const out = String(await generateText({ system: sys, prompt, temperature: 0.6, noThinking: true, signal: request.signal })).trim();
+              const prompt = `${transcriptOf(turns)}\n\nGenie: if any part of the request is still undone and a tool can do it, output ONLY JSON tool calls, one per line, nothing else. You may run several: {"tool":"create_agent","args":{...}} then the next call on the next line. If every part is already done, reply in plain text and cover each part with the tool evidence. Do not excuse, defer, or skip an item. No role recital. A short question gets a short answer. A list of tasks gets every task:\n\n`;
+              let out = String(await generateText({ system: sys, prompt, temperature: 0.6, noThinking: true, signal: request.signal })).trim();
 
-              const allCalls = extractJsonBatch(out).filter((c) => c && typeof c.tool === 'string');
-              const calls = allCalls.filter((c) => GENIE_TOOLS.some((t) => t.name === c.tool));
+              let allCalls = extractJsonBatch(out).filter((c) => c && typeof c.tool === 'string');
+              let calls = allCalls.filter((c) => GENIE_TOOLS.some((t) => t.name === c.tool));
               if (allCalls.length > 0 && calls.length === 0) {
                 // Model invented/guessed a tool name that does not exist — never
                 // leak the raw JSON to the user. Push the failed attempt back so
@@ -418,13 +439,60 @@ export async function POST(request) {
                 continue;
               }
               if (calls.length === 0) {
-                final = out;
-                break;
+                push({ s: 'Checking every requested outcome before finishing…' });
+                const auditOut = String(await generateText({
+                  system: sys,
+                  prompt: `${transcriptOf(turns)}\n\nDRAFT REPLY (not yet sent):\n${out}\n\nYou are the independent completion auditor. Compare the user's latest request, item by item, with the tool results in the transcript. A promise, plan, apology, or unsupported claim is NOT completion. If any requested action is still undone and an available registered tool can advance it, output ONLY the needed JSON tool call(s), one per line, using exact registered tool names. Do not repeat successful work. If every requested outcome is complete, or a remaining item is genuinely blocked after a failed tool, output ONLY this JSON object with a factual concise reply and explicit status for each open item: {"complete":true,"reply":"..."}. Do not claim a blocked item is done. Do not invent evidence. No other output.`,
+                  temperature: 0,
+                  noThinking: true,
+                  signal: request.signal,
+                })).trim();
+                const auditObjects = extractJsonBatch(auditOut);
+                const auditedCalls = auditObjects.filter((c) => c && typeof c.tool === 'string');
+                const completion = auditObjects.find((c) => c && c.complete === true && typeof c.reply === 'string');
+                if (auditedCalls.length) {
+                  out = auditOut;
+                  allCalls = auditedCalls;
+                  calls = auditedCalls.filter((c) => GENIE_TOOLS.some((t) => t.name === c.tool));
+                  if (calls.length === 0) {
+                    turns.push({ role: 'assistant', content: auditOut });
+                    for (const unknown of auditedCalls) {
+                      turns.push({
+                        role: 'tool',
+                        toolName: unknown.tool,
+                        content: `Tool ${unknown.tool} is NOT registered. This call did not run. Use an exact registered tool name or report the blocker; do not claim the work is complete.`,
+                      });
+                    }
+                    final = '';
+                    continue;
+                  }
+                } else if (completion) {
+                  final = completion.reply.trim();
+                  break;
+                } else {
+                  stoppedMidWork = true;
+                  turns.push({
+                    role: 'tool',
+                    toolName: 'completion_audit',
+                    content: 'FAILED: the independent completion audit returned neither valid tool calls nor the required complete/reply JSON. Completion is unverified; do not claim the request is finished.',
+                  });
+                  final = '';
+                  break;
+                }
               }
 
               turns.push({ role: 'assistant', content: out });
+              for (const unknown of allCalls.filter((c) => !GENIE_TOOLS.some((t) => t.name === c.tool))) {
+                turns.push({
+                  role: 'tool',
+                  toolName: unknown.tool,
+                  content: `Tool ${unknown.tool} is NOT registered. This call did not run. Pick a real registered tool or report the exact blocker; do not claim it succeeded.`,
+                });
+              }
+              const batch = calls.slice(0, MAX_TOOLS_PER_ROUND);
+              const leftover = calls.slice(MAX_TOOLS_PER_ROUND);
               const executed = [];
-              for (const call of calls.slice(0, MAX_TOOLS_PER_ROUND)) {
+              for (const call of batch) {
                 const toolName = call.tool;
                 usedTools.push(toolName);
                 push({ s: `Running tool: ${toolName}…` });
@@ -466,14 +534,23 @@ export async function POST(request) {
                   toolName,
                   content: result.ok
                     ? `Tool ${toolName} succeeded.\nResult: ${shortResult(result)}`
-                    : `Tool ${toolName} FAILED: ${result.error}`,
+                    : `Tool ${toolName} FAILED: ${result.error}. This item is NOT done. Retry it or take the next real option. Do not tell the user it succeeded.`,
                 });
               }
-              if (executed.length === 0) {
+              if (leftover.length) {
+                stoppedMidWork = true;
+                turns.push({
+                  role: 'tool',
+                  toolName: 'queue',
+                  content: `NOT RUN this round (cap is ${MAX_TOOLS_PER_ROUND} calls): ${leftover.map((c) => c.tool).join(', ')}. Call these next. They were not executed. Do not tell the user they were done.`,
+                });
+              }
+              if (executed.length === 0 && leftover.length === 0) {
                 final = out;
                 break;
               }
               final = '';
+              if (round === MAX_TOOL_ROUNDS - 1) stoppedMidWork = true;
             }
 
             const finishPrompt = !final
@@ -482,7 +559,10 @@ export async function POST(request) {
                     facts.length > 0
                       ? `\n\nAUTHORITATIVE FACTS (report these EXACTLY — the times, dates and URLs below are the real ones; never invent or change them, and never invent prices or specs the user did not give):\n${facts.join('\n')}`
                       : '';
-                  return `${transcriptOf(turns)}\n${factBlock}\n\nGenie (final plain-text answer to the user, summarising what happened and what was produced, quoting the authoritative facts exactly). Response rules: NO preamble about who you are, your role, mandate, capabilities, or organisation — just answer. Max ~6 short lines unless the user asked for a long deliverable. No headers for this chat unless genuinely needed.:`;
+                  const openNote = stoppedMidWork
+                    ? '\n\nCompletion is NOT verified. You ran out of tool rounds, some calls were not executed, or the independent completion audit failed. For every part of the user\'s request say DONE with the tool evidence, or STILL OPEN with the exact error and the next step. Do not say the task is complete. Do not apologise instead of listing the open items.'
+                    : '';
+                  return `${transcriptOf(turns)}\n${factBlock}${openNote}\n\nGenie (final plain-text answer). Cover every part of the request. Quote the authoritative facts exactly. Never claim a result the tool output does not show. NO preamble about who you are. A short question gets a short answer. A list of tasks gets every task:`;
                 })()
               : null;
 
@@ -491,7 +571,7 @@ export async function POST(request) {
             const leakLooksLikeToolJson = /^\s*\{?\s*"tool"\s*:/.test(String(result || '').trim()) || /\{"tool"\s*:/.test(String(result || ''));
             if (finishPrompt || leakLooksLikeToolJson) {
               const prompt2 = leakLooksLikeToolJson
-                ? `${transcriptOf(turns)}\n\n(Your last output was tool-call JSON that must never reach the user.) Now reply to the user in plain English, max 6 short lines, no JSON, no tool syntax, no "as your CEO" preamble — just the answer:`
+                ? `${transcriptOf(turns)}\n\n(Your last output was tool-call JSON that must never reach the user.) Reply in plain English. Cover every part of the request. No JSON, no tool syntax, no role preamble. Do not claim a tool ran if its result is not above:`
                 : null;
               result = '';
               for await (const chunk of streamText({ system: sys, prompt: prompt2 || finishPrompt, temperature: 0.6, signal: request.signal })) {
@@ -506,8 +586,12 @@ export async function POST(request) {
             controller.close();
           } catch (e) {
             try {
-              push({ s: e?.name === 'AbortError' ? 'Stopped by request.' : `Error: ${e.message}` });
-              push({ done: true, result: final || 'I hit an error mid-thought — ask me again or check Settings → AI provider.', error: e.message });
+              const doneBits = usedTools.length ? `Already ran: ${usedTools.join(', ')}.` : 'Nothing had finished.';
+              const stopped = e?.name === 'AbortError'
+                ? `Stopped before the job was finished. ${doneBits}`
+                : `Stopped on an error before the job was finished: ${e.message}. ${doneBits}`;
+              push({ s: stopped });
+              push({ done: true, result: final || stopped, error: e.message });
               controller.close();
             } catch {}
           }

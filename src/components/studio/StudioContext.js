@@ -74,9 +74,9 @@ export function StudioProvider({ children }) {
   const [lanUrl, setLanUrl] = useState('');
   const [lastRefreshed, setLastRefreshed] = useState(null);
 
-  // marketing master chat
+  // Genie executive chat
   const [genieMessages, setGenieMessages] = useState([
-    { role: 'assistant', content: "Hey! I'm your Marketing Master agent — your dedicated AI Product & Marketing Specialist for pctechguyonline. I create viral TikTok/Reels hooks, ad copy, video scripts, SEO packs, product listings, and social campaigns. Tell me what build, campaign, or offer you want to market!" },
+    { role: 'assistant', content: "Hi, Boss. I'm Genie, your AI chief executive. Give me an outcome and I'll check the current state, do the work through the right tools or workforce, and verify what actually got done." },
   ]);
   const [genieBusy, setGenieBusy] = useState(false);
   const genieAbortRef = useRef(null);

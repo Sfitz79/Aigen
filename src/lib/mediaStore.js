@@ -37,7 +37,7 @@ export function blobConfigured() {
 const STORE = process.env.BLOB_STORE_ID || undefined;
 
 /**
- * Store a video durably.
+ * Store an image or video durably in the private Blob store.
  *
  * `addRandomSuffix` is on deliberately: even though the store is private and
  * nothing is served without a signed link, a predictable pathname plus a leaked
@@ -47,10 +47,14 @@ const STORE = process.env.BLOB_STORE_ID || undefined;
  *
  * @returns {{ url: string, pathname: string }} the private blob URL (NOT public)
  */
-export async function putVideo(pathname, body, contentType) {
-  const safePrefix = 'videos';
+export async function putMedia(pathname, body, contentType) {
+  const isVideo = String(contentType || '').startsWith('video/');
+  const safePrefix = isVideo ? 'videos' : 'images';
   const name = String(pathname || '').replace(/^.*[\\/]/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
-  if (!name) throw new Error('A video filename is required.');
+  if (!name) throw new Error('A media filename is required.');
+  if (!isVideo && !String(contentType || '').startsWith('image/')) {
+    throw new Error('Only images and videos can be stored as Owner Portal media.');
+  }
 
   const result = await put(`${safePrefix}/${name}`, body, {
     access: 'private',
@@ -61,6 +65,13 @@ export async function putVideo(pathname, body, contentType) {
   });
 
   return { url: result.url, pathname: result.pathname };
+}
+
+export async function putVideo(pathname, body, contentType) {
+  if (!String(contentType || '').startsWith('video/')) {
+    throw new Error('A video content type is required.');
+  }
+  return putMedia(pathname, body, contentType);
 }
 
 export async function deleteVideo(url) {

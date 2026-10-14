@@ -188,10 +188,21 @@ export function buildTrueToProductPrompt({ parts = {}, traits = {}, scene = 'a c
     psuPhrase,
   ].filter(Boolean).join(', ');
 
+  const selectedParts = Object.entries(parts)
+    .filter(([, name]) => typeof name === 'string' && name.trim())
+    .map(([category, name]) => `${category}: ${name.trim()}`)
+    .join('; ');
+
   const prompt =
     `A professional studio product photograph of a fully assembled custom desktop gaming PC, ` +
     `shot inside a ${casePhrase} chassis. ` +
-    `Through the tempered-glass panel, the internal build is cleanly visible: ${internals}, ` +
+    `Through the large clear tempered-glass side panel facing the camera, the completed internal ` +
+    `build is fully visible and sharply lit: ${internals}. The exact selected component models are ` +
+    `${selectedParts || 'the supplied build specification'}. ` +
+    `Show them installed in their correct positions: GPU seated in the motherboard PCIe slot, ` +
+    `CPU under its selected cooler, RAM in the DIMM slots, storage installed, and PSU fitted in ` +
+    `the lower shroud with cleanly routed cables. Keep the side panel transparent and reflections subtle; ` +
+    `do not hide the interior, use a solid side panel, show an empty case or place loose parts outside it. ` +
     `pristine cable management, practical airflow, premium build quality, every internal component ` +
     `realistic, correct and properly sized inside the case. ` +
     `${anchorClause}Natural soft studio lighting, crisp commercial storefront aesthetic, ` +

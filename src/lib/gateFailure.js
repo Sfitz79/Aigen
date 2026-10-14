@@ -231,17 +231,27 @@ export function explainGateFailure(verdict, content = '') {
  */
 export function gateFailureMessage(verdict, content = '') {
   const r = explainGateFailure(verdict, content);
-  if (!r.findings.length) return `Quality gate block: ${verdict?.summary || 'blocked'}. Edit the caption and approve again.`;
-
+  if (!r.findings.length) {
+    if (r.unusable) {
+      return `${r.headline} Retry the check; if it continues to fail, review the media and connection before approving again.`;
+    }
+    const summary = String(verdict?.summary || 'blocked')
+      .replace(/\([^)]*\b\d+\s*\/\s*100\b[^)]*\)/gi, '')
+      .replace(/\b\d+\s*\/\s*100\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return `Quality gate block: ${summary}. Edit the caption and approve again.`;
+  }
   const lines = [r.headline];
   for (const f of r.findings) {
     const note = f.notes[0] || '';
     lines.push(`${f.label}: ${note}`.trim());
     lines.push(`  FIX: ${f.fix}`);
   }
-  if (r.scores.integrity !== null && r.scores.integrity !== undefined) {
-    lines.push(`(worker integrity ${r.scores.integrity}/100${r.scores.review !== null && r.scores.review !== undefined ? `, final check ${r.scores.review}/100` : ''})`);
-  }
   lines.push('Edit the caption text in the draft, then Approve again to re-run this check.');
-  return lines.join(' ');
+  return lines.join(' ')
+    .replace(/\([^)]*\b\d+\s*\/\s*100\b[^)]*\)/gi, '')
+    .replace(/\b\d+\s*\/\s*100\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }

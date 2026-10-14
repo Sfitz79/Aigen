@@ -49,12 +49,15 @@ ok('string names the category', /Possible inaccuracy/.test(m));
 ok('string says how to fix', /FIX:/.test(m));
 ok('string says editing is possible', /Edit the caption/i.test(m));
 ok('string is no longer just a score', !/^Quality gate block: Worker integrity test failed \(0\/100\)\.$/.test(m));
+ok('customer-facing failure does not show a score', !/\b\d+\s*\/\s*100\b/.test(m));
 
 // ---- CASE 4: pass-through when the gate said nothing usable ----
 console.log('\n--- CASE 4: empty verdict must not invent problems ---');
 const r4 = explainGateFailure({ summary: 'blocked', issues: [], integrity: { issues: [] } }, 'some caption');
 ok('no findings invented', r4.findings.length === 0);
 ok('still actionable', /Edit the caption/i.test(gateFailureMessage({ summary:'blocked', integrity:{issues:[]} }, 'x')));
+const unavailableMessage = gateFailureMessage(realVerdict, realMessage);
+ok('unusable check explains the failure without a score', /could not complete/i.test(unavailableMessage) && !/\b\d+\s*\/\s*100\b/.test(unavailableMessage));
 
 console.log(`\n${fails ? fails + ' FAILED' : 'ALL PASS'}`);
 process.exit(fails ? 1 : 0);

@@ -1,14 +1,13 @@
 /**
- * Signed, expiring media links for TikTok.
+ * Signed, expiring media links for external platform fetches.
  *
  * WHY THIS IS SEPARATE AND WHY IT SIGNS ITSELF. The Blob store is PRIVATE, so a
  * blob URL is not fetchable by anyone - which is the point, and also the problem:
- * TikTok's PULL_FROM_URL fetches the media with a plain anonymous GET and the URL
- * must be on the verified domain (aigen.pctechguy.app), not on
- * *.private.blob.vercel-storage.com. So a route must serve the bytes, and that
- * route is a public endpoint by necessity.
+ * TikTok and social platforms fetch media with anonymous GET requests. The URL
+ * must be on our domain, not *.private.blob.vercel-storage.com, so a route must
+ * serve the bytes and is public by necessity.
  *
- * "Public because TikTok needs it" is exactly how an open door happens, so every
+ * "Public because platforms need it" is exactly how an open door happens, so every
  * request must carry a signature this module produced. Properties:
  *
  *   - HMAC-SHA256 over the pathname AND the expiry, so the signature cannot be
@@ -63,9 +62,18 @@ function safeEqual(a, b) {
  * Mint a signed link.
  * @returns {Promise<{ ok: true, url: string, pathname: string, expiresAt: number } | { ok: false, error: string }>}
  */
-export async function createSignedMediaUrl({ pathname, origin, ttlSeconds = MAX_TTL_SECONDS, authPassword } = {}) {
+export async function createSignedMediaUrl({
+  pathname,
+  origin,
+  route = '/api/public/media',
+  ttlSeconds = MAX_TTL_SECONDS,
+  authPassword,
+} = {}) {
   const key = await mediaSigningKey(authPassword);
   if (!key) return { ok: false, error: 'Media links cannot be signed: no signing key is configured.' };
+  if (route !== '/api/public/media' && route !== '/api/public/upload-media') {
+    return { ok: false, error: 'A supported public media route is required.' };
+  }
 
   const path = String(pathname || '').trim();
   if (!path) return { ok: false, error: 'A media pathname is required.' };
@@ -77,7 +85,7 @@ export async function createSignedMediaUrl({ pathname, origin, ttlSeconds = MAX_
 
   const base = String(origin || '').replace(/\/+$/, '');
   const qs = new URLSearchParams({ p: path, exp: String(expiresAt), sig });
-  return { ok: true, url: `${base}/api/public/media?${qs.toString()}`, pathname: path, expiresAt };
+  return { ok: true, url: `${base}${route}?${qs.toString()}`, pathname: path, expiresAt };
 }
 
 /**

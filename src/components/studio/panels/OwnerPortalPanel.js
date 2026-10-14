@@ -33,6 +33,15 @@ function relativeTime(iso) {
   return `${Math.floor(diff / 86400000)}d ago`;
 }
 
+function isVideoMediaUrl(url) {
+  const value = String(url || '');
+  let signedPath = '';
+  try {
+    signedPath = new URL(value, 'https://studio.invalid').searchParams.get('p') || '';
+  } catch {}
+  return /\/videos\//i.test(signedPath || value) || /\.(mp4|m4v|mov|webm)(?:[?#]|$)/i.test(signedPath || value);
+}
+
 function leadsByStatusText(byStatus) {
   // Default params only fire for `undefined`, NOT `null` - the API returns
   // null for absent sections, which made Object.entries(null) throw.
@@ -616,7 +625,7 @@ export default function OwnerPortalPanel() {
   });
   // Marketing drafts — Boss review + image attach + approve
   const [draftEdits, setDraftEdits] = useState({});
-  const [draftImages, setDraftImages] = useState({});
+  const [draftOverride, setDraftOverride] = useState({});
   const [draftPicker, setDraftPicker] = useState('');
   const [gallery, setGallery] = useState([]);
   const [galleryLoading, setGalleryLoading] = useState(false);
@@ -738,7 +747,7 @@ export default function OwnerPortalPanel() {
       try {
         const res = await fetch('/api/generated');
         const json = await res.json();
-        const items = Array.isArray(json?.items) ? json.items.filter((i) => i.kind === 'image') : [];
+        const items = Array.isArray(json?.items) ? json.items.filter((i) => i.kind === 'image' || i.kind === 'video') : [];
         setGallery(items.slice(0, 60));
       } catch {
         setGallery([]);
@@ -748,17 +757,62 @@ export default function OwnerPortalPanel() {
     }
   };
 
-  const uploadDraftImage = async (id, file) => {
+  const saveDraftMedia = async (draft, kind, url) => {
+    const currentImage = draft.imageUrl || '';
+    const currentVideo = draft.videoUrl || '';
+    const imageUrl = kind === 'image' ? url : currentImage;
+    const videoUrl = kind === 'video' ? url : currentVideo;
+    const saved = await patchDraft(draft.id, { attachOnly: true, imageUrl, videoUrl });
+    return Boolean(saved?.ok);
+  };
+
+  const uploadDraftMedia = async (draft, file) => {
     if (!file) return;
-    setUploading(id);
+    const kind = file.type.startsWith('video/') ? 'video' : 'image';
+    setUploading(draft.id);
     try {
-      const fd = new FormData();
-      fd.append('files', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const json = await res.json();
-      if (!res.ok || !json?.files?.[0]?.url) throw new Error(json?.error || 'Upload failed');
-      const url = json.files[0].url;
-      setDraftImages((prev) => ({ ...prev, [id]: url }));
+      const capabilityRes = await fetch('/api/upload');
+      const capability = await capabilityRes.json();
+      if (!capabilityRes.ok) throw new Error(capability?.error || 'Unable to check upload configuration.');
+
+      let url;
+      if (capability.directUpload) {
+        if (file.size > 20 * 1024 * 1024) throw new Error('Owner Portal attachments must be 20 MB or smaller.');
+        const { upload } = await import('@vercel/blob/client');
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-160) || 'media';
+        const folder = kind === 'video' ? 'videos' : 'images';
+        const blob = await upload(`${folder}/${Date.now()}-${safeName}`, file, {
+          access: 'private',
+          contentType: file.type,
+          handleUploadUrl: '/api/upload/blob',
+          multipart: file.size > 5 * 1024 * 1024,
+        });
+        const finalizeRes = await fetch('/api/upload/finalize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: blob.url }),
+        });
+        const finalized = await finalizeRes.json();
+        if (!finalizeRes.ok || !finalized?.url) {
+          throw new Error(finalized?.error || 'The uploaded file could not be verified.');
+        }
+        url = finalized.url;
+      } else {
+        if (capability.error) throw new Error(capability.error);
+        if (file.size > capability.serverUploadMax) {
+          throw new Error(capability.notice || 'This file exceeds the server upload limit. Configure a Vercel Blob read/write token for direct uploads.');
+        }
+        const fd = new FormData();
+        fd.append('files', file);
+        fd.append('ownerMedia', 'true');
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!res.ok || !json?.files?.[0]?.url) {
+          throw new Error(json?.files?.[0]?.error || json?.error || 'Upload failed');
+        }
+        url = json.files[0].url;
+      }
+      if (!(await saveDraftMedia(draft, kind, url))) return;
       setErrorMsg('');
     } catch (err) {
       setErrorMsg(String(err?.message || err));
@@ -768,16 +822,25 @@ export default function OwnerPortalPanel() {
   };
 
   const approveDraftNow = async (draft) => {
-    const imageUrl = draftImages[draft.id] || draft.imageUrl || '';
-    if (!imageUrl) {
-      setErrorMsg('Attach or pick an image first — approve needs the visual you created/selected.');
+    const imageUrl = draft.imageUrl || '';
+    const videoUrl = draft.videoUrl || '';
+    if (!imageUrl && !videoUrl) {
+      setErrorMsg('Attach or pick an image or video first — approval needs the visual you created/selected.');
       return;
     }
-    const res = await patchDraft(draft.id, { imageUrl, immediate: true });
+    const override = draftOverride[draft.id] || {};
+    let manualOverride;
+    if (override.acknowledged) {
+      if (!String(override.reason || '').trim()) {
+        setErrorMsg('Enter a reason before using the manual quality-gate override.');
+        return;
+      }
+      manualOverride = { acknowledged: true, reason: String(override.reason).trim() };
+    }
+    const res = await patchDraft(draft.id, { imageUrl, videoUrl, immediate: true, ...(manualOverride ? { manualOverride } : {}) });
     // patchDraft already surfaced any transport/API error via setErrorMsg.
     if (!res?.publish) return;
 
-    setDraftImages((prev) => ({ ...prev, [draft.id]: '' }));
     setDraftPicker('');
 
     // Report what actually happened, per platform. No path here claims success
@@ -1158,18 +1221,19 @@ export default function OwnerPortalPanel() {
         </Card>
       )}
 
-      {/* Marketing drafts — Boss reviews, edits, attaches image, approves */}
+      {/* Marketing drafts — Boss reviews, edits, attaches media, approves */}
       {(drafts.length > 0 || data?.marketingDrafts?.open > 0) && (
         <Card id="owner-marketing-drafts">
-          <SectionHeader icon={ImagePlus} title="Marketing drafts — awaiting your image & approval" info="Every marketing post is drafted as text first. Add the image you created/selected, edit the copy if you want, then Approve & auto-post — it goes straight into the publish schedule. Only creator reposts and software/app adverts publish without this step." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">{data?.marketingDrafts?.open || 0} open</span>} />
+          <SectionHeader icon={ImagePlus} title="Marketing drafts — awaiting your media & approval" info="Every marketing post is drafted as text first. Add an image or video, edit the copy if you want, then Approve & auto-post — it goes straight into the publish schedule. Only creator reposts and software/app adverts publish without this step." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">{data?.marketingDrafts?.open || 0} open</span>} />
           {errorMsg && (
             <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{errorMsg}</div>
           )}
           <div className="mt-3 space-y-3">
             {drafts.map((d) => {
               const editing = draftEdits[d.id] !== undefined;
-              const chosen = draftImages[d.id] || d.imageUrl || '';
-              const hasImage = Boolean(chosen);
+              const chosenImage = d.imageUrl || '';
+              const chosenVideo = d.videoUrl || '';
+              const hasMedia = Boolean(chosenImage || chosenVideo);
               return (
                 <div key={d.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1187,7 +1251,17 @@ export default function OwnerPortalPanel() {
                   {d.lastPublishError && (
                     <div className="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] leading-relaxed text-rose-200">
                       <span className="font-semibold uppercase tracking-wider text-[9px]">Last attempt did not post: </span>
-                      {d.lastPublishError}
+                      {String(d.lastPublishError).replace(/\([^)]*\b\d+\s*\/\s*100\b[^)]*\)/gi, '').replace(/\b\d+\s*\/\s*100\b/gi, '')}
+                      {d.lastPublishGateReport?.findings?.length > 0 && (
+                        <ul className="mt-2 list-disc space-y-1 pl-4">
+                          {d.lastPublishGateReport.findings.map((finding, index) => (
+                            <li key={`${finding.id || finding.label}-${index}`}>
+                              <strong>{finding.label}: </strong>{String(finding.notes?.[0] || 'The quality check identified an issue.').replace(/\b\d+\s*\/\s*100\b/gi, '')}
+                              {finding.fix && <span className="block text-rose-100/80">Fix: {String(finding.fix).replace(/\b\d+\s*\/\s*100\b/gi, '')}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
                   {d.specs && (
@@ -1231,38 +1305,45 @@ export default function OwnerPortalPanel() {
                       </div>
                     </div>
                   </details>
-                  {/* Image picker */}
+                  {/* Media picker */}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => openPicker(d.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${hasImage ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'}`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${hasMedia ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'}`}
                     >
-                      <ImagePlus className="h-3 w-3" /> {hasImage ? 'Change image' : 'Add image'}
+                      <ImagePlus className="h-3 w-3" /> {hasMedia ? 'Change media' : 'Add image or video'}
                     </button>
-                    {hasImage && (
+                    {chosenImage && (
                       <>
                         {(() => {
-                          const url = chosen;
+                          const url = chosenImage;
                           // Check if it's a valid image URL
-                          const isImageUrl = /\.(jpg|jpeg|png|gif|webp|avif)(\?.*)?$/i.test(url);
+                          const imagePath = (() => { try { return new URL(url, 'https://studio.invalid').searchParams.get('p') || url; } catch { return url; } })();
+                          const isImageUrl = /\.(jpg|jpeg|png|gif|webp|avif)(?:[?#].*)?$/i.test(imagePath);
                           const isLocal = url.startsWith('/uploads/') || url.includes('generated');
                           if (isImageUrl || isLocal) {
                             return (
-                              <img src={chosen} alt="selected" className="h-16 w-24 rounded-md border border-emerald-500/30 object-cover" />
+                              <img src={chosenImage} alt="Selected image" className="h-16 w-24 rounded-md border border-emerald-500/30 object-cover" />
                             );
                           }
                           return (
-                            <a href={chosen} target="_blank" rel="noreferrer" className="max-w-[180px] truncate rounded border border-emerald-500/30 px-2 py-1 text-[10px] text-emerald-300">{chosen}</a>
+                            <a href={chosenImage} target="_blank" rel="noreferrer" className="max-w-[180px] truncate rounded border border-emerald-500/30 px-2 py-1 text-[10px] text-emerald-300">{chosenImage}</a>
                           );
                         })()}
                         <button
                           type="button"
-                          onClick={() => setDraftImages((prev) => ({ ...prev, [d.id]: '' }))}
+                          onClick={() => saveDraftMedia(d, 'image', '')}
                           className="rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1 text-[11px] text-slate-400 hover:text-rose-300"
                         >
                           <X className="h-3 w-3" />
                         </button>
+                      </>
+                    )}
+                    {chosenVideo && (
+                      <>
+                        <video src={chosenVideo} controls preload="metadata" className="h-16 w-24 rounded-md border border-emerald-500/30 bg-slate-950 object-cover" />
+                        <button type="button" onClick={() => saveDraftMedia(d, 'video', '')} title="Remove attached video" className="rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1 text-[11px] text-slate-400 hover:text-rose-300"><X className="h-3 w-3" /></button>
                       </>
                     )}
                     <div className="ml-auto flex items-center gap-2">
@@ -1278,25 +1359,46 @@ export default function OwnerPortalPanel() {
                       <button
                         type="button"
                         onClick={() => approveDraftNow(d)}
-                        disabled={!!busy || !hasImage}
-                        title={hasImage ? 'Approve & auto-post — schedules with your image' : 'Add an image first (you create/select the visual)'}
+                        disabled={!!busy || !hasMedia}
+                        title={hasMedia ? 'Approve & auto-post — schedules with your attached media' : 'Attach an image or video first'}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#5448D0] disabled:opacity-40"
                       >
                         {busy === `draft:${d.id}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />} Approve & auto-post
                       </button>
                     </div>
                   </div>
+                  <details className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-2">
+                    <summary className="cursor-pointer text-[11px] font-semibold text-amber-200">Manual quality-gate override</summary>
+                    <p className="mt-1 text-[10px] text-amber-100/70">Only used if the quality gate blocks publication. The gate still runs and its findings remain recorded.</p>
+                    <label className="mt-2 flex items-start gap-2 text-[11px] text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={draftOverride[d.id]?.acknowledged === true}
+                        onChange={(e) => setDraftOverride((prev) => ({ ...prev, [d.id]: { ...prev[d.id], acknowledged: e.target.checked } }))}
+                        className="mt-0.5 accent-amber-400"
+                      />
+                      I reviewed the gate findings and accept responsibility for publishing this post.
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={draftOverride[d.id]?.reason || ''}
+                      onChange={(e) => setDraftOverride((prev) => ({ ...prev, [d.id]: { ...prev[d.id], reason: e.target.value } }))}
+                      placeholder="Reason for overriding the gate"
+                      className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-[11px] text-slate-200"
+                    />
+                  </details>
                   {draftPicker === d.id && (
                     <div className="mt-2 rounded-lg border border-slate-700 bg-slate-900/70 p-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{galleryLoading ? 'Loading images…' : 'Choose an image from your library'}</span>
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{galleryLoading ? 'Loading media…' : 'Choose an image or video from your library'}</span>
                         <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-[var(--pctg-primary)]/50">
                           {uploading === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />} Upload…
                           <input
                             type="file"
-                            accept="image/*"
+                            accept="image/*,video/mp4,video/webm,video/quicktime"
                             className="hidden"
-                            onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDraftImage(d.id, f); e.target.value = ''; }}
+                            onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDraftMedia(d, f); e.target.value = ''; }}
                           />
                         </label>
                         <button type="button" onClick={() => setDraftPicker('')} className="rounded-lg border border-slate-700 px-2 py-1 text-[11px] text-slate-400 hover:text-rose-300"><X className="h-3 w-3" /></button>
@@ -1304,30 +1406,32 @@ export default function OwnerPortalPanel() {
                       <div className="mt-2 grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                         {gallery.map((g) => (
                           <button
-                            key={g.name}
+                            key={`${g.kind}-${g.name}`}
                             type="button"
-                            onClick={() => { setDraftImages((prev) => ({ ...prev, [d.id]: g.url })); setDraftPicker(''); }}
-                            className={`group relative aspect-square overflow-hidden rounded-md border ${chosen === g.url ? 'border-emerald-500/60 ring-1 ring-emerald-500/40' : 'border-slate-700 hover:border-[var(--pctg-primary)]/60'}`}
+                            onClick={async () => { const kind = g.kind === 'video' || isVideoMediaUrl(g.url) ? 'video' : 'image'; if (await saveDraftMedia(d, kind, g.url)) setDraftPicker(''); }}
+                            className={`group relative aspect-square overflow-hidden rounded-md border ${chosenImage === g.url || chosenVideo === g.url ? 'border-emerald-500/60 ring-1 ring-emerald-500/40' : 'border-slate-700 hover:border-[var(--pctg-primary)]/60'}`}
                           >
-                            <img src={g.url} alt={g.name} className="h-full w-full object-cover" loading="lazy" />
-                            {chosen === g.url && <span className="absolute right-1 top-1 rounded-full bg-emerald-500/90 p-0.5"><Check className="h-2.5 w-2.5 text-white" /></span>}
+                            {g.kind === 'video' || isVideoMediaUrl(g.url)
+                              ? <video src={g.url} aria-label={g.name} className="h-full w-full object-cover" preload="metadata" muted />
+                              : <img src={g.url} alt={g.name} className="h-full w-full object-cover" loading="lazy" />}
+                            {(chosenImage === g.url || chosenVideo === g.url) && <span className="absolute right-1 top-1 rounded-full bg-emerald-500/90 p-0.5"><Check className="h-2.5 w-2.5 text-white" /></span>}
                           </button>
                         ))}
                         {!galleryLoading && gallery.length === 0 && (
-                          <div className="col-span-full py-3 text-center text-[11px] text-slate-500">No generated images yet — upload one from your folder or use the URL below.</div>
+                          <div className="col-span-full py-3 text-center text-[11px] text-slate-500">No generated images or videos yet — upload one from your folder or use the URL below.</div>
                         )}
                       </div>
                       <div className="mt-2 flex items-center gap-2">
                         <input
                           type="text"
-                          placeholder="…or paste an image URL (/generated/…, /media/approved/…, https://…)"
+                          placeholder="…or paste an image/video URL (/generated/…, /uploads/…, https://…)"
                           defaultValue=""
-                          onKeyDown={(e) => { if (e.key === 'Enter') { const v = e.currentTarget.value.trim(); if (v) { setDraftImages((prev) => ({ ...prev, [d.id]: v })); setDraftPicker(''); } } }}
+                          onKeyDown={async (e) => { if (e.key === 'Enter') { const v = e.currentTarget.value.trim(); if (v && await saveDraftMedia(d, isVideoMediaUrl(v) ? 'video' : 'image', v)) setDraftPicker(''); } }}
                           className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-1.5 text-[11px] text-slate-200 focus:border-[var(--pctg-primary)] focus:outline-none"
                         />
                         <button
                           type="button"
-                          onClick={(e) => { const input = e.currentTarget.previousElementSibling; const v = input?.value?.trim?.(); if (v) { setDraftImages((prev) => ({ ...prev, [d.id]: v })); setDraftPicker(''); } }}
+                          onClick={async (e) => { const input = e.currentTarget.previousElementSibling; const v = input?.value?.trim?.(); if (v && await saveDraftMedia(d, isVideoMediaUrl(v) ? 'video' : 'image', v)) setDraftPicker(''); }}
                           className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"
                         >
                           Use URL

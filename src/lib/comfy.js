@@ -33,7 +33,14 @@ async function fetchJson(url, timeoutMs = 30000, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const headers = new Headers(options.headers || {});
+    const token = process.env.COMFYUI_URL_USER?.trim();
+    const comfyHost = new URL(CONFIG.comfyUrl).hostname.toLowerCase();
+    if (comfyHost === 'comfyui.pctechguyonline.com' && !token) {
+      throw new Error('COMFYUI_URL_USER is required for the authenticated ComfyUI service.');
+    }
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    const res = await fetch(url, { ...options, headers, signal: controller.signal });
     if (!res.ok) throw new Error(`ComfyUI HTTP ${res.status}`);
     return res.json();
   } finally {

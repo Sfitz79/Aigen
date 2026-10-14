@@ -8,6 +8,7 @@ import { readRaw } from './knowledge.js';
 import { readAutoPilotState } from './autoPilot.js';
 import { configuredWebTopics } from './webIntel.js';
 import { readSchedule } from './schedule.js';
+import { readGenieState } from './genieState.js';
 
 const IDEAS_FILE = () => dataFile('ideas.json');
 const IDEAS_MD = () => dataFile('ideas.md');
@@ -172,19 +173,17 @@ function improveIdeas() {
   }
 
   // Read the queued business tasks so improvements map to the real roadmap.
-  try {
-    const st = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs', 'genie-state.json'), 'utf8').replace(/^\uFEFF/, ''));
-    const open = (st.queuedTasks || []).filter((t) => !/DONE|FIXED|VERIFIED/i.test(String(t.notes || '')));
-    if (open.length) {
-      const t = open[0];
-      ideas.push({
-        type: 'improve',
-        topic: `Push the top open business task: ${String(t.task || t.title || '').slice(0, 100)}`,
-        why: 'This is the highest-priority queued item not yet cleared in genie-state.',
-        action: 'Knock it down today: smallest first step + assign to the right agent; update state when done.',
-      });
-    }
-  } catch {}
+  const state = readGenieState();
+  const open = state.queuedTasks.filter((task) => !/DONE|FIXED|VERIFIED/i.test(String(task.notes || '')));
+  if (open.length) {
+    const task = open[0];
+    ideas.push({
+      type: 'improve',
+      topic: `Push the top open business task: ${task.title.slice(0, 100)}`,
+      why: 'This is the highest-priority queued item not yet cleared in genie-state.',
+      action: 'Knock it down today: smallest first step + assign to the right agent; update state when done.',
+    });
+  }
 
   if (ideas.length < 2) {
     ideas.push({

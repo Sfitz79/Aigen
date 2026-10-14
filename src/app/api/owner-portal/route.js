@@ -16,7 +16,7 @@ import { apiOk, apiError } from '@/lib/apiUtils';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(request) {
   try {
     // Load durable state BEFORE reading. Without this, readPortal() falls back to
     // the ephemeral per-instance file, which on Vercel is empty - so the Boss
@@ -27,10 +27,30 @@ export async function GET() {
       import('@/lib/outreach'),
       import('@/lib/orgHierarchy'),
     ]);
-    await Promise.all([primeOutreach(), primeOrg()]);
+    const [{ primeInbox, readInbox }, { createSignedMediaUrl }] = await Promise.all([
+      import('@/lib/bossInbox'),
+      import('@/lib/mediaLinks'),
+    ]);
+    await Promise.all([primeOutreach(), primeOrg(), primeInbox()]);
     // Produce due briefs cheaply on read if their time has passed and they don't exist yet.
     generateDueBriefs();
-    return apiOk(readPortal());
+    const portal = readPortal();
+    const inbox = readInbox();
+    for (const draft of portal.marketingDrafts?.drafts || []) {
+      const stored = inbox.find((item) => item.id === draft.id);
+      for (const [urlKey, blobKey] of [['imageUrl', 'imageBlobUrl'], ['videoUrl', 'videoBlobUrl']]) {
+        if (!stored?.[blobKey]) continue;
+        const signed = await createSignedMediaUrl({
+          pathname: stored[blobKey],
+          origin: new URL(request.url).origin,
+          route: '/api/public/upload-media',
+          authPassword: process.env.AUTH_PASSWORD,
+        });
+        if (!signed.ok) throw new Error(signed.error);
+        draft[urlKey] = signed.url;
+      }
+    }
+    return apiOk(portal);
   } catch (error) {
     return apiError(String(error?.message || error), 500);
   }

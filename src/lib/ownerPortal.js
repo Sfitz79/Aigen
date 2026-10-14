@@ -33,6 +33,7 @@ import { readPartnerships, updatePartnership } from './partnerships.js';
 import { makeJunkRule, addJunkRule, readJunkRules } from './junkRules.js';
 import { LEAD_CATEGORIES, categorizeLead } from './leadCategories.js';
 import { buildAgentInsights } from './agentInsights.js';
+import { readGenieState } from './genieState.js';
 import { openDrafts, allDrafts } from './bossInbox.js';
 
 const stateFile = path.join(dataDir(), 'owner-portal.json');
@@ -195,7 +196,7 @@ export function computeEfficiency() {
   const outreach = readOutreachState();
   const sentCount = (outreach.items || []).filter((it) => it.status === 'sent').length;
   const autopilot = readJson(dataFile('auto-pilot.json'), {});
-  const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {});
+  const genieState = readGenieState();
   const completed = Array.isArray(genieState.completedTasks) ? genieState.completedTasks.length : 0;
   const gates = readJson(dataFile('outreach.json'), {});
   void gates;
@@ -234,7 +235,7 @@ export function computeEfficiency() {
 /* ------------------------------------------------------------------ */
 
 function briefComposers() {
-  const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {}) || {};
+  const genieState = readGenieState();
   const focus = genieState.currentFocus || {};
   const queued = Array.isArray(genieState.queuedTasks) ? genieState.queuedTasks : [];
   const completed = Array.isArray(genieState.completedTasks) ? genieState.completedTasks : [];
@@ -504,7 +505,7 @@ function priorityRank(priority) {
  */
 export function computeManualActions() {
   const out = [];
-  const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {}) || {};
+  const genieState = readGenieState();
   const outreach = readOutreachState();
   const partnerships = readPartnerships();
 
@@ -664,7 +665,7 @@ export function resolveManualAction(id, { resolution = 'done', title = '', note 
 
 export function readPortal() {
   const st = readOwnerState();
-  const genieState = readJson(path.join(process.cwd(), 'docs', 'genie-state.json'), {}) || {};
+  const genieState = readGenieState();
   const workforce = readJson(dataFile('workforce.json'), {});
   // These three are WRITTEN through dataDir() (ownerPortal.js:37 and the autoPilot
   // / selfImprove writers), which on Vercel is /tmp/aigen-local, NOT
@@ -865,6 +866,7 @@ export function readPortal() {
           // back into the queue. Without it the panel cannot say WHY a draft the
           // Boss already approved is asking for their image again.
           lastPublishError: d.lastPublishError || '',
+          lastPublishGateReport: d.lastPublishGateReport || null,
           specs: d.specs || '',
         })),
     },

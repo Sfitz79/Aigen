@@ -26,8 +26,7 @@
  * This list is therefore a copy - and a copy is exactly the sort of thing that
  * rots. scripts/check.mjs asserts it is EXACTLY equal to both PANEL_REGISTRY's
  * keys and the TABS nav ids, so the next person to add a panel is forced to add
- * it here or the check fails. Measured 2026-09-30: all three sets are identical
- * at 42 entries.
+ * it here or the check fails.
  */
 export const STUDIO_TAB_IDS = [
   'genie',
@@ -38,6 +37,7 @@ export const STUDIO_TAB_IDS = [
   'advert',
   'marketing',
   'build',
+  'shopify',
   'poster',
   'image',
   'editImage',
