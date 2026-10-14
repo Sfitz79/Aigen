@@ -80,10 +80,17 @@ foreach ($map in Get-ChildItem (Join-Path $release "node_modules") -Recurse -Fil
 }
 Write-Host "  pruned $pruned source maps"
 
+$workstationBackups = Join-Path $release 'scripts\backups'
+if (Test-Path $workstationBackups) {
+  Write-Host "==> Removing workstation-only backups from release payload..."
+  Remove-Item -LiteralPath $workstationBackups -Recurse -Force
+}
+
 $unexpectedSecrets = Get-ChildItem $release -Force -Recurse -File | Where-Object {
   $_.Name -eq '.env.local' -or $_.Name -eq '.env' -or
     ($_.Name -like '.env.*' -and $_.Name -ne '.env.example') -or
-    $_.Name -match '^(auth-password|creds|.*-key)\.txt$'
+    $_.Name -match '^(auth-password|creds|.*-key)\.txt$' -or
+    $_.FullName.StartsWith($workstationBackups, [StringComparison]::OrdinalIgnoreCase)
 }
 if ($unexpectedSecrets) {
   $names = ($unexpectedSecrets | ForEach-Object { $_.FullName }) -join "`n"
