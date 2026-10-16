@@ -31,7 +31,8 @@
     "harvest:lessons": "node scripts/harvest-lessons.mjs",
     "verify:tiktok-unaudited": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-tiktok-unaudited.mjs",
     "verify:integrity-outage": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-integrity-outage.mjs",
-    "verify:repost-lane": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-repost-lane.mjs"
+    "verify:repost-lane": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-repost-lane.mjs",
+    "verify:image-model": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-image-model-pick.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

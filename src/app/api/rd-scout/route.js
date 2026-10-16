@@ -3,6 +3,10 @@ import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScou
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+// Both branches below call an LLM (scout, CEO review, or implementFinding's patch
+// generation and verification), so this route is one of the slowest in the app and
+// needs the same maxDuration its siblings already declare.
+export const maxDuration = 300;
 
 export async function GET() {
   await primeScout();

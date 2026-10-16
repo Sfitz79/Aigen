@@ -677,7 +677,23 @@ export default function OwnerPortalPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...payload }),
       });
-      const json = await res.json();
+      // MEASURED 2026-10-16: `await res.json()` here threw
+      // "Unexpected token 'A', \"An error o\"... is not valid JSON" and that parser
+      // message was all the Boss saw. A bare res.json() assumes the server
+      // answered in JSON, which is false the moment an edge, a proxy or the
+      // platform itself answers instead - a platform timeout page, a tunnel 502,
+      // an auth wall. Those are the exact failures worth naming, and the parser
+      // message hid all three behind a syntax complaint.
+      const bodyText = await res.text();
+      let json = null;
+      try {
+        json = bodyText ? JSON.parse(bodyText) : {};
+      } catch {
+        const snippet = bodyText.replace(/\s+/g, ' ').trim().slice(0, 160);
+        throw new Error(
+          `${action} got HTTP ${res.status} from the server, and it was not JSON. ${snippet || '(empty body)'}`
+        );
+      }
       if (!res.ok || json?.ok === false) throw new Error(json?.error || 'Action failed');
       if (opts.after) opts.after(json);
       if (!opts.quiet) {

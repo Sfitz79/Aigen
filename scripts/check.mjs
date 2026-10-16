@@ -1403,6 +1403,70 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     passOk('every localStorage flag written by the client is also read somewhere');
   }
 
+  // ==========================================================================
+  console.log('\n=== 13. A slow action must not reach the Boss as a JSON parser error ===');
+  // Measured 2026-10-16: clicking Auto-implement produced, as the entire visible
+  // error, `Unexpected token 'A', "An error o"... is not valid JSON`. Two causes,
+  // both silent until someone used the button:
+  //   (a) the panel called res.json() unguarded, so any non-JSON answer (platform
+  //       timeout page, tunnel 502, auth wall) became a syntax complaint that named
+  //       none of the real causes;
+  //   (b) the two routes that call an LLM had no maxDuration, while ten sibling
+  //       slow routes did, so a legitimately long implement had nothing stopping a
+  //       platform kill part-way through.
+  {
+    const portal = fs.readFileSync(path.join(root, 'src/components/studio/panels/OwnerPortalPanel.js'), 'utf8');
+    const start = portal.indexOf('const runAction = async');
+    const runAction = start >= 0 ? portal.slice(start, start + 1400) : '';
+    if (!runAction) {
+      fail('OwnerPortalPanel runAction() not found - section 13 cannot validate it and fails closed');
+    } else if (/await res\.text\(\)/.test(runAction) && /JSON\.parse\(bodyText\)/.test(runAction)) {
+      passOk('owner-portal actions read the body as text before parsing, so a non-JSON answer is named');
+    } else {
+      fail('OwnerPortalPanel runAction() still calls res.json() unguarded - a platform error page becomes "Unexpected token..."');
+    }
+
+    for (const route of ['src/app/api/owner-portal/route.js', 'src/app/api/rd-scout/route.js']) {
+      const src = fs.readFileSync(path.join(root, route), 'utf8');
+      const declares = /export const maxDuration = (\d+)/.exec(src);
+      const seconds = declares ? Number(declares[1]) : 0;
+      if (seconds >= 120) {
+        passOk(`${route} declares maxDuration ${seconds}s for its LLM work`);
+      } else {
+        fail(`${route} has no usable maxDuration (found ${seconds}s) - an LLM-backed action can be killed mid-flight`);
+      }
+    }
+  }
+
+  // ==========================================================================
+  console.log('\n=== 14. The app engineer must name WHY it did nothing ===');
+  // Measured 2026-10-16: nine optimizer findings were eligible at that moment, yet
+  // the engine reported "no CEO-approved S/M R&D findings across optimizer, awaiting
+  // CEO sign-off". The truth was that the ONE requested finding sat in the `revise`
+  // lane. A message that blames the whole backlog sends the reader after the wrong
+  // problem, and an effort gate written /S|M/ is a character class that would accept
+  // any string containing S, M or a pipe.
+  {
+    const pc = fs.readFileSync(path.join(root, 'src/lib/productControl.js'), 'utf8');
+    const from = pc.indexOf('const pool = findings.filter(');
+    const to = pc.indexOf('const ordered = pool.sort(');
+    const pool = from >= 0 && to > from ? pc.slice(from, to) : '';
+    if (!pool) {
+      fail('productControl.js pool filter not found - section 14 cannot validate it and fails closed');
+    } else {
+      if (/\^\(S\|M\)\$/i.test(pool)) {
+        passOk('the effort gate is anchored to S or M, not a character class');
+      } else {
+        fail('the app-engineer effort gate is not an anchored /^(S|M)$/ test - a character class would accept "Medium" or a stray pipe');
+      }
+      if (/skipped\.push/.test(pool) && /skipped,/.test(pc)) {
+        passOk('the engine records why each candidate was skipped, so an empty pool can explain itself');
+      } else {
+        fail('the app engine can still say "nothing to apply" without saying which gate excluded each finding');
+      }
+    }
+  }
+
   console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every

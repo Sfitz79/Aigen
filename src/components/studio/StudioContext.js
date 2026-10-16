@@ -94,7 +94,7 @@ export function StudioProvider({ children }) {
   const [prompt, setPrompt] = useState('');
   const [runs, setRuns] = useState([]);
   const lastDoneRunId = runs.reduce((acc, r) => (r.status === 'done' ? r.id : acc), '');
-  const [imageOpts, setImageOpts] = useState({ preset: 'flux', size: '1024x1024', steps: 4 });
+  const [imageOpts, setImageOpts] = useState({ provider: 'grok', preset: 'flux', size: '1024x1024', steps: 4 });
   const [videoOpts, setVideoOpts] = useState({ preset: 'custom', resolution: '832x480', fps: 16, length: 5 });
   const videoPreset = VIDEO_PRESETS.find((p) => p.id === videoOpts.preset) || VIDEO_PRESETS[0];
   const videoMaxLen = Math.min(10, videoPreset.maxSec || 10);
@@ -582,7 +582,7 @@ export function StudioProvider({ children }) {
     if (studioRefImage) body.referenceImage = studioRefImage.url;
     if (mode === 'image') {
       const [w, h] = imageOpts.size.split('x').map(Number);
-      Object.assign(body, { preset: imageOpts.preset, steps: Number(imageOpts.steps), width: w, height: h });
+      Object.assign(body, { provider: imageOpts.provider || 'auto', preset: imageOpts.preset, steps: Number(imageOpts.steps), width: w, height: h });
     } else if (mode === 'poster') {
       const [w, h] = posterOpts.size.split('x').map(Number);
       Object.assign(body, { width: w, height: h, text: posterOpts.text || prompt, font_size: Number(posterOpts.fontSize), color: posterOpts.color, position: posterOpts.position, align: 'center' });

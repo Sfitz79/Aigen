@@ -10,13 +10,32 @@ const NUMERIC_KEYS = new Set([
 ]);
 
 const isFluxDev = (ckpt) => /flux[^\s]*dev|dev[^\s]*fp8/i.test(String(ckpt || ''));
+const isSdxlFamily = (ckpt) => /sdxl|realvis|juggernaut|sd1|sd15|\bxl\b/i.test(String(ckpt || ''));
 
 export function loadWorkflow(mode, preset, ckpt) {
   let file;
   if (mode === 'image') {
     if (preset === 'ref') file = 'image-ref-sdxl.json';
     else if (preset === 'flux2') file = 'image-flux2.json';
-    else file = preset === 'sd' ? 'image-sd.json' : (isFluxDev(ckpt) ? 'image-flux-dev.json' : 'image-flux.json');
+    else {
+      // THE PRESET AND THE CHECKPOINT MUST AGREE, or the sampler settings belong
+      // to a different model. Measured 2026-10-16: the studio default preset is
+      // 'flux' (4 steps, cfg 1.0) while IMAGE_CHECKPOINT is RealVisXL, an SDXL
+      // model that wants cfg 7 / 28 steps - so the mismatch did not throw, it
+      // silently produced a worse image. The checkpoint is the fact; the preset
+      // is a guess, so the checkpoint wins and the change is announced.
+      const sdxl = isSdxlFamily(ckpt);
+      if (sdxl && preset !== 'sd') {
+        file = 'image-sd.json';
+        console.warn(
+          `[comfy] CHECKPOINT/PRESET MISMATCH: preset "${preset}" was requested but checkpoint "${ckpt}" is an SDXL model, so the SD sampler settings (cfg 7, 28 steps) were used instead. A 4-step cfg-1.0 FLUX graph on an SDXL checkpoint renders badly.`
+        );
+      } else if (isFluxDev(ckpt) && preset === 'flux') {
+        file = 'image-flux-dev.json';
+      } else {
+        file = preset === 'sd' ? 'image-sd.json' : 'image-flux.json';
+      }
+    }
   }
   else if (mode === 'poster') file = 'poster.json';
   else if (mode === 'custom') throw new Error('Custom workflows are sent from the client, not loaded from disk.');
@@ -26,7 +45,14 @@ export function loadWorkflow(mode, preset, ckpt) {
   if (!fs.existsSync(p)) {
     throw new Error(`Workflow file not found: workflows/${file}. Create it by exporting a workflow from ComfyUI in "Save (API Format)".`);
   }
-  return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+  const parsed = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+  // Strip documentation keys (e.g. "_comment"). ComfyUI validates the payload
+  // strictly, and a note that is helpful in the repo becomes a rejection in the
+  // queue if it is sent along.
+  for (const key of Object.keys(parsed)) {
+    if (!parsed[key] || typeof parsed[key] !== 'object' || !parsed[key].class_type) delete parsed[key];
+  }
+  return parsed;
 }
 
 async function fetchJson(url, timeoutMs = 30000, options = {}) {

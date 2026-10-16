@@ -53,9 +53,26 @@ export default function StudioPanel() {
               <div>
                 <label className="text-xs text-slate-400 uppercase tracking-wider">Model type</label>
                 <div className="flex gap-1 mt-1">
-                  {[{ id: 'flux', label: 'Flux' }, { id: 'sd', label: 'SD1.5 / SDXL' }].map((p) => (
-                    <button key={p.id} type="button" onClick={() => setImageOpts((o) => ({ ...o, preset: p.id, steps: p.id === 'flux' ? 4 : 28 }))}
-                      className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors ${imageOpts.preset === p.id ? 'bg-[var(--pctg-primary)] text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>{p.label}</button>
+                  {[
+                    { id: 'grok', label: 'Grok Imagine (best)' },
+                    { id: 'flux', label: 'Flux' },
+                    { id: 'sd', label: 'SD1.5 / SDXL' },
+                  ].map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      title={
+                        p.id === 'grok'
+                          ? 'Measured 2026-10-16: 14.7s per 1024px image, and the only model of the four that rendered accurate, legible hardware text. Uses the xAI API.'
+                          : p.id === 'flux'
+                            ? 'Local FLUX checkpoints. Fast but lower fidelity, and a local model has been measured inventing brand logos on PC shots.'
+                            : 'Local SDXL checkpoints. Slowest and the weakest of the four - prefer Grok for build images.'
+                      }
+                      onClick={() => setImageOpts((o) => ({ ...o, provider: p.id, preset: p.id === 'sd' ? 'sd' : 'flux', steps: p.id === 'sd' ? 28 : 4 }))}
+                      className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors ${(imageOpts.provider || 'grok') === p.id ? 'bg-[var(--pctg-primary)] text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                    >
+                      {p.label}
+                    </button>
                   ))}
                 </div>
               </div>

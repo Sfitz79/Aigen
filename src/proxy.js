@@ -192,6 +192,16 @@ function isTikTokVerifier(pathname, userAgent) {
 }
 
 export async function proxy(request) {
+  const { pathname } = request.nextUrl;
+  if (
+    request.method === 'POST' &&
+    pathname === '/api/generate-media' &&
+    matchesBearerToken(
+      request.headers.get('authorization'),
+      process.env.AIGEN_MEDIA_SERVICE_TOKEN
+    )
+  ) return NextResponse.next();
+
   /*
    * REMOTE-MODE PROXY (Boss instruction, 2026-10-06).
    *
@@ -204,9 +214,11 @@ export async function proxy(request) {
    * deployed twice, which is not a workflow anyone can hold in their head.
    *
    * So when LOCAL_STUDIO_PROXY_URL is set, this deployment stops being a copy and
-   * becomes a FORWARDER: every request is rewritten to the local studio reached
-   * through the Cloudflare tunnel, and the local app answers with its own live
-   * data. Deploy once, and code changes only ever happen locally again.
+   * becomes a FORWARDER: requests are rewritten to the local studio reached through
+   * the Cloudflare tunnel, and the local app answers with its own live data. The
+   * authenticated media-generation service route is the exception: it runs here so
+   * it can use the Studio's production provider credentials without routing them
+   * through the local app.
    *
    * WHY IT IS HERE, FIRST, BEFORE THE AUTH GATE. The local studio authenticates for
    * itself. If this gate ran first, the Vercel copy would reject requests with its
@@ -243,8 +255,6 @@ export async function proxy(request) {
   // Auth not configured: preserve current behaviour and do not pretend to be
   // secured. /api/config reports authEnabled:false so this is visible.
   if (!password) return NextResponse.next();
-
-  const { pathname } = request.nextUrl;
 
   if (
     request.method === 'POST' &&

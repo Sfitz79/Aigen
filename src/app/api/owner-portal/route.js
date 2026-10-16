@@ -15,6 +15,14 @@ import { apiOk, apiError } from '@/lib/apiUtils';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+// MEASURED 2026-10-16: this route can call an LLM. The `rd-implement` action runs
+// implementFinding() end to end - patch generation, apply, syntax verify - which is
+// routinely longer than a platform function default. Ten sibling slow routes
+// already declare a maxDuration; this one did not, so the only thing standing
+// between a legitimate 90-second implement and a platform kill at 60s was nothing.
+// The Boss saw the result as "Unexpected token 'A'..." because the platform error
+// page is not JSON.
+export const maxDuration = 300;
 
 export async function GET(request) {
   try {

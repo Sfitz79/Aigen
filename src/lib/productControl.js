@@ -1155,6 +1155,13 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   const candidateIds = productId ? [productId] : Object.keys(PRODUCTS);
   let target = null;
   const nowMs = Date.now();
+  // Why each nearby finding was skipped, so an empty pool can explain ITSELF.
+  // Measured 2026-10-16: asking for finding 1d9e37ba97 returned "no CEO-approved
+  // S/M findings across optimizer, awaiting CEO sign-off" while NINE optimizer
+  // findings were eligible at that moment. The true reason was that the
+  // requested finding sat in the `revise` lane. A message that blames the whole
+  // backlog sends the reader after the wrong problem.
+  const skipped = [];
   for (const pid of candidateIds) {
     const pool = findings.filter((f) => {
       if (findingId && String(f.id) !== String(findingId)) return false;
@@ -1162,15 +1169,32 @@ export async function runAppEngineer({ productId = null, findingId = null, force
       if (fp !== pid) return false;
       if (f.status === 'implemented') return false;
       if (f.engineer?.applied) return false;
-      if (String(f.status || '') !== 'approved') return false;
-      if (!f.ceoSignedOffAt && !f.ceoGuidance) return false;
-      if (!/S|M/.test(String(f.effort || 'M'))) return false;
+      if (String(f.status || '') !== 'approved') {
+        skipped.push(`${f.id} status=${f.status || 'suggested'}`);
+        return false;
+      }
+      if (!f.ceoSignedOffAt && !f.ceoGuidance) {
+        skipped.push(`${f.id} no CEO sign-off`);
+        return false;
+      }
+      // ANCHORED S/M test. This used to be /S|M/, a character class that matches
+      // any S, M or | anywhere in the string - so "Medium", "Small" or a stray
+      // pipe would all have passed as an S or M. Latent only, because effort is
+      // currently always one of S/M/L, but it is the gate that decides what gets
+      // patched into a shipping app, so it is fixed rather than left.
+      if (!/^(S|M)$/i.test(String(f.effort || 'M'))) {
+        skipped.push(`${f.id} effort=${f.effort || 'unset'}`);
+        return false;
+      }
       // The 24h refusal cooldown protects recurring automatic cycles from
       // hammering a patch that just failed. An explicit command
       // (forceRetry by id, e.g. the Agent-insights Auto-implement button)
       // bypasses the cooldown: it is a deliberate, supervised retry.
       const refusedRecently = Number(f.engineerRefusedAtMs || 0) && nowMs - Number(f.engineerRefusedAtMs) < 24 * 60 * 60 * 1000;
-      if (refusedRecently && !(forceRetry && findingId && String(f.id) === String(findingId))) return false;
+      if (refusedRecently && !(forceRetry && findingId && String(f.id) === String(findingId))) {
+        skipped.push(`${f.id} refused ${new Date(Number(f.engineerRefusedAtMs)).toISOString()} (24h cooldown)`);
+        return false;
+      }
       return true;
     });
     const ordered = pool.sort((a, b) => {
@@ -1183,7 +1207,28 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     }
   }
   if (!target) {
-    return { status: 'ok', applied: 0, note: `App engineer cycle: no CEO-approved S/M R&D findings across ${candidateIds.join(', ')}. Nothing to apply (awaiting CEO sign-off).` };
+    const scope = candidateIds.join(', ');
+    // Name the actual blocker instead of guessing at one.
+    const requested = findingId ? findings.find((f) => String(f.id) === String(findingId)) : null;
+    if (requested && String(requested.status || '') !== 'approved') {
+      return {
+        status: 'ok',
+        applied: 0,
+        skipped: requested.id,
+        note:
+          `Finding "${requested.title}" is NOT approved - it is in the '${requested.status}' lane, so the app engineer will not touch it. ` +
+          `Needs a CEO decision first: approve it, or mark it for revision. ${skipped.length ? `(Nearby blockers: ${skipped.slice(0, 4).join('; ')})` : ''}`,
+      };
+    }
+    const detail = skipped.length
+      ? ` Nearest blockers: ${skipped.slice(0, 6).join('; ')}${skipped.length > 6 ? ` (+${skipped.length - 6} more)` : ''}.`
+      : ' No findings for this product matched the gate at all.';
+    return {
+      status: 'ok',
+      applied: 0,
+      skipped,
+      note: `App engineer cycle: nothing eligible across ${scope}.${detail}`,
+    };
   }
   const { pid, finding } = target;
   const product = { ...PRODUCTS[pid], pid };

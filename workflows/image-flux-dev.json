@@ -1,0 +1,63 @@
+{
+  "_comment": [
+    "FLUX.1-dev graph, API format. comfy.js has ALWAYS selected this file when the",
+    "checkpoint name looks like flux-dev, and the file did not exist in the image,",
+    "so that path threw 'Workflow file not found: workflows/image-flux-dev.json'",
+    "before ComfyUI was ever contacted. This is the graph ComfyUI 0.31 actually",
+    "validates, proven by running it: CLIPTextEncodeFlux takes the loaded CLIP plus",
+    "the TEXT for each encoder (clip_l / t5xxl) on this build, KSampler.negative must",
+    "be a CONDITIONING (so the empty negative is its own encode + FluxGuidance), and",
+    "flux-dev runs at guidance 3.5 with cfg 1.0 over ~24 steps.",
+    "MEASURED 2026-10-16 on the RTX 5060 Ti: 216.6s at 1024x1024 - the SLOWEST of",
+    "the four models measured, and the darkest output. It is not the studio default;",
+    "Grok Imagine v2 is. This file exists so the flux-dev path works when chosen."
+  ],
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "{{ckpt}}" }
+  },
+  "2": {
+    "class_type": "CLIPTextEncodeFlux",
+    "inputs": {
+      "clip": ["1", 1],
+      "clip_l": "{{prompt}}",
+      "t5xxl": "{{prompt}}",
+      "guidance": 3.5
+    }
+  },
+  "3": {
+    "class_type": "FluxGuidance",
+    "inputs": { "conditioning": ["2", 0], "guidance": 3.5 }
+  },
+  "4": {
+    "class_type": "CLIPTextEncodeFlux",
+    "inputs": { "clip": ["1", 1], "clip_l": "{{negative}}", "t5xxl": "{{negative}}", "guidance": 3.5 }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 24,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["1", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["6", 0]
+    }
+  },
+  "6": {
+    "class_type": "EmptyLatentImage",
+    "inputs": { "width": 1024, "height": 1024, "batch_size": 1 }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["5", 0], "vae": ["1", 2] }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": { "filename_prefix": "aigen-image", "images": ["7", 0] }
+  }
+}

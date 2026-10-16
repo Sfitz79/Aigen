@@ -34,7 +34,7 @@ export const TABS = [
   { id: 'build', name: 'Build Studio', icon: 'Cpu', desc: 'Embedded PC builder. Import builds, make accurate mockups, export CSV, market them.' },
   { id: 'shopify', name: 'Shopify', icon: 'Boxes', desc: 'Review the connected Shopify catalogue and create unpublished product drafts from verified PC builds.' },
   { id: 'poster', name: 'Poster Creator', icon: 'Wand2', desc: 'AI image + headline overlay for ads and social posts.' },
-  { id: 'image', name: 'Image Studio', icon: 'Image', desc: 'Create images via ComfyUI (Flux or SD1.5/SDXL checkpoints).' },
+  { id: 'image', name: 'Image Studio', icon: 'Image', desc: 'Product images via Grok Imagine (measured best, ~15s), with local Flux or SDXL checkpoints as fallbacks.' },
   { id: 'editImage', name: 'Image Editor', icon: 'Scissors', desc: 'Remove backgrounds, replace scenes, or generate new backgrounds for product photos using AI.' },
   { id: 'video', name: 'Video Studio', icon: 'Video', desc: 'Generate short video clips (Wan 2.1) via a ComfyUI workflow.' },
   { id: 'audio', name: 'Audio Studio', icon: 'Music', desc: 'Text-to-speech narration (Kokoro / Fish), or music via ACE-Step.' },

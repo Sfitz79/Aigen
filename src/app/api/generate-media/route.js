@@ -19,6 +19,36 @@ const NEGATIVES = {
 
 const PC_SIGNAL = /pc|gaming|build|rig|computer|desktop|case|gpu|graphics card|rtx|ryzen|nvidia|amd|intel/i;
 
+export const maxDuration = 120;
+
+// WHICH MODEL ACTUALLY MAKES THE PICTURE, measured 2026-10-16 on this box with the
+// same PC-build prompt, at 1024px, on the RTX 5060 Ti. I looked at all four:
+//
+//   Grok Imagine v2 (xAI API)      14.7s   best by a distance. Photoreal, correct
+//                                                     case proportions, believable
+//                                                     AIO tubing, and the only one
+//                                                     that rendered legible, ACCURATE
+//                                                     text ("GEFORCE RTX" on the card).
+//   FLUX.1-schnell fp8 (local)      48.1s   usable, softer detail.
+//   SDXL RealVisXL V5 (WAS THE      135.4s  cartoonish, and - the reason this
+//     studio default)                         matters - it INVENTS brand logos
+//                                                     ("TAC" on the fans, "POWER9"
+//                                                     on the case). Publishing those
+//                                                     would be an invented trademark,
+//                                                     which the brand rules forbid.
+//   FLUX.1-dev fp8 (local)          216.6s  slowest AND the worst lit: so dark it
+//                                                     would need a relight to sell.
+//
+// So the default moves to Grok for still images, with ComfyUI kept as the fallback
+// when no key is present or the call fails - and that fallback is announced, never
+// silent (a quiet drop to a model that invents logos is worse than no image).
+const IMAGE_PROVIDER_DEFAULT = process.env.IMAGE_PROVIDER_DEFAULT || 'grok';
+function resolveImageProvider(requested, mode) {
+  if (mode !== 'image') return 'comfy';
+  if (requested && requested !== 'auto') return requested;
+  return IMAGE_PROVIDER_DEFAULT;
+}
+
 function isSdxlCheckpoint(ckpt) {
   return /sdxl|realvis|juggernaut|xl/i.test(String(ckpt || ''));
 }
@@ -29,8 +59,14 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     }
     const parsed = await request.json();
-    let { prompt, mode = 'image', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits, caseName = '', part = '', categoryHint = '', reference = null, denoise, scene = '', noRef = false, ipWeight = null } =
+    let { prompt, mode = 'image', provider = 'auto', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits, caseName = '', part = '', categoryHint = '', reference = null, denoise, scene = '', noRef = false, ipWeight = null } =
       parsed;
+    provider = resolveImageProvider(provider, mode);
+    // Was this provider CHOSEN or merely the default? A caller who explicitly asks
+    // for Grok gets an error if Grok fails; a caller who took the default gets the
+    // local model instead, with the downgrade named.
+    const providerWasExplicit = parsed.provider && parsed.provider !== 'auto' && parsed.provider !== 'comfy';
+    let grokFallback = false;
 
     // A caller supplying REAL PART NAMES is allowed through with no prompt of its own.
     // The code below exists precisely to compose a true-to-product prompt from `parts`
@@ -196,6 +232,95 @@ export async function POST(request) {
       realismFlags = { changed: hardened.changed, traits: hardened.traitsUsed };
     }
 
+    if (provider === 'grok') {
+      if (mode !== 'image') {
+        return NextResponse.json({ error: 'Grok provider is supported for image generation only.' }, { status: 400 });
+      }
+      // A missing key must not silently become "a worse picture". Falling back to
+      // ComfyUI here is allowed, but it is announced - in the logs AND in the
+      // response - because the fallback model is the one that invents brand logos.
+      if (!process.env.XAI_API_KEY) {
+        console.warn(
+          '[generate-media] FALLBACK: Grok image generation is not configured (no XAI_API_KEY). Using ComfyUI instead - expect the lower-fidelity local model, which has been measured inventing brand logos on hardware shots.'
+        );
+        provider = 'comfy';
+      }
+    }
+
+    if (provider === 'grok') {
+      let response;
+      try {
+        response = await fetch('https://api.x.ai/v1/images/generations', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'grok-imagine-image-2.0',
+            prompt: activePrompt,
+            n: 1,
+            aspect_ratio: '1:1',
+            resolution: '1k',
+            response_format: 'b64_json',
+            user: 'pctg-pc-builder',
+          }),
+          signal: AbortSignal.timeout(110000),
+        });
+      } catch (error) {
+        console.error('[generate-media] Could not reach Grok image API', {
+          error: error?.message || String(error),
+        });
+        if (providerWasExplicit) {
+          return NextResponse.json({ error: 'Could not reach Grok image generation.' }, { status: 502 });
+        }
+        console.warn('[generate-media] FALLBACK: Grok was unreachable, generating on ComfyUI instead (lower fidelity, and it has been measured inventing brand logos).');
+        provider = 'comfy';
+        grokFallback = true;
+      }
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        console.error('[generate-media] Grok image request failed', {
+          status: response.status,
+          error: result?.error?.message || result?.error || 'Unknown provider error',
+        });
+        if (providerWasExplicit) {
+          return NextResponse.json(
+            { error: `Grok image generation failed (HTTP ${response.status}).` },
+            { status: 502 }
+          );
+        }
+        console.warn(`[generate-media] FALLBACK: Grok returned HTTP ${response.status}, generating on ComfyUI instead (lower fidelity, and it has been measured inventing brand logos).`);
+        provider = 'comfy';
+        grokFallback = true;
+      }
+      if (provider === 'grok') {
+        const image = result?.data?.[0];
+        const mimeType = String(image?.mime_type || 'image/jpeg').toLowerCase();
+        if (
+          typeof image?.b64_json !== 'string' ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(image.b64_json) ||
+          !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)
+        ) {
+          console.error('[generate-media] Grok returned no supported base64 image');
+          if (providerWasExplicit) {
+            return NextResponse.json({ error: 'Grok returned no usable image.' }, { status: 502 });
+          }
+          console.warn('[generate-media] FALLBACK: Grok returned no usable image, generating on ComfyUI instead.');
+          provider = 'comfy';
+          grokFallback = true;
+        } else {
+          return NextResponse.json({
+            provider: 'grok',
+            model: 'grok-imagine-image-2.0',
+            image_data_url: `data:${mimeType};base64,${image.b64_json}`,
+            ...(realismFlags ? { realism: realismFlags } : {}),
+          });
+        }
+      }
+    }
+
     let wf;
     if (mode === 'custom') {
       if (!workflow) {
@@ -321,7 +446,19 @@ export async function POST(request) {
       );
     }
 
-    return NextResponse.json({ prompt_id: data.prompt_id, ...(realismFlags ? { realism: realismFlags } : {}), ...(refImage ? { reference: { image: refImage, source: refSource } } : {}) });
+    return NextResponse.json({
+      prompt_id: data.prompt_id,
+      provider: 'comfy',
+      checkpoint: resolvedCkpt,
+      // The caller must be able to TELL that this is the lower-fidelity stand-in,
+      // not the model the studio prefers. A green result that is quietly worse than
+      // intended is a failure, not a pass.
+      ...(grokFallback
+        ? { fallbackFrom: 'grok', fallbackNote: 'Grok was unavailable, so ComfyUI generated this. The local model has been measured inventing brand logos on hardware shots - check any visible text before publishing.' }
+        : {}),
+      ...(realismFlags ? { realism: realismFlags } : {}),
+      ...(refImage ? { reference: { image: refImage, source: refSource } } : {}),
+    });
   } catch (error) {
     return NextResponse.json(
       { error: `Cannot reach ComfyUI at ${CONFIG.comfyUrl}. Is it running? ${error.message}` },
