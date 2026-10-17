@@ -25,7 +25,14 @@
 const OWNER = 'Sfitz79';
 const REPO = 'pctg-system-optimizer';
 const SHOP = process.env.PCTG_SHOP_URL || 'https://pctgopt.pctechguyonline.com';
-const RELEASE = process.env.PCTG_RELEASE_TAG || 'v1.3.0';
+// MEASURED 2026-10-17: pinning the expected sizes to a FIXED tag made this guard
+// fail the moment a legitimate release shipped - it fired on v1.4.0 with "served
+// 115590162 bytes, expected 115564467", which is the guard working as written and
+// also a false alarm, because the storefront always serves the LATEST release. The
+// expected size now comes from the latest release, so a real swap still fails
+// (wrong host, wrong size, missing asset, error page) but a normal release does
+// not need a code edit. Set PCTG_RELEASE_TAG to pin to a specific tag on purpose.
+const PINNED_TAG = process.env.PCTG_RELEASE_TAG || '';
 const FULL = process.argv.includes('--full');
 
 const problems = [];
@@ -44,7 +51,10 @@ const OVERRIDE = {
 };
 
 async function sizeFromGitHubApi(assetName) {
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases`, {
+  const url = PINNED_TAG
+    ? `https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/${PINNED_TAG}`
+    : `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
+  const res = await fetch(url, {
     headers: {
       Accept: 'application/vnd.github+json',
       'User-Agent': 'pctg-delivery-assertion',
@@ -52,18 +62,14 @@ async function sizeFromGitHubApi(assetName) {
     },
   });
   if (!res.ok) {
-    notes.push(`GitHub API ${res.status} - could not confirm the expected size, falling back to the range total.`);
+    notes.push(`GitHub API ${res.status} for ${url} - could not confirm the expected size.`);
     return null;
   }
-  const releases = await res.json();
-  const release = Array.isArray(releases) ? releases.find((r) => r.tag_name === RELEASE) : null;
-  if (!release) {
-    notes.push(`Release ${RELEASE} not found in the GitHub API response.`);
-    return null;
-  }
+  const release = await res.json();
+  const tag = release.tag_name || PINNED_TAG || 'latest';
   const asset = (release.assets || []).find((a) => a.name === assetName);
   if (!asset) {
-    fail(`GitHub release ${RELEASE} has no asset named ${assetName}.`);
+    fail(`GitHub release ${tag} has no asset named ${assetName}.`);
     return null;
   }
   const override = OVERRIDE[assetName];
@@ -145,7 +151,7 @@ console.log(`Shop: ${SHOP}`);
 const setupSize = await sizeFromGitHubApi('PCTG-Optimizer-Setup.exe');
 const portableSize = await sizeFromGitHubApi('pctg-optimizer-portable.zip');
 console.log(
-  `GitHub reports ${RELEASE}: installer ${setupSize ?? '?'} bytes, portable ${portableSize ?? '?'} bytes${
+  `GitHub ${PINNED_TAG ? `release ${PINNED_TAG}` : 'LATEST release'}: installer ${setupSize ?? '?'} bytes, portable ${portableSize ?? '?'} bytes${
     process.env.GITHUB_TOKEN ? ' (authenticated)' : ' (public API)'
   }`
 );
@@ -153,8 +159,8 @@ console.log(
 console.log('\nStorefront download button:');
 await assertDelivers('installer', `${SHOP}/download`, setupSize);
 
-console.log('\nPortable asset:');
-await assertDelivers('portable', `https://github.com/${OWNER}/${REPO}/releases/download/${RELEASE}/pctg-optimizer-portable.zip`, portableSize);
+console.log('\nStorefront portable route (what the buyer who declines the installer gets):');
+await assertDelivers('portable', `${SHOP}/portable`, portableSize);
 
 for (const note of notes) console.log(`  NOTE ${note}`);
 
