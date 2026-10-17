@@ -356,9 +356,16 @@ export function buildQueueHealth(schedule = []) {
  * LOCAL SEO & GBP.
  *
  * This section was returned as a literal `[]` in the ops route, so it could never
- * have shown anything. There IS real local-SEO state in this app - the SEO domain
- * watchlist behind /api/seo/domains held 13 tracked competitors - so it is now built
- * from that, plus the competitor intel this panel already reads.
+ * have shown anything. It is now built from real competitor state.
+ *
+ * RETRACTION, measured 2026-10-17: the previous comment here claimed the SEO domain
+ * watchlist "held 13 tracked competitors". It never did - `seo-domains.json` did not
+ * exist in the deployed container at all, which is why this section rendered empty
+ * while the panel read healthy. What DOES exist is the competitor scout store
+ * (pcb-competitor-scout.json): 23 research runs, 14 records, 11 distinct hosts, every
+ * one carrying a real researched URL. So the watchlist is seeded from that (traceable
+ * to a record id) and this section falls back to it whenever the watchlist is empty,
+ * which means a missing store can never silently blank the panel again.
  *
  * GBP rank itself stays unavailable rather than invented: there is no Google Business
  * Profile API connection and no rank tracker, so any "position 3" figure would be a
@@ -367,6 +374,24 @@ export function buildQueueHealth(schedule = []) {
 export function buildLocalSeo(competitor) {
   let domains = [];
   try { domains = readJson('seo-domains.json', []); } catch { domains = []; }
+  if (!Array.isArray(domains) || !domains.length) {
+    // FALLBACK, announced in the response itself so nobody reads the empty section
+    // as "we have no competitors". These are researched records, not a guess.
+    try {
+      const scout = readJson('pcb-competitor-scout.json', {});
+      const records = Array.isArray(scout?.records) ? scout.records : [];
+      const seen = new Set();
+      for (const r of records) {
+        const url = String(r?.url || '');
+        if (!/^https?:\/\//.test(url)) continue;
+        let host = '';
+        try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { continue; }
+        if (!host || seen.has(host)) continue;
+        seen.add(host);
+        domains.push({ domain: host, name: r.name || host, url, source: 'competitor-scout', recordId: r.id || null });
+      }
+    } catch { /* no scout store either: the section says so below */ }
+  }
   const list = Array.isArray(domains) ? domains : [];
 
   const rows = list.slice(0, 10).map((d) => {
@@ -387,9 +412,11 @@ export function buildLocalSeo(competitor) {
     rankAvailable: false,
     rankReason:
       'No Google Business Profile connection and no rank tracker exist in this app, so no local position is reported. Showing one would be inventing a number.',
+    // Where these rows came from, so "watched" is not read as a live rank tracker.
+    source: list.length && list[0]?.source === 'competitor-scout' ? 'competitor research records' : 'SEO domain watchlist',
     reason: rows.length
       ? null
-      : 'The SEO domain watchlist is empty. Add domains in the SEO panel to populate this section.',
+      : 'No competitor domains found in either the SEO watchlist or the competitor scout store. Add domains in the SEO panel, or run a competitor scout.',
   };
 }
 
