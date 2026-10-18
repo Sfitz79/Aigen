@@ -3,7 +3,8 @@ import path from 'node:path';
 import { dataFile } from './config.js';
 
 /**
- * Single owner for public/schedule/published.json.
+ * Single owner for schedule/published.json (resolved via dataFile(), so .local
+ * locally and /tmp/aigen-local on Vercel - NEVER the served public/ copy).
  *
  * WHY THIS MODULE EXISTS (2026-10-02)
  * ===================================

@@ -1081,3 +1081,55 @@ answering`, post-run `3000=True 8187=True 8189=True 11435=True`, and **zero dupl
 ### Gate
 
 `verify:tts-bridge` wired into `npm run check:live`; `npm run check` stays green.
+
+---
+
+## 2026-10-18 — TTS bridge committed, dead bundled published store removed
+
+Resumed after the earlier session that wired the host TTS bridge but had not
+committed it.
+
+### Committed the host TTS bridge
+
+Staged and committed the eight files that carry the host-bridge work
+(`src/lib/tts.js`, `scripts/host-tts-service.cjs`, `scripts/verify-tts-bridge.mjs`,
+`scripts/start-tunnel-services.ps1`, `package.json`, and the three state docs) as
+`fee3783` — "Voiceover runs on a host bridge: the container has no Python, and the
+health panel was green while every synthesis failed". `.env.local` stays out (gitignored);
+`.idea/` and `shopify-theme/` left untracked on purpose.
+
+### Neon outage re-confirmed (owner action, unchanged)
+
+`https://pctechguy.app/builder/bands` still returns **HTTP 500** (homepage 200), so
+the free-tier quota exhausted on 2026-10-17 is still holding. Not code-fixable.
+**Corrected the stale `environment.neon` entry** (it still read "WORKING" from
+2026-10-09) and marked the contradictory blocker line "NEON NOW WORKS" as
+**SUPERSEDED**, so the state no longer argues with itself about whether Neon is up.
+
+### Removed the dead bundled published store (queued LOW item)
+
+The queued task was "confirm `/public/schedule/published.json` is unread, then
+remove it", with an explicit warning not to act on a single source. Confirmed
+against everything that could read it:
+
+- The **only** owner is `publishedStore.js:37`, `PUBLISHED_FILE =
+  dataFile('schedule/published.json')`; `config.js` resolves that to
+  `<cwd>/.local` locally and `/tmp/aigen-local` on Vercel — never `public/`.
+- A **full-repo grep** for the path found no reader and no writer: every hit was a
+  **comment** (publishedStore header, qualityGate, runtimeStore). None was code.
+- `scripts/verify-published-store.mjs` proved the single shared path (writer and
+  reader agree **both** directions, a corrupt file returns `[]` not a throw):
+  **PUBLISHED STORE PROOF PASSED**.
+- `npm run check` stayed **ALL PASS**.
+
+The live store is `/app/.local/schedule/published.json` (11 rows, measured
+2026-10-16), so the bundled 69-row copy (newest 2026-09-25) was dead data — and it
+was shipping as a **served static asset**. Removed with `git rm`.
+
+**The doubt had a source, and it was a false comment.** `runtimeStore.js` claimed
+`publishedStore.js` reads `public/schedule/published.json` "with its own
+readFileSync" — the opposite of the code. That sentence is why the item sat
+unresolved. Corrected it, and rewrote publishedStore's own header to state the path
+is `dataFile()`-resolved, never the served copy. The `release/` copy is gitignored
+(build artefact) and was left alone. No image rebuild needed — the file is dead, so
+the running container is unaffected; the next build just drops it.

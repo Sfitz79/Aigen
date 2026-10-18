@@ -94,9 +94,8 @@ function runtimePath(parts) {
  * genuinely different requirements, so this is not one rule applied twice:
  *
  *  - `public/...` callers (generated, portal, builder, schedule, analytics) own
- *    files that are either served straight out of public/ by Next, or read by
- *    code that does NOT go through this module - publishedStore.js reads
- *    public/schedule/published.json with its own readFileSync. Locally those MUST
+ *    files that are either served straight out of public/ by Next, or read
+ *    directly by code that does NOT go through this module. Locally those MUST
  *    keep writing into the bundle exactly as before; moving them would break
  *    static serving and desync a direct reader. Unchanged from prior behaviour.
  *
