@@ -1018,3 +1018,66 @@ pctechguy.app).
 **Committed:** pc-builder `4c84e76`; aigen state docs (this session) with the deploy +
 wiring recorded and the online-pricing gate removed from activeTasks (verified live, no
 longer "not done").
+
+---
+
+## 2026-10-18 - THE STUDIO CAN SPEAK AGAIN (host TTS bridge), AND A DUPLICATE-LAUNCH BUG IN THE AUTOSTART
+
+Picking up the previous chat's host-bridge work and finishing it properly.
+
+### The defect, and why it stayed invisible
+
+Every in-container Kokoro synthesis failed with `spawn python3 ENOENT`. The container
+is `node:20-alpine` and ships **no Python at all**, so the interpreter was never going
+to appear - every retry was a certainty, not a blip. The Voiceover health panel stayed
+**green** the whole time because `kokoroReady()` only tested that the MODEL FILE existed.
+It never tested the interpreter and never attempted a synthesis. That is the same shape
+the AGENTS.md rules warn about: a green result that is quietly worse than intended.
+
+### The fix
+
+The HOST has Python 3.11 with onnxruntime + soundfile + kokoro-onnx, and the Kokoro
+model and voice pack are already in the repo. So the engine stays on the host and the
+container calls across on **8187**, exactly the way it already reaches ComfyUI (8188)
+and Ollama (11434).
+
+- `src/lib/tts.js` gains `synthViaBridge()`: bearer-token POST that **rejects a
+  non-RIFF body**, so an error page arriving with a 200 cannot be mistaken for audio.
+  `inContainer()` picks the bridge automatically, and the host path falls back to it
+  loudly on ENOENT rather than papering over a real error.
+- `scripts/host-tts-service.cjs` on 8187, **fail-closed**: refuses to start without a
+  token.
+- Token is canonical in `.env.local` (`TTS_BRIDGE_TOKEN`, gitignored), so it reaches
+  both the container (via `env_file`) and the host service. `~/.aigen/tts-bridge-token.txt`
+  is kept in step for host-side fallback.
+- Autostart added to `scripts/start-tunnel-services.ps1`.
+
+### Proven through the REAL function, not a copy
+
+`npm run verify:tts-bridge` exercises `synthViaBridge` itself. Host run: **186,412-byte
+RIFF/WAVE**. Same script inside the container: **186,412-byte RIFF/WAVE** via
+`host.docker.internal:8187`.
+
+### The first probe found the image was STALE
+
+The running container's `tts.js` contained **0** occurrences of `synthViaBridge` - the
+image predated the change - so the app path was still broken even with the bridge up.
+Rebuilt the image (`self-hosted-aigen`), recreated `aigen_app`, confirmed the new code
+is baked (**3** occurrences), `.local` survived (crm / workforce / social-tokens /
+settings all present), `/api/health` 200 `{ollama:true, comfy:true}`, public studio
+host 200.
+
+### A SECOND, PRE-EXISTING DEFECT FOUND WHILE TESTING THE AUTOSTART
+
+The autostart's idempotency check used `Get-NetTCPConnection -State Listen`, which in
+this shell **does not report listeners bound to 0.0.0.0**. It saw `127.0.0.1:8189`
+only, so it believed the 0.0.0.0 services (8187 TTS, 11435 ollama) were down and
+**spawned a duplicate on every run**. The duplicates died with `EADDRINUSE` (confirmed
+in `host-tts.err.log`) while the originals survived - so the state's earlier "verified
+no double-launch" was true only because the crashes hid it. Replaced with a **TCP
+connect probe** (bind-address agnostic). Re-run now logs `port 8187/8189/11435 already
+answering`, post-run `3000=True 8187=True 8189=True 11435=True`, and **zero duplicates**.
+
+### Gate
+
+`verify:tts-bridge` wired into `npm run check:live`; `npm run check` stays green.

@@ -46,6 +46,29 @@ function Get-Arm([string]$token) {
   return -join ($sha[0..5] | ForEach-Object { $_.ToString('x2') })
 }
 
+# Is something actually accepting connections on a local port?
+#
+# MEASURED 2026-10-18: this replaced `Get-NetTCPConnection -State Listen`. That
+# cmdlet DID NOT report listeners bound to 0.0.0.0 in this shell - it listed the
+# comfy proxy (127.0.0.1:8189) but not the host TTS bridge (0.0.0.0:8187) nor the
+# ollama proxy. So the script believed every 0.0.0.0 service was down and spawned
+# a duplicate on every run; the duplicates died with EADDRINUSE (confirmed in
+# host-tts.err.log) while the originals survived. A connect probe asks the only
+# question that matters - is the port answering - and is bind-address agnostic.
+function Test-Port([int]$Port) {
+  $client = New-Object System.Net.Sockets.TcpClient
+  try {
+    $iar = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+    if (-not $iar.AsyncWaitHandle.WaitOne(1000)) { return $false }
+    $client.EndConnect($iar)  # throws if the connection was refused
+    return $true
+  } catch {
+    return $false
+  } finally {
+    $client.Close()
+  }
+}
+
 function Ensure-Token([string]$name) {
   $stable = Join-Path $tokenDir "$name.txt"
   $temp   = Join-Path $env:TEMP "$name.txt"
@@ -80,31 +103,90 @@ if (Get-Process -Name cloudflared -ErrorAction SilentlyContinue) {
   Write-Log 'cloudflared started (tunnel aigen-studio)'
 }
 
-# Proxies: port-based check so a half-started or orphaned process does not
-# leave two listeners fighting for the same port.
-$listening = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort)
-
-if ($listening -notcontains 8189) {
+# Proxies: connect-probe check so a half-started or orphaned process does not
+# leave two listeners fighting for the same port. (Was Get-NetTCPConnection,
+# which misses 0.0.0.0 listeners here - see Test-Port above.)
+if (-not (Test-Port 8189)) {
   $env:AIGEN_COMFY_TUNNEL_TOKEN = $comfyToken
   Start-Process -FilePath $nodeBin -ArgumentList 'scripts\comfy-tunnel-proxy.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'comfy-proxy.out.log') `
     -RedirectStandardError  (Join-Path $logDir 'comfy-proxy.err.log')
   Write-Log 'comfy proxy started (8189)'
 } else {
-  Write-Log 'port 8189 already listening - comfy proxy skipped'
+  Write-Log 'port 8189 already answering - comfy proxy skipped'
 }
 
-if ($listening -notcontains 11435) {
+if (-not (Test-Port 11435)) {
   $env:AIGEN_OLLAMA_TUNNEL_TOKEN = $ollaToken
   Start-Process -FilePath $nodeBin -ArgumentList 'scripts\ollama-tunnel-proxy.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'ollama-proxy.out.log') `
     -RedirectStandardError  (Join-Path $logDir 'ollama-proxy.err.log')
   Write-Log 'ollama proxy started (11435)'
 } else {
-  Write-Log 'port 11435 already listening - ollama proxy skipped'
+  Write-Log 'port 11435 already answering - ollama proxy skipped'
+}
+
+# HOST TTS BRIDGE (Kokoro voiceover).
+#
+# WHY: the studio runs in a Linux container that has NO Python, so in-container
+# Kokoro synthesis dies on `spawn python3 ENOENT`. The HOST has Python 3.11 with
+# kokoro-onnx, so the engine runs here on 8187 and the container calls across,
+# exactly like ComfyUI (8188) and Ollama (11434). See src/lib/tts.js.
+#
+# TOKEN: canonical copy lives in .env.local (TTS_BRIDGE_TOKEN). The host fallback
+# file ~\.aigen\tts-bridge-token.txt is kept in sync because tts.js reads it when
+# the env var is absent on a host-side `npm start`. It is also mirrored into the
+# running container's /app/.local so an already-running container keeps working
+# without a recreate. The VALUE is never logged; only its sha256 arm is.
+function Get-EnvLocalVar([string]$name) {
+  $envPath = Join-Path (Split-Path $PSScriptRoot -Parent) '.env.local'
+  if (-not (Test-Path $envPath)) { return '' }
+  foreach ($line in [IO.File]::ReadAllLines($envPath)) {
+    if ($line -match "^\s*$([Regex]::Escape($name))=(.*)$") { return $Matches[1].Trim() }
+  }
+  return ''
+}
+
+$ttsTokenFile = Join-Path $env:USERPROFILE '.aigen\tts-bridge-token.txt'
+$ttsToken = Get-EnvLocalVar 'TTS_BRIDGE_TOKEN'
+if (-not $ttsToken -and (Test-Path $ttsTokenFile)) {
+  $ttsToken = [IO.File]::ReadAllText($ttsTokenFile).Trim()
+}
+if (-not $ttsToken) {
+  $ttsToken = -join (1..48 | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+  [IO.File]::WriteAllText($ttsTokenFile, $ttsToken, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Log "tts-bridge: no token in .env.local or $ttsTokenFile - generated a new one (arm $(Get-Arm $ttsToken))"
+}
+# Keep the host fallback file in step with the canonical value.
+if ([IO.File]::ReadAllText($ttsTokenFile).Trim() -ne $ttsToken) {
+  [IO.File]::WriteAllText($ttsTokenFile, $ttsToken, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Log "tts-bridge: refreshed host fallback file (arm $(Get-Arm $ttsToken))"
+}
+
+if (-not (Test-Port 8187)) {
+  $env:TTS_BRIDGE_TOKEN = $ttsToken
+  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\host-tts-service.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $env:USERPROFILE '.aigen\host-tts.out.log') `
+    -RedirectStandardError  (Join-Path $env:USERPROFILE '.aigen\host-tts.err.log')
+  Write-Log "host TTS bridge started (8187, arm $(Get-Arm $ttsToken))"
+} else {
+  Write-Log 'port 8187 already answering - host TTS bridge skipped'
+}
+
+# Best-effort: mirror the token into a running container so an existing
+# aigen_app keeps synthesising without a recreate. Skipped (and logged) when
+# Docker is not up yet at logon - the env_file value covers the next recreate.
+if ($ttsToken) {
+  $containerUp = (& docker ps --filter 'name=aigen_app' --format '{{.Names}}' 2>$null) -contains 'aigen_app'
+  if ($containerUp) {
+    $ttsToken | & docker exec -i aigen_app sh -c 'cat > /app/.local/tts-bridge-token.txt' 2>$null
+    if ($LASTEXITCODE -eq 0) { Write-Log 'tts-bridge: container token refreshed in /app/.local' }
+    else { Write-Log 'tts-bridge: container token refresh FAILED (exit '$LASTEXITCODE')' }
+  } else {
+    Write-Log 'tts-bridge: aigen_app not running at logon - container token left to .env.local on next recreate'
+  }
 }
 
 Start-Sleep -Seconds 3
-$now = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort)
-Write-Log "post-run listeners: 3000=$(($now -contains 3000)) 8189=$(($now -contains 8189)) 11435=$(($now -contains 11435)); cloudflared=$( [bool](Get-Process -Name cloudflared -ErrorAction SilentlyContinue) )"
+Write-Log "post-run: 3000=$(Test-Port 3000) 8187=$(Test-Port 8187) 8189=$(Test-Port 8189) 11435=$(Test-Port 11435); cloudflared=$( [bool](Get-Process -Name cloudflared -ErrorAction SilentlyContinue) )"
 Write-Log '=== done ==='
