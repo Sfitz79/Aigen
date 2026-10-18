@@ -1187,3 +1187,36 @@ Both were resolved by reading the code path, not by assuming:
 
 Also verified the **SEO watchlist** gap was fixed on 2026-10-17 (`opsData.js` now
 falls back to the competitor scout store and announces the source), so no action.
+
+### Two CEO decisions: how the R&D app-engineer is driven, and where the revenue sites live
+
+Both were "decide whether" items still sitting in the queue; I closed them by reading
+the code rather than deferring.
+
+- **The R&D engineer stays session-driven; the patch path is NOT put on an unattended
+  lane.** The question was how `implementFinding` is driven now that the studio can see
+  the product trees. `/api/rd-scout` POST has three actions - the default scout run,
+  `review` (CEO review of findings), and `implement` (generate + verify a patch to a
+  shipping product's source). It sits behind the **session-cookie proxy**; the only
+  prefix exempted is `/api/cron/`, and that lane authenticates with `CRON_SECRET`
+  itself (`src/proxy.js:56-71`). The key realisation: **scouting is already automated** -
+  the `rd-scout` workforce job runs it on the cron lane, so research needs no session.
+  Only the *edit to a shipping app* was ever in question, and it stays gated. That is
+  consistent with our own recorded evidence: the Safe Gaming Tweaks finding was
+  deliberately hand-built rather than blind-patched, and rules 2/6 forbid an unattended
+  actor from making destructive or guarantee-affecting writes. Automate the research and
+  the CEO review; do not automate the edit. No code change - the gating *is* the decision.
+- **The revenue sites stay on Vercel (Pro); they are not migrated onto this machine.**
+  The two Vercel-only sites (Optimizer shop, AI Builder) would have gone dark on the
+  free-tier pause, while the Studio proves the self-hosted pattern works. I decided the
+  trade-off (availability vs dependency) breaks the wrong way: the Studio is internal, so
+  a home machine's power/ISP is an acceptable single point of failure for it - but these
+  are **customer-facing revenue sites**, and moving them onto a workstation would trade a
+  paid, CDN-backed, serverless platform (now on Pro, pause lifted 2026-10-13) for a home
+  power/ISP/hardware dependency. The dependency cost is already proven low; the uptime
+  risk is real. The self-hosted fallback already exists as code (`deployment/self-hosted`),
+  so the option to flip is preserved, and the current pain (the Neon quota) is a
+  **database** dependency, not a hosting one - fix the right layer.
+
+Both decisions are recorded in `docs/genie-state.json` (`completed`), which now stands at
+3 queued items, down from 5.
