@@ -1161,3 +1161,29 @@ is generated per store in the Vercel dashboard; rotating it must update `.env.lo
 AND the Vercel project env before the container is recreated, or uploads break. A
 credential change on a live service is exactly the owner-gated call. The exact steps
 are written into the queued item so it is a one-pass job.
+
+### Two queued items turned out to be already answered by the code
+
+Both were resolved by reading the code path, not by assuming:
+
+- **Scraping data-quality caution.** The item warned that a Scan brand-listing page
+  quoted IronWolf 12TB at £237.98 while the product page said £437.99. Traced the
+  real price path: pc-builder's only price writer is `RefreshCatalogue.php`, which
+  reads each component's `source_url` through `PcppPriceService` — and `source_url`
+  is a **PCPartPicker product page** for every active row. So prices come from PCPP's
+  merchant offer tables, never a retailer listing. Stock is confirmed separately on
+  the merchant's **product** page (`confirmAtMerchant` unwraps the affiliate tracker
+  to the real destination and rejects interstitials/404s/age-gates/out-of-stock).
+  The two /business probes read the database, not the web. **No code defect** — the
+  IronWolf number was a research-time observation, and its lesson applies to *manual*
+  quoting. Residual noted honestly: the stock check confirms a buy signal but does not
+  assert the page is a product page (could mis-state stock, never price).
+- **Facebook advert media.** The item asked whether Facebook should carry the video
+  rather than only the image. The decision is **already in the code and shipped**:
+  `publisher.js:195-201` makes the Page take one media item and the **video wins**
+  when both are supplied, failing loudly if the video upload fails. `git blame` pins
+  it to `31f4c14` (2026-10-13), added precisely because the Page could not post video
+  at all before. The photo-only result was the old behaviour.
+
+Also verified the **SEO watchlist** gap was fixed on 2026-10-17 (`opsData.js` now
+falls back to the competitor scout store and announces the source), so no action.
