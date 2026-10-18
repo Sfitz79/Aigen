@@ -1133,3 +1133,31 @@ unresolved. Corrected it, and rewrote publishedStore's own header to state the p
 is `dataFile()`-resolved, never the served copy. The `release/` copy is gitignored
 (build artefact) and was left alone. No image rebuild needed — the file is dead, so
 the running container is unaffected; the next build just drops it.
+
+### Leaked-credential status: measured, not assumed (queued HIGH item)
+
+The queue said two secrets leaked into a transcript on 2026-10-13 and that both
+"are live" — but also that the OIDC one might be dead and "should be confirmed
+rather than assumed". Confirmed both, from live evidence:
+
+- **`VERCEL_OIDC_TOKEN` is DEAD.** The token in `.env.local` decodes as a JWT with
+  `exp=2026-10-11T05:33:36Z`; the one leaked on 2026-10-13 carried
+  `exp=2026-10-13T10:22Z`. Both are long past — Vercel mints these per-deployment
+  and they do not outlive their expiry. **Half the item is closed.**
+- **`BLOB_READ_WRITE_TOKEN` is STILL LIVE.** A read-only `GET
+  https://blob.vercel-storage.com/` returned **200** and listed the real store
+  `u3lptkrtepfrjaza`. **Blast radius measured**: the token reads/writes all 4 blobs
+  in that store — `state/social-tokens.json`, `state/org.json`,
+  `state/analytics-overview` and a selftest marker — with a newest `uploadedAt` of
+  **2026-10-18T15:32Z**, i.e. the studio is writing to it today. So the exposure
+  reaches the durable **social-token** blob, not just studio config.
+- **Not in git** (checked, not hoped): `.env.local` is gitignored (`.gitignore:89`)
+  and `git grep` across tracked files found only `.env.example` placeholders, the
+  incident text, and the public store hostname in two scripts. No secret value is
+  committed; the leak vector stays the transcript alone.
+
+**Rotation is an owner action and was deliberately NOT performed.** The Blob token
+is generated per store in the Vercel dashboard; rotating it must update `.env.local`
+AND the Vercel project env before the container is recreated, or uploads break. A
+credential change on a live service is exactly the owner-gated call. The exact steps
+are written into the queued item so it is a one-pass job.
