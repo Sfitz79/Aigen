@@ -1,0 +1,55 @@
+<section class="platform-section section-spacing">
+  <div class="page-width">
+    <div class="section-heading">
+      <div><p class="eyebrow">{{ section.settings.eyebrow | escape }}</p><h2>{{ section.settings.heading | escape }}</h2></div>
+      <p class="platform-section__intro">{{ section.settings.intro | escape }}</p>
+    </div>
+    <div class="platform-grid">
+      {% for block in section.blocks %}
+        {% assign target_collection = block.settings.collection %}
+        {% if target_collection != blank %}
+          <a class="platform-card" href="{{ target_collection.url }}" {{ block.shopify_attributes }}>
+            {% if target_collection.featured_image %}
+              {{ target_collection.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 900px) 25vw, 50vw', alt: target_collection.featured_image.alt | default: block.settings.title }}
+            {% elsif target_collection.products.first.featured_image %}
+              {{ target_collection.products.first.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 900px) 25vw, 50vw', alt: target_collection.products.first.featured_image.alt | default: block.settings.title }}
+            {% else %}
+              <span class="platform-card__placeholder">PCTG</span>
+            {% endif %}
+            <span class="platform-card__shade"></span>
+            <span class="platform-card__copy"><small>{{ block.settings.kicker | escape }}</small><strong>{{ block.settings.title | escape }}</strong><span>{{ block.settings.description | escape }}</span><em>{{ block.settings.link_label | escape }} ↗</em></span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if section.blocks.size == 0 %}
+      <div class="empty-editorial"><p>COLLECTIONS ARE BEING CURATED</p><span>Choose collections in the Shopify theme editor to feature them here.</span></div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Choose your platform",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "BUILT AROUND YOUR AMBITION" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "CHOOSE YOUR PLATFORM" },
+    { "type": "text", "id": "intro", "label": "Introduction", "default": "Every system starts with the work you want it to do. Explore a curated collection, or speak with us about a considered custom build." }
+  ],
+  "blocks": [
+    {
+      "type": "platform",
+      "name": "Platform collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "THE PLATFORM" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Custom gaming PCs" },
+        { "type": "text", "id": "description", "label": "Description", "default": "Considered systems, built around your priorities." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Explore collection" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Choose your platform" }]
+}
+{% endschema %}

@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {}
+    },
+    "standards": {
+      "type": "value-strip",
+      "blocks": {
+        "standard_assembly": { "type": "standard", "settings": { "text": "Professionally assembled" } },
+        "standard_validation": { "type": "standard", "settings": { "text": "Performance validated" } },
+        "standard_components": { "type": "standard", "settings": { "text": "Premium components" } },
+        "standard_support": { "type": "standard", "settings": { "text": "Expert UK support" } }
+      },
+      "block_order": ["standard_assembly", "standard_validation", "standard_components", "standard_support"],
+      "settings": {}
+    },
+    "platforms": {
+      "type": "platform-collections",
+      "settings": {}
+    },
+    "collection": {
+      "type": "featured-collection",
+      "settings": {}
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {}
+    },
+    "closing": {
+      "type": "final-cta",
+      "settings": {}
+    }
+  },
+  "order": ["hero", "standards", "platforms", "collection", "story", "closing"]
+}

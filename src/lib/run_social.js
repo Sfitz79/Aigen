@@ -21,7 +21,7 @@ import { readModelIntel } from './modelIntel.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AGENTS_DIR = path.resolve(__dirname, '../../.agents');
 
-const ALL_PLATFORMS = ['tiktok', 'instagram', 'facebook', 'x', 'linkedin', 'reddit', 'youtube'];
+const ALL_PLATFORMS = ['tiktok', 'instagram', 'facebook', 'x', 'reddit', 'youtube'];
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -58,7 +58,6 @@ function getPlatformRules(platform) {
     instagram: { maxCaption: 2200, maxHashtags: 30, tone: 'visual-first, lifestyle, aspirational', cta: 'Save this, tag a mate' },
     facebook: { maxCaption: 63206, maxHashtags: 3, tone: 'conversational, community-focused, slightly longer form', cta: 'Share your thoughts below' },
     x: { maxCaption: 280, maxHashtags: 3, tone: 'ultra-concise, punchy, news-worthy', cta: 'RT if you agree' },
-    linkedin: { maxCaption: 3000, maxHashtags: 5, tone: 'professional, value-led, industry insights', cta: 'Follow for more insights' },
     reddit: { maxCaption: 500, maxHashtags: 0, tone: 'authentic, community-first, value-driven, NEVER salesy', cta: 'Happy to answer questions', note: 'Use subreddit flair, not hashtags. No emoji in titles.' },
     youtube: { maxCaption: 5000, maxHashtags: 15, tone: 'informative, keyword-rich, with subscribe CTA', cta: 'Subscribe, like, hit the bell' },
   };

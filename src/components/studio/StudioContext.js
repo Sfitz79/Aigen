@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Megaphone, FileText, Cpu, Image as ImageIcon, Video, Music, Braces, Boxes,
   Wand2, Share2, Rss, TrendingUp, BarChart3, Truck, LayoutDashboard, Activity,
@@ -27,8 +27,18 @@ const ICON_MAP = {
 
 export function StudioProvider({ children }) {
   const router = useRouter();
-  const params = useParams();
-  const rawTab = typeof params?.tab === 'string' ? params.tab : 'home';
+  // usePathname(), NOT useParams().
+  //
+  // The studio chrome (this provider, the sidebar and the top bar) now lives in
+  // app/[tab]/layout.js so it survives tab navigation instead of remounting and
+  // re-polling health/social on every click. The shipped Next docs are explicit
+  // about the cost: "On navigation, layouts preserve state, remain interactive,
+  // and do not rerender." useParams() would therefore stay pinned to whatever
+  // tab was loaded first, freezing the header title, the arrow-key tab switching
+  // and the openOwnerPortal guard. usePathname() is a live subscription: it
+  // returns the current path on every navigation and re-renders its consumer.
+  const pathname = usePathname();
+  const rawTab = typeof pathname === 'string' ? pathname.split('/').filter(Boolean).pop() : 'home';
   const activeTab = TABS.some((t) => t.id === rawTab) ? rawTab : 'home';
   const setActiveTab = useCallback((id) => { if (id && id !== activeTab) router.push(`/${id}`); }, [activeTab, router]);
 
@@ -57,8 +67,8 @@ export function StudioProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (typeof params?.tab === 'string' && !TABS.some((t) => t.id === params.tab)) router.replace('/home');
-  }, [params?.tab, router]);
+    if (typeof rawTab === 'string' && !TABS.some((t) => t.id === rawTab)) router.replace('/home');
+  }, [rawTab, router]);
 
   const [health, setHealth] = useState({ ollama: null, comfy: null });
   const [backend, setBackend] = useState({ comfyUrl: '', ollamaUrl: '', pcBuilderUrl: '' });
@@ -131,7 +141,7 @@ export function StudioProvider({ children }) {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   // advert studio
-  const [advert, setAdvert] = useState({ form: { prompt: '', script: '', autoScript: true, music: true, musicPrompt: '', size: '832x480', length: 33, steps: 25, voice: 'bm_daniel' }, job: null });
+  const [advert, setAdvert] = useState({ form: { mode: 'quick', storyboard: '', sceneImages: [], prompt: '', script: '', autoScript: true, music: true, musicPrompt: '', size: '832x480', length: 33, seconds: 1.4, fps: 24, steps: 25, voice: 'bm_daniel', videoModel: 'wan2.1_t2v_1.3B_bf16.safetensors', musicModel: 'ace_step_v1_3.5b.safetensors', maxFileSizeMb: 0, referenceImage: null }, job: null });
   const advertPollRef = useRef(null);
 
   // marketing suite
@@ -337,7 +347,7 @@ export function StudioProvider({ children }) {
         // Migrate the old Flux default: if the saved image checkpoint is the
         // previous default model, adopt the server default (now RealVisXL).
         if (saved.imageCkpt === 'flux1-schnell-fp8.safetensors') delete saved.imageCkpt;
-        setSettings({ ollamaModel: saved.ollamaModel ?? cfg.ollamaModel, llmProvider: saved.llmProvider ?? cfg.llmProvider ?? 'ollama', geminiModel: saved.geminiModel ?? cfg.geminiModel ?? 'gemini-3.6-flash', imageCkpt: saved.imageCkpt ?? cfg.imageCkpt, videoCkpt: saved.videoCkpt ?? cfg.videoCkpt, audioCkpt: saved.audioCkpt ?? cfg.audioCkpt, pcBuilderUrl: saved.pcBuilderUrl ?? cfg.pcBuilderUrl, cloudUrl: saved.cloudUrl ?? cfg.cloudUrl, cloudModel: saved.cloudModel ?? cfg.cloudModel, language: saved.language ?? cfg.language ?? 'en-GB', ttsProvider: saved.ttsProvider ?? cfg.ttsProvider ?? 'kokoro', kokoroVoice: saved.kokoroVoice ?? cfg.kokoroVoice ?? 'bm_daniel', fishVoice: saved.fishVoice ?? cfg.fishVoice ?? '', fishModel: saved.fishModel ?? cfg.fishModel ?? 's2-pro', fbPageId: saved.fbPageId ?? cfg.fbPageId, instagramAccountId: saved.instagramAccountId ?? cfg.instagramAccountId, waPhoneNumberId: saved.waPhoneNumberId ?? cfg.waPhoneNumberId ?? '', waBusinessAccountId: saved.waBusinessAccountId ?? cfg.waBusinessAccountId ?? '', linkedinAuthor: saved.linkedinAuthor ?? cfg.linkedinAuthor, facebookAppId: saved.facebookAppId ?? cfg.facebookAppId, facebookAppSecret: saved.facebookAppSecret ?? cfg.facebookAppSecret, xClientId: saved.xClientId ?? cfg.xClientId, xClientSecret: saved.xClientSecret ?? cfg.xClientSecret, linkedinClientId: saved.linkedinClientId ?? cfg.linkedinClientId, linkedinClientSecret: saved.linkedinClientSecret ?? cfg.linkedinClientSecret });
+        setSettings({ ollamaModel: saved.ollamaModel ?? cfg.ollamaModel, llmProvider: saved.llmProvider ?? cfg.llmProvider ?? 'ollama', geminiModel: saved.geminiModel ?? cfg.geminiModel ?? 'gemini-3.6-flash', imageCkpt: saved.imageCkpt ?? cfg.imageCkpt, videoCkpt: saved.videoCkpt ?? cfg.videoCkpt, audioCkpt: saved.audioCkpt ?? cfg.audioCkpt, pcBuilderUrl: saved.pcBuilderUrl ?? cfg.pcBuilderUrl, cloudUrl: saved.cloudUrl ?? cfg.cloudUrl, cloudModel: saved.cloudModel ?? cfg.cloudModel, language: saved.language ?? cfg.language ?? 'en-GB', ttsProvider: saved.ttsProvider ?? cfg.ttsProvider ?? 'kokoro', kokoroVoice: saved.kokoroVoice ?? cfg.kokoroVoice ?? 'bm_daniel', fishVoice: saved.fishVoice ?? cfg.fishVoice ?? '', fishModel: saved.fishModel ?? cfg.fishModel ?? 's2-pro', fbPageId: saved.fbPageId ?? cfg.fbPageId, instagramAccountId: saved.instagramAccountId ?? cfg.instagramAccountId, waPhoneNumberId: saved.waPhoneNumberId ?? cfg.waPhoneNumberId ?? '', waBusinessAccountId: saved.waBusinessAccountId ?? cfg.waBusinessAccountId ?? '', facebookAppId: saved.facebookAppId ?? cfg.facebookAppId, facebookAppSecret: saved.facebookAppSecret ?? cfg.facebookAppSecret, xClientId: saved.xClientId ?? cfg.xClientId, xClientSecret: saved.xClientSecret ?? cfg.xClientSecret });
       } catch {}
       checkHealth();
       checkSocialStatus();
@@ -634,8 +644,15 @@ export function StudioProvider({ children }) {
   const startAdvert = async (e) => {
     e.preventDefault();
     const f = advert.form;
-    if (!f.prompt.trim() && !f.script.trim()) return;
-    setAdvert((prev) => ({ ...prev, job: { stageStatus: 'queued', stages: {}, error: '', result: null, script: '' } }));
+    if (f.mode === 'storyboard') {
+      if (!String(f.storyboard || '').trim()) {
+        setAdvert((prev) => ({ ...prev, job: { ...prev.job, stageStatus: 'error', error: 'Paste a storyboard first - there is nothing to render.' } }));
+        return;
+      }
+    } else if (!f.prompt.trim() && !f.script.trim()) {
+      return;
+    }
+    setAdvert((prev) => ({ ...prev, job: { stageStatus: 'queued', stages: {}, error: '', result: null, script: '', warnings: [] } }));
     try {
       const res = await fetch('/api/advert/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) });
       const d = await res.json();

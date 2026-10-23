@@ -1,0 +1,13 @@
+{
+  "current": {
+    "wordmark": "PCTECHGUYONLINE",
+    "tagline": "THE GAMERS EDGE™",
+    "background_color": "#0a0b0f",
+    "surface_color": "#12141b",
+    "text_color": "#f4f3f7",
+    "muted_color": "#a2a2af",
+    "accent_color": "#e34aa8",
+    "accent_secondary": "#61d7e8"
+  },
+  "presets": {}
+}

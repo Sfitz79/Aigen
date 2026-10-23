@@ -1,0 +1,23 @@
+<section class="final-cta section-spacing">
+  <div class="page-width final-cta__inner">
+    <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <p>{{ section.settings.copy | escape }}</p>
+    <a class="button button--primary" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.label | escape }} <span aria-hidden="true">↗</span></a>
+    <span class="final-cta__signature">{{ settings.tagline | escape }}</span>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Closing statement",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "PCTECHGUYONLINE · THE GAMERS EDGE™" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "BUILT FOR THOSE WHO KNOW THE DIFFERENCE" },
+    { "type": "text", "id": "copy", "label": "Copy", "default": "Discover custom systems shaped by considered design, expert assembly and a commitment to doing things properly." },
+    { "type": "text", "id": "label", "label": "Button", "default": "Explore the collection" },
+    { "type": "url", "id": "link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Closing statement" }]
+}
+{% endschema %}

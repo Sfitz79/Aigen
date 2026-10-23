@@ -1,0 +1,38 @@
+<footer class="site-footer">
+  <div class="page-width">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="{{ routes.root_url }}">
+          <span class="brand__wordmark">{{ settings.wordmark | escape }}</span>
+          <span class="brand__tagline">{{ settings.tagline | escape }}</span>
+        </a>
+        <p>Premium custom gaming PCs and workstations. Performance, refined.</p>
+      </div>
+      <div class="footer-links">
+        <h2>Explore</h2>
+        {% for link in section.settings.menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+      </div>
+      <div class="footer-links">
+        <h2>Information</h2>
+        {% for policy in shop.policies %}
+          {% if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}
+        {% endfor %}
+        {% if shop.email != blank %}<a href="mailto:{{ shop.email | escape }}">{{ shop.email | escape }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.</span>
+      <span>{{ localization.country.name | escape }} · {{ cart.currency.iso_code | default: shop.currency }}</span>
+      <div class="payment-types">{% for type in shop.enabled_payment_types %}{{ type | payment_type_svg_tag }}{% endfor %}</div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Footer menu", "default": "footer" }
+  ]
+}
+{% endschema %}

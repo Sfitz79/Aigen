@@ -9,7 +9,6 @@ const PLATFORM_BRANDS = {
   instagram: { label: 'Instagram', color: '#e1306c' },
   threads: { label: 'Threads', color: '#101010' },
   x: { label: 'X', color: '#14171a' },
-  linkedin: { label: 'LinkedIn', color: '#0a66c2' },
   reddit: { label: 'Reddit', color: '#ff4500' },
   tiktok: { label: 'TikTok', color: '#00f2ea' },
   youtube: { label: 'YouTube', color: '#ff0000' },
@@ -244,7 +243,7 @@ function normalizeDateLabel(raw) {
 }
 
 export default function VividDashboard() {
-  const { hub, loadHub } = useStudio();
+  const { hub, loadHub, setActiveTab } = useStudio();
   const [social, setSocial] = useState({ status: 'idle', data: null, error: '' });
   const [citations, setCitations] = useState({ status: 'idle', data: null, error: '', probing: false });
 
@@ -378,7 +377,7 @@ export default function VividDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, Threads, X, YouTube, LinkedIn, TikTok) over the last 30 days.</p>
+        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, Threads, X, YouTube, TikTok) over the last 30 days.</p>
         <button
           onClick={refreshAll}
           disabled={busy || social.status === 'running'}
@@ -711,6 +710,46 @@ export default function VividDashboard() {
           <div className="vivid-card">
             <div className="vivid-card-header">
               <div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">Social pipeline</h3>
+                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Recent posts and drafts from the publishing schedule.</div>
+              </div>
+              <button type="button" onClick={() => setActiveTab('social')} className="text-xs text-[var(--pctg-primary)] hover:underline">Open Social</button>
+            </div>
+            <div className="vivid-card-body space-y-3">
+              <div className="text-xs text-[var(--pctg-muted)]">{d?.pendingDrafts ?? 0} drafts in pipeline</div>
+              {(d?.recentPosts || []).length > 0 ? (
+                <div className="divide-y divide-[var(--pctg-border)]">
+                  {d.recentPosts.slice(0, 5).map((post) => {
+                    const statusStyles = {
+                      published: 'bg-emerald-500/15 text-emerald-400',
+                      partial: 'bg-amber-500/15 text-amber-400',
+                      error: 'bg-rose-500/15 text-rose-400',
+                      scheduled: 'bg-blue-500/15 text-blue-400',
+                      draft: 'bg-slate-500/15 text-slate-400',
+                      pending: 'bg-slate-500/15 text-slate-400',
+                    };
+                    const date = post.updatedAt || post.scheduledFor;
+                    const time = date && Number.isFinite(Date.parse(date)) ? new Date(date).toLocaleString() : '';
+                    return (
+                      <div key={post.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-[var(--pctg-text)]" title={post.title}>{post.title}</div>
+                          <div className="mt-0.5 text-[11px] text-[var(--pctg-muted)]">{post.platforms.join(', ') || 'Platform not specified'}{time ? ` · ${time}` : ''}</div>
+                        </div>
+                        <span className={`shrink-0 rounded px-2 py-1 text-[10px] uppercase ${statusStyles[post.status] || 'bg-slate-500/15 text-slate-400'}`}>{post.status}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--pctg-muted)]">No recent posts are available in the schedule.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="vivid-card">
+            <div className="vivid-card-header">
+              <div>
                 <h3 className="text-lg font-medium text-[var(--pctg-text)]">All connected social assets</h3>
                 <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Followers, views and engagement across every connected platform.</div>
               </div>
@@ -746,7 +785,7 @@ export default function VividDashboard() {
               ) : social.status === 'running' ? (
                 <div className="flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Fetching live platform metrics…</div>
               ) : (
-                <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube, LinkedIn or TikTok in Settings ? Social to see their metrics here.</p>
+                <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube or TikTok in Settings → Social to see their metrics here.</p>
               )}
 
               {platformStats.length > 0 && (
@@ -829,7 +868,6 @@ function renderAssetCard(p) {
   else if (p.platform === 'x') { name = p.account?.username || brand.label; first = ['Followers', p.account?.followers]; second = ['Tweets', p.account?.tweets]; }
   else if (p.platform === 'youtube') { name = p.channel?.title || brand.label; first = ['Subscribers', p.channel?.subscribers]; second = ['Views', p.channel?.views]; }
   else if (p.platform === 'tiktok') { name = p.account?.displayName || brand.label; first = ['Followers', p.account?.followers]; second = ['Likes', p.account?.likes]; }
-  else if (p.platform === 'linkedin') { name = p.profile?.name || brand.label; first = ['Name', p.profile?.name]; second = null; }
   else if (p.platform === 'threads') {
     name = p.account?.username ? `@${p.account.username}` : brand.label;
     first = ['Threads', p.account?.mediaCount];

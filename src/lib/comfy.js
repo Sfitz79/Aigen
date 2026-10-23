@@ -209,3 +209,30 @@ export function injectWorkflow(wf, overrides) {
 
   return wf;
 }
+
+/**
+ * Push a local image into ComfyUI's input directory so a LoadImage node can use
+ * it. Storyboard scenes are generated one at a time from a user's attached
+ * image, so the file has to be copied across to the ComfyUI host first.
+ * Node 18+ has global FormData/Blob, so no multipart dependency is needed.
+ */
+export async function uploadImageToComfy(absPath, name) {
+  if (!fs.existsSync(absPath)) throw new Error(`ComfyUI upload failed: ${absPath} does not exist.`);
+  const buf = fs.readFileSync(absPath);
+  const form = new FormData();
+  form.append('image', new Blob([buf]), name);
+  form.append('overwrite', 'true');
+  const headers = new Headers();
+  const token = process.env.COMFYUI_URL_USER?.trim();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const res = await fetch(`${CONFIG.comfyUrl}/upload/image`, {
+    method: 'POST',
+    body: form,
+    headers,
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`ComfyUI rejected the image upload (HTTP ${res.status}).`);
+  const json = await res.json();
+  if (!json?.name) throw new Error('ComfyUI image upload returned no filename.');
+  return json.subfolder ? `${json.subfolder}/${json.name}` : json.name;
+}

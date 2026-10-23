@@ -1,0 +1,85 @@
+{% assign current_variant = product.selected_or_first_available_variant | default: product.variants.first %}
+<section class="product-section section-spacing" data-product-section>
+  <div class="page-width">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><a href="{{ routes.all_products_collection_url }}">Collection</a><span aria-hidden="true">/</span><span>{{ product.title | escape }}</span></nav>
+    <div class="product-layout">
+      <div class="product-gallery">
+        {% if product.media.size > 0 %}
+          {% for media in product.media %}
+            <div class="product-gallery__item">
+              {% case media.media_type %}
+                {% when 'image' %}
+                  {{ media.preview_image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 55vw, 100vw', alt: media.alt | default: product.title }}
+                {% when 'video' %}
+                  {{ media | video_tag: controls: true, image_size: '1200x' }}
+                {% when 'external_video' %}
+                  {{ media | external_video_tag }}
+                {% else %}
+                  {{ media | model_viewer_tag }}
+              {% endcase %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="product-gallery__placeholder"><span>PCTG</span><p>Product photography will be added after the system is finalised.</p></div>
+        {% endif %}
+      </div>
+      <div class="product-info">
+        <p class="eyebrow">{{ product.vendor | default: settings.wordmark | escape }}</p>
+        <h1>{{ product.title | escape }}</h1>
+        {% if product.metafields.custom.subtitle != blank %}<p class="product-subtitle">{{ product.metafields.custom.subtitle | escape }}</p>{% endif %}
+        <div class="product-price" data-product-price data-currency="{{ cart.currency.iso_code | default: shop.currency }}">
+          {% if current_variant.compare_at_price > current_variant.price %}<del>{{ current_variant.compare_at_price | money }}</del>{% endif %}
+          <span>{{ current_variant.price | money }}</span>
+        </div>
+        {% if product.description != blank %}<div class="product-description rte">{{ product.description }}</div>{% endif %}
+        {% assign product_form_id = 'ProductForm-' | append: section.id %}
+        {% form 'product', product, class: 'product-form', id: product_form_id %}
+          {% if product.has_only_default_variant == false %}
+            <label class="field-label" for="VariantSelect-{{ section.id }}">Configuration</label>
+            <select class="field-select" id="VariantSelect-{{ section.id }}" name="id" data-variant-select>
+              {% for variant in product.variants %}
+                <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-compare="{{ variant.compare_at_price | default: 0 }}"{% if variant == current_variant %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | escape }} · {{ variant.price | money }}{% unless variant.available %} · Unavailable{% endunless %}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+          {% endif %}
+          <label class="field-label" for="Quantity-{{ section.id }}">Quantity</label>
+          <input class="field-select quantity-input" id="Quantity-{{ section.id }}" name="quantity" type="number" min="1" value="1">
+          <button class="button button--primary product-submit" type="submit" name="add" {% unless current_variant.available %}disabled{% endunless %} data-submit-button>
+            {% if current_variant.available %}Add to bag{% else %}Currently unavailable{% endif %}
+          </button>
+          <p class="purchase-note">Delivery options and any applicable charges are confirmed at checkout.</p>
+          {% if section.settings.show_payment_button and current_variant.available %}{{ form | payment_button }}{% endif %}
+        {% endform %}
+        <div class="product-assurances">
+          <div><span class="assurance-mark">01</span><p><strong>Built with intent</strong><br>Components selected for the configuration shown.</p></div>
+          <div><span class="assurance-mark">02</span><p><strong>Prepared with care</strong><br>Custom systems are assembled and tested before dispatch.</p></div>
+          <div><span class="assurance-mark">03</span><p><strong>Support from real experts</strong><br>Guidance from people who build and understand PCs.</p></div>
+        </div>
+        {% if product.metafields.custom.specifications != blank %}
+          <details class="product-details"><summary>Technical configuration</summary><div class="rte">{{ product.metafields.custom.specifications | metafield_tag }}</div></details>
+        {% endif %}
+      </div>
+    </div>
+    <div class="product-editorial">
+      <p class="eyebrow">{{ section.settings.editorial_eyebrow | escape }}</p>
+      <h2>{{ section.settings.editorial_heading | escape }}</h2>
+      <div class="product-editorial__copy">{{ section.settings.editorial_copy }}</div>
+      <p class="product-editorial__disclaimer">Specifications, availability and performance depend on the exact configuration listed above. Refer to the product details and contact us if you need help choosing.</p>
+    </div>
+  </div>
+</section>
+{{ product | structured_data }}
+
+{% schema %}
+{
+  "name": "Product details",
+  "settings": [
+    { "type": "checkbox", "id": "show_payment_button", "label": "Show accelerated checkout", "default": false },
+    { "type": "text", "id": "editorial_eyebrow", "label": "Editorial eyebrow", "default": "PCTECHGUYONLINE · THE GAMERS EDGE™" },
+    { "type": "text", "id": "editorial_heading", "label": "Editorial heading", "default": "ENGINEERED FOR THE WAY YOU PLAY, CREATE AND WORK" },
+    { "type": "richtext", "id": "editorial_copy", "label": "Product editorial", "default": "<p>A custom gaming PC is more than a list of components. It is a considered system: processor, graphics, memory, storage, cooling and power selected to work together for the configuration you choose.</p><p>PCTECHGUYONLINE builds are professionally assembled and performance validated before dispatch. Explore the technical configuration above for the exact components in this system. Because games, software, display settings and component revisions all affect results, we do not promise a frame rate based on a product name alone.</p><p>Whether your focus is competitive gaming, a richly detailed single-player experience, streaming or creative work, choose a configuration around the applications you actually use. If you are unsure which system is right, speak with an expert before ordering.</p>" }
+  ]
+}
+{% endschema %}

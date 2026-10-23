@@ -76,6 +76,32 @@ export async function POST(request) {
         implementedCount: (st.findings || []).filter((f) => f.status === 'implemented').length,
       });
     }
+    if (body.action === 'resubmit' && body.id) {
+      await primeScout();
+      const st = readRdScout();
+      const findings = st.findings || [];
+      const idx = findings.findIndex((f) => String(f.id) === String(body.id));
+      if (idx === -1) {
+        return NextResponse.json({ ok: false, error: 'Finding not found' }, { status: 404 });
+      }
+      if (findings[idx].status !== 'revise') {
+        return NextResponse.json({ ok: false, error: 'Finding is not in revise lane' }, { status: 400 });
+      }
+      findings[idx].status = 'suggested';
+      findings[idx].ceoGuidance = findings[idx].ceoGuidance || '';
+      findings[idx].revisedAction = null;
+      st.findings = findings;
+      writeState(st);
+      writeMarkdown(st);
+      await flushScout();
+      const updatedSt = readRdScout();
+      return NextResponse.json({
+        ok: true,
+        updatedAt: updatedSt.updatedAt,
+        total: (updatedSt.findings || []).length,
+        note: 'Finding resubmitted to CEO review lane.',
+      });
+    }
 
     const result = await runRdScout();
     const st = readRdScout();

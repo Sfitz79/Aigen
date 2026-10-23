@@ -75,7 +75,13 @@ export async function GET() {
       // `campaigns` used to key off the same broken filter, so this said 'empty'
       // while 26 posts had failed. It now describes the queue as a whole.
       campaigns: queue.total ? 'connected' : 'empty',
-      suppliers: suppliers.available ? 'connected' : 'empty',
+      suppliers: !suppliers.available
+        ? 'empty'
+        : suppliers.verified === 0
+          ? 'unverified'
+          : suppliers.unverified > 0
+            ? 'partial'
+            : 'connected',
       competitorIntel: competitor.available ? 'connected' : 'empty',
       funnel: funnel.total ? 'connected' : 'empty',
       backlog: backlog.available ? 'connected' : 'empty',
@@ -102,6 +108,7 @@ export async function GET() {
       issueBacklog: backlog.failing,
       localRank: null,
       localRankAvailable: false,
+      localRankSummary: seo.rankSummary,
       localRankReason: seo.rankReason,
       hotLeads: funnel.hot,
       totalLeads: funnel.total,
@@ -143,18 +150,27 @@ export async function GET() {
 function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, retention, queue, seo, support, approvals }) {
   const notes = [];
 
-  // R&D QUEUE STAGNATION - reported ABOVE the workforce health, because an
-  // unclosed backlog is a CEO-level miss and a red dot in the health line.
+  // Report the actual next action for each R&D lane; approval is not engineering.
   if (approvals?.stale > 0) {
+    const staleLanes = approvals.staleByLane || {};
+    const laneLabels = [];
+    if (staleLanes['needs-decision']) laneLabels.push(`${staleLanes['needs-decision']} need CEO/manager decisions`);
+    if (staleLanes['needs-revision']) laneLabels.push(`${staleLanes['needs-revision']} need revision`);
+    if (staleLanes['ready-to-build']) laneLabels.push(`${staleLanes['ready-to-build']} are approved and waiting for engineering`);
     notes.push({
-      title: `${approvals.stale} R&D finding(s) STALLED in the approval queue`,
-      detail: `${approvals.summary} Oldest: ${approvals.oldestDays} days. Lanes: ${JSON.stringify(approvals.byLane)}. Nothing is auto-closed - each one needs a Genie or senior-manager decision.`,
+      title: `${approvals.stale} R&D finding(s) stalled in their current lane`,
+      detail: `${approvals.summary} ${laneLabels.join('; ')}. Lanes: ${JSON.stringify(approvals.byLane)}.`,
       severity: 'error',
     });
   } else if (approvals?.open > 0) {
+    const lanes = approvals.byLane || {};
+    const laneLabels = [];
+    if (lanes['needs-decision']) laneLabels.push(`${lanes['needs-decision']} awaiting CEO/manager decision`);
+    if (lanes['needs-revision']) laneLabels.push(`${lanes['needs-revision']} need revision`);
+    if (lanes['ready-to-build']) laneLabels.push(`${lanes['ready-to-build']} approved and awaiting engineering`);
     notes.push({
-      title: `${approvals.open} R&D finding(s) awaiting decision`,
-      detail: `${approvals.summary} None are stale yet, but they will be flagged at ${approvals.staleDays} days.`,
+      title: `${approvals.open} open R&D finding(s): ${laneLabels.join(', ')}`,
+      detail: `${approvals.summary} Staleness is measured from entry into the current lane; the threshold is ${approvals.staleDays} days.`,
       severity: 'warn',
     });
   }
@@ -165,6 +181,12 @@ function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, reten
    */
   if (queue.failed > 0) {
     const cause = queue.failureCauses[0];
+    const topCauses = queue.failureCauses.slice(0, 3).map((item) => `${item.count} ${item.reason}`).join('; ');
+    const action = cause?.reason.toLowerCase().includes('media could not be fetched')
+      ? 'These are terminal failures containing old media URLs. The configured public host is checked separately; confirm the asset is publicly reachable and re-queue only after reviewing each post.'
+      : cause?.reason.toLowerCase().includes('worker integrity test failed') || cause?.reason.toLowerCase().includes('judge outage')
+        ? 'These posts were blocked by the content-integrity gate. Keep the gate fail-closed; restore the judge/model and review or regenerate the affected copy before retrying.'
+        : 'Review the grouped recorded causes and address each platform/content issue before manually retrying; failed posts are not automatically re-queued.';
     notes.push({
       title: `${queue.failed} post(s) FAILED to publish`,
       detail: cause
@@ -172,6 +194,9 @@ function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, reten
         : 'No recorded reason on the failed posts, so the cause is not yet instrumented.',
       severity: 'error',
     });
+    notes[notes.length - 1].detail = cause
+      ? `Top recorded causes: ${topCauses}. ${action}`
+      : 'No recorded reason on the failed posts, so the cause is not yet instrumented.';
   } else if (queue.published > 0) {
     notes.push({
       title: `${queue.published} post(s) published`,
@@ -216,7 +241,10 @@ function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, reten
     notes.push({ title: 'Local SEO section empty', detail: seo.reason });
   }
   if (!seo.rankAvailable) {
-    notes.push({ title: 'No local rank figure', detail: seo.rankReason });
+    // SHORT line only. The long `rankReason` justification is still in the
+    // payload for anyone who wants the reasoning - it just does not need to be
+    // repeated in every surface that mentions the gap.
+    notes.push({ title: 'No local rank figure', detail: seo.rankSummary });
   }
 
   if (support.available) {
@@ -241,7 +269,13 @@ function buildAdvisor({ funnel, backlog, competitors, suppliers, pipeline, reten
 
   notes.push({
     title: 'Financials not connected',
-    detail: 'Revenue and local rank need GA4, which is configured but not authorised (the OAuth consent was never completed). No spend, ROAS or rank figure is shown rather than a fabricated zero.',
+    // CORRECTED: this note claimed "Revenue and local rank need GA4". That was
+    // wrong - a local position does NOT come from Google Analytics. GA4 reports
+    // traffic and revenue for the site; a local search position comes from the
+    // Google Business Profile API and a rank tracker, which this app does not
+    // have. So the note is now about financials only, and local rank has its own
+    // note above. Conflating them also meant the same gap was reported twice.
+    detail: 'Revenue and ad spend need GA4, which is configured but not authorised (the OAuth consent was never completed). No spend or ROAS figure is shown rather than a fabricated zero.',
   });
 
   return notes;

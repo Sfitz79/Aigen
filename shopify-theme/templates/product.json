@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {}
+    },
+    "faq": {
+      "type": "product-faq",
+      "blocks": {
+        "performance": { "type": "question", "settings": { "question": "How do I compare the performance of this system?", "answer": "<p>Performance depends on the exact processor, graphics card, memory, software and settings. Review the listed configuration and contact us if you need help choosing. We do not promise a universal frame rate based on a product name alone.</p>" } },
+        "creative": { "type": "question", "settings": { "question": "Can I use this PC for streaming or creative work?", "answer": "<p>Suitability depends on the exact components and the applications you plan to use. Check the full configuration against the software requirements, or speak with us before ordering.</p>" } },
+        "testing": { "type": "question", "settings": { "question": "Is the system tested before dispatch?", "answer": "<p>PCTECHGUYONLINE custom systems are assembled and tested before dispatch. Refer to the product details for the exact configuration included with this listing.</p>" } },
+        "delivery": { "type": "question", "settings": { "question": "What are the delivery options?", "answer": "<p>Current dispatch estimates, delivery options and any applicable charges are confirmed in the product details and at checkout.</p>" } }
+      },
+      "block_order": ["performance", "creative", "testing", "delivery"],
+      "settings": {}
+    }
+  },
+  "order": ["main", "faq"]
+}

@@ -1,0 +1,19 @@
+<article class="product-card">
+  <a class="product-card__media" href="{{ product.url }}">
+    {% if product.featured_image %}
+      {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 1000px) 25vw, (min-width: 650px) 50vw, 100vw', alt: product.featured_image.alt | default: product.title }}
+    {% else %}
+      <span class="product-card__placeholder"><span>PCTG</span><small>PRODUCT PHOTOGRAPHY</small></span>
+    {% endif %}
+    {% unless product.available %}<span class="product-card__badge">Unavailable</span>{% endunless %}
+    <span class="product-card__open" aria-hidden="true">↗</span>
+  </a>
+  <div class="product-card__details">
+    <div><p class="product-card__vendor">{{ product.vendor | default: shop.name | escape }}</p><h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3></div>
+    <div class="product-card__price">
+      {% if product.price_varies %}<span>From {{ product.price_min | money }}{% else %}{{ product.price | money }}{% endif %}
+      {% if product.price_varies %}</span>{% endif %}
+      {% if product.compare_at_price_max > product.price %}<span class="visually-hidden">Sale price</span><del>{{ product.compare_at_price_max | money }}</del>{% endif %}
+    </div>
+  </div>
+</article>

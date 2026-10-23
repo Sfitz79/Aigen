@@ -180,6 +180,25 @@ if (/revenueReason/.test(opsCode) && /financials:\s*'not_connected'/.test(opsCod
   bad('ops does not explain the missing revenue figure');
 }
 
+// The route already returned these live data sources, but the Ops UI did not
+// render them. Keep the API-to-panel wiring covered so they cannot disappear
+// silently again.
+const opsPanel = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'studio', 'panels', 'OpsPanel.js'), 'utf8');
+for (const key of ['dataStatus', 'backlog', 'approvalQueue', 'pipelineActivity', 'competitorIntel', 'supplierIntel']) {
+  if (opsPanel.includes(`data?.${key}`) || opsPanel.includes(`data.${key}`)) ok(`OpsPanel renders ${key}`);
+  else bad(`OpsPanel does not render ${key} from /api/ops`);
+}
+if (/data\?\.retentionReason/.test(opsPanel) && /data\?\.supportReason/.test(opsPanel)) {
+  ok('empty retention and support panels expose their unavailable reasons');
+} else {
+  bad('an empty retention or support panel drops its unavailable reason');
+}
+if (/suppliers:\s*!suppliers\.available[\s\S]{0,180}suppliers\.verified\s*===\s*0[\s\S]{0,80}'unverified'/.test(opsCode)) {
+  ok('supplier source is not called connected until at least one price is verified');
+} else {
+  bad('supplier dataStatus can report connected with no verified prices');
+}
+
 // Financial fields must be null AND explained.
 if (/unavailable/.test(ownerRoute) && /revenueAvailable/.test(ownerRoute)) {
   ok('financial fields carry an `unavailable` list of reasons');

@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import {
   facebookConsentUrl,
   xConsentUrl,
-  linkedinConsentUrl,
   socialAuthStatus,
   socialLoginPolicy,
 } from '@/lib/socialAuth';
@@ -12,7 +11,6 @@ export const dynamic = 'force-dynamic';
 const CONSENT = {
   facebook: (opts) => facebookConsentUrl(opts),
   x: (opts) => xConsentUrl(opts),
-  linkedin: (opts) => linkedinConsentUrl(opts),
 };
 
 export async function GET(request, { params }) {

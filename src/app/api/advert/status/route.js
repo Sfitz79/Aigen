@@ -14,6 +14,7 @@ export async function GET(request) {
     stages: job.stages,
     progress: job.progress,
     error: job.error,
+    warnings: job.warnings || [],
     script: job.script || '',
     result: job.result,
     createdAt: job.createdAt,

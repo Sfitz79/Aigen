@@ -55,7 +55,6 @@ export function connectedPlatforms() {
   if (s.connected?.facebook) plats.push('facebook');
   if (s.accounts?.instagram?.accountId) plats.push('instagram');
   if (s.connected?.x) plats.push('x');
-  if (s.connected?.linkedin) plats.push('linkedin');
   // Threads was MISSING from this list, which is why the creator-repost lane below could not
   // find anywhere to post. Threads is connected (measured live 2026-10-13: threads=true,
   // @pctechguyonline) and is text-native, which is exactly what a credited repost needs.

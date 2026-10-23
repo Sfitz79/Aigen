@@ -3,7 +3,7 @@ import { disconnectSocial } from '@/lib/socialAuth';
 
 export const dynamic = 'force-dynamic';
 
-const PROVIDERS = ['facebook', 'x', 'linkedin', 'tiktok', 'threads', 'reddit'];
+const PROVIDERS = ['facebook', 'x', 'tiktok', 'threads', 'reddit'];
 
 export async function POST(_request, { params }) {
   const { provider } = await params;

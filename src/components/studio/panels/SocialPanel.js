@@ -22,7 +22,6 @@ const SOCIAL_PLATFORMS = [
   { id: 'instagram', label: 'Instagram' },
   { id: 'threads', label: 'Threads' },
   { id: 'x', label: 'X / Twitter' },
-  { id: 'linkedin', label: 'LinkedIn' },
 ];
 
 const CONNECT_CARDS = [
@@ -31,7 +30,6 @@ const CONNECT_CARDS = [
   { key: 'messenger', label: 'Messenger', authProvider: 'facebook' },
   { key: 'whatsapp', label: 'WhatsApp', authProvider: 'whatsapp', manual: true },
   { key: 'x', label: 'X / Twitter', authProvider: 'x' },
-  { key: 'linkedin', label: 'LinkedIn', authProvider: 'linkedin' },
   { key: 'tiktok', label: 'TikTok', authProvider: 'tiktok' },
   { key: 'threads', label: 'Threads', authProvider: 'threads' },
   { key: 'reddit', label: 'Reddit', authProvider: 'reddit' },

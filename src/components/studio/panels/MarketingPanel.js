@@ -49,7 +49,6 @@ export default function MarketingPanel() {
               <option value="facebook">Facebook</option>
               <option value="instagram">Instagram</option>
               <option value="x">X (Twitter)</option>
-              <option value="linkedin">LinkedIn</option>
               <option value="youtube">YouTube</option>
               <option value="tiktok">TikTok</option>
               <option value="google">Google Ads</option>

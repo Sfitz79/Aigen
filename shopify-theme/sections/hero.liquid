@@ -1,0 +1,50 @@
+{% assign showcase_product = section.settings.featured_collection.products.first %}
+<section class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="page-width hero__layout">
+    <div class="hero__copy">
+      <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h1>{{ section.settings.heading | escape }}</h1>
+      <div class="hero__intro">{{ section.settings.intro }}</div>
+      <div class="button-row">
+        <a class="button button--primary" href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}">{{ section.settings.primary_label | escape }} <span aria-hidden="true">↗</span></a>
+        {% if section.settings.secondary_label != blank %}
+          <a class="button button--quiet" href="{{ section.settings.secondary_link | default: routes.all_products_collection_url }}">{{ section.settings.secondary_label | escape }}</a>
+        {% endif %}
+      </div>
+      <p class="hero__signature">PCTECHGUYONLINE <span>·</span> THE GAMERS EDGE™</p>
+    </div>
+    <div class="hero__visual">
+      {% assign hero_image = section.settings.image | default: showcase_product.featured_image %}
+      {% if hero_image != blank %}
+        {{ hero_image | image_url: width: 1600 | image_tag: class: 'hero__image', widths: '640, 960, 1280, 1600', sizes: '(min-width: 900px) 48vw, 100vw', fetchpriority: 'high', alt: section.settings.image_alt }}
+      {% else %}
+        <div class="hero-art" role="img" aria-label="PCTECHGUYONLINE, The Gamers Edge">
+          <div class="hero-art__frame"><span class="hero-art__light"></span><span class="hero-art__mark">PCTG</span><span class="hero-art__caption">ENGINEERED FOR YOUR NEXT LEVEL</span></div>
+          <span class="hero-art__orb hero-art__orb--one"></span><span class="hero-art__orb hero-art__orb--two"></span>
+        </div>
+      {% endif %}
+      <div class="hero__visual-note"><span>BUILT WITH INTENT</span><span>EST. FOR ENTHUSIASTS</span></div>
+    </div>
+  </div>
+  <div class="hero__scroll" aria-hidden="true"><span></span> DISCOVER THE COLLECTION</div>
+</section>
+
+{% schema %}
+{
+  "name": "Premium hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "PCTECHGUYONLINE · THE GAMERS EDGE™" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "PERFORMANCE. REFINED." },
+    { "type": "richtext", "id": "intro", "label": "Introduction", "default": "<p>Custom gaming PCs and workstations, designed with purpose, assembled with precision, and tested before they reach you.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Hero image" },
+    { "type": "text", "id": "image_alt", "label": "Image description", "default": "A PCTECHGUYONLINE custom gaming PC" },
+    { "type": "collection", "id": "featured_collection", "label": "Fallback product image collection" },
+    { "type": "text", "id": "primary_label", "label": "Primary button", "default": "Explore the collection" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button", "default": "Discover custom builds" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" }
+  ],
+  "presets": [{ "name": "Premium hero" }]
+}
+{% endschema %}

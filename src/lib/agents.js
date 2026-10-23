@@ -107,10 +107,6 @@ Write platform-aware content, conduct research, and execute tasks with deep doma
 - Lead with the most interesting point.
 - Keep the message concise and unmistakably UK English.
 
-### LinkedIn
-- Keep it professional, value-led, and useful.
-- Suggest a clear takeaway and a soft CTA.
-
 ### Reddit
 - Write like a helpful community member, not a salesperson.
 - Value beats hype. Do not use hashtags.

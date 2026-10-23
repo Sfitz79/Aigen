@@ -1,0 +1,51 @@
+{
+  "id": "apex-4k-3",
+  "title": "PCTechGuy 4K build - the parts, in the order we build them",
+  "why": "Replaces the FrostByte XT fixture, which described a fictional product, a fictional price and had no per-scene image anchors.",
+  "provenance": {
+    "build": "PC builder premium catalogue tier gaming-4k-3 (production catalogue, generated 2026-10-17T15:35:40+00:00 by 'php artisan premium:catalogue')",
+    "components": "Read from the PRODUCTION Neon database (pc-builder .env.production.neon -> ep-bold-grass-zamkpj3f.c-2.eu-west-2.aws.neon.tech/neondb), components table, 2708 rows. All 8 component ids are active=1, stock=1.",
+    "price": "GBP 2787.78 = the server-authoritative complete price. Verified two ways: (1) live POST https://pctechguy.app/builder/price with CSRF token, body {\"selection\":[8 ids]} -> 200 {parts_total: 2325.3799999999997, complete_price: 2787.78, build_delivery: 0, total: 2787.78}; (2) formula in app/Support/premium-systems.json: (parts 2325.38 + delivery 250) * (1 + margin 0.05) / (1 - merchant 0.03) = 2787.78",
+    "compatibility": "Live POST https://pctechguy.app/builder/validate -> 200, every gate true: cpuMotherboard, ramSupported, powerEnough, gpuClearance, coolerMount, storageSupported, pcieSlot, ramSpeedOptimal, gpuPowerConnector, formFactorFits, selectionValid",
+    "claims_used": [
+      "built and tested in the UK (config/brand.php approved claims)",
+      "compatibility checked (config/brand.php approved claims)",
+      "two-year warranty (config/brand.php approved claims)",
+      "prices include VAT (config/brand.php approved claims)",
+      "one complete price, never a parts breakdown (config/pricing.php)"
+    ],
+    "claims_deliberately_avoided": [
+      "per-part prices (config/pricing.php forbids a parts breakdown on the customer-facing price)",
+      "'free delivery' - delivery is folded into the price (build_delivery 250, include_delivery_in_system_price true), so 'delivery included' is true but 'free delivery' is false",
+      "'Apex 4K #3' or any catalogue codename - /premium and /premium/{ref}/preset are NOT deployed on the live Vercel host (404, empty body), so a customer cannot find that build by name",
+      "any fps/benchmark number - never measured",
+      "case clearance, radiator clearance or cooler clearance figures - dims.provenance in the catalogue explicitly marks them as assumed, not measured",
+      "NVMe - the production catalogue records the TEAMGROUP QX 4TB interface as 'SATA 6.0 Gb/s', storage_type SSD"
+    ]
+  },
+  "parts": [
+    { "id": 38987, "anchor": "cpu",  "name": "Intel Core Ultra 5 225F",                    "price": 133.97, "detail": "10 cores / 20 threads, LGA1851, 65W" },
+    { "id": 40095, "anchor": "gpu",  "name": "MSI VENTUS 3X OC GeForce RTX 5080",           "price": 1229.00, "detail": "16GB, GeForce RTX 5080" },
+    { "id": 40584, "anchor": "ram",  "name": "Silicon Power XPOWER Zenith Gaming 32GB",     "price": 318.97, "detail": "DDR5-6000, CL36, 2 x 16GB" },
+    { "id": 40811, "anchor": "ssd",  "name": "TEAMGROUP QX 4TB",                           "price": 329.99, "detail": "SSD, SATA 6.0 Gb/s, 4096GB" },
+    { "id": 41160, "anchor": "psu",  "name": "MSI MPG A1000G",                             "price": 96.99, "detail": "1000W, 80+ Gold" },
+    { "id": 41334, "anchor": "case", "name": "NZXT H6 Flow RGB",                           "price": 95.47, "detail": "ATX mid tower, tempered glass side panel" },
+    { "id": 39898, "anchor": "mobo", "name": "ASRock H810M-X",                             "price": 80.99, "detail": "Micro-ATX, LGA1851" },
+    { "id": 39372, "anchor": "cooler","name": "ID-COOLING FROSTFLOW X",                     "price": 40.00, "detail": "240mm liquid CPU cooler" }
+  ],
+  "sceneImages": [
+    { "scene": 1,  "url": "/uploads/anchors/gpu.jpg" },
+    { "scene": 2,  "url": "/uploads/anchors/cpu.jpg" },
+    { "scene": 3,  "url": "/uploads/anchors/ram.jpg" },
+    { "scene": 4,  "url": "/uploads/anchors/ssd.jpg" },
+    { "scene": 5,  "url": "/uploads/anchors/mobo.jpg" },
+    { "scene": 6,  "url": "/uploads/anchors/psu.jpg" },
+    { "scene": 7,  "url": "/uploads/anchors/cooler.jpg" },
+    { "scene": 8,  "url": "/uploads/anchors/case.jpg" },
+    { "scene": 9,  "url": "/uploads/anchors/gpu.jpg" },
+    { "scene": 10, "url": "/uploads/anchors/case.jpg" },
+    { "scene": 11, "url": "/uploads/anchors/gpu.jpg" }
+  ],
+  "anchorProvenance": "Every anchor is the production catalogue's own product photo for that exact SKU, fetched by pc-builder and byte-verified: cpu/gpu/ram/psu/case/mobo from the matching pcpartpicker product image; cooler from pc-builder's own fetch report for id 39372 (Amazon m.media-amazon.com/images/I/31MEpJBHH+L.jpg); ssd from pc-builder's own image for id 40811 (Amazon m.media-amazon.com/images/I/41zdava058L.jpg). The live site images /img/components/<id>.jpg are low-res re-encodes (the GPU one is only 200x200), so the high-resolution pcpartpicker anchors are used instead. All eight have white-background studio shots, so the advert look is a clean bright studio.",
+  "storyboard": "Title — PCTechGuy 4K build: the parts, in the order we build them\nScene 1 (0-5s):\nShot: Slow push-in on an MSI VENTUS 3X OC GeForce RTX 5080 graphics card resting on a seamless white studio backdrop, soft even lighting, a highlight travelling across the card as the camera closes in\nText Overlay: MSI VENTUS 3X OC GeForce RTX 5080 — 16GB\nScene 2 (5-10s):\nShot: Slow orbit around an Intel Core Ultra 5 225F processor on a seamless white studio backdrop, soft key light, the camera arcing gently around the chip\nText Overlay: Intel Core Ultra 5 225F — 10 cores, 20 threads\nScene 3 (10-15s):\nShot: Camera glides slowly along a Silicon Power XPOWER Zenith Gaming 32GB memory kit on a seamless white studio backdrop, soft even lighting, shallow depth of field\nText Overlay: 32GB DDR5-6000 CL36 — 2 x 16GB\nScene 4 (15-20s):\nShot: A TEAMGROUP QX 4TB solid state drive on a seamless white studio backdrop, camera pulling back slowly to reveal the whole 2.5-inch enclosure, soft even lighting\nText Overlay: TEAMGROUP QX 4TB — 4TB of solid-state storage\nScene 5 (20-25s):\nShot: Camera drifts slowly over an ASRock H810M-X Micro-ATX motherboard on a seamless white studio backdrop, the LGA1851 CPU socket and memory slots in focus, soft even lighting\nText Overlay: ASRock H810M-X — Micro-ATX, LGA1851\nScene 6 (25-30s):\nShot: An MSI MPG A1000G power supply on a seamless white studio backdrop, camera arcing slowly around the casing, soft key light picking out the edges\nText Overlay: MSI MPG A1000G — 1000W, 80+ Gold\nScene 7 (30-35s):\nShot: An ID-COOLING FROSTFLOW X 240 liquid CPU cooler on a seamless white studio backdrop, camera sliding slowly along the 240mm radiator, soft even lighting\nText Overlay: ID-COOLING FROSTFLOW X — 240mm liquid cooler\nScene 8 (35-40s):\nShot: An NZXT H6 Flow RGB mid-tower case on a seamless white studio backdrop, camera tracking slowly up the front panel, soft even lighting across the tempered glass side\nText Overlay: NZXT H6 Flow RGB — ATX mid-tower\nScene 9 (40-45s):\nShot: The MSI VENTUS 3X OC GeForce RTX 5080 on a seamless white studio backdrop, camera sweeping low across the card and rising, soft even lighting\nText Overlay: Built for 4K — RTX 5080, 16GB\nScene 10 (45-50s):\nShot: The NZXT H6 Flow RGB case on a seamless white studio backdrop, slow pull-back to a wider three-quarter view, a soft shadow gathering beneath the chassis\nText Overlay: £2,787.78 complete — built and tested in the UK\nScene 11 (50-55s):\nShot: The MSI VENTUS 3X OC GeForce RTX 5080 on a seamless white studio backdrop, a slow rise from a low angle, soft key light raking across the card\nText Overlay: Design your own at pctechguy.app\nVoiceover Script: Here's a proper 4K rig, and every part of it's real. An MSI VENTUS 3X OC GeForce RTX 5080 with 16GB, driving an Intel Core Ultra 5 225F — ten cores, twenty threads. Silicon Power XPOWER Zenith RAM, 32GB of DDR5-6000 CL36, plus a four-terabyte TEAMGROUP QX solid state drive. An ASRock H810M-X board, a thousand-watt MSI MPG A1000G supply rated 80+ Gold, and an ID-COOLING FROSTFLOW X 240 liquid cooler. It all goes in an NZXT H6 Flow RGB mid-tower. Two thousand, seven hundred and eighty-seven pounds and seventy-eight pence — built and tested in the UK, compatibility checked, two-year warranty. Design your own at pctechguy.app.\nMusic Style: Confident cinematic electronic, warm analogue synths, steady mid-tempo build with a lift on the final scene, no vocals\nBrand Line: pctechguyonline.com"
+}

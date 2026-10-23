@@ -85,8 +85,6 @@ export async function GET(request) {
     xUsername: CONFIG.xUsername,
     youtubeApiKeyMasked: CONFIG.youtubeApiKey ? CONFIG.youtubeApiKey.slice(0, 6) + '…' : '',
     youtubeChannelId: CONFIG.youtubeChannelId,
-    linkedinToken: !!CONFIG.linkedinToken,
-    linkedinAuthor: CONFIG.linkedinAuthor,
     google: hasGoogleService(),
     gscProperty: CONFIG.gscProperty,
     ga4PropertyId: CONFIG.ga4PropertyId,
@@ -153,8 +151,6 @@ const ENV_KEYS = {
   xUsername: 'X_USERNAME',
   youtubeApiKey: 'YOUTUBE_API_KEY',
   youtubeChannelId: 'YOUTUBE_CHANNEL_ID',
-  linkedinToken: 'LINKEDIN_API_TOKEN',
-  linkedinAuthor: 'LINKEDIN_AUTHOR_URN',
   googleServiceJson: 'GOOGLE_SERVICE_JSON',
   gscProperty: 'GSC_PROPERTY',
   ga4PropertyId: 'GA4_PROPERTY_ID',
@@ -164,8 +160,6 @@ const ENV_KEYS = {
   facebookAppSecret: 'FB_APP_SECRET',
   xClientId: 'X_CLIENT_ID',
   xClientSecret: 'X_CLIENT_SECRET',
-  linkedinClientId: 'LINKEDIN_CLIENT_ID',
-  linkedinClientSecret: 'LINKEDIN_CLIENT_SECRET',
   redditClientId: 'REDDIT_CLIENT_ID',
   redditClientSecret: 'REDDIT_CLIENT_SECRET',
   redditRedirectUri: 'REDDIT_REDIRECT_URI',
@@ -239,4 +233,3 @@ export async function POST(request) {
   applyRuntimeSettings(applied);
   return NextResponse.json({ ok: true, runtimeWritable: true, applied: Object.keys(applied) });
 }
-

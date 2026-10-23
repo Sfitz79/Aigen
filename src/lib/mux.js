@@ -25,7 +25,7 @@ export async function probeVideo(videoPath) {
   return { frames, fps, duration };
 }
 
-export async function muxAdvert({ video, narration = null, music = null, narrationVolume = 1.0, musicVolume = 0.35 }) {
+export async function muxAdvert({ video, narration = null, music = null, narrationVolume = 1.0, musicVolume = 0.35, maxFileSizeMb = 0 }) {
   const info = await probeVideo(video);
   const duration = info.duration;
   if (!duration) throw new Error('Could not determine video duration for muxing.');
@@ -33,6 +33,19 @@ export async function muxAdvert({ video, narration = null, music = null, narrati
   const id = crypto.randomBytes(6).toString('hex');
   const outPath = path.join(OUT_DIR, `advert-${id}.mp4`);
   fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  // If a file-size target is set, compute a VBV bitrate cap so the
+  // output lands under the limit. Audio is 192 kbps.
+  let crf = '20';
+  let maxrate = null;
+  let videoBps = 0;
+  if (maxFileSizeMb > 0 && duration > 0) {
+    const totalBits = maxFileSizeMb * 1024 * 1024 * 8;
+    const audioBits = 192000 * duration;
+    videoBps = Math.floor(Math.max(totalBits - audioBits, 256000 * duration) / duration);
+    maxrate = String(Math.floor(videoBps * 1.1));
+    crf = '30';
+  }
 
   const inputs = ['-y', '-i', video];
   const map = ['-map', '0:v'];
@@ -55,12 +68,16 @@ export async function muxAdvert({ video, narration = null, music = null, narrati
     map.push('-map', '[mix]');
   }
 
+  const rateArgs = maxrate
+    ? ['-crf', crf, '-maxrate', maxrate, '-bufsize', String(videoBps || '')]
+    : ['-crf', crf];
+
   const args = [
     ...inputs,
     ...(filter ? ['-filter_complex', filter] : []),
     ...map,
     '-t', String(duration.toFixed(3)),
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+    '-c:v', 'libx264', '-preset', 'medium', ...rateArgs,
     ...(filter ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2'] : []),
     '-movflags', '+faststart',
     outPath,

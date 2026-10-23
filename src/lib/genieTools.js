@@ -95,7 +95,6 @@ const PLATFORM_GUIDES = {
   facebook: 'Facebook feed. Lead with a strong visual hook, keep body under 80 words, finish with a clear CTA + link. Casual-enthusiast UK tone.',
   instagram: 'Instagram (Reels/Story/Feed). Punchy, visual-first, short hook, line breaks, 3-5 relevant hashtags, light CTA.',
   x: 'X (Twitter). Ultra-tight: hook in the first 15 words, ~120 characters for the main line, 1-3 short hashtags, sharp CTA.',
-  linkedin: 'LinkedIn. Professional-but-friendly, value-led, soft CTA, up to ~150 words.',
   youtube: 'YouTube. Hook in the first 5 seconds, plain terms, subscribe/link CTA, under 100 words.',
   tiktok: 'TikTok. Short, energetic, speak to the viewer, first line is the hook, 2-4 trending hashtags, playful UK tone.',
   google: 'Google Ads. Keyword-strong, clear offer + price + CTA, tight.',
@@ -105,6 +104,37 @@ const PLATFORM_GUIDES = {
 };
 
 /* ---------------- Low-level helpers ---------------- */
+
+/**
+ * ComfyUI liveness vs ComfyUI WORKABILITY - two different questions.
+ *
+ * MEASURED 2026-10-21: /system_stats is NOT a liveness probe. Its handler
+ * (ComfyUI server.py) calls comfy.model_management.get_free_memory(d) against
+ * the CUDA device, so a dead GPU context makes it 500 while ComfyUI is still
+ * serving HTTP perfectly. Reporting that as "ComfyUI is not reachable" sends
+ * the operator to restart a service that is already running, and hides the
+ * real fault (a wedged CUDA context that will never clear on its own).
+ *
+ *   /queue        -> pure HTTP, never touches the GPU. "Is the service there?"
+ *   /system_stats -> touches the GPU.                 "Can it actually render?"
+ */
+async function probeComfy() {
+  const [alive, gpuOk] = await Promise.all([
+    pingUrl(`${CONFIG.comfyUrl}/queue`, 5000),
+    pingUrl(`${CONFIG.comfyUrl}/system_stats`, 5000),
+  ]);
+  return { alive, gpuOk };
+}
+
+function describeComfyProblem(probe, url) {
+  if (!probe.alive && !probe.gpuOk) {
+    return `ComfyUI is not reachable at ${url}. To generate: (1) Open your ComfyUI folder, (2) run run_nvidia_gpu.bat or start the ComfyUI server, (3) wait until you see "Starting server" in the console, (4) try again.`;
+  }
+  if (probe.alive && !probe.gpuOk) {
+    return `ComfyUI IS running at ${url}, but its GPU context is broken (it answers /queue but /system_stats fails, which means the CUDA context died - typically a "CUDA error: unknown error" during a previous render). It will accept prompts and never finish them. Restart the ComfyUI process (it will pick the GPU context back up) and try again.`;
+  }
+  return `ComfyUI is not reachable at ${url}. To generate: (1) Open your ComfyUI folder, (2) run run_nvidia_gpu.bat or start the ComfyUI server, (3) wait until you see "Starting server" in the console, (4) try again.`;
+}
 
 function downloadComfyFile(file, destName) {
   const params = new URLSearchParams({
@@ -153,8 +183,8 @@ async function waitForComfy(promptId, kind, timeoutMs) {
 
 async function genComfyInline({ mode, kind, prompt, preset = null, ckpt = null, size = null, length = null, steps = null, timeoutMs, negative, refImage = null, denoise = null }) {
   if (!prompt && !refImage) throw new Error('A prompt or reference image is required.');
-  const comfyUp = await pingUrl(`${CONFIG.comfyUrl}/system_stats`, 5000);
-  if (!comfyUp) throw new Error(`ComfyUI is not reachable at ${CONFIG.comfyUrl}. To generate ${kind}s: (1) Open your ComfyUI folder, (2) run run_nvidia_gpu.bat or start the ComfyUI server, (3) wait until you see "Starting server" in the console, (4) try again.`);
+  const comfy = await probeComfy();
+  if (!comfy.gpuOk) throw new Error(describeComfyProblem(comfy, CONFIG.comfyUrl));
   const useRefine = !!(refImage && mode === 'image' && preset !== 'ref');
   const useIpa = !!(refImage && mode === 'image' && preset === 'ref');
   const resolvedCkpt = ckpt || (mode === 'video' ? CONFIG.videoCkpt : CONFIG.imageCkpt);
@@ -666,7 +696,6 @@ function platformRules(platform) {
     instagram: { maxCaption: 2200, maxHashtags: 30, tone: 'visual-first, lifestyle, aspirational', cta: 'Save this, tag a mate' },
     facebook: { maxCaption: 63206, maxHashtags: 3, tone: 'conversational, community-focused, slightly longer form', cta: 'Share your thoughts below' },
     x: { maxCaption: 280, maxHashtags: 3, tone: 'ultra-concise, punchy, news-worthy', cta: 'RT if you agree' },
-    linkedin: { maxCaption: 3000, maxHashtags: 5, tone: 'professional, value-led, industry insights', cta: 'Follow for more insights' },
     reddit: { maxCaption: 500, maxHashtags: 0, tone: 'authentic, community-first, value-driven, NEVER salesy', cta: 'Happy to answer questions', note: 'Use subreddit flair, not hashtags. No emoji in titles.' },
     youtube: { maxCaption: 5000, maxHashtags: 15, tone: 'informative, keyword-rich, with subscribe CTA', cta: 'Subscribe, like, hit the bell' },
   };
@@ -1610,9 +1639,9 @@ async function syncBrandBrain({ platforms = [], all = false } = {}) {
 /* ---------------- Tool implementations ---------------- */
 
 async function checkCapabilities() {
-  const [ollamaUp, comfyUp] = await Promise.all([
+  const [ollamaUp, comfy] = await Promise.all([
     pingOllama(),
-    pingUrl(`${CONFIG.comfyUrl}/system_stats`),
+    probeComfy(),
   ]);
   const s = socialAuthStatus();
   const llm = llmProviderInfo();
@@ -1623,7 +1652,11 @@ async function checkCapabilities() {
       reachable: ollamaUp,
     },
     comfyUI: {
-      reachable: comfyUp,
+      // `reachable` keeps its original meaning for existing consumers: the
+      // service answers. `gpuReady` is the one that says whether it can
+      // actually render - a wedged CUDA context leaves reachable:true.
+      reachable: comfy.alive,
+      gpuReady: comfy.gpuOk,
       url: CONFIG.comfyUrl,
       imageCheckpoint: CONFIG.imageCkpt,
       videoCheckpoint: CONFIG.videoCkpt,
@@ -1638,7 +1671,6 @@ async function checkCapabilities() {
       messenger: s.connected?.messenger,
       whatsapp: s.connected?.whatsapp,
       x: s.connected?.x,
-      linkedin: s.connected?.linkedin,
     },
     pipeline: {
       scheduled: readSchedule().filter((x) => x.status === 'pending').length,
@@ -2433,16 +2465,23 @@ export async function appHealth() {
       checks.push({ name, ok: false, detail: String(e.message || e).slice(0, 120) });
     }
   };
-  const [ollamaUp, comfyUp] = await Promise.all([
+  const [ollamaUp, comfy] = await Promise.all([
     pingOllama(),
-    pingUrl(`${CONFIG.comfyUrl}/system_stats`),
+    probeComfy(),
   ]);
   checks.push({ name: 'LLM (Ollama/cloud)', ok: ollamaUp, detail: `${llmProviderInfo().label} · ${llmProviderInfo().model}` });
-  checks.push({ name: 'ComfyUI', ok: comfyUp, detail: CONFIG.comfyUrl });
+  // A live ComfyUI with a dead GPU context is NOT a pass, and saying
+  // "ComfyUI unreachable" would send the operator to restart a healthy
+  // service instead of the fault that actually stopped the render.
+  checks.push(comfy.gpuOk
+    ? { name: 'ComfyUI', ok: true, detail: `${CONFIG.comfyUrl} · GPU context healthy` }
+    : comfy.alive
+      ? { name: 'ComfyUI', ok: false, detail: `${CONFIG.comfyUrl} · REACHABLE but the GPU context is broken (CUDA context died - restart the ComfyUI process)` }
+      : { name: 'ComfyUI', ok: false, detail: `${CONFIG.comfyUrl} · not reachable` });
   checks.push({ name: 'Voiceover (TTS)', ok: kokoroReady() || !!(CONFIG.fishApiKey && CONFIG.fishVoice), detail: `${ttsProvider()}${ttsProvider() === 'kokoro' ? ` · ${ttsVoice()}` : ''}` });
   const s = socialAuthStatus();
   const c = s.connected || {};
-  checks.push({ name: 'Social channels', ok: !!(c.facebook || c.messenger), detail: `fb=${c.facebook ? 'y' : 'n'} ig=${CONFIG.instagramAccountId ? 'y' : 'n'} msgr=${c.messenger ? 'y' : 'n'} wa=${c.whatsapp ? 'y' : 'n'} x=${c.x ? 'y' : 'n'} li=${c.linkedin ? 'y' : 'n'}` });
+  checks.push({ name: 'Social channels', ok: !!(c.facebook || c.messenger), detail: `fb=${c.facebook ? 'y' : 'n'} ig=${CONFIG.instagramAccountId ? 'y' : 'n'} msgr=${c.messenger ? 'y' : 'n'} wa=${c.whatsapp ? 'y' : 'n'} x=${c.x ? 'y' : 'n'}` });
   const prices = readPrices();
   checks.push({ name: 'Supplier prices', ok: prices.length > 0, detail: `${prices.length} products tracked` });
   const comp = readCompetitorItems();
@@ -2750,7 +2789,7 @@ export const GENIE_TOOLS = [
   {
     name: 'generate_post',
     params: '{ topic, platform?, type?, tone? }',
-    description: 'Write one ready-to-post caption tuned to a platform (facebook, instagram, x, linkedin, youtube, tiktok, google, email, pinterest, website).',
+    description: 'Write one ready-to-post caption tuned to a platform (facebook, instagram, x, youtube, tiktok, google, email, pinterest, website).',
   },
   {
     name: 'create_posts_and_schedule',
@@ -2785,7 +2824,7 @@ export const GENIE_TOOLS = [
   {
     name: 'publish_now',
     params: '{ message, platforms: [..], imageUrl?, videoUrl? }',
-    description: 'Publish a post immediately to the listed platforms. Valid platforms: facebook, facebook-group (needs groupId object), instagram, x, linkedin. Facebook, facebook-group AND Instagram REQUIRE an imageUrl (or videoUrl, published as a Reel on IG) — they cannot post text alone. Requires the channel to be connected.',
+    description: 'Publish a post immediately to the listed platforms. Valid platforms: facebook, facebook-group (needs groupId object), instagram, x, reddit, tiktok, threads. Facebook, facebook-group AND Instagram REQUIRE an imageUrl (or videoUrl, published as a Reel on IG) — they cannot post text alone. Requires the channel to be connected.',
   },
   {
     name: 'schedule_posts',
@@ -2959,7 +2998,7 @@ export const GENIE_TOOLS = [
   },
   {
     name: 'run_agent',
-    params: '{ agent, topic, platforms? (["tiktok","instagram","x","facebook","youtube","reddit","linkedin"]), proof? (default true) }',
+    params: '{ agent, topic, platforms? (["tiktok","instagram","x","facebook","youtube","reddit"]), proof? (default true) }',
     description: 'Run a saved agent against a topic to generate platform-specific social content in-process. The agent\'s prompt, brand knowledge and previous adverts are automatically injected. Pass proof:true (default) to brand-proof the output against the brand voice and past adverts before returning it. Returns dry-run content for the Boss to review before publishing.',
   },
   {

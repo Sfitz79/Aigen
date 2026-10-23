@@ -59,13 +59,6 @@ export async function GET() {
       channelId: CONFIG.youtubeChannelId || '',
       oauth: false,
     },
-    linkedin: {
-      configured: !!(CONFIG.linkedinToken && CONFIG.linkedinAuthor) || oauth.connected.linkedin,
-      author: CONFIG.linkedinAuthor || oauth.accounts.linkedin.author || '',
-      name: oauth.accounts.linkedin.name || '',
-      tokenMasked: mask(CONFIG.linkedinToken),
-      oauth: oauth.connected.linkedin,
-    },
     reddit: {
       configured: oauth.appConfigured.reddit || oauth.connected.reddit,
       username: oauth.accounts.reddit.username || '',

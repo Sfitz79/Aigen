@@ -1,0 +1,35 @@
+<section class="value-strip" aria-label="The PCTECHGUYONLINE approach">
+  <div class="page-width value-strip__grid">
+    {% for block in section.blocks %}
+      <div class="value-item" {{ block.shopify_attributes }}>
+        <span class="value-item__number">0{{ forloop.index }}</span>
+        <span>{{ block.settings.text | escape }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Craft standards",
+  "blocks": [
+    {
+      "type": "standard",
+      "name": "Standard",
+      "settings": [{ "type": "text", "id": "text", "label": "Standard", "default": "Professionally assembled" }]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Craft standards",
+      "blocks": [
+        { "type": "standard", "settings": { "text": "Professionally assembled" } },
+        { "type": "standard", "settings": { "text": "Performance validated" } },
+        { "type": "standard", "settings": { "text": "Premium components" } },
+        { "type": "standard", "settings": { "text": "Expert UK support" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

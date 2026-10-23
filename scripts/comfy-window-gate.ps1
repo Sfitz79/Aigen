@@ -93,6 +93,28 @@ function Get-ComfyProcess {
 }
 
 function Test-ComfyUp {
+  # LIVENESS, NOT GPU HEALTH.
+  #
+  # MEASURED 2026-10-21: /system_stats is the wrong liveness probe. Its handler
+  # calls comfy.model_management.get_free_memory(d) for the CUDA device, so a
+  # dead GPU context turns it into a 500 - a perfectly healthy ComfyUI then
+  # looks dead to every caller. That is exactly what happened: the render died
+  # with "CUDA error: unknown error" (cudaErrorUnknown) at 16:39, /system_stats
+  # 500'd from then on, and this gate - which probed /system_stats - decided
+  # ComfyUI was down and tried to start a SECOND instance every minute on a GPU
+  # that was already in a bad state.
+  #
+  # /queue is pure HTTP and never touches the GPU, so it is the honest liveness
+  # signal. GPU health is a separate question and gets its own probe.
+  try {
+    $r = Invoke-WebRequest -Uri "$ComfyUrl/queue" -TimeoutSec 4 -UseBasicParsing
+    return ($r.StatusCode -eq 200)
+  } catch { return $false }
+}
+
+function Test-ComfyGpuOk {
+  # Can the GPU actually do work? /system_stats touches the CUDA context, so a
+  # 200 here means the context is healthy; a failure means it is not.
   try {
     $r = Invoke-WebRequest -Uri "$ComfyUrl/system_stats" -TimeoutSec 4 -UseBasicParsing
     return ($r.StatusCode -eq 200)
@@ -105,6 +127,22 @@ function Get-ComfyQueueDepth {
     $q = Invoke-RestMethod -Uri "$ComfyUrl/queue" -TimeoutSec 5
     return (@($q.queue_running).Count + @($q.queue_pending).Count)
   } catch { return -1 }
+}
+
+function Get-ComfyQueueCounts {
+  # Running and pending must be told apart. A job sits in "pending" for the
+  # moment between submission and the worker picking it up, so "pending with
+  # nothing running" is also what a HEALTHY busy ComfyUI looks like for about a
+  # second. Anything that decides to act on the queue has to see the difference,
+  # or it will kill live renders.
+  try {
+    $q = Invoke-RestMethod -Uri "$ComfyUrl/queue" -TimeoutSec 5
+    $running = @($q.queue_running).Count
+    $pending = @($q.queue_pending).Count
+    return [pscustomobject]@{ running = $running; pending = $pending; depth = ($running + $pending) }
+  } catch {
+    return [pscustomobject]@{ running = -1; pending = -1; depth = -1 }
+  }
 }
 
 # The burst signal: which models are ACTUALLY resident in VRAM right now.
@@ -239,19 +277,41 @@ function Get-BurstDecision($State, $Loaded, [bool]$ComfyUp, [bool]$InWindow) {
 
 function Start-Comfy {
   if (Test-ComfyUp) { return $true }
+  # A COMFYUI PROCESS THAT IS ALREADY RUNNING MUST NOT BE DOUBLED.
+  #
+  # MEASURED 2026-10-21: the gate ran every minute and, because /system_stats
+  # was 500-ing, it kept starting a second ComfyUI. The duplicate initialises
+  # CUDA on the same card as the live instance and can fault the running one's
+  # context - which is how the 11-scene storyboard render died with
+  # "CUDA error: unknown error" and the queue wedged with a job that never
+  # started. A duplicate that cannot bind 8188 still initialises CUDA on the
+  # way to dying, so "it exits immediately" is not a safety property.
+  $existing = Get-ComfyProcess
+  if ($existing) {
+    Write-GateLog "SKIPPED start: ComfyUI pid $($existing.Id) is already running (not answering /queue yet) - not starting a duplicate."
+    return $false
+  }
   if (-not (Test-Path -LiteralPath $PythonExe)) {
     Write-GateLog "SKIPPED start: python not found at $PythonExe"
     return $false
   }
   if ($DryRun) { Write-GateLog 'DRY-RUN: would START ComfyUI'; return $false }
-  $a = @('-s', 'ComfyUI\main.py', '--windows-standalone-build',
-         '--reserve-vram', '4096', '--fast', 'fp16_accumulation')
-  Start-Process -FilePath $PythonExe -ArgumentList $a -WorkingDirectory $ComfyDir -WindowStyle Hidden | Out-Null
+  # LOG THE RUNTIME, NOT JUST THE BANNER. On 2026-10-21 the 11-scene storyboard
+  # died with "CUDA error: unknown error" and the cause was invisible: comfy_out.log
+  # was 0 bytes and the traceback only existed in a console nobody was watching.
+  # Every start now appends stdout AND stderr to files, so a future fault is
+  # diagnosable from the log instead of inferred.
+  $outLog = Join-Path $ComfyDir 'comfy_out.log'
+  $errLog = Join-Path $ComfyDir 'comfy_err.log'
+  $pyArgs = '-s ComfyUI\main.py --windows-standalone-build --reserve-vram 4096 --fast fp16_accumulation'
+  # cmd.exe wrapper so the output is APPENDED, not truncated on every restart.
+  $cmdLine = "/c `"`"$PythonExe`" $pyArgs >> `"$outLog`" 2>> `"$errLog`"`""
+  Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdLine -WorkingDirectory $ComfyDir -WindowStyle Hidden | Out-Null
   for ($i = 0; $i -lt 20; $i++) {
     Start-Sleep -Seconds 3
     if (Test-ComfyUp) { Write-GateLog 'ComfyUI started (VRAM reserved for Ollama).'; return $true }
   }
-  Write-GateLog 'WARN: started ComfyUI but it did not answer /system_stats in 60s.'
+  Write-GateLog 'WARN: started ComfyUI but it did not answer /queue in 60s.'
   return $false
 }
 
@@ -281,18 +341,39 @@ function Stop-Comfy {
   }
 }
 
+function Restart-Comfy {
+  # A ComfyUI that is ALIVE but whose GPU context is dead is WORSE than a stopped
+  # one: it accepts prompts, queues them, and never finishes them. The 2026-10-21
+  # storyboard render sat in the queue for 20+ minutes with the worker thread
+  # hung on a dead CUDA context. Only a restart clears it.
+  $proc = Get-ComfyProcess
+  if (-not $proc) { Write-GateLog 'SKIPPED restart: no ComfyUI process found.'; return $false }
+  try {
+    Stop-Process -Id $proc.Id -Force -ErrorAction Stop
+    Write-GateLog "STOPPED wedged ComfyUI (pid $($proc.Id)) - its GPU context is broken, restarting it."
+  } catch {
+    Write-GateLog "FAILED to stop wedged ComfyUI: $($_.Exception.Message)"
+    return $false
+  }
+  Start-Sleep -Seconds 5
+  return (Start-Comfy)
+}
+
 # ------------------------------------------------------------------ Status / Install
 
 if ($Status) {
   $st      = Read-GateState
   $loaded  = Get-LoadedModels
   $up      = Test-ComfyUp
+  $gpuOk   = Test-ComfyGpuOk
   $inWin   = Test-InWindow
   $depth   = Get-ComfyQueueDepth
   $dec     = Get-BurstDecision $st $loaded $up $inWin
   $learned = Get-LearnedIntervalMinutes $st.intervals
   [pscustomobject]@{
     ComfyUp         = $up
+    ComfyGpuOk      = $gpuOk
+    ComfyWedged     = ($up -and -not $gpuOk)
     QueueDepth      = $depth
     LoadedModels    = ($loaded -join ', ')
     BurstActive     = ($loaded -contains $BigModel)
@@ -301,6 +382,7 @@ if ($Status) {
     LearnedCadence  = if ($learned -gt 0) { "$learned min" } else { 'not learned yet' }
     LastBurstAt     = $st.lastBurstAt
     HeldSince       = $st.heldSince
+    LastWedgeRestart = $st.lastWedgeRestartAt
     Decision        = $dec.Want
     Why             = $dec.Reason
   } | Format-List
@@ -355,6 +437,86 @@ if ($burstNow -and $st.lastBurstAt) {
 }
 
 $dec = Get-BurstDecision $st $loaded $up $inWin
+
+# --------------------------------------------------------------- wedge repair
+# A LIVE ComfyUI whose GPU context is dead must be restarted, because it will
+# accept prompts and never finish them. The 2026-10-21 11-scene storyboard
+# render sat queued for 20+ minutes against a worker thread hung on a dead
+# CUDA context - /queue said "1 pending", /system_stats said 500.
+#
+# RATE LIMITED: if /system_stats fails for a reason that has nothing to do with
+# the GPU (a ComfyUI version change, say), an unlimited restart loop would
+# thrash the card every minute. One restart per WedgeRestartCooldownMinutes.
+$WedgeRestartCooldownMinutes = 15
+$WedgePendingGraceMinutes = 5
+if ($up -and -not (Test-ComfyGpuOk)) {
+  $running = Get-ComfyQueueCounts
+  $depth = $running.depth
+  $lastWedge = $null
+  if ($st.lastWedgeRestartAt) {
+    try { $lastWedge = [datetime]$st.lastWedgeRestartAt } catch { $lastWedge = $null }
+  }
+  $wedgeAge = if ($lastWedge) { ($now - $lastWedge).TotalMinutes } else { 999 }
+
+  # NEVER RESTART WHILE A RENDER IS ACTUALLY RUNNING.
+  #
+  # /queue shows a job as "pending" for the moment between submission and the
+  # worker picking it up, so "pending with nothing running" is ALSO what a
+  # healthy, busy ComfyUI looks like for about a second. Restarting on that
+  # signal would kill live customer renders. So:
+  #   running > 0  -> a render is in flight. Never touch it.
+  #   pending > 0  -> could be a fresh submission OR a wedged queue. Only act
+  #                   once the condition has persisted for the grace period.
+  #   nothing      -> clear wedge. Restart now.
+  if ($running.running -gt 0) {
+    Write-GateLog "ComfyUI is alive but /system_stats fails, and $($running.running) job(s) are RUNNING - not restarting under a live render."
+  } else {
+    $firstSeen = $null
+    if ($st.wedgePendingSince) {
+      try { $firstSeen = [datetime]$st.wedgePendingSince } catch { $firstSeen = $null }
+    }
+    if ($running.pending -gt 0) {
+      if (-not $firstSeen) {
+        $firstSeen = $now
+        Write-GateState @{ heldSince = $st.heldSince; lastBurstAt = $st.lastBurstAt; intervals = $gaps; reason = $dec.Reason; wedgePendingSince = $now.ToString('o'); lastWedgeRestartAt = $st.lastWedgeRestartAt }
+        Write-GateLog "ComfyUI is alive but /system_stats fails with $($running.pending) job(s) pending - watching for $WedgePendingGraceMinutes m before calling it wedged."
+      } else {
+        $pendingAge = ($now - $firstSeen).TotalMinutes
+        if ($pendingAge -lt $WedgePendingGraceMinutes) {
+          Write-GateLog "ComfyUI is alive but /system_stats fails with $($running.pending) job(s) pending for ${pendingAge}m - waiting for the $WedgePendingGraceMinutes m grace period."
+        } elseif ($wedgeAge -ge $WedgeRestartCooldownMinutes) {
+          Write-GateLog "ComfyUI is alive but /system_stats fails and $($running.pending) job(s) have been pending for ${pendingAge}m - they can never complete on a dead GPU context. Restarting and dropping them."
+          if (Restart-Comfy) {
+            Write-GateState @{
+              heldSince       = $st.heldSince
+              lastBurstAt     = $st.lastBurstAt
+              intervals       = $gaps
+              reason          = 'restarted a wedged ComfyUI (GPU context broken, jobs pending)'
+              wedgePendingSince = $null
+              lastWedgeRestartAt = $now.ToString('o')
+            }
+          }
+        } else {
+          Write-GateLog "ComfyUI is alive but /system_stats fails - restarted ${wedgeAge}m ago, cooling down."
+        }
+      }
+    } elseif ($wedgeAge -ge $WedgeRestartCooldownMinutes) {
+      Write-GateLog 'ComfyUI is ALIVE but /system_stats fails - its GPU context is broken. Restarting it.'
+      if (Restart-Comfy) {
+        Write-GateState @{
+          heldSince       = $st.heldSince
+          lastBurstAt     = $st.lastBurstAt
+          intervals       = $gaps
+          reason          = 'restarted a wedged ComfyUI (GPU context broken)'
+          wedgePendingSince = $null
+          lastWedgeRestartAt = $now.ToString('o')
+        }
+      }
+    } else {
+      Write-GateLog "ComfyUI is alive but /system_stats fails - restarted ${wedgeAge}m ago, cooling down."
+    }
+  }
+}
 
 switch ($dec.Want) {
   'stop' {

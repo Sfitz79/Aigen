@@ -1,0 +1,27 @@
+<section class="search-section section-spacing">
+  <div class="page-width">
+    <div class="collection-intro"><p class="eyebrow">{{ settings.wordmark | escape }}</p><h1>Search</h1></div>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+      <label class="visually-hidden" for="SearchInput">Search products and pages</label>
+      <input class="field-select" id="SearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search systems, components and services">
+      <input type="hidden" name="type" value="product,page">
+      <button class="button button--primary" type="submit">Search</button>
+    </form>
+    {% if search.performed %}
+      <p class="collection-count">{{ search.results_count }} results for “{{ search.terms | escape }}”</p>
+      <div class="product-grid">
+        {% for item in search.results %}
+          {% if item.object_type == 'product' %}{% render 'product-card', product: item %}{% else %}
+            <article class="search-page-result"><p class="eyebrow">PAGE</p><h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2><p>{{ item.content | strip_html | truncate: 180 | escape }}</p></article>
+          {% endif %}
+        {% else %}
+          <div class="empty-editorial"><p>NO MATCHES YET</p><span>Try a different search, or explore the full collection.</span></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Search results", "settings": [] }
+{% endschema %}

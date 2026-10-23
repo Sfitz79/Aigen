@@ -57,7 +57,15 @@ ENV HTTPS_PORT=3443
 #
 # A timezone in the environment is only a NAME. Without the zone database there
 # is nothing to resolve it against, so this is not optional decoration.
-RUN apk add --no-cache tzdata
+#
+# ffmpeg + font-dejavu - REQUIRED for the Master Video Maker.
+#
+# Measured 2026-10-19: `which ffmpeg` in aigen_app found nothing and
+# /usr/share/fonts did not exist, so every advert mux (and every storyboard
+# caption burn) failed inside the container while the panels looked healthy.
+# Alpine's ffmpeg package includes ffprobe; font-dejavu supplies the
+# DejaVuSans-Bold.ttf that drawtext needs for burned-on captions.
+RUN apk add --no-cache tzdata ffmpeg font-dejavu
 
 # The app uses a custom server (server.js) with self-signed certs and auto-pilot.
 # It launches Ollama/ComfyUI locally via .env.local backends; on a server those

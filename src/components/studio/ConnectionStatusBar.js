@@ -11,7 +11,6 @@ const SOCIAL_PLATFORMS = [
   { id: 'whatsapp', label: 'WhatsApp' },
   { id: 'x', label: 'X' },
   { id: 'youtube', label: 'YouTube' },
-  { id: 'linkedin', label: 'LinkedIn' },
   { id: 'reddit', label: 'Reddit' },
   { id: 'tiktok', label: 'TikTok' },
 ];
@@ -39,8 +38,8 @@ export default function ConnectionStatusBar() {
   const serviceChip = (icon, name, state, detail, title) => {
     const c = dotColor(state);
     return (
-      <div className="flex items-center gap-2 rounded-full border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-3 py-1.5 shadow-[4px_4px_12px_rgba(0,0,0,0.25)]" title={title || (name + ': ' + c.label + (detail ? ' — ' + detail : ''))}>
-        <span className="relative flex h-2.5 w-2.5">
+      <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-2 py-1 shadow-[4px_4px_12px_rgba(0,0,0,0.25)]" title={title || (name + ': ' + c.label + (detail ? ' — ' + detail : ''))}>
+        <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className={`absolute inline-flex h-full w-full rounded-full ${c.dot} opacity-60 ${state === 'green' || state === 'orange' ? 'animate-ping' : ''}`} />
           <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${c.dot} ring-2 ${c.ring}`} />
         </span>
@@ -57,44 +56,42 @@ export default function ConnectionStatusBar() {
   const configured = SOCIAL_PLATFORMS.filter((p) => !!socialStatus?.[p.id]?.configured).length;
   const socialState = socialStatus === null ? 'orange' : configured === 0 ? 'red' : configured === SOCIAL_PLATFORMS.length ? 'green' : 'orange';
 
+  // Unlinked networks remain named in the Social chip and tooltip.
+  const notLinked = SOCIAL_PLATFORMS.filter((p) => socialStatus !== null && !socialStatus?.[p.id]?.configured);
+  const notLinkedShown = notLinked.slice(0, 2).map((p) => p.label).join(', ');
+  const notLinkedMore = notLinked.length > 2 ? ` +${notLinked.length - 2}` : '';
+  const socialTitle =
+    `Social media — ${configured}/${SOCIAL_PLATFORMS.length} networks linked (${dotColor(socialState).label})\n` +
+    SOCIAL_PLATFORMS.map((p) => `${p.label}: ${socialStatus === null ? 'Checking' : socialStatus?.[p.id]?.configured ? 'Connected' : 'Not linked'}`).join('\n');
+
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-[var(--pctg-border)] bg-[var(--pctg-bg)] px-3 py-1.5">
-      <div className="flex items-center gap-2">
+    <div className="flex flex-nowrap items-center gap-2 overflow-hidden whitespace-nowrap rounded-2xl border border-[var(--pctg-border)] bg-[var(--pctg-bg)] px-3 py-1.5">
+      <div className="flex items-center gap-2 shrink-0">
         {serviceChip(<Bot className="w-3.5 h-3.5 text-[var(--pctg-text-muted)]" />, 'Ollama', ollamaState, health?.ollama === false ? 'start ollama serve' : '', 'Ollama: ' + dotColor(ollamaState).label + (health?.ollama === false ? ' — start ollama serve' : ''))}
         {serviceChip(<Cpu className="w-3.5 h-3.5 text-[var(--pctg-text-muted)]" />, 'ComfyUI', comfyState, health?.comfy === false ? 'check ComfyUI window' : '', 'ComfyUI: ' + dotColor(comfyState).label + (health?.comfy === false ? ' — check ComfyUI window' : ''))}
       </div>
 
-      <div className="h-6 w-px bg-[var(--pctg-border)]" />
+      <div className="h-6 w-px shrink-0 bg-[var(--pctg-border)]" />
 
-      <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-3 py-1.5 shadow-[4px_4px_12px_rgba(0,0,0,0.25)]" title={`Social media — ${configured}/${SOCIAL_PLATFORMS.length} networks linked (${dotColor(socialState).label})`}>
+      <div className="flex items-center gap-1.5 shrink-0 rounded-2xl border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-2.5 py-1 shadow-[4px_4px_12px_rgba(0,0,0,0.25)]" title={socialTitle}>
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className={`absolute inline-flex h-full w-full rounded-full ${dotColor(socialState).dot} opacity-60 ${socialState === 'green' || socialState === 'orange' ? 'animate-ping' : ''}`} />
           <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor(socialState).dot} ring-2 ${dotColor(socialState).ring}`} />
         </span>
-        <Share2 className="w-3.5 h-3.5 text-[var(--pctg-text-muted)]" />
+        <Share2 className="w-3.5 h-3.5 shrink-0 text-[var(--pctg-text-muted)]" />
         <span className="text-xs font-medium text-[var(--pctg-text)]">Social</span>
         <span className={`text-[10px] font-semibold uppercase tracking-wide ${dotColor(socialState).text}`}>{configured}/{SOCIAL_PLATFORMS.length}</span>
+        {notLinked.length > 0 && (
+          <>
+            <span className="text-[10px] text-[var(--pctg-text-muted)]">·</span>
+            <span className="truncate text-[10px] font-medium text-rose-400">
+              {notLinkedShown}{notLinkedMore} not linked
+            </span>
+          </>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 max-w-[430px]">
-        {SOCIAL_PLATFORMS.map((p) => {
-          const c = dotColor(socialStatus === null ? 'orange' : socialStatus?.[p.id]?.configured ? 'green' : 'red');
-          // A network that was never connected isn't "offline" - say so.
-          const label = socialStatus !== null && !socialStatus?.[p.id]?.configured ? 'Not linked' : c.label;
-          return (
-            <div
-              key={p.id}
-              className="flex items-center gap-1 rounded-lg border border-[var(--pctg-border)] bg-[var(--pctg-surface)] px-1.5 py-1 shadow-[2px_2px_6px_rgba(0,0,0,0.2)]"
-              title={`${p.label}: ${label}`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
-              <span className="text-[10px] font-medium text-[var(--pctg-text)]">{p.label}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="h-6 w-px bg-[var(--pctg-border)]" />
+      <div className="h-6 w-px shrink-0 bg-[var(--pctg-border)]" />
 
       <div className="flex items-center gap-1.5 text-[10px] text-[var(--pctg-text-muted)] shrink-0">
         <span className="relative flex h-1.5 w-1.5 mr-0.5">

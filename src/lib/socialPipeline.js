@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 /**
  * socialPipeline.js — Studio content-distribution pipeline.
  *
- * Every successful Studio publish (Facebook/Instagram/X/LinkedIn via the
+ * Every successful Studio publish (Facebook/Instagram/X via the
  * built-in publisher) is fanned out through two independent paths:
  *
  *  PATH A — Direct (primary, no extra dependencies):
@@ -146,7 +146,7 @@ export async function distributePost({ message = '', platforms = [], imageUrl = 
     steps.push({ step: 'listmonk', ok: false, skipped: 'LISTMONK_API_TOKEN not configured' });
   }
 
-  // 3) Mixpost — THE ONLY step that actually reaches Facebook/Instagram/X/LinkedIn.
+  // 3) Mixpost — THE ONLY step that actually reaches Facebook/Instagram/X.
   //    It refuses to claim a "published" post unless at least one connected
   //    social account exists. Real Mixpost API (docs.mixpost.app/api): the URL
   //    is <core_path>/api/<workspaceUuid>/... and the payload is versions[]-based

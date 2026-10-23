@@ -471,10 +471,21 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
     finding = findings[idx];
   }
 
-  // Only CEO-approved findings may reach the engineering pipeline.
-  const approvedState = String(finding.status || '') === 'approved' || String(finding.status || '') === 'revise';
-  if (!approvedState && !finding.ceoSignedOffAt && !finding.ceoGuidance) {
-    return { ok: false, error: `Finding "${finding.title}" is not CEO-approved (status: ${finding.status || 'suggested'}). Approve it via CEO review first.` };
+  // Only CEO-APPROVED findings may reach the engineering pipeline.
+  //
+  // This used to read `approved || revise` and treat `ceoGuidance` as an
+  // alternative sign-off. Both were wrong and are why the same blockers
+  // appeared on every cycle:
+  //   - `revise` means the CEO asked for CHANGES, not that the work is cleared.
+  //   - `ceoGuidance` is written onto REJECTED findings by ceoReviewFindings(),
+  //     so it is evidence of a decision, never evidence of approval.
+  // Measured against production data: all 55 rejected/revise findings carry a
+  // ceoGuidance, so 0 of 55 were blocked here - every one reached
+  // runAppEngineer, which refused it and reported a blocker. Now it stops here,
+  // naming the real lane, before a patch cycle is spent discovering it.
+  const lane = String(finding.status || 'suggested');
+  if (lane !== 'approved') {
+    return { ok: false, error: `Finding "${finding.title}" is in the '${lane}' lane, so the app engineer will not touch it. Approve it via CEO review first - a rejected finding is never implemented.` };
   }
   if (finding.effort && !/S|M/.test(String(finding.effort))) {
     return { ok: false, error: `Finding "${finding.title}" is effort ${finding.effort} (L) — too large for a single verified patch. Split it or handle as a roadmap item, not an auto-implement.` };
@@ -742,11 +753,13 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
       if (verdict === 'approve') {
         f.status = 'approved';
         f.ceoSignedOffAt = now;
+        f.statusUpdatedAt = now;
         f.ceoGuidance = guidance || `Approved by Genie CEO. Implement exactly as described, UK English, verified specs, keep it shippable this week.`;
         reviewed.push(f);
       } else if (verdict === 'revise') {
         const revised = String(v?.revisedAction || '').trim().slice(0, 400);
         f.status = 'revise';
+        f.statusUpdatedAt = now;
         f.ceoGuidance = guidance || `Revise the action to be concrete and shippable, then resubmit for approval.`;
         f.revisedAction = revised || f.action;
         reviewed.push(f);
@@ -835,14 +848,8 @@ const STALE_DAYS = 3;
 const REJECTED_AFTER_DAYS = 30; // rejected findings are retired, not re-litigated
 
 /** Ordered most-urgent first. Pure function of the store, so it is testable. */
-export function seniorApprovalQueue(st = readRdScout()) {
-  const now = Date.now();
+export function seniorApprovalQueue(st = readRdScout(), now = Date.now()) {
   const findings = Array.isArray(st?.findings) ? st.findings : [];
-
-  const ageDays = (f) => {
-    const t = Date.parse(f?.at || f?.createdAt || '') || null;
-    return t ? Math.max(0, Math.round(((now - t) / 86400000) * 10) / 10) : null;
-  };
 
   const lane = (f) => {
     const s = String(f?.status || 'suggested');
@@ -851,6 +858,13 @@ export function seniorApprovalQueue(st = readRdScout()) {
     if (s === 'approved') return 'ready-to-build';
     if (s === 'revise') return 'needs-revision';
     return 'needs-decision';
+  };
+
+  const laneSince = (f, currentLane) => {
+    const timestamp = currentLane === 'ready-to-build'
+      ? (f?.ceoSignedOffAt || f?.statusUpdatedAt)
+      : (f?.statusUpdatedAt || f?.at || f?.createdAt);
+    return Date.parse(timestamp || '') || Date.parse(f?.at || f?.createdAt || '') || null;
   };
 
   const NEXT_ACTION = {
@@ -869,7 +883,8 @@ export function seniorApprovalQueue(st = readRdScout()) {
   const queue = findings
     .map((f) => {
       const l = lane(f);
-      const days = ageDays(f);
+      const enteredLaneAt = laneSince(f, l);
+      const days = enteredLaneAt ? Math.max(0, Math.round(((now - enteredLaneAt) / 86400000) * 10) / 10) : null;
       const stale = days !== null && days >= STALE_DAYS && l !== 'done' && l !== 'rejected';
       return {
         id: f?.id || null,
@@ -878,6 +893,7 @@ export function seniorApprovalQueue(st = readRdScout()) {
         lane: l,
         priority: String(f?.priority || 'medium').toLowerCase(),
         ageDays: days,
+        laneSince: enteredLaneAt ? new Date(enteredLaneAt).toISOString() : null,
         stale,
         nextAction: NEXT_ACTION[l],
         assignedAgent: f?.assignedAgent || null,
@@ -908,13 +924,14 @@ export function seniorApprovalQueue(st = readRdScout()) {
     unclosedPct: open.length && findings.length ? Math.round((open.length / findings.length) * 100) : 0,
     oldestDays: open.reduce((m, x) => Math.max(m, x.ageDays ?? 0), 0),
     byLane: open.reduce((acc, x) => ({ ...acc, [x.lane]: (acc[x.lane] || 0) + 1 }), {}),
+    staleByLane: staleOnes.reduce((acc, x) => ({ ...acc, [x.lane]: (acc[x.lane] || 0) + 1 }), {}),
     items: queue.slice(0, 30),
     summary:
       open.length === 0
         ? `All ${findings.length} R&D finding(s) are closed out.`
         : staleOnes.length
-          ? `${open.length} of ${findings.length} R&D finding(s) are unclosed and ${staleOnes.length} have been waiting ${STALE_DAYS}+ days (oldest ${open.reduce((m, x) => Math.max(m, x.ageDays ?? 0), 0)}d). They are ranked above.`
-          : `${open.length} of ${findings.length} R&D finding(s) are unclosed, none older than ${STALE_DAYS} days yet.`,
+          ? `${open.length} of ${findings.length} R&D finding(s) remain open; ${staleOnes.length} have been in their current lane for ${STALE_DAYS}+ days (oldest ${Math.max(...staleOnes.map((x) => x.ageDays ?? 0))}d). They are ranked above.`
+          : `${open.length} of ${findings.length} R&D finding(s) remain open; none have been in their current lane for ${STALE_DAYS} days yet.`,
   };
 }
 

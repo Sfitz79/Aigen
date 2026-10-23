@@ -106,6 +106,20 @@ export async function resolveInsight(id) {
 
   switch (String(id)) {
     case 'rd-top': {
+      // Nothing eligible passed the approved filter, so this card is showing the
+      // fallback finding purely for information. Refuse here, name the lane, and
+      // CLEAR the card - otherwise it rebuilds on every 60s cache refresh and
+      // re-reports the same blocker forever.
+      if (item.needsCeoDecision) {
+        markInsightImplemented(id, {
+          note: `Finding ${item.findingId} is in the '${item.findingStatus}' lane - no code work attempted. Needs a CEO decision.`,
+          findingId: item.findingId,
+        });
+        return {
+          ok: false,
+          error: `Finding ${item.findingId} ("${item.title}") is in the '${item.findingStatus}' lane - the app engineer never attempts it. Review it in R&D and approve or reject it; this card is now cleared so it will not repeat.`,
+        };
+      }
       if (item.findingStatus !== 'implemented' && item.findingId) {
         // Delegate to the REAL app-engineer pipeline (patch -> syntax verify ->
         // next build for nextjs -> rollback on failure); it only marks the
@@ -264,12 +278,13 @@ export function buildAgentInsights({ force = false, manualActions = [] } = {}) {
   const pendingFindings = findings.filter((f) => f.status !== 'implemented');
   const targetFindings = pendingFindings.length ? pendingFindings : findings;
   const score = (f) =>
-    (FINDING_RANK[f.priority] ?? 3) - (FINDING_RANK[f.priority] ?? 3) ||
-    (effortRank[f.effort] ?? 3) - (effortRank[f.effort] ?? 3);
+    (FINDING_RANK[f.priority] ?? 3) * 10 + (effortRank[f.effort] ?? 3);
   // Prefer the top CEO-APPROVED S/M finding that the app engineer can actually
   // apply (matches runAppEngineer eligibility), so the Auto-implement button
   // always dispatches real work. Fall back to the top pending finding (any
-  // status) when nothing is eligible, keeping the card informative.
+  // status) when nothing is eligible, keeping the card informative - but the
+  // fallback is marked needsCeoDecision so the Go/Implement path refuses it
+  // with the real reason instead of spending a patch cycle to be told so.
   const eligibleFindings = targetFindings
     .filter(
       (f) =>
@@ -293,6 +308,7 @@ export function buildAgentInsights({ force = false, manualActions = [] } = {}) {
       findingId: topFinding.id,
       product: topFinding.product || 'aigen',
       findingStatus: topFinding.status || 'suggested',
+      needsCeoDecision: !eligibleFindings.length && !isImpl,
     });
   }
 

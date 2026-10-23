@@ -1,0 +1,38 @@
+<section class="collection-section section-spacing">
+  <div class="page-width">
+    <div class="collection-intro">
+      <p class="eyebrow">PCTECHGUYONLINE · THE GAMERS EDGE™</p>
+      <h1>{{ collection.title | escape }}</h1>
+      {% if collection.description != blank %}<div class="rte collection-description">{{ collection.description }}</div>{% endif %}
+      <p class="collection-count">{{ collection.products_count }} {% if collection.products_count == 1 %}system{% else %}systems{% endif %} in this collection</p>
+    </div>
+    {% paginate collection.products by 12 %}
+      <form class="collection-toolbar" method="get">
+        <label for="SortBy">Sort by</label>
+        <select id="SortBy" name="sort_by" class="field-select" onchange="this.form.submit()">
+          {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+          {% for option in collection.sort_options %}<option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>{% endfor %}
+        </select>
+        <span>{{ paginate.items }} products</span>
+      </form>
+      {% if collection.products.size > 0 %}
+        <div class="product-grid">
+          {% for product in collection.products %}{% render 'product-card', product: product %}{% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-editorial"><p>THIS COLLECTION IS BEING CURATED</p><span>Check back soon, or explore the full collection.</span><a class="text-link" href="{{ routes.all_products_collection_url }}">View all products ↗</a></div>
+      {% endif %}
+      {% if paginate.pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+          {% if paginate.previous %}<a href="{{ paginate.previous.url }}">← Previous</a>{% endif %}
+          <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+          {% if paginate.next %}<a href="{{ paginate.next.url }}">Next →</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Collection products", "settings": [] }
+{% endschema %}

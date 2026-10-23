@@ -29,7 +29,7 @@ export const TABS = [
   { id: 'hub', name: 'Hub', icon: 'LayoutDashboard', desc: 'One-glance dashboard: traffic, what\'s hot, upcoming posts and what the brand brain knows.' },
   { id: 'market', name: 'Market Pulse', icon: 'Activity', desc: 'Live PC market signals from deal boards + builder communities, turned into a weekly brief.' },
   { id: 'brain', name: 'Brand Brain', icon: 'Brain', desc: 'Learn from your past website / Facebook / Instagram posts and distil your brand voice.' },
-  { id: 'advert', name: 'Advert Studio', icon: 'Megaphone', desc: 'One-click video adverts: script → AI video → music → voiceover → final MP4.' },
+  { id: 'advert', name: 'Master Video Maker', icon: 'Megaphone', desc: 'Script → AI video → music → voiceover → final MP4. Resolution, FPS, duration and file-size controls. Attach a reference image for image-to-video.' },
   { id: 'marketing', name: 'Marketing Suite', icon: 'FileText', desc: 'Ads, social posts, blogs, SEO packs and product copy — tuned for pctechguyonline.com.' },
   { id: 'build', name: 'Build Studio', icon: 'Cpu', desc: 'Embedded PC builder. Import builds, make accurate mockups, export CSV, market them.' },
   { id: 'shopify', name: 'Shopify', icon: 'Boxes', desc: 'Review the connected Shopify catalogue and create unpublished product drafts from verified PC builds.' },
@@ -39,7 +39,7 @@ export const TABS = [
   { id: 'video', name: 'Video Studio', icon: 'Video', desc: 'Generate short video clips (Wan 2.1) via a ComfyUI workflow.' },
   { id: 'audio', name: 'Audio Studio', icon: 'Music', desc: 'Text-to-speech narration (Kokoro / Fish), or music via ACE-Step.' },
   { id: 'custom', name: 'Custom Workflow', icon: 'Braces', desc: 'Paste any ComfyUI API-format workflow JSON and run it directly.' },
-  { id: 'social', name: 'Social', icon: 'Share2', desc: 'Publish posts to Facebook, Instagram, X and LinkedIn. Find leads in Facebook groups.' },
+  { id: 'social', name: 'Social', icon: 'Share2', desc: 'Publish posts to Facebook, Instagram, X and Threads. Find leads in Facebook groups.' },
   { id: 'content', name: 'Content Hub', icon: 'Rss', desc: 'Grab the latest tech news from RSS feeds, have the local AI turn it into posts, then publish or schedule.' },
   { id: 'creators', name: 'Creator Reposts', icon: 'MonitorPlay', desc: 'Curate the latest from Linus Tech Tips, JayzTwoCents and GamerMeld — repost with credit and commentary.' },
   { id: 'trends', name: 'Trends', icon: 'TrendingUp', desc: 'AI-drafted reaction posts from the competitors you watch.' },
@@ -166,11 +166,18 @@ export const STATUS_LABELS = {
 };
 
 export const ADVERT_STAGES = [
+  { id: 'storyboard', label: 'Storyboard' },
   { id: 'script', label: 'Script' },
   { id: 'video', label: 'Video' },
   { id: 'music', label: 'Music' },
   { id: 'voice', label: 'Voiceover' },
   { id: 'mux', label: 'Render MP4' },
+];
+
+/** Canvas sizes MiniMax H3 can render - short edge must be 768, area capped at 768*1344. */
+export const STORYBOARD_RESOLUTIONS = [
+  { value: '1344x768', label: '1344x768 (16:9 landscape)' },
+  { value: '768x1344', label: '768x1344 (9:16 portrait)' },
 ];
 
 export const STUDIO_CTA = { image: 'Generate image', poster: 'Create poster', video: 'Generate video', audio: 'Generate audio', custom: 'Run workflow', editImage: 'Process image' };
@@ -187,3 +194,30 @@ export function fmtMb(mb) {
   if (mb >= 1024) return `${(mb / 1024).toFixed(1)} GB`;
   return `${mb >= 100 ? Math.round(mb) : mb.toFixed(1)} MB`;
 }
+
+/**
+ * MUSIC MODELS for Master Video Maker.
+ *
+ * `fallback` is not decoration: ACE-Step is the only one with a local weight
+ * already on disk (checkpoints/ace_step_v1_3.5b.safetensors), so if the chosen
+ * model is missing the pipeline falls back to it rather than failing the job.
+ */
+export const MUSIC_MODELS = [
+  { id: 'ace_step_v1_3.5b.safetensors', label: 'ACE-Step 1.5 3.5B (local, recommended)', local: true, fallback: true, note: 'Installed. Instrumental beds, tech/epic prompts.' },
+  { id: 'minimax-music-3', label: 'MiniMax Music 3 (needs model file)', local: false, note: 'In ComfyUI 0.42.1 as MiniMaxMusic3TextEncode. Falls back to ACE-Step.' },
+  { id: 'yue-2', label: 'YuE 2 (song generation, needs model file)', local: false, note: 'Full song structure incl. vocals. Falls back to ACE-Step.' },
+  { id: 'sonilo', label: 'Sonilo Text/Video to Music (needs model file)', local: false, note: 'Music driven by the finished video. Falls back to ACE-Step.' },
+];
+
+/**
+ * VIDEO MODELS. `fallback` is the one proven on this box (Wan 2.1 T2V 1.3B,
+ * 2.64 GB, fits the 16 GB card) so a missing choice degrades instead of dying.
+ */
+export const VIDEO_MODELS = [
+  { id: 'wan2.1_t2v_1.3B_bf16.safetensors', label: 'Wan 2.1 T2V 1.3B (local, fast, recommended)', local: true, fallback: true, note: 'Text to video. ~2.6 GB, fast on a 16 GB card.' },
+  { id: 'minimax_h3_fl2va_pruned_int8_convrot.safetensors', label: 'MiniMax H3 FL2VA (video WITH audio, image to video)', local: true, note: 'First/last frame to video+audio. ~19.5 GB, heavier.' },
+  { id: 'ltxv', label: 'LTXV (lightweight, needs model file)', local: false, note: 'Fast LTX preview. Falls back to Wan 2.1.' },
+];
+
+export const DEFAULT_MUSIC_MODEL = MUSIC_MODELS.find((m) => m.fallback)?.id || MUSIC_MODELS[0].id;
+export const DEFAULT_VIDEO_MODEL = VIDEO_MODELS.find((m) => m.fallback)?.id || VIDEO_MODELS[0].id;

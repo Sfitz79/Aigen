@@ -1,6 +1,5 @@
 const FB = 'https://graph.facebook.com/v21.0';
 const X_API = 'https://api.x.com';
-const LI_API = 'https://api.linkedin.com/v2';
 const REDDIT_API = 'https://oauth.reddit.com';
 const TIKTOK_API = 'https://open.tiktokapis.com/v2';
 
@@ -259,30 +258,6 @@ export async function xPublish(text, token) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.title || data?.detail || `X HTTP ${res.status}`);
   return data?.data || {};
-}
-
-export async function linkedinPublish(author, text, token) {
-  if (!author) throw new Error('LinkedIn author URN is not configured (e.g. urn:li:person:xxxx).');
-  if (!token) throw new Error('LinkedIn API token is not configured.');
-  const res = await fetch(`${LI_API}/ugcPosts`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-      author,
-      lifecycleState: 'PUBLISHED',
-      specificContent: {
-        'com.linkedin.ugc.ShareContent': {
-          shareCommentary: { text },
-          shareMediaCategory: 'NONE',
-        },
-      },
-      visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' },
-    }),
-    signal: AbortSignal.timeout(45000),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.message || data?.error?.message || `LinkedIn HTTP ${res.status}`);
-  return data;
 }
 
 export async function redditSubmit({ subreddit, title, text, url, flair, nsfw = false }, token) {

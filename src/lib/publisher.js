@@ -1,6 +1,6 @@
 ﻿import fs from 'node:fs';
 import path from 'node:path';
-import { fbPublishPage, fbPublishVideo, fbPublishGroup, igPublish, xPublish, linkedinPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social.js';
+import { fbPublishPage, fbPublishVideo, fbPublishGroup, igPublish, xPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social.js';
 import { getSocialToken } from './socialAuth.js';
 import { CONFIG, dataFile } from './config.js';
 import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore.js';
@@ -157,9 +157,8 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
     const target = typeof p === 'string' ? {} : p;
     // A DISABLED PLATFORM must fail loudly and immediately, before any auth or
     // media work. Without this the lane silently attempts the API call and returns
-    // whatever the provider says, which reads as "LinkedIn is broken" rather than
-    // "LinkedIn is switched off" - and a scheduled post aimed at a disabled
-    // platform would look identical to a genuine integration failure every day.
+    // whatever the provider says, which reads as a broken integration rather than
+    // a platform that is deliberately switched off.
     //
     // publishingBlockedReason() also covers the PUBLISHING-only case (X, kept for
     // lead generation but not for posting), so both kinds of "don't post here"
@@ -209,9 +208,6 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
       } else if (label === 'x') {
         const t = await getSocialToken('x');
         res = await xPublish(message, t.token);
-      } else if (label === 'linkedin') {
-        const t = await getSocialToken('linkedin');
-        res = await linkedinPublish(target.author || t.author, message, t.token);
       } else if (label === 'reddit') {
         const t = await getSocialToken('reddit');
         if (!target.subreddit) throw new Error('Subreddit is required for Reddit posts (e.g. r/buildapc).');

@@ -1,0 +1,43 @@
+<header class="site-header{% if section.settings.sticky %} site-header--sticky{% endif %}">
+  <div class="page-width site-header__inner">
+    <a class="brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {% if settings.logo != blank %}
+        {{ settings.logo | image_url: width: 480 | image_tag: class: 'brand__logo', widths: '160, 240, 320, 480', alt: settings.wordmark }}
+      {% else %}
+        <span class="brand__wordmark">{{ settings.wordmark | escape }}</span>
+      {% endif %}
+      <span class="brand__tagline">{{ settings.tagline | escape }}</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main menu">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+      {% endfor %}
+    </nav>
+    <div class="header-actions">
+      <a class="icon-link" href="{{ routes.search_url }}" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      </a>
+      <a class="icon-link bag-link" href="{{ routes.cart_url }}" aria-label="Shopping bag, {{ cart.item_count }} items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+        <span class="bag-count">{{ cart.item_count }}</span>
+      </a>
+      <details class="mobile-menu">
+        <summary aria-label="Open menu"><span></span><span></span><span></span></summary>
+        <nav aria-label="Mobile menu">
+          {% for link in section.settings.menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+          <a href="{{ routes.search_url }}">Search</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": true }
+  ]
+}
+{% endschema %}

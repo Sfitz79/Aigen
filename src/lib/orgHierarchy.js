@@ -712,7 +712,7 @@ export function seedDefaultOrg() {
   // Add manager + worker layers under Marketing, Sales and Finance to
   // demonstrate the chain. Re-read after each write so ids stay in sync.
   const marketingHead = readOrg().members.find((m) => m.deptId === readOrg().departments.find((d) => d.name === 'Marketing')?.id);
-  addMember({ name: 'Social Content Manager', level: LEVELS.manager, deptId: marketingHead.deptId, role: 'Manages social publishing across FB/IG/TikTok/X/LinkedIn', focus: 'Facebook + Instagram posts', reportsTo: marketingHead.id, agentFile: 'copywriter_social' });
+  addMember({ name: 'Social Content Manager', level: LEVELS.manager, deptId: marketingHead.deptId, role: 'Manages social publishing across FB/IG/TikTok/X', focus: 'Facebook + Instagram posts', reportsTo: marketingHead.id, agentFile: 'copywriter_social' });
   addMember({ name: 'Advert Production Manager', level: LEVELS.manager, deptId: marketingHead.deptId, role: 'Runs the advert pipeline (script → video → voiceover → MP4)', focus: 'photo-real adverts', reportsTo: marketingHead.id, agentFile: 'video_scriptwriter' });
 
   const salesHead = readOrg().members.find((m) => m.deptId === readOrg().departments.find((d) => d.name === 'Sales')?.id);

@@ -25,7 +25,6 @@ const PLATFORM_GUIDES = {
   facebook: 'Facebook feed. Lead with a strong visual hook in the first line, keep body under 80 words, finish with a clear CTA + link. Casual-enthusiast tone.',
   instagram: 'Instagram (Reels/Story/Feed). Punchy, visual-first, short hook, use line breaks, include 3-5 relevant hashtags and a light CTA. No links expected in caption.',
   x: 'X (Twitter). Ultra-tight: hook in the first 15 words, max ~120 characters for the main line, 1-3 short hashtags, sharp CTA.',
-  linkedin: 'LinkedIn. Professional-but-friendly, slightly more formal, value-led with a soft CTA. Can be up to ~150 words.',
   youtube: 'YouTube. Hook in the first 5 seconds, describe the build in plain terms, end with subscribe/link CTA. Caption style, under 100 words.',
   tiktok: 'TikTok. Short, energetic, speak to the viewer directly, first line is the hook, 2-4 trending-style hashtags, playful UK tone.',
   google: 'Google Ads / search. Limited character counts, keyword-strong, clear offer + price + CTA, maximum 2 short variations.',

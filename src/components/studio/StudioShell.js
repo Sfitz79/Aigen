@@ -387,17 +387,6 @@ function ShellContent({ children }) {
                   <input type="password" placeholder={backend.youtubeApiKeyMasked || 'AIza…'} onChange={(e) => setSettings((p) => ({ ...p, youtubeApiKey: e.target.value }))} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
                 </div>
                 <SettingsField label="YouTube channel ID" value={settings.youtubeChannelId || backend.youtubeChannelId} onChange={(v) => saveSettings({ youtubeChannelId: v })} hint="from your channel URL /channel/xxxx" />
-                <div>
-                  <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">LinkedIn API token</label>
-                  <input type="password" placeholder={backend.linkedinToken ? 'Configured ✓' : 'AQV…'} onChange={(e) => setSettings((p) => ({ ...p, linkedinToken: e.target.value }))} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                </div>
-                <SettingsField label="LinkedIn author URN" value={settings.linkedinAuthor} onChange={(v) => saveSettings({ linkedinAuthor: v })} hint="urn:li:person:xxxx or urn:li:organization:xxxx" />
-                <p className="text-xs text-slate-500 bg-slate-800/60 border border-slate-700 rounded-md px-3 py-2 -mt-2">
-                  <strong className="text-slate-300">You do not need the author URN for one-click login.</strong> It is only
-                  needed for the manual token above. On the OAuth path the author URN is read from your own
-                  <span className="font-mono text-[#8ecbff]"> /v2/userinfo </span> response at the code exchange, so it is
-                  filled in automatically.
-                </p>
                 <div className="border-t border-slate-800 pt-4 space-y-4">
                   <span className="text-xs text-slate-500 uppercase tracking-wider">One-click login (OAuth)</span>
                   <p className="text-xs text-slate-500">Add app credentials below, then use the Connect buttons on the Social tab to log in without pasting tokens. Manual tokens above still work as a fallback.</p>
@@ -418,15 +407,6 @@ function ShellContent({ children }) {
                     <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">X Client Secret</label>
                     <input type="password" value={settings.xClientSecret || ''} onChange={(e) => saveSettings({ xClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.x ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
                     <p className="text-xs text-slate-500 mt-1">App must be type &quot;Web App, Automated App or Bot&quot;. Add this callback URL + enable OAuth 2.0: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.x}</span></p>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">LinkedIn Client ID</label>
-                    <input value={settings.linkedinClientId || ''} onChange={(e) => saveSettings({ linkedinClientId: e.target.value })} placeholder="linkedin.com/developers → App → Auth" className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">LinkedIn Client Secret</label>
-                    <input type="password" value={settings.linkedinClientSecret || ''} onChange={(e) => saveSettings({ linkedinClientSecret: e.target.value })} placeholder={backend.socialAuth?.appConfigured?.linkedin ? 'Configured ✓' : 'Client secret…'} className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-2 text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)] font-mono text-xs" />
-                    <p className="text-xs text-slate-500 mt-1">Add this redirect URL to the app's Authorized redirect URLs: <span className="font-mono text-[#8ecbff]">{backend.socialAuth?.redirectUris?.linkedin}</span></p>
                   </div>
                   <div>
                     <label className="block text-xs text-slate-400 uppercase tracking-wider mb-1">Reddit Client ID</label>
@@ -453,22 +433,6 @@ function ShellContent({ children }) {
                       a paste-and-save fix, not a code change.
                     </p>
                   </div>
-                </div>
-                <div className="border-t border-slate-800 pt-4 space-y-4">
-                  <span className="text-xs text-slate-500 uppercase tracking-wider">LinkedIn (one-click login)</span>
-                  <p className="text-xs text-slate-500">
-                    Already configured on the server, so the Connect button on the Social tab just works. The only
-                    thing that must match is the authorised redirect URL in your LinkedIn app
-                    (<span className="text-slate-400">linkedin.com/developers/apps → your app → Auth → Authorised redirect URLs</span>).
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">Set it to exactly this (LinkedIn rejects it if a single character differs):</p>
-                  <p className="text-xs font-mono text-[#8ecbff] mt-1 break-all bg-slate-900/60 border border-slate-700 rounded px-2 py-1.5 select-all">{backend.socialAuth?.redirectUris?.linkedin}</p>
-                  <p className="text-xs text-amber-400/90 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2 mt-1">
-                    <strong>Seeing &ldquo;Bummer, something went wrong. The redirect_uri does not match the registered value&rdquo;?</strong>
-                    That is LinkedIn saying the authorised redirect URL does not <em>exactly</em> match the one above.
-                    Copy it from this panel, paste it into the app settings, save, then Connect again. Paste-and-save,
-                    not a code change.
-                  </p>
                 </div>
               </div>
               <div className="border-t border-slate-800 pt-4 space-y-4">

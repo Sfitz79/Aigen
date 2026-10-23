@@ -186,6 +186,14 @@ const DEFAULTS = {
   llmProvider: ['LLM_PROVIDER', 'ollama'],
   geminiApiKey: ['GEMINI_API_KEY', ''],
   geminiModel: ['GEMINI_MODEL', 'gemini-3.6-flash'],
+  /**
+   * OpenAI (ChatGPT) citation-probe lane. citationMonitor.js reads these three
+   * keys; without them CONFIG.openaiApiKey is undefined and the lane is
+   * permanently inactive. Base URL is overridable for OpenAI-compatible hosts.
+   */
+  openaiApiKey: ['OPENAI_API_KEY', ''],
+  openaiBaseUrl: ['OPENAI_BASE_URL', 'https://api.openai.com/v1'],
+  openaiModel: ['OPENAI_MODEL', 'gpt-4o-mini'],
   trendsKeywords: ['TRENDS_KEYWORDS', 'gaming pc,custom gaming pc,rtx 5060 ti,budget gaming pc,pc building'],
   trendsGeo: ['TRENDS_GEO', 'GB'],
   trendsApiKey: ['TRENDS_API_KEY', ''],
@@ -233,8 +241,6 @@ const DEFAULTS = {
   xUsername: ['X_USERNAME', ''],
   youtubeApiKey: ['YOUTUBE_API_KEY', ''],
   youtubeChannelId: ['YOUTUBE_CHANNEL_ID', ''],
-  linkedinToken: ['LINKEDIN_API_TOKEN', ''],
-  linkedinAuthor: ['LINKEDIN_AUTHOR_URN', ''],
   googleServiceJson: ['GOOGLE_SERVICE_JSON', 'null'],
   gscProperty: ['GSC_PROPERTY', ''],
   ga4PropertyId: ['GA4_PROPERTY_ID', ''],
@@ -255,9 +261,6 @@ const DEFAULTS = {
   // having to re-authorise by hand.
   xAccessToken: ['X_ACCESS_TOKEN', ''],
   xRefreshToken: ['X_REFRESH_TOKEN', ''],
-  linkedinClientId: ['LINKEDIN_CLIENT_ID', ''],
-  linkedinClientSecret: ['LINKEDIN_CLIENT_SECRET', ''],
-  linkedinRedirectUri: ['LINKEDIN_REDIRECT_URI', 'http://localhost:3000/api/social/auth/linkedin/callback'],
   socialLoginEmails: ['SOCIAL_LOGIN_EMAILS', ''],
   socialLoginUserIds: ['SOCIAL_LOGIN_USER_IDS', ''],
   marketingDir: ['MARKETING_DIR', 'C:/Users/simon/WebstormProjects/aigen/marketing'],

@@ -299,7 +299,7 @@
       "name": "Social Content Manager",
       "level": "manager",
       "deptId": "dept-919c09c8",
-      "role": "Manages social publishing across FB/IG/TikTok/X/LinkedIn",
+      "role": "Manages social publishing across FB/IG/TikTok/X",
       "focus": "Facebook + Instagram posts",
       "reportsTo": "mem-92c30c34",
       "agentFile": "copywriter_social",

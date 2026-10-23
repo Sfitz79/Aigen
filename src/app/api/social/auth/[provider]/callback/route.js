@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { facebookExchange, xExchange, linkedinExchange, tiktokExchange, threadsExchange, redditExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
+import { facebookExchange, xExchange, tiktokExchange, threadsExchange, redditExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
 import { makeToken, SESSION_COOKIE, SESSION_TTL_MS } from '@/lib/auth';
 import { CONFIG, dataDir } from '@/lib/config';
 import { TIKTOK_HANDSHAKE_COOKIE } from '../route.js';
@@ -11,7 +11,6 @@ export const dynamic = 'force-dynamic';
 const EXCHANGERS = {
   facebook: facebookExchange,
   x: xExchange,
-  linkedin: linkedinExchange,
   tiktok: tiktokExchange,
   threads: threadsExchange,
   reddit: redditExchange,

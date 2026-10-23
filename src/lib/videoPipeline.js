@@ -80,6 +80,118 @@ export async function concatClips(clipPaths, outPath) {
   return outPath;
 }
 
+/**
+ * Normalise one generated scene clip to the reel's exact canvas, frame rate and
+ * duration, with no audio. H3 snaps its frame count UP to the 17k+5 grid, so the
+ * raw clip can be up to ~0.7s longer than requested - `-t` trims it; `tpad`
+ * clones the final frame if it is ever short. All scenes are encoded with the
+ * same parameters so the concat demuxer can stream-copy them.
+ */
+export async function normalizeSceneClip(inputPath, outPath, { width, height, fps = 24, seconds }) {
+  const target = Number(seconds);
+  if (!Number.isFinite(target) || target <= 0) throw new Error('normalizeSceneClip needs a positive duration in seconds.');
+  const filter = [
+    `fps=${fps}`,
+    `scale=${width}:${height}:force_original_aspect_ratio=decrease`,
+    `pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=black`,
+    'setsar=1',
+    'tpad=stop_mode=clone:stop_duration=2',
+  ].join(',');
+  await runFFmpeg([
+    '-i', inputPath,
+    '-vf', filter,
+    '-t', target.toFixed(3),
+    '-an',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p',
+    '-movflags', '+faststart',
+    '-y', outPath,
+  ], 300000);
+  return outPath;
+}
+
+function escapeFilterPath(p) {
+  return p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
+}
+
+/** Wrap caption text for drawtext at a word boundary (drawtext does not wrap). */
+function wrapCaption(text, perLine = 38) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    if (line && (line.length + 1 + word.length) > perLine) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, 3).join('\n');
+}
+
+/**
+ * Burn per-scene captions (plus an optional persistent footer) into a finished
+ * reel. Text is passed through files, not the filter string, so apostrophes,
+ * colons and percent signs in real marketing copy cannot break the graph.
+ * Requires an ffmpeg build with libfreetype (the Dockerfile installs one) and
+ * a real font file - there is no silent fallback if the font is missing.
+ */
+export async function burnTextOverlays(videoPath, overlays, outPath, opts = {}) {
+  const { width = 1344, height = 768, fontPath, footer = '' } = opts;
+  if (!fontPath || !fs.existsSync(fontPath)) {
+    throw new Error(`Caption font not found at ${fontPath}. Captions were not rendered.`);
+  }
+  const items = (overlays || []).filter((o) => o && o.text);
+  if (!items.length && !footer) {
+    fs.copyFileSync(videoPath, outPath);
+    return outPath;
+  }
+  fs.mkdirSync(TEMP_DIR, { recursive: true });
+  const id = randomId();
+  const font = escapeFilterPath(fontPath);
+  const fontSize = Math.max(20, Math.round(height / 16));
+  const filters = [];
+
+  items.forEach((item, index) => {
+    const textFile = path.join(TEMP_DIR, `caption-${id}-${index}.txt`);
+    fs.writeFileSync(textFile, wrapCaption(item.text), 'utf8');
+    const start = Number(item.start) || 0;
+    const end = Number(item.end) || start + 1;
+    filters.push(
+      `drawtext=fontfile=${font}:textfile=${escapeFilterPath(textFile)}:fontsize=${fontSize}` +
+      `:fontcolor=white:borderw=${Math.max(2, Math.round(fontSize / 16))}:bordercolor=black@0.9` +
+      `:line_spacing=${Math.round(fontSize / 5)}` +
+      `:x=(w-text_w)/2:y=h*0.80:enable='between(t,${start.toFixed(2)},${end.toFixed(2)})'`
+    );
+  });
+
+  if (footer) {
+    const textFile = path.join(TEMP_DIR, `footer-${id}.txt`);
+    fs.writeFileSync(textFile, footer, 'utf8');
+    filters.push(
+      `drawtext=fontfile=${font}:textfile=${escapeFilterPath(textFile)}:fontsize=${Math.max(14, Math.round(height / 30))}` +
+      `:fontcolor=white@0.85:borderw=2:bordercolor=black@0.8:x=(w-text_w)/2:y=h*0.94`
+    );
+  }
+
+  try {
+    await runFFmpeg([
+      '-i', videoPath,
+      '-vf', filters.join(','),
+      '-an',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+      '-y', outPath,
+    ], 600000);
+  } finally {
+    for (const f of fs.readdirSync(TEMP_DIR).filter((x) => x.startsWith(`caption-${id}`) || x.startsWith(`footer-${id}`))) {
+      try { fs.unlinkSync(path.join(TEMP_DIR, f)); } catch {}
+    }
+  }
+  return outPath;
+}
+
 export async function addSubtitles(videoPath, srtPath, outPath, opts = {}) {
   const {
     fontSize = 22,

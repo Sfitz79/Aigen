@@ -6,7 +6,7 @@ import { writeRuntimeJson } from '@/lib/runtimeStore';
 
 export const dynamic = 'force-dynamic';
 
-const ALL_PLATFORMS = ['tiktok', 'instagram', 'facebook', 'x', 'linkedin', 'reddit', 'youtube'];
+const ALL_PLATFORMS = ['tiktok', 'instagram', 'facebook', 'x', 'reddit', 'youtube'];
 
 function getPlatformRules(platform) {
   const rules = {
@@ -14,7 +14,6 @@ function getPlatformRules(platform) {
     instagram: { maxCaption: 2200, maxHashtags: 30, tone: 'visual-first, lifestyle, aspirational' },
     facebook: { maxCaption: 63206, maxHashtags: 3, tone: 'conversational, community-focused' },
     x: { maxCaption: 280, maxHashtags: 3, tone: 'ultra-concise, punchy, news-worthy' },
-    linkedin: { maxCaption: 3000, maxHashtags: 5, tone: 'professional, value-led' },
     reddit: { maxCaption: 500, maxHashtags: 0, tone: 'authentic, community-first, value-driven, NEVER salesy' },
     youtube: { maxCaption: 5000, maxHashtags: 15, tone: 'informative, keyword-rich, with subscribe CTA' },
   };
@@ -34,7 +33,6 @@ Rules:
 - Instagram: visual-first, hashtag-heavy
 - Facebook: conversational, community
 - X: ultra-concise, punchy
-- LinkedIn: professional, value-led
 - YouTube: keyword-rich, informative`;
 
 export async function POST(req) {

@@ -187,7 +187,99 @@ export default function OpsPanel() {
                 <div className="mt-2 text-xs text-slate-300">{item.result}</div>
               </div>
             ))}
+            {(data?.retention || []).length === 0 && <EmptyNote reason={data?.retentionReason} />}
           </div>
+        </section>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-cyan-300" />
+            <PanelLabel info="Status of the live data sources used by this dashboard. Unverified means data exists but lacks evidence of freshness.">Data source health</PanelLabel>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {Object.entries(data?.dataStatus || {}).map(([source, status]) => (
+              <div key={source} className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <span className="text-xs text-slate-300">{labelFor(source)}</span>
+                <span className={`rounded-full px-2 py-1 text-[10px] uppercase tracking-wider ${status === 'connected' ? 'bg-emerald-500/10 text-emerald-300' : status === 'partial' || status === 'unverified' ? 'bg-amber-500/10 text-amber-300' : 'bg-slate-800 text-slate-400'}`}>{status}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="w-4 h-4 text-violet-300" />
+            <PanelLabel info="Action queues from the workforce and R&D approval store. Rejected findings remain visible as rejected and are not assigned for implementation.">Workforce & R&D queues</PanelLabel>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+            <MiniStat label="Workforce jobs" value={data?.backlog?.totalJobs ?? '—'} />
+            <MiniStat label="Failing jobs" value={data?.backlog?.failing ?? '—'} />
+            <MiniStat label="Open findings" value={data?.approvalQueue?.open ?? '—'} />
+            <MiniStat label="Stale findings" value={data?.approvalQueue?.stale ?? '—'} />
+          </div>
+          {data?.approvalQueue?.summary && <p className="mt-3 text-xs leading-relaxed text-slate-400">{data.approvalQueue.summary}</p>}
+          {(data?.backlog?.items || []).slice(0, 5).map((item) => (
+            <div key={item.id} className="mt-2 rounded-xl border border-rose-500/20 bg-rose-500/5 p-3">
+              <p className="text-xs font-medium text-rose-200">{item.name}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{item.note}</p>
+            </div>
+          ))}
+          {(data?.approvalQueue?.items || []).slice(0, 5).map((item) => (
+            <div key={item.id || item.title} className="mt-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs font-medium text-white">{item.title}</span>
+                <span className="shrink-0 text-[10px] uppercase tracking-wider text-slate-400">{item.lane}</span>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">{item.nextAction}</p>
+            </div>
+          ))}
+          {(data?.approvalQueue?.items || []).length === 0 && <EmptyNote reason={data?.approvalQueue?.reason || 'No open R&D findings.'} />}
+        </section>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-emerald-300" />
+            <PanelLabel info="Outreach and partnership counts from their source stores, plus a small sample of the competitor research records feeding this dashboard.">Business development & competitor feed</PanelLabel>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <MiniStat label="Ready outreach" value={data?.pipelineActivity?.ready ?? '—'} />
+            <MiniStat label="Sent outreach" value={data?.pipelineActivity?.sent ?? '—'} />
+            <MiniStat label="Partnerships" value={data?.pipelineActivity?.partnerships ?? '—'} />
+          </div>
+          <p className="mt-3 text-[11px] text-slate-500">Source: {data?.pipelineActivity?.source || 'not reported'}{data?.pipelineActivity?.lastSendAt ? ` · last send ${data.pipelineActivity.lastSendAt}` : ''}</p>
+          <div className="mt-3 space-y-2">
+            {(data?.competitorIntel?.items || []).slice(0, 5).map((item, index) => (
+              <div key={`${item.source}-${index}`} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-500">{item.source}</span>
+                  <span className="text-[10px] text-slate-400">{item.engagements} engagements</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-200">{item.title}</p>
+              </div>
+            ))}
+            {(data?.competitorIntel?.items || []).length === 0 && <EmptyNote reason="No competitor research items are available." />}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <PanelLabel info="Supplier feed coverage is based on price verification stamps, not merely whether a scraped number exists.">Supplier feed quality</PanelLabel>
+          </div>
+          {data?.supplierIntel ? (
+            <>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <MiniStat label="Tracked" value={data.supplierIntel.tracked} />
+                <MiniStat label="Priced" value={data.supplierIntel.priced} />
+                <MiniStat label="Verified" value={data.supplierIntel.verified} />
+              </div>
+              <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-200">{data.supplierIntel.verdict}</div>
+            </>
+          ) : <EmptyNote reason="Supplier feed details were not returned by /api/ops." />}
         </section>
       </div>
 
@@ -210,7 +302,7 @@ export default function OpsPanel() {
             {(data?.seo || []).length === 0 && <EmptyNote reason={data?.seoReason} />}
           </div>
           <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-[11px] leading-relaxed text-slate-500">
-            Local rank: not shown. {data?.localRankReason}
+            {data?.localRankSummary || 'Local rank: not tracked.'}
           </div>
         </section>
 
@@ -320,7 +412,11 @@ function noteFor(key, data, overview) {
     case 'pipelineValue':
       return overview?.pipelineAvailable ? '' : (overview?.pipelineReason || 'Not available.');
     case 'localRank':
-      return overview?.localRankAvailable ? '' : (overview?.localRankReason || 'Not tracked.');
+      // SHORT line. The long "showing one would be inventing a number" wording is
+      // a justification, and it was being printed under the tile AND in the
+      // Local SEO footnote AND in the advisor - three times on one screen.
+      // The reasoning lives in the section tooltip instead.
+      return overview?.localRankAvailable ? '' : (overview?.localRankSummary || 'Not tracked.');
     case 'failedPosts':
       if (!overview?.failedPosts) return 'None. Nothing has failed to publish.';
       return `${overview.failedPostCauses} distinct cause(s) - see Campaign ops.`;

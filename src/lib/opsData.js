@@ -309,9 +309,8 @@ export function buildQueueHealth(schedule = []) {
   const counts = {};
   for (const it of items) counts[it?.status || '(missing)'] = (counts[it?.status || '(missing)'] || 0) + 1;
 
-  const terminal = new Set(['published', 'cancelled', 'failed']);
   const failed = items.filter((i) => i?.status === 'error' || i?.status === 'failed');
-  const inFlight = items.filter((i) => !terminal.has(String(i?.status)));
+  const inFlight = items.filter((i) => ['pending', 'scheduled'].includes(String(i?.status)));
 
   // Group the failure reasons so the operator sees ONE cause, not 26 copies of it.
   const reasons = new Map();
@@ -410,6 +409,20 @@ export function buildLocalSeo(competitor) {
     rows,
     competitorItems: competitor?.total ?? 0,
     rankAvailable: false,
+    // SHORT, operator-facing line. This is what the Automation panel shows.
+    //
+    // WHY TWO STRINGS: the long `rankReason` below is a justification written for
+    // a reviewer ("showing one would be inventing a number"). It is the right
+    // sentence in the right place - a tooltip or an API consumer that needs the
+    // reasoning. It is the WRONG sentence to print four times across one panel,
+    // which is what it used to do: the stat-tile note, the Local SEO footnote and
+    // the AI advisor all repeated it verbatim, and the "Financials not connected"
+    // advisor note then mentioned local rank a fourth time.
+    //
+    // The stance does not change: there is no GBP connection and no rank tracker,
+    // so NO local position is shown. Fail closed - an absent metric is reported as
+    // absent, never as zero and never as a guess.
+    rankSummary: 'Not tracked — no Google Business Profile connection, so no local position is shown.',
     rankReason:
       'No Google Business Profile connection and no rank tracker exist in this app, so no local position is reported. Showing one would be inventing a number.',
     // Where these rows came from, so "watched" is not read as a live rank tracker.

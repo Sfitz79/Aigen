@@ -32,7 +32,6 @@ let fbExchangeBackoffUntil = 0;
 
 const FB_SCOPES = 'pages_show_list,pages_read_engagement,pages_manage_posts,read_insights,pages_messaging,instagram_basic,instagram_content_publish,public_profile,email';
 const X_SCOPES = 'tweet.read tweet.write users.read offline.access';
-const LI_SCOPES = 'openid profile email w_member_social';
 const TIKTOK_SCOPES = 'user.info.basic,video.upload,video.publish';
 const TIKTOK_API = 'https://open.tiktokapis.com/v2';
 const THREADS_HOST = 'https://graph.threads.net';
@@ -402,73 +401,6 @@ async function xAccessToken() {
     console.warn('[socialAuth] X refresh token was ROTATED by X. The env copy of X_REFRESH_TOKEN is now invalid and should be updated, or the lane will break on the next cold start.');
   }
   return data.access_token;
-}
-
-export function linkedinConsentUrl(opts = {}) {
-  const state = randState();
-  const store = readStore();
-  const loginRequests = opts.loginNext
-    ? { ...(store.loginRequests || {}), [state]: { provider: 'linkedin', next: opts.loginNext } }
-    : store.loginRequests;
-  writeStore({ ...store, liState: state, loginRequests });
-  const params = new URLSearchParams({
-    response_type: 'code',
-    client_id: CONFIG.linkedinClientId,
-    redirect_uri: CONFIG.linkedinRedirectUri,
-    scope: LI_SCOPES,
-    state,
-  });
-  return `https://www.linkedin.com/oauth/v2/authorization?${params}`;
-}
-
-export async function linkedinExchange(code) {
-  const res = await fetchTimeout('https://www.linkedin.com/oauth/v2/accessToken', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'authorization_code',
-      code,
-      redirect_uri: CONFIG.linkedinRedirectUri,
-      client_id: CONFIG.linkedinClientId,
-      client_secret: CONFIG.linkedinClientSecret,
-    }).toString(),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.access_token) {
-    throw new Error(data?.error_description || data?.error || `LinkedIn auth failed (HTTP ${res.status}).`);
-  }
-
-  let author = '';
-  let name = '';
-  let email = '';
-  let sub = '';
-  try {
-    const user = await fetchTimeout('https://api.linkedin.com/v2/userinfo', {
-      headers: { Authorization: `Bearer ${data.access_token}` },
-    });
-    const userData = await user.json().catch(() => ({}));
-    if (userData.sub) author = `urn:li:person:${userData.sub}`;
-    sub = userData.sub || '';
-    name = userData.name || userData.preferred_username || '';
-    email = userData.email || '';
-  } catch {}
-
-  await writeStore({
-    ...readStore(),
-    linkedin: {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token || '',
-      expiresAt: Date.now() + (data.expires_in || 2592000) * 1000,
-      author,
-      name,
-      email,
-      sub,
-      connectedAt: Date.now(),
-    },
-    liState: null,
-  });
-
-  return { userId: sub, email, name };
 }
 
 export function tiktokConsentUrl(opts = {}) {
@@ -967,7 +899,6 @@ export function socialAuthStatus() {
     appConfigured: {
       facebook: Boolean(CONFIG.facebookAppId && CONFIG.facebookAppSecret),
       x: Boolean(CONFIG.xClientId && CONFIG.xClientSecret),
-      linkedin: Boolean(CONFIG.linkedinClientId && CONFIG.linkedinClientSecret),
       whatsapp: Boolean(CONFIG.facebookAppId && CONFIG.facebookAppSecret) || Boolean(CONFIG.waToken),
       tiktok: Boolean(CONFIG.tiktokClientKey && CONFIG.tiktokClientSecret),
       threads: Boolean(resolveThreadsCredentials().appId && resolveThreadsCredentials().appSecret),
@@ -976,7 +907,6 @@ export function socialAuthStatus() {
     redirectUris: {
       facebook: CONFIG.facebookRedirectUri,
       x: CONFIG.xRedirectUri,
-      linkedin: CONFIG.linkedinRedirectUri,
       tiktok: CONFIG.tiktokRedirectUri,
       threads: CONFIG.threadsRedirectUri,
       reddit: CONFIG.redditRedirectUri,
@@ -985,7 +915,6 @@ export function socialAuthStatus() {
       facebook: Boolean(s.facebook?.userToken || CONFIG.fbUserToken),
       x: Boolean(s.x?.refreshToken || s.x?.accessToken),
       xReadOnly: Boolean(CONFIG.xToken) && !Boolean(s.x?.refreshToken || s.x?.accessToken),
-      linkedin: Boolean(s.linkedin?.accessToken || CONFIG.linkedinToken),
       messenger: Boolean(CONFIG.fbPageToken || s.facebook?.pageToken),
       whatsapp: Boolean(fbToken && CONFIG.waPhoneNumberId),
       reddit: Boolean(s.reddit?.refreshToken || (CONFIG.redditClientId && CONFIG.redditClientSecret && CONFIG.redditUsername)),
@@ -998,7 +927,6 @@ export function socialAuthStatus() {
       messenger: { pageId: s.facebook?.pageId || CONFIG.fbPageId || '' },
       whatsapp: { phoneNumberId: CONFIG.waPhoneNumberId || '', businessAccountId: CONFIG.waBusinessAccountId || '' },
       x: { username: s.x?.username || CONFIG.xUsername || '' },
-      linkedin: { name: s.linkedin?.name || '', author: s.linkedin?.author || '' },
       youtube: { channelId: CONFIG.youtubeChannelId || '' },
       reddit: { username: s.reddit?.username || CONFIG.redditUsername || '' },
       tiktok: { connected: Boolean(CONFIG.tiktokAccessToken || s.tiktok?.accessToken), displayName: s.tiktok?.displayName || '' },
@@ -1045,10 +973,6 @@ export async function getSocialToken(kind) {
     const fallback = CONFIG.xToken || '';
     const readOnly = Boolean(fallback) && !/^(oauth|eyJ)/i.test(fallback);
     return { token: fallback, kind: 'x', readOnly };
-  }
-  if (kind === 'linkedin') {
-    if (CONFIG.linkedinToken) return { token: CONFIG.linkedinToken, author: CONFIG.linkedinAuthor };
-    return { token: s.linkedin?.accessToken || '', author: s.linkedin?.author || '' };
   }
   if (kind === 'reddit') {
     // Prefer OAuth 2.0 refresh-token flow (proper web-app connection).

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { facebookConsentUrl, xConsentUrl, linkedinConsentUrl, tiktokConsentUrl, tiktokPendingHandshake, threadsConsentUrl, redditConsentUrl, socialAuthStatus } from '@/lib/socialAuth';
+import { facebookConsentUrl, xConsentUrl, tiktokConsentUrl, tiktokPendingHandshake, threadsConsentUrl, redditConsentUrl, socialAuthStatus } from '@/lib/socialAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,11 +16,6 @@ const PROVIDERS = {
     const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.x) throw new Error('X app credentials not configured (Settings → Social).');
     return { url: xConsentUrl(), redirectUri: redirectUris.x };
-  },
-  linkedin: () => {
-    const { appConfigured, redirectUris } = socialAuthStatus();
-    if (!appConfigured.linkedin) throw new Error('LinkedIn app credentials not configured (Settings → Social).');
-    return { url: linkedinConsentUrl(), redirectUri: redirectUris.linkedin };
   },
   tiktok: () => {
     const { appConfigured, redirectUris } = socialAuthStatus();

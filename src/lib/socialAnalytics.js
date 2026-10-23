@@ -6,7 +6,6 @@ import { ga4Report, gscQuery, lastNDays } from './google.js';
 import { readRuntimeJson } from './runtimeStore.js';
 
 const FB = 'https://graph.facebook.com/v23.0';
-const LI_API = 'https://api.linkedin.com/v2';
 const X_API = 'https://api.x.com';
 const YT_API = 'https://www.googleapis.com/youtube/v3';
 const TT_API = 'https://open.tiktokapis.com/v2';
@@ -18,7 +17,6 @@ const PLATFORM_META = {
   instagram: { label: 'Instagram', color: '#e4405f', short: 'instagram' },
   threads: { label: 'Threads', color: '#101010', short: 'threads' },
   x: { label: 'X', color: '#14171a', short: 'x' },
-  linkedin: { label: 'LinkedIn', color: '#0a66c2', short: 'linkedin' },
   reddit: { label: 'Reddit', color: '#ff4500', short: 'reddit' },
   tiktok: { label: 'TikTok', color: '#69c9d0', short: 'tiktok' },
   youtube: { label: 'YouTube', color: '#ff0000', short: 'youtube' },
@@ -237,23 +235,6 @@ async function collectYouTube() {
   return out;
 }
 
-async function collectLinkedIn() {
-  const li = await getSocialToken('linkedin');
-  if (!li.token) return { configured: false, platform: 'linkedin' };
-  const out = { configured: true, platform: 'linkedin', label: 'LinkedIn', profile: null };
-
-  try {
-    const res = await fetch(`${LI_API}/userinfo`, {
-      headers: { Authorization: `Bearer ${li.token}` },
-      signal: AbortSignal.timeout(20000),
-    });
-    const d = await res.json().catch(() => ({}));
-    out.profile = { name: d.name || '', sub: d.sub || '', email: d.email || '' };
-  } catch {}
-
-  return out;
-}
-
 /**
  * TikTok.
  *
@@ -401,19 +382,18 @@ function sourceRow({ id, label, visits = null, impressions = null, clicks = null
 }
 
 export async function collectAllSocialAnalytics(days = 30) {
-  const [facebook, instagram, x, youtube, linkedin, tiktok, threads, ga4, gsc] = await Promise.all([
+  const [facebook, instagram, x, youtube, tiktok, threads, ga4, gsc] = await Promise.all([
     collectFacebook(days).catch((e) => ({ configured: false, platform: 'facebook', error: e.message })),
     collectInstagram().catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
     collectX().catch((e) => ({ configured: false, platform: 'x', error: e.message })),
     collectYouTube().catch((e) => ({ configured: false, platform: 'youtube', error: e.message })),
-    collectLinkedIn().catch((e) => ({ configured: false, platform: 'linkedin', error: e.message })),
     collectTikTok().catch((e) => ({ configured: false, platform: 'tiktok', error: e.message })),
     collectThreads().catch((e) => ({ configured: false, platform: 'threads', error: e.message })),
     collectGa4Channels(days),
     collectGsc(days),
   ]);
 
-  const platforms = [facebook, instagram, x, youtube, linkedin, tiktok, threads].filter((p) => p?.configured);
+  const platforms = [facebook, instagram, x, youtube, tiktok, threads].filter((p) => p?.configured);
 
   const summary = {
     platforms,

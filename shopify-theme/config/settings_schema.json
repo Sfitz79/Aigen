@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Brand",
+    "settings": [
+      { "type": "image_picker", "id": "logo", "label": "Store logo" },
+      { "type": "text", "id": "wordmark", "label": "Wordmark", "default": "PCTECHGUYONLINE" },
+      { "type": "text", "id": "tagline", "label": "Brand line", "default": "THE GAMERS EDGE™" }
+    ]
+  },
+  {
+    "name": "Colours",
+    "settings": [
+      { "type": "color", "id": "background_color", "label": "Background", "default": "#0a0b0f" },
+      { "type": "color", "id": "surface_color", "label": "Surface", "default": "#12141b" },
+      { "type": "color", "id": "text_color", "label": "Text", "default": "#f4f3f7" },
+      { "type": "color", "id": "muted_color", "label": "Muted text", "default": "#a2a2af" },
+      { "type": "color", "id": "accent_color", "label": "Accent", "default": "#e34aa8" },
+      { "type": "color", "id": "accent_secondary", "label": "Secondary accent", "default": "#61d7e8" }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      { "type": "url", "id": "instagram_url", "label": "Instagram" },
+      { "type": "url", "id": "facebook_url", "label": "Facebook" },
+      { "type": "url", "id": "youtube_url", "label": "YouTube" }
+    ]
+  }
+]

@@ -6,7 +6,6 @@ const PLATFORM_LIMITS = {
   instagram: { titleMax: 0, captionMax: 2200, hashtagsMax: 30, hashtagStyle: 'mixed' },
   facebook: { titleMax: 0, captionMax: 63206, hashtagsMax: 3, hashtagStyle: 'minimal' },
   x: { titleMax: 0, captionMax: 280, hashtagsMax: 3, hashtagStyle: 'punchy' },
-  linkedin: { titleMax: 0, captionMax: 3000, hashtagsMax: 5, hashtagStyle: 'professional' },
   reddit: { titleMax: 300, captionMax: 500, hashtagsMax: 0, hashtagStyle: 'none' },
 };
 
@@ -32,7 +31,6 @@ Rules:
 - For Instagram: visual-first, lifestyle, with hashtags
 - For Facebook: conversational, community-focused
 - For X: ultra-concise, punchy, news-worthy
-- For LinkedIn: professional, value-led, industry insights
 - For Reddit: authentic, community-first, value-driven. Use title+body format. NO hashtags — use flair. NEVER salesy. Lead with knowledge, not product`;
 
 export async function generateSocialMetadata(videoSubject, script, { platforms = ['tiktok', 'youtube', 'instagram'] } = {}) {
@@ -101,7 +99,6 @@ function generateFallbackHashtags(subject, platform) {
     instagram: ['techlife', 'pcbuild', 'customgamingpc', 'uktech', 'buildpc'],
     facebook: ['tech', 'pcgaming'],
     x: ['tech', 'pc'],
-    linkedin: ['technology', 'retail', 'ecommerce'],
     reddit: [],
   };
   return [...base, ...(extras[platform] || []).slice(0, 4)].map((h) => h.startsWith('#') ? h : `#${h}`);

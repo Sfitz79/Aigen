@@ -1,6 +1,5 @@
 'use client';
 
-import StudioShell from '@/components/studio/StudioShell';
 import PanelErrorBoundary from '@/components/studio/PanelErrorBoundary';
 import { PANEL_REGISTRY } from '@/components/studio/panels/PanelRegistry';
 import { TABS } from '@/components/studio/constants';
@@ -41,6 +40,11 @@ const TAB_LABELS = {
  * The page passes a known-good tab, so there is no `|| PANEL_REGISTRY.home`
  * fallback here any more. It would be dead code that silently reintroduces the
  * soft-404 if the validation were ever removed from the server side.
+ *
+ * The studio chrome (sidebar, top bar, provider) is NOT rendered here. It lives
+ * in app/[tab]/layout.js so it survives tab navigation instead of remounting -
+ * a remount reset the health/social dots to amber and re-polled both endpoints
+ * on every single tab click. This component now renders only the panel.
  */
 export default function StudioTabClient({ tab }) {
   const Panel = PANEL_REGISTRY[tab];
@@ -48,11 +52,9 @@ export default function StudioTabClient({ tab }) {
 
   return (
     <main aria-label={`${tabLabel} workspace`} className="contents">
-      <StudioShell>
-        <PanelErrorBoundary key={tab}>
-          <Panel />
-        </PanelErrorBoundary>
-      </StudioShell>
+      <PanelErrorBoundary key={tab}>
+        <Panel />
+      </PanelErrorBoundary>
     </main>
   );
 }

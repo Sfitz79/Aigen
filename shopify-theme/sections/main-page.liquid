@@ -1,0 +1,11 @@
+<section class="page-section section-spacing">
+  <div class="page-width page-copy">
+    <p class="eyebrow">{{ settings.wordmark | escape }}</p>
+    <h1>{{ page.title | escape }}</h1>
+    <div class="rte">{{ page.content }}</div>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Page", "settings": [] }
+{% endschema %}

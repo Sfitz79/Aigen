@@ -1,0 +1,34 @@
+{
+  "accessibility": {
+    "skip_to_text": "Skip to content",
+    "close": "Close"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to bag",
+      "sold_out": "Currently unavailable",
+      "choose_variant": "Choose an option",
+      "quantity": "Quantity",
+      "shipping_note": "Delivery options and any applicable charges are confirmed at checkout."
+    },
+    "price": {
+      "from_price_html": "From {{ price }}"
+    }
+  },
+  "cart": {
+    "title": "Your bag",
+    "empty": "Your bag is currently empty.",
+    "continue_shopping": "Explore the collection",
+    "update": "Update bag",
+    "checkout": "Continue to checkout",
+    "remove": "Remove"
+  },
+  "collections": {
+    "title": "The collection",
+    "sort_by": "Sort by",
+    "products_count": {
+      "one": "{{ count }} system",
+      "other": "{{ count }} systems"
+    }
+  }
+}
