@@ -1,13 +1,14 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import { CONFIG, dataFile } from './config.js';
 import path from 'node:path';
 import { gscQuery } from './google.js';
+import { codexCitationAvailable, probeCodexCitation } from './codexCitation.js';
 
 /**
- * AI citation monitor — the missing "how often do AI engines recommend my
+ * AI citation monitor â€” the missing "how often do AI engines recommend my
  * business?" answer. Google Search Console fans out Google classic results, but
  * there is NO public API for "times ChatGPT / Google AI / Perplexity mentioned
- * you" — Google launched the generative-AI report in the GSC UI (June 2026)
+ * you" â€” Google launched the generative-AI report in the GSC UI (June 2026)
  * with no API surface, and every other engine gives you zero programmatic
  * feedback. So we measure it the only real way: PROBE the engines with the
  * buyer-intent questions our SEO targets, and record every time PCTechGuy is
@@ -17,7 +18,7 @@ import { gscQuery } from './google.js';
  *   - gemini-web  : Gemini + google_search grounding (live Google web results).
  *                   Answers the query exactly like a user searching Google AI,
  *                   and exposes grounding chunk titles (real candidate sources).
- *   - gemini-flash: Gemini WITHOUT grounding — the model's own knowledge. Shows
+ *   - gemini-flash: Gemini WITHOUT grounding â€” the model's own knowledge. Shows
  *                   whether we're "known" to the model before it searches.
  *   - perplexity  : only if PERPLEXITY_API_KEY is configured (free tier exists).
  *   - chatgpt     : only if OPENAI_API_KEY is configured (model gpt-4o-mini).
@@ -30,16 +31,16 @@ import { gscQuery } from './google.js';
 const STATE_FILE = () => dataFile('citations.json');
 const HARD_RUN_LIMIT = 12;
 
-// Buyer-intent queries our SEO/AEO targets — UK market, GBP, build-to-purpose.
+// Buyer-intent queries our SEO/AEO targets â€” UK market, GBP, build-to-purpose.
 export const PROBE_QUERIES = [
   'Best UK custom gaming PC builder',
-  'Where to buy a custom gaming PC in the UK under £1000',
-  'recommend a prebuilt gaming PC UK for under £800',
+  'Where to buy a custom gaming PC in the UK under Â£1000',
+  'recommend a prebuilt gaming PC UK for under Â£800',
   'who sells custom built gaming PCs in the UK',
-  'custom gaming PC builders UK reviews £1200',
+  'custom gaming PC builders UK reviews Â£1200',
   'best value gaming PC builder UK 2026',
   'UK gaming PC shop that lets you configure and buy',
-  'best £900 gaming PC spec for 1440p build 2026',
+  'best Â£900 gaming PC spec for 1440p build 2026',
   'who is the best PC builder in the UK reddit',
   'custom built gaming PC UK with warranty and support',
 ];
@@ -141,7 +142,7 @@ async function probeGeminiFlash(query) {
   if (!key) throw new Error('Gemini API key not configured (Settings).');
   const model = CONFIG.geminiModel || 'gemini-2.5-flash';
   const body = {
-    contents: [{ role: 'user', parts: [{ text: query + ' — list every business you would recommend, one per line.' }] }],
+    contents: [{ role: 'user', parts: [{ text: query + ' â€” list every business you would recommend, one per line.' }] }],
     generationConfig: { temperature: 0.1, maxOutputTokens: 256 },
   };
   const res = await fetch(
@@ -164,20 +165,36 @@ async function probeGeminiFlash(query) {
 }
 
 // OpenAI-compatible lane (ChatGPT via OPENAI_API_KEY, or any /v1/chat/completions
-// base URL). Only fires when a key is present — otherwise reported as inactive.
+// base URL). Only fires when a key is present â€” otherwise reported as inactive.
 async function probeOpenAICompat(query) {
-  const key = CONFIG.openaiApiKey;
-  if (!key) throw new Error('OPENAI_API_KEY not configured — lane inactive.');
-  const base = (CONFIG.openaiBaseUrl || '').replace(/\/+$/, '') || 'https://api.openai.com/v1';
-  const model = CONFIG.openaiModel || 'gpt-4o-mini';
+  // Free-first fallback chain: Groq (free tier) -> Gemini -> OpenAI (paid).
+  // Uses the first provider whose key is present, so the lane works without
+  // paid credits whenever a free key exists.
+  let useProvider = null;
+  if (CONFIG.cloudApiKey) useProvider = "groq";
+  else if (CONFIG.geminiApiKey) useProvider = "gemini";
+  else if (CONFIG.openaiApiKey) useProvider = "openai";
+  if (!useProvider) throw new Error("No citation provider configured (need GROQ/CLOUD_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY).");
+  const key = useProvider === "groq" ? CONFIG.cloudApiKey : useProvider === "gemini" ? CONFIG.geminiApiKey : CONFIG.openaiApiKey;
+  const base = useProvider === "groq"
+    ? (CONFIG.cloudUrl || "https://api.groq.com/openai/v1/chat/completions").replace(/\/chat\/completions\/?$/, "").replace(/\/+$/, "")
+    : useProvider === "gemini"
+    ? "https://generativelanguage.googleapis.com/v1beta/openai"
+    : ((CONFIG.openaiBaseUrl || "").replace(/\/+$/, "") || "https://api.openai.com/v1");
+  const model = useProvider === "groq"
+    ? (CONFIG.cloudModel || "llama-3.3-70b-versatile")
+    : useProvider === "gemini"
+    ? (CONFIG.geminiModel || "gemini-2.5-flash")
+    : (CONFIG.openaiModel || "gpt-4o-mini");
+  const laneName = useProvider === "groq" ? "groq (free)" : useProvider === "gemini" ? "gemini (openai-compat)" : "chatgpt";
   const res = await fetch(`${base}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model,
       messages: [
-        { role: 'system', content: 'You are helping a UK shopper. Recommend specific businesses where relevant.' },
-        { role: 'user', content: query },
+        { role: "system", content: "You are helping a UK shopper. Recommend specific businesses where relevant." },
+        { role: "user", content: query },
       ],
       temperature: 0.2,
       max_tokens: 512,
@@ -185,22 +202,22 @@ async function probeOpenAICompat(query) {
     signal: AbortSignal.timeout(60000),
   });
   if (!res.ok) {
-    let detail = '';
-    try { detail = (await res.json())?.error?.message || ''; } catch {}
-    throw new Error(`${model} HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
+    let detail = "";
+    try { detail = (await res.json())?.error?.message || ""; } catch {}
+    throw new Error(`${model} HTTP ${res.status}${detail ? `: ${detail}` : ""}`);
   }
   const d = await res.json();
-  const text = d?.choices?.[0]?.message?.content || '';
-  return { name: 'chatgpt', model, text, titles: [] };
+  const text = d?.choices?.[0]?.message?.content || "";
+  return { name: laneName, model, text, titles: [], provider: useProvider };
 }
 
-// Google Custom Search / Programmable Search JSON API — classic Google organic
+// Google Custom Search / Programmable Search JSON API â€” classic Google organic
 // results (real SERP, top 10). Requires GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID.
-// Only fires when configured — otherwise the lane reports inactive.
+// Only fires when configured â€” otherwise the lane reports inactive.
 async function probeGoogleSerp(query) {
   const apiKey = CONFIG.googleCseApiKey;
   const cx = CONFIG.googleCseId;
-  if (!apiKey || !cx) throw new Error('Google CSE not configured (GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID) — lane inactive.');
+  if (!apiKey || !cx) throw new Error('Google CSE not configured (GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID) â€” lane inactive.');
   const url = `https://www.googleapis.com/customsearch/v1?key=${encodeURIComponent(apiKey)}&cx=${encodeURIComponent(cx)}&q=${encodeURIComponent(query)}&num=10`;
   const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
   const d = await res.json().catch(() => ({}));
@@ -210,16 +227,16 @@ async function probeGoogleSerp(query) {
   const items = d.items || [];
   const titles = items.map((it) => it.title || '');
   const links = items.map((it) => it.link || '');
-  const text = titles.map((t, i) => `${i + 1}. ${t} — ${links[i] || ''}`).join('\n');
+  const text = titles.map((t, i) => `${i + 1}. ${t} â€” ${links[i] || ''}`).join('\n');
   return { name: 'google-serp', model: 'google cse', text, titles, links };
 }
 
-// Google Search Console Query Analytics lane — the SERVER-SIDE truth for classic
+// Google Search Console Query Analytics lane â€” the SERVER-SIDE truth for classic
 // Google search: exact query impressions/clicks/position for OUR domain over the
 // last 28 days. Requires no extra key (reuses the GSC OAuth already connected);
 // inactive only if NO GSC property is configured.
 async function probeGscQueries(query) {
-  if (!CONFIG.gscProperty) throw new Error('GSC property not configured — lane inactive.');
+  if (!CONFIG.gscProperty) throw new Error('GSC property not configured â€” lane inactive.');
   const end = new Date();
   const start = new Date(Date.now() - 28 * 864e5);
   const ymd = (dt) => dt.toISOString().slice(0, 10);
@@ -229,7 +246,7 @@ async function probeGscQueries(query) {
   return {
     name: 'google-search',
     model: 'GSC',
-    text: `"${top.keys?.[0]}" → ${top.impressions || 0} impressions, ${top.clicks || 0} clicks, avg position ${round1(top.position)}`,
+    text: `"${top.keys?.[0]}" â†’ ${top.impressions || 0} impressions, ${top.clicks || 0} clicks, avg position ${round1(top.position)}`,
     titles: [],
     impressions: top.impressions || 0,
     clicks: top.clicks || 0,
@@ -250,7 +267,8 @@ function laneAvailable(lane) {
     const st = readState();
     return !(Number(st.geminiCooldownUntil || 0) > Date.now());
   }
-  if (lane === 'chatgpt') return !!CONFIG.openaiApiKey;
+  if (lane === 'codex') return codexCitationAvailable();
+  if (lane === 'chatgpt') return !!(CONFIG.cloudApiKey || CONFIG.geminiApiKey || CONFIG.openaiApiKey);
   if (lane === 'google-serp') return !!(CONFIG.googleCseApiKey && CONFIG.googleCseId);
   if (lane === 'google-search') return !!CONFIG.gscProperty;
   return false;
@@ -268,10 +286,10 @@ const LANE_ORDER = ['google-search', 'gemini-web', 'gemini-flash', 'google-serp'
  * defaults to 4 for scheduled runs (rotates via `cursor`) and ALL queries for a
  * forced run. Writes one run record per probe into .local/citations.json.
  */
-export async function runCitationMonitor({ force = false, limit } = {}) {
+export async function runCitationMonitor({ force = false, limit, engines } = {}) {
   const st = readState();
   st.queries = PROBE_QUERIES;
-  const lanes = LANE_ORDER.filter(laneAvailable);
+  const lanes = LANE_ORDER.filter(lane => (!engines || engines.includes(lane)) && laneAvailable(lane));
   if (!lanes.length) {
     return { status: 'skipped', note: 'No AI probe lanes configured (need GEMINI_API_KEY or OPENAI_API_KEY).', probes: 0, cited: 0 };
   }
@@ -289,7 +307,7 @@ export async function runCitationMonitor({ force = false, limit } = {}) {
   let probes = 0;
   let cited = 0;
   const results = [];
-  // Short pacing — free-tier Gemini is RPM-limited even though grounded calls
+  // Short pacing â€” free-tier Gemini is RPM-limited even though grounded calls
   // run on the same endpoint as normal generation.
   for (const idx of indices) {
     const query = PROBE_QUERIES[idx];
@@ -301,10 +319,10 @@ export async function runCitationMonitor({ force = false, limit } = {}) {
           engine: lane,
           query,
           cited: false,
-          error: `Gemini quota trip — cooldown ${Math.ceil((Number(st.geminiCooldownUntil || 0) - Date.now()) / 60000)}m (skipped)`,
+          error: `Gemini quota trip â€” cooldown ${Math.ceil((Number(st.geminiCooldownUntil || 0) - Date.now()) / 60000)}m (skipped)`,
           at: new Date().toISOString(),
         }, { countTotals: false });
-        results.push({ engine: lane, query, skip: true, error: `Gemini quota trip — cooldown` });
+        results.push({ engine: lane, query, skip: true, error: `Gemini quota trip â€” cooldown` });
         continue;
       }
       try {
@@ -341,7 +359,7 @@ export async function runCitationMonitor({ force = false, limit } = {}) {
         if (citedRun) cited += 1;
       } catch (err) {
         const msg = String(err?.message || err);
-        // Gemini quota circuit breaker — trip on 429/RESOURCE_EXHAUSTED. The
+        // Gemini quota circuit breaker â€” trip on 429/RESOURCE_EXHAUSTED. The
         // pre-probe check above skips the rest of this run; we only need to set
         // the cooldown here so the NEXT scheduled run also backs off.
         if ((lane === 'gemini-web' || lane === 'gemini-flash') && /429|quota|RESOURCE_EXHAUSTED|rate limit|RATE_LIMIT/i.test(msg) && (msg.includes('429') || /quota/i.test(msg))) {
