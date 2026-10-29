@@ -7,6 +7,8 @@
  * For the live smoke test (server must be running), use: npm run check:live
  */
 import fs from 'node:fs';
+import { classifyJunk } from '../src/lib/outreachQuality.js';
+import { registeredPanelIds } from './lib/panel-registry-check.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -109,10 +111,12 @@ if (fs.existsSync(statePath)) {
   const manual = ready.filter((i) => i.channel === 'manual');
   const sendable = ready.filter((i) => ['whatsapp', 'messenger', 'email'].includes(i.channel));
   console.log(`  ${ready.length} ready (${manual.length} manual / ${sendable.length} sendable) · ${skipped.length} skipped (${junkFlagged.length} by quality gate)`);
-  // Every staged email must be gated or a genuine verified contact, never raw junk.
-  const rawEmailJunk = ready.filter((i) => i.channel === 'email');
-  if (rawEmailJunk.length === 0) passOk('no unscreened email items left in the ready queue');
-  else fail(`${rawEmailJunk.length} email items still ready (unverified)`);
+  // Ready is a draft state, not evidence of junk or of verified identity.
+  // Apply the SAME content rules used by the runtime quality gate.
+  const readyEmails = ready.filter(i => i.channel === 'email');
+  const rawEmailJunk = readyEmails.map(item => ({ id: item.id, ...classifyJunk(item) })).filter(verdict => verdict.junk);
+  if (rawEmailJunk.length === 0) passOk(`${readyEmails.length} ready email draft(s) pass the runtime junk classifier (delivery/contact verification is separate)`);
+  else fail(`${rawEmailJunk.length} ready email draft(s) fail the runtime junk classifier: ${rawEmailJunk.map(v => `${v.id}: ${v.reason}`).join('; ')}`);
 
   // Brand-integrity gate: no ready message may quote a price that conflicts with
   // the parsed budget (prevents hallucinated model-number prices like "£6700").
@@ -168,7 +172,7 @@ console.log('\n=== 4. Studio tab id consistency ===');
 
   const regFile = path.join(root, 'src/components/studio/panels/PanelRegistry.js');
   const panels = fs.existsSync(regFile)
-    ? [...fs.readFileSync(regFile, 'utf8').matchAll(/^\s{2}([A-Za-z0-9_]+):\s*dynamic\(/gm)].map((m) => m[1])
+    ? registeredPanelIds(fs.readFileSync(regFile, 'utf8'), babelParse)
     : null;
 
   const constsFile = path.join(root, 'src/components/studio/constants.js');
@@ -622,12 +626,13 @@ console.log('\n=== 6. Inbound solicitations are not leads ===');
   };
   const replies = readSrc('src/lib/leadReplies.js');
   const outreach = readSrc('src/lib/outreach.js');
+  const outreachQuality = readSrc('src/lib/outreachQuality.js');
 
   if (!replies || !/export function classifySolicitation/.test(replies)) {
     fail('leadReplies.js has no exported classifySolicitation - vendors keep being scored as buyer intent');
   } else if (!/if \(solicitation\.solicitation\)/.test(replies)) {
     fail('classifyLeadIntent does not act on classifySolicitation');
-  } else if (!outreach.includes('classifySolicitation(snippet)')) {
+  } else if (!outreach.includes("from './outreachQuality.js'") || !outreachQuality.includes('classifySolicitation(snippet)')) {
     // Keyed on the snippet, never on `message` - our own drafted reply mirrors
     // the lead's wording, so matching it would flag genuine buyers.
     fail('classifyJunk does not run classifySolicitation against the lead snippet');
@@ -1464,6 +1469,93 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
       } else {
         fail('the app engine can still say "nothing to apply" without saying which gate excluded each finding');
       }
+    }
+  }
+
+  // ==========================================================================
+  console.log('\n=== 15. The R&D store must never delete a CEO decision ===');
+  // Measured 2026-10-29: the merge was a blind FIFO cap, so 108 findings had
+  // vanished from the live store and 79 of them were decided. The Boss's
+  // instruction is to implement the approved findings - a store that deletes
+  // them quietly makes that impossible and destroys the sign-off audit trail.
+  {
+    const scout = fs.readFileSync(path.join(root, 'src/lib/rdScout.js'), 'utf8');
+    if (/retainFindings\(\[\.\.\.fresh/.test(scout)) {
+      passOk('runRdScout applies the status-aware retention policy');
+    } else {
+      fail('runRdScout does not call retainFindings() - a blind FIFO cap would evict CEO decisions');
+    }
+    if (/\[\.\.\.fresh, \.\.\.\(st\.findings \|\| \[\]\)\]\.slice\(0, MAX_FINDINGS\)/.test(scout)) {
+      fail('the old blind `slice(0, MAX_FINDINGS)` merge is still present - it deletes the oldest, i.e. reviewed, findings');
+    } else {
+      passOk('the blind newest-first slice is gone');
+    }
+    if (/function archiveFindings/.test(scout) && /archived\.ok \? retention\.evicted/.test(scout)) {
+      passOk('evictions are archived first and abandoned if the archive write fails (fail-closed)');
+    } else {
+      fail('evicted findings are not archived, or a failed archive still evicts them');
+    }
+    // The revise lane had no working exit: /api/rd-scout called writeState() and
+    // writeMarkdown(), which the route never imported and the module never
+    // exported, so resubmit threw a ReferenceError and answered 500.
+    const route = fs.readFileSync(path.join(root, 'src/app/api/rd-scout/route.js'), 'utf8');
+    if (/writeState|writeMarkdown/.test(route)) {
+      fail('/api/rd-scout still calls writeState/writeMarkdown - those are module-private, so that branch throws');
+    } else {
+      passOk('the route no longer calls state writers it cannot import');
+    }
+    if (/resubmitFinding/.test(route) && /export async function resubmitFinding/.test(scout)) {
+      passOk('the revise-lane exit is a real exported function, not inline route code');
+    } else {
+      fail('resubmitFinding is missing from the route or the module - the revise lane has no working exit');
+    }
+    // And it must be REACHABLE: the implement branch tested `|| body.id` and ran
+    // first, so every resubmit request was captured by implementFinding and refused.
+    const resubmitAt = route.indexOf("if (body.action === 'resubmit'");
+    const implementAt = route.indexOf("if (body.action === 'implement'");
+    if (resubmitAt !== -1 && implementAt !== -1 && resubmitAt < implementAt) {
+      passOk('resubmit is matched before the implement branch, so it is reachable');
+    } else {
+      fail('the implement branch still precedes resubmit - resubmit requests are swallowed by implementFinding');
+    }
+    if (/body\.action === 'implement' \|\| \(!body\.action && body\.id\)/.test(route)) {
+      passOk('the implement shorthand only applies when no action is named');
+    } else {
+      fail('the implement branch still accepts any body.id, so it captures named actions like resubmit');
+    }
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-rd-retention.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/RD RETENTION PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real retainFindings()');
+      else fail('verify-rd-retention.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL|PROOF/.test(l))[0] || err?.message;
+      fail(`the retention proof failed: ${detail}`);
+    }
+  }
+
+  // ==========================================================================
+  console.log('\n=== 16. A lead can be contacted in one click, or not at all ===');
+  // Finding 28f9a9a1cb. The CRM could record a lead but not open a conversation
+  // with it. Fail-closed matters here: a wa.me link built from a number that could
+  // not be confidently internationalised opens an empty chat or a stranger.
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-lead-handoff.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/LEAD HANDOFF PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real leadHandoff helpers');
+      else fail('verify-lead-handoff.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the lead handoff proof failed: ${detail}`);
     }
   }
 

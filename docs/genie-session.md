@@ -1220,3 +1220,131 @@ the code rather than deferring.
 
 Both decisions are recorded in `docs/genie-state.json` (`completed`), which now stands at
 3 queued items, down from 5.
+
+## 2026-10-24 - AWIN + PARTNERIZE ONBOARDED FOR PCTECHGUY.APP PRICE FEEDS
+Boss supplied D:\awin token.txt and D:\partnerize credentials.txt. Measured, not assumed:
+- Awin token baf901b2-... verified LIVE: GET https://api.awin.com/accounts -> 200,
+  userId 3166159, publisher account 2850823 'pctechguyonline' (userOwner). This
+  matches AWIN_PUBLISHER_ID already in pc-builder .env.example. Correct endpoint
+  shape is /accounts (user-level), NOT /publishers/{id}/accounts (404).
+- Awin programme status: 5 JOINED (Alphacores QR118115, PCHUB.UK 126641, CJS CD
+  Keys 30147, Amazon Sellers UK 118045, GMKtec US 45751); 11 PENDING with the
+  exact pctechguy.app feed set: Scan 15473, Overclockers UK 28821, Currys 1599,
+  Box.co.uk 100685, Laptops Direct 74730, ASUS 31726, AO.com 19526, Inside Tech
+  74528, Back Market 25205, Laptops Direct IE 74724, freesoo. Awin has no join
+  API - the pending set came from the Boss's own UI applications.
+- STILL MISSING for the CSV feed lane: AWIN_FEED_API_KEY (Awin > Product Data >
+  Access Key) - the Publisher API token is a DIFFERENT credential (documented,
+  not guessed). pc-builder/.env now carries AWIN_API_TOKEN so the enhanced-JSONL
+  lane (apiConfigured()=true) is wired and the legacy lane stays fail-closed
+  ("not configured") until analysts approve + the feed key lands.
+- Partnerize pair p3tew145y3tag41n:lX3AyOyJ verified LIVE via HTTP Basic: user
+  1110l47236 'pctguk' (info@pctechguyonline.com), created 2026-10-24 10:33 UTC.
+  Publisher entity DOES NOT EXIST yet (v2 discovery: 'publisher not found for
+  id 1110l47236'; v1 campaign reads: permission denied). my-brands works and
+  returns Partnerize sandbox/test brands. BLOCKER: profile completion in
+  console.partnerize.com is a Boss UI step - the API cannot create it.
+- Stored in pc-builder/.env (gitignored) AND aigen .local/stack-secrets.env.
+  Registered both networks in the partnerships pipeline (src/lib/partnerships.js
+  PARTNERSHIP_TARGETS + .local/partnerships.json): awin-publisher status
+  'applied' (11 pending), partnerize-network status 'prepared' (owner gate:
+  complete console profile).
+- PowerShell note: this session is Windows PowerShell 5.1 - -SkipHttpErrorCheck
+  does not exist; used curl.exe -s + -w for status probes (no JSON body issues).
+
+# Genie session - 2026-10-29 (R&D retention fix + lead handoff shipped)
+
+## 2026-10-29 - THE R&D STORE WAS QUIETLY EATING ITS OWN APPROVALS (aigen)
+
+The Genie's standing instruction is "implement the approved findings". I could not
+follow it: seven of the ten ids recorded in docs/genie-state.json were simply
+gone from the live store. Measured, not guessed.
+
+- Live store: 150 rows. 2026-10-22 post-triage backup: 150 rows, 108 of which
+  had vanished from the live store, 79 of them decided (approved/revise/implemented).
+- Root cause, one line: `const merged = [...fresh, ...(st.findings || [])].slice(0, MAX_FINDINGS)`
+  in runRdScout. A blind newest-first FIFO. New suggestions arrive at the head,
+  so the TAIL was dropped - and the tail is the oldest material, which is exactly
+  the already-reviewed, already-assigned findings. The Boss's sign-offs were being
+  silently deleted on every scan, and nothing announced it.
+- Fix (src/lib/rdScout.js): retainFindings() never evicts a decided finding
+  (approved / revise / implemented, or any ceoSignedOffAt stamp), evicts only
+  suggested/rejected rows oldest-first as far as needed, and reports heldAboveCap
+  instead of over-deleting. archiveFindings() writes anything evicted to
+  .local/rd-scout-archive.json FIRST and the eviction is abandoned if that write
+  fails (fail-closed - a lost record is worse than a long list).
+- Recovery: restoreFindings() added so a recovery goes through the durable path
+  (cache -> local file -> Neon) instead of editing JSON behind Neon's back, and is
+  additive/idempotent so a newer decision always beats the archived copy.
+  scripts/restore-rd-findings.mjs restored 15 approved findings (with their
+  assignedAgent and CEO guidance) plus 1 implemented record for the audit trail.
+  The PRE-triage 90 approvals were deliberately NOT restored - the 2026-10-22
+  review rejected that set as duplicates / already-shipped / unverifiable.
+  Result: restored 16/16, total back to 150, evictions 16 (all rejected, archived),
+  persisted true. No decided row has ever been archived.
+- Proof: scripts/verify-rd-retention.mjs runs the REAL function and carries a
+  negative control proving the old rule would have dropped 50 decided rows on the
+  same fixture, so the test cannot pass vacuously. Wired into scripts/check.mjs
+  section 15. npm run check: CHECK PASSED.
+
+## 2026-10-29 - REVISE LANE HAD NO WORKING EXIT (aigen)
+
+Found while shipping the first finding, and it explains why 8 findings had been
+sitting in `revise` with no way back.
+- Bug 1 (fatal): /api/rd-scout's resubmit branch called writeState() and
+  writeMarkdown(), which the route never imported and the module never exported.
+  ReferenceError 500 on every resubmit.
+- Bug 2 (worse): the branch was unreachable anyway. The implement branch tested
+  `body.action === 'implement' || body.id` and ran FIRST, so every resubmit
+  request (which always carries an id) was captured by implementFinding and
+  answered with the "that finding is in the revise lane" refusal.
+- Fix: the mutate logic moved into the module as resubmitFinding() (validates
+  existence and lane, resets to suggested, clears revisedAction, stamps
+  statusUpdatedAt), the implement shorthand now only applies when no action is
+  named, and resubmit is matched first.
+- Proven through the live authenticated API after a rebuild:
+  POST {action:'resubmit', id:'e7d250f2d4'} -> HTTP 200 "Finding resubmitted to
+  CEO review lane", store status 'suggested' with resubmittedAt set.
+  Same action on an implemented finding -> HTTP 400 (refused).
+
+## 2026-10-29 - LEAD HANDOFF SHIPPED (finding 28f9a9a1cb, aigen)
+
+The CRM could record a lead but not open a conversation with it. Built by hand
+rather than blind-patched, because it writes customer-facing copy.
+- src/lib/leadHandoff.js: normalisePhone, isValidEmail, handoffMessage,
+  whatsappHref, emailHref, handoffOptions.
+- CRMPanel.js renders WhatsApp and Email buttons per lead.
+- Fail-closed: a number that cannot be confidently internationalised (UK
+  07933 101083 -> 447933101083, 0044 and +44 handled; junk and 5-digit input ->
+  null) renders NO button rather than a link to an empty chat or a stranger.
+- The message quotes only the lead's OWN recorded budget and no FPS/spec/discount
+  claim. The two standing promises (2-year warranty, free build and testing) are
+  the only assertions.
+- Opening a chat deliberately does NOT auto-write "contacted" - a click is not
+  proof a message was sent.
+- Proven by scripts/verify-lead-handoff.mjs (28 assertions) wired into
+  scripts/check.mjs section 16: CHECK PASSED. Shipped in the rebuilt image;
+  both "wa.me" and the empty-state copy present in client chunk
+  2609.cf07bfeb0610b891.js. Recorded implemented through markFindingImplemented()
+  with three on-disk evidence paths (persisted true); live API reports
+  implemented=3 and 28f9a9a1cb status "implemented".
+
+## 2026-10-29 - GOTCHA: THE PER-PROCESS PRIME CACHE (aigen)
+
+makeDurable.prime() caches per process by design. Scripts that write state
+(restore-rd-findings, mark-finding-implemented) reported persisted:true, but the
+running app kept serving its primed snapshot (total 30, lead handoff still
+"approved") until `docker restart aigen_app`, after which it correctly reported
+total=150, implemented=3. Until a TTL or API-only write path is decided, restart
+the container after any script-side state write, and say so when reporting.
+
+## 2026-10-29 - CRIMSON OS FEATURE FINDINGS ARE NOT IMPLEMENTABLE (aigen)
+
+C:/Users/simon/WebstormProjects/crimsoncore-os-advert holds 4 files only:
+index.html (15,246 B), styles.css (10,149 B), app.js (147 B), assets/README.txt
+(253 B). No package.json, no build step, no runtime. The same reason the 2026-10-22
+triage rejected all 15 Crimson features. 8 approved findings in the queue target
+Crimson OS (mobile companion, Linux container support, compliance dashboard,
+legacy-to-cloud migration, Proton OS, layout simplification, security features,
+free trial) and cannot land in that tree. Next: reject them with this evidence
+recorded, and stop the scout proposing runtime features for a marketing page.

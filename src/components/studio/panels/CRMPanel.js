@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Loader2, Plus, Trash2, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, Mail, MessageCircle, Plus, Trash2, TrendingUp, Users } from 'lucide-react';
+import { handoffOptions } from '../../../lib/leadHandoff';
 
 const STATUS_OPTIONS = [
   { value: 'new', label: 'New' },
@@ -207,6 +208,7 @@ export default function CRMPanel() {
                     <select value={lead.status} onChange={(e) => updateStatus(lead.id, e.target.value)} className="bg-slate-900 border border-slate-700 rounded-md px-2 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-[var(--pctg-primary)]">
                       {STATUS_OPTIONS.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
                     </select>
+                    <LeadHandoff lead={lead} />
                     <button onClick={() => deleteLead(lead.id)} className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-200 hover:bg-rose-500/15"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
                   </div>
                 </div>
@@ -216,6 +218,37 @@ export default function CRMPanel() {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * One-click WhatsApp / email handoff (R&D finding 28f9a9a1cb).
+ *
+ * Deliberately does NOT touch the lead's status. Opening a chat is not proof a
+ * message was sent, and marking a lead "contacted" on a click would write an
+ * unverified claim into the pipeline. The owner marks that themselves.
+ */
+function LeadHandoff({ lead }) {
+  const { options, missing } = handoffOptions(lead);
+  if (!options.length) {
+    return <span className="text-[11px] text-slate-500" title={missing.join('; ')}>No contact channel</span>;
+  }
+  return (
+    <>
+      {options.map((option) => (
+        <a
+          key={option.kind}
+          href={option.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px] text-emerald-200 hover:bg-emerald-500/15"
+          title={`Open ${option.label} with a prefilled message`}
+        >
+          {option.kind === 'whatsapp' ? <MessageCircle className="w-3.5 h-3.5" /> : <Mail className="w-3.5 h-3.5" />} {option.label}
+        </a>
+      ))}
+      {missing.length > 0 && <span className="text-[10px] text-slate-500">{missing.join(' · ')}</span>}
+    </>
   );
 }
 

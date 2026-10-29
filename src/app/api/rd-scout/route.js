@@ -1,5 +1,5 @@
 ﻿import { NextResponse } from 'next/server';
-import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScout, flushScout } from '@/lib/rdScout';
+import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScout, flushScout, resubmitFinding } from '@/lib/rdScout';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -61,7 +61,26 @@ export async function POST(request) {
         implementedCount: (st.findings || []).filter((f) => f.status === 'implemented').length,
       });
     }
-    if (body.action === 'implement' || body.id) {
+    // ORDER MATTERS. The implement branch used to test `body.action === 'implement'
+    // || body.id`, and it ran BEFORE resubmit - so every resubmit request (which
+    // always carries an id) was captured by implementFinding and answered 400 with
+    // the "that finding is in the revise lane" refusal. The revise lane therefore had
+    // no working exit at all. resubmit is matched FIRST now, and the implement
+    // shorthand only applies when no action was named.
+    if (body.action === 'resubmit' && body.id) {
+      const result = await resubmitFinding(body.id);
+      if (!result.ok) {
+        return NextResponse.json({ ok: false, error: result.error || 'Resubmit failed' }, { status: result.status || 400 });
+      }
+      const updatedSt = readRdScout();
+      return NextResponse.json({
+        ok: true,
+        updatedAt: updatedSt.updatedAt,
+        total: (updatedSt.findings || []).length,
+        note: 'Finding resubmitted to CEO review lane.',
+      });
+    }
+    if (body.action === 'implement' || (!body.action && body.id)) {
       const result = await implementFinding(body.id, { guidance: body.guidance });
       if (!result.ok) {
         return NextResponse.json({ ok: false, error: result.error || 'Failed to implement finding' }, { status: 400 });
@@ -74,32 +93,6 @@ export async function POST(request) {
         updatedAt: st.updatedAt,
         total: (st.findings || []).length,
         implementedCount: (st.findings || []).filter((f) => f.status === 'implemented').length,
-      });
-    }
-    if (body.action === 'resubmit' && body.id) {
-      await primeScout();
-      const st = readRdScout();
-      const findings = st.findings || [];
-      const idx = findings.findIndex((f) => String(f.id) === String(body.id));
-      if (idx === -1) {
-        return NextResponse.json({ ok: false, error: 'Finding not found' }, { status: 404 });
-      }
-      if (findings[idx].status !== 'revise') {
-        return NextResponse.json({ ok: false, error: 'Finding is not in revise lane' }, { status: 400 });
-      }
-      findings[idx].status = 'suggested';
-      findings[idx].ceoGuidance = findings[idx].ceoGuidance || '';
-      findings[idx].revisedAction = null;
-      st.findings = findings;
-      writeState(st);
-      writeMarkdown(st);
-      await flushScout();
-      const updatedSt = readRdScout();
-      return NextResponse.json({
-        ok: true,
-        updatedAt: updatedSt.updatedAt,
-        total: (updatedSt.findings || []).length,
-        note: 'Finding resubmitted to CEO review lane.',
       });
     }
 

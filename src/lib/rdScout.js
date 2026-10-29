@@ -1,3 +1,4 @@
+import { findingWorkflow } from './rdWorkflow.js';
 ﻿import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -29,6 +30,83 @@ const STATE_FILE = () => dataFile('rd-scout.json');
 const DOCS_FILE = () => path.join(process.cwd(), 'docs', 'rd-scout.md');
 const MAX_FINDINGS = 150;
 const MAX_LOG = 24;
+
+/* ------------------------------------------------------------------------ */
+/* Retention: a CEO decision is never evicted (measured defect, 2026-10-29)  */
+/*                                                                          */
+/* The old merge was `[...fresh, ...(st.findings || [])].slice(0, 150)`, a   */
+/* blind FIFO. New suggestions arrive at the head, so the TAIL was dropped - */
+/* and the tail is the oldest material, i.e. exactly the findings that had   */
+/* already been reviewed and approved or implemented. Measured against the   */
+/* 22 Oct post-triage backup: 108 findings had disappeared from the live     */
+/* store, 79 of them decided (approved/revise/implemented). The Boss's       */
+/* standing instruction is "implement the approved findings"; a store that   */
+/* silently deletes them makes that instruction impossible to follow and     */
+/* destroys the audit trail of what was signed off.                          */
+/*                                                                          */
+/* New rule, fail-closed:                                                    */
+/*   - findings carrying a decision (approved / revise / implemented, or a   */
+/*     ceoSignedOffAt stamp) are NEVER evicted, even above the cap;          */
+/*   - only undecided material (suggested / rejected) is evicted, oldest     */
+/*     first, and only as far as needed to get back under the cap;           */
+/*   - anything evicted is first written to an archive file. If the archive  */
+/*     write fails, NOTHING is evicted - a lost record is worse than a long  */
+/*     list.                                                                 */
+/* ------------------------------------------------------------------------ */
+const DECIDED_STATUSES = new Set(['approved', 'revise', 'implemented']);
+const ARCHIVE_FILE = () => dataFile('rd-scout-archive.json');
+const MAX_ARCHIVE = 2000;
+
+export function isDecidedFinding(f) {
+  return DECIDED_STATUSES.has(String(f?.status || '').toLowerCase()) || Boolean(f?.ceoSignedOffAt);
+}
+
+/**
+ * Apply the retention policy. Pure apart from reading `at` for ageing, so it can
+ * be pinned by a test. Returns the surviving list, what was evicted, and how far
+ * over the cap the surviving decided findings sit.
+ */
+export function retainFindings(list, cap = MAX_FINDINGS) {
+  const arr = Array.isArray(list) ? list.slice() : [];
+  const evictable = arr
+    .filter((f) => !isDecidedFinding(f))
+    .slice()
+    // oldest first; a finding with no timestamp is treated as the oldest so it
+    // is evicted before dated material rather than being kept by accident
+    .sort((a, b) => new Date(a?.at || 0).getTime() - new Date(b?.at || 0).getTime());
+  const overflow = Math.max(0, arr.length - cap);
+  const evicted = evictable.slice(0, overflow);
+  const evictedIds = new Set(evicted.map((f) => String(f.id)));
+  const findings = evicted.length ? arr.filter((f) => !evictedIds.has(String(f.id))) : arr;
+  return { findings, evicted, overCap: Math.max(0, findings.length - cap) };
+}
+
+function archiveFindings(evicted) {
+  if (!Array.isArray(evicted) || !evicted.length) return { ok: true, archived: 0 };
+  try {
+    const file = ARCHIVE_FILE();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    let previous = [];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+      previous = Array.isArray(parsed?.findings) ? parsed.findings : Array.isArray(parsed) ? parsed : [];
+    } catch {
+      previous = [];
+    }
+    const stamped = evicted.map((f) => ({ ...f, archivedAt: new Date().toISOString() }));
+    const body = {
+      note: 'Findings evicted from rd-scout.json by the retention cap. Kept here so nothing is ever silently lost.',
+      updatedAt: new Date().toISOString(),
+      findings: [...stamped, ...previous].slice(0, MAX_ARCHIVE),
+    };
+    fs.writeFileSync(file, JSON.stringify(body, null, 2), 'utf8');
+    return { ok: true, archived: stamped.length };
+  } catch (err) {
+    const message = `${err?.code || 'ERR'}: ${err?.message || err}`;
+    console.warn(`[rd-scout] could not archive evicted findings (${message}) - refusing to evict them`);
+    return { ok: false, archived: 0, error: message };
+  }
+}
 
 const PRODUCTS = {
   aigen: {
@@ -315,7 +393,7 @@ export function writeMarkdown(st) {
   const implemented = findings.filter((f) => f.status === 'implemented');
   const approved = findings.filter((f) => f.status === 'approved');
   const revise = findings.filter((f) => f.status === 'revise');
-  const awaiting = findings.filter((f) => { const s = String(f.status || 'suggested'); return !s || s === 'suggested'; });
+  const awaiting = findings.filter(f => findingWorkflow(f).lane === 'needs-decision');
   const rejected = findings.filter((f) => f.status === 'rejected');
 
   const lines = [
@@ -483,11 +561,13 @@ export async function implementFinding(findingId, { guidance = '' } = {}) {
   // ceoGuidance, so 0 of 55 were blocked here - every one reached
   // runAppEngineer, which refused it and reported a blocker. Now it stops here,
   // naming the real lane, before a patch cycle is spent discovering it.
+  const readiness = findingWorkflow(finding);
+  if (!readiness.readyToImplement) return { ok: false, error: readiness.blocker || readiness.label, workflow: readiness };
   const lane = String(finding.status || 'suggested');
   if (lane !== 'approved') {
     return { ok: false, error: `Finding "${finding.title}" is in the '${lane}' lane, so the app engineer will not touch it. Approve it via CEO review first - a rejected finding is never implemented.` };
   }
-  if (finding.effort && !/S|M/.test(String(finding.effort))) {
+  if (finding.effort && !/^(S|M)$/i.test(String(finding.effort))) {
     return { ok: false, error: `Finding "${finding.title}" is effort ${finding.effort} (L) — too large for a single verified patch. Split it or handle as a roadmap item, not an auto-implement.` };
   }
   // Executive guidance from the caller enriches the finding so the app engineer
@@ -595,7 +675,13 @@ export async function runRdScout({ agenda = null } = {}) {
     fresh.push({ id: id(`${agendaKey}:${n}`), ...f, at: now, status: 'suggested' });
   }
 
-  const merged = [...fresh, ...(st.findings || [])].slice(0, MAX_FINDINGS);
+  // Retention is status-aware: decided findings are kept even above the cap, and
+  // anything that IS evicted is archived first. If the archive cannot be written
+  // the eviction is abandoned rather than performed blind.
+  const retention = retainFindings([...fresh, ...(st.findings || [])], MAX_FINDINGS);
+  const archived = archiveFindings(retention.evicted);
+  const evicted = archived.ok ? retention.evicted : [];
+  const merged = archived.ok ? retention.findings : [...fresh, ...(st.findings || [])];
   const logEntry = {
     at: now,
     agenda: agendaKey,
@@ -603,6 +689,8 @@ export async function runRdScout({ agenda = null } = {}) {
     searched,
     generated: fresh.length,
     total: merged.length,
+    evicted: evicted.length,
+    ...(archived.ok ? {} : { evictRefused: archived.error || 'archive write failed' }),
   };
   const log = [logEntry, ...(st.log || [])].slice(0, MAX_LOG);
 
@@ -648,6 +736,9 @@ export async function runRdScout({ agenda = null } = {}) {
   else if (droppedByFilter) parts.push(`model proposed ${modelFindings}, ${droppedByFilter} discarded for missing title/why/action, ${fresh.length} new`);
   else if (fresh.length) parts.push(`${fresh.length} new finding(s), ${merged.length} on file`);
   else parts.push(`model proposed 0 findings from ${searched} source(s) - it judged nothing solid enough to ship, ${merged.length} on file`);
+  if (evicted.length) parts.push(`${evicted.length} oldest undecided finding(s) archived to stay within the ${MAX_FINDINGS} cap`);
+  if (!archived.ok) parts.push(`WARNING: could not archive evicted findings (${archived.error || 'unknown'}), so none were evicted`);
+  if (retention.overCap) parts.push(`${retention.overCap} decided finding(s) held above the ${MAX_FINDINGS} cap rather than deleting a CEO decision`);
 
   const result = {
     // A failed save is a failure. Reporting status:'ok' for a run whose result
@@ -663,6 +754,9 @@ export async function runRdScout({ agenda = null } = {}) {
     ...(parseFailed ? { rawChars } : {}),
     generated: fresh.length,
     total: merged.length,
+    evicted: evicted.length,
+    archived: archived.ok ? evicted.length : 0,
+    ...(retention.overCap ? { heldAboveCap: retention.overCap } : {}),
     persisted,
     ...(persisted ? {} : { persistError: saved.error || durable.error || 'unknown' }),
     ...(collectError ? { researchError: collectError } : {}),
@@ -700,13 +794,13 @@ function readStateRaw() {
   return readState();
 }
 
-export async function ceoReviewFindings({ limit = 24 } = {}) {
+export async function ceoReviewFindings({ limit = 24, findingIds = null } = {}) {
   const st = readStateRaw();
   const findings = Array.isArray(st.findings) ? st.findings : [];
   const pending = findings
     .filter((f) => {
       const s = String(f.status || '');
-      return !s || s === 'suggested';
+      return (!findingIds || findingIds.includes(String(f.id))) && (!s || s === 'suggested' || (findingIds && findingWorkflow(f).needsCeoReview));
     })
     .slice(0, limit);
   if (!pending.length) {
@@ -720,7 +814,7 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
     const listBlock = batch
       .map(
         (f, j) =>
-          `${j + 1}. [${String(f.product || 'any').toUpperCase()} · ${String(f.category || 'feature').toUpperCase()} · ${String(f.priority || 'medium').toUpperCase()} · effort ${f.effort || 'M'}] ${f.title}\n   Why: ${f.why}\n   Action: ${f.action}\n   Source: ${f.source || 'n/a'}`
+          `${j + 1}. [${String(f.product || 'any').toUpperCase()} · ${String(f.category || 'feature').toUpperCase()} · ${String(f.priority || 'medium').toUpperCase()} · effort ${f.effort || 'M'}] ${f.title}\n   Why: ${f.why}\n   Action: ${f.revisedAction || f.action}\n   Source: ${f.source || 'n/a'}`
       )
       .join('\n\n');
 
@@ -752,6 +846,7 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
       const guidance = String(v?.guidance || '').trim().slice(0, 800);
       if (verdict === 'approve') {
         f.status = 'approved';
+        if (f.revisedAction) f.action = f.revisedAction;
         f.ceoSignedOffAt = now;
         f.statusUpdatedAt = now;
         f.ceoGuidance = guidance || `Approved by Genie CEO. Implement exactly as described, UK English, verified specs, keep it shippable this week.`;
@@ -800,8 +895,135 @@ export async function ceoReviewFindings({ limit = 24 } = {}) {
   };
 }
 
+/**
+ * Send a `revise` finding back to the CEO review lane.
+ *
+ * This lived inline in /api/rd-scout until 2026-10-29, where it called writeState()
+ * and writeMarkdown() - neither of which that route imports, and neither of which
+ * leaves this module. So the ONLY exit from the revise lane threw a ReferenceError
+ * and answered 500, which is why 8 findings had been sitting in `revise` with no way
+ * back. The logic belongs here, beside the state it mutates.
+ */
+export async function resubmitFinding(findingId) {
+  await primeScout();
+  const st = readState();
+  const findings = Array.isArray(st.findings) ? st.findings : [];
+  const idx = findings.findIndex((f) => String(f.id) === String(findingId));
+  if (idx === -1) return { ok: false, error: 'Finding not found', status: 404 };
+  if (String(findings[idx].status) !== 'revise') {
+    return { ok: false, error: `Finding is in the '${findings[idx].status || 'suggested'}' lane, not 'revise'`, status: 400 };
+  }
+  const now = new Date().toISOString();
+  findings[idx] = {
+    ...findings[idx],
+    status: 'suggested',
+    revisedAction: null,
+    statusUpdatedAt: now,
+    ceoGuidance: findings[idx].ceoGuidance || '',
+    resubmittedAt: now,
+  };
+  writeState({ ...st, findings });
+  writeMarkdown({ ...st, findings });
+  const durable = await flushScout();
+  return {
+    ok: durable.ok,
+    finding: findings[idx],
+    persisted: durable.ok,
+    ...(durable.ok ? {} : { error: durable.error || 'not saved durably' }),
+  };
+}
+
+/**
+ * Record a HAND-BUILT implementation with evidence, through the durable path.
+ *
+ * The app engine has its own verified-patch route; this is for work the CEO shipped
+ * deliberately (the standing rule is that customer-facing promises are not
+ * blind-patched). It is fail-closed: it refuses unless every named evidence file
+ * really exists on disk, so "implemented" can never be stamped from optimism.
+ */
+export async function markFindingImplemented(findingId, { evidence = [], note = '', implementedBy = 'genie-ceo-direct' } = {}) {
+  await primeScout();
+  const st = readState();
+  const findings = Array.isArray(st.findings) ? st.findings : [];
+  const idx = findings.findIndex((f) => String(f.id) === String(findingId));
+  if (idx === -1) return { ok: false, error: `Finding with ID "${findingId}" not found.` };
+  const paths = (Array.isArray(evidence) ? evidence : []).map(String).filter(Boolean);
+  if (!paths.length) return { ok: false, error: 'Refused: no evidence supplied - an implemented mark needs a file that exists.' };
+  const missing = paths.filter((p) => !fs.existsSync(path.resolve(p)));
+  if (missing.length) return { ok: false, error: `Refused: evidence file(s) not found: ${missing.join(', ')}` };
+  const now = new Date().toISOString();
+  const finding = {
+    ...findings[idx],
+    status: 'implemented',
+    implementedAt: now,
+    statusUpdatedAt: now,
+    implementedBy,
+    implementationEvidence: paths,
+    implementationNote: String(note).slice(0, 600),
+  };
+  findings[idx] = finding;
+  writeState({ ...st, findings });
+  writeMarkdown({ ...st, findings });
+  const durable = await flushScout();
+  return { ok: durable.ok, finding, persisted: durable.ok, ...(durable.ok ? {} : { error: durable.error || 'not saved durably' }) };
+}
+
 export function readRdScout() {
   return readState();
+}
+
+/**
+ * RECOVERY ONLY: merge findings back into the store without deleting anything.
+ *
+ * Added 2026-10-29 to repair the damage from the blind FIFO cap, which had been
+ * evicting the OLDEST findings - i.e. precisely the ones that had been reviewed,
+ * approved and assigned. A recovery has to run through the same durable path as a
+ * live scan (cache -> local file -> Neon), because writing the JSON file behind the
+ * app's back is invisible whenever Neon holds the authoritative copy.
+ *
+ * It is additive and idempotent: a finding whose id already exists is left exactly
+ * as it is, so a decision made after the backup was taken is never overwritten by
+ * the older copy.
+ */
+export async function restoreFindings(incoming = []) {
+  await primeScout();
+  const st = readState();
+  const existing = Array.isArray(st.findings) ? st.findings : [];
+  const known = new Set(existing.map((f) => String(f.id)));
+  const accepted = [];
+  for (const f of Array.isArray(incoming) ? incoming : []) {
+    if (!f || !f.id || known.has(String(f.id))) continue;
+    known.add(String(f.id));
+    accepted.push(f);
+  }
+  if (!accepted.length) {
+    return { ok: true, restored: 0, total: existing.length, note: 'nothing to restore: every id was already present' };
+  }
+  const now = new Date().toISOString();
+  const retention = retainFindings([...accepted, ...existing], MAX_FINDINGS);
+  const archived = archiveFindings(retention.evicted);
+  const findings = archived.ok ? retention.findings : [...accepted, ...existing];
+  const updated = {
+    ...st,
+    findings,
+    updatedAt: now,
+    restorations: [
+      { at: now, restored: accepted.length, evicted: archived.ok ? retention.evicted.length : 0, heldAboveCap: retention.overCap },
+      ...(Array.isArray(st.restorations) ? st.restorations : []),
+    ].slice(0, 20),
+  };
+  writeState(updated);
+  writeMarkdown(updated);
+  const durable = await flushScout();
+  return {
+    ok: durable.ok && archived.ok,
+    restored: accepted.length,
+    total: findings.length,
+    evicted: archived.ok ? retention.evicted.length : 0,
+    heldAboveCap: retention.overCap,
+    persisted: durable.ok,
+    ...(durable.ok ? {} : { error: durable.error || 'not saved durably' }),
+  };
 }
 
 /**
@@ -855,7 +1077,7 @@ export function seniorApprovalQueue(st = readRdScout(), now = Date.now()) {
     const s = String(f?.status || 'suggested');
     if (s === 'implemented') return 'done';
     if (s === 'rejected') return 'rejected';
-    if (s === 'approved') return 'ready-to-build';
+    if (s === 'approved') return findingWorkflow(f, now).lane;
     if (s === 'revise') return 'needs-revision';
     return 'needs-decision';
   };
@@ -869,6 +1091,8 @@ export function seniorApprovalQueue(st = readRdScout(), now = Date.now()) {
 
   const NEXT_ACTION = {
     'needs-decision': 'Genie / senior manager must triage: accept, reject with a reason, or send back for revision.',
+    'needs-planning': 'CEO must split the finding into small or medium implementation steps.',
+    'engineering-blocked': 'Review the recorded engineering failure before retrying.',
     'needs-revision': 'The revise note has not been actioned. Rewrite the finding or reject it with a reason.',
     'ready-to-build': 'Approved and waiting on an engineer. Assign it or it will never be built.',
     done: 'Implemented.',
@@ -877,7 +1101,7 @@ export function seniorApprovalQueue(st = readRdScout(), now = Date.now()) {
 
   // RANKING. Age dominates, because age IS the failure being fixed. Ties break on
   // priority, then on how long the decision has been outstanding.
-  const RANK = { 'needs-decision': 0, 'needs-revision': 1, 'ready-to-build': 2, rejected: 3, done: 4 };
+  const RANK = { 'needs-decision': 0, 'needs-revision': 1, 'needs-planning': 2, 'engineering-blocked': 3, 'ready-to-build': 4, rejected: 5, done: 6 };
   const PRI = { critical: 0, high: 1, medium: 2, low: 3 };
 
   const queue = findings
@@ -895,7 +1119,7 @@ export function seniorApprovalQueue(st = readRdScout(), now = Date.now()) {
         ageDays: days,
         laneSince: enteredLaneAt ? new Date(enteredLaneAt).toISOString() : null,
         stale,
-        nextAction: NEXT_ACTION[l],
+        nextAction: findingWorkflow(f, now).blocker || NEXT_ACTION[l],
         assignedAgent: f?.assignedAgent || null,
         managerGuidance: f?.managerGuidance || null,
       };
