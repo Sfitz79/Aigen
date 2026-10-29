@@ -1559,7 +1559,27 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     }
   }
 
-  console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
+  // ==========================================================================
+  console.log('\n=== 17. The social pipeline can be exported to CSV/Excel ===');
+  // Finding 5db29cbee0. Published posts were trapped inside the studio; this turns
+  // the publish log into a downloadable CSV (opens in Excel) with injection safety.
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-social-pipeline-export.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/SOCIAL PIPELINE EXPORT PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real builder');
+      else fail('verify-social-pipeline-export.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the social export proof failed: ${detail}`);
+    }
+  }
+
+  console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED - ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
 // `npm run check`, every CI run, every redirect to a file) process.exit() kills the

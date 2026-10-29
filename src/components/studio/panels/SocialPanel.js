@@ -22,6 +22,7 @@ const SOCIAL_PLATFORMS = [
   { id: 'instagram', label: 'Instagram' },
   { id: 'threads', label: 'Threads' },
   { id: 'x', label: 'X / Twitter' },
+  { id: 'linkedin', label: 'LinkedIn' },
 ];
 
 const CONNECT_CARDS = [
@@ -32,7 +33,11 @@ const CONNECT_CARDS = [
   { key: 'x', label: 'X / Twitter', authProvider: 'x' },
   { key: 'tiktok', label: 'TikTok', authProvider: 'tiktok' },
   { key: 'threads', label: 'Threads', authProvider: 'threads' },
+  // Reddit is retired (Boss 2026-10-27, monitored manually) - it STAYS in this
+  // array only so a future re-enable needs no edit elsewhere; enabledOnly()
+  // below hides the card while it is in DEFAULT_DISABLED.
   { key: 'reddit', label: 'Reddit', authProvider: 'reddit' },
+  { key: 'linkedin', label: 'LinkedIn', authProvider: 'linkedin' },
 ];
 
 function toLocalDatetime(iso) {
@@ -1076,6 +1081,7 @@ export default function SocialPanel() {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <PanelLabel>Performance — what worked</PanelLabel>
           <div className="flex gap-2">
+            <a href="/api/social/export" className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md flex items-center gap-1.5"><FileSpreadsheet className="w-3.5 h-3.5" /> Export pipeline CSV</a>
             <button onClick={refreshInsights} disabled={insights.status === 'running'} className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md flex items-center gap-1.5 disabled:opacity-50"><RefreshCw className={`w-3.5 h-3.5 ${insights.status === 'running' ? 'animate-spin' : ''}`} /> Refresh insights</button>
             <button onClick={analyzePerformance} disabled={!insights.posts.some((p) => p.insights)} className="text-xs px-3 py-1.5 bg-[var(--pctg-primary)] hover:bg-[#e0313f] rounded-md flex items-center gap-1.5 disabled:opacity-50"><Sparkles className="w-3.5 h-3.5" /> Ask AI what worked</button>
           </div>
@@ -1309,7 +1315,10 @@ export default function SocialPanel() {
             <button onClick={() => setShowJunk((v) => !v)} className={`text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1 ${showJunk ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}>
               <Trash2 className="w-3 h-3" /> Show junk
             </button>
-            <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Leads CSV</a>
+            <div className="flex items-center gap-3">
+              <a href="/api/leads/export" className="text-xs text-[var(--pctg-primary)] hover:text-[#e0313f] flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Export Leads</a>
+              <a href="/leads/leads.csv" target="_blank" rel="noreferrer" className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> Raw CSV</a>
+            </div>
           </div>
         </div>
         <p className="text-[11px] text-slate-500">Every lead you save (group posts or feed scans) lands here. Generate an AI outreach message, then copy it or drop it into the publish box above. Leads that fail the PC-relevance quality gate at filing are marked <span className="text-amber-300/80">junk</span> — use "Mark junk" to remove false leads manually, or "Restore" to bring one back.</p>

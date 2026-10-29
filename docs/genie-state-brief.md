@@ -8,15 +8,15 @@
 ## Session Status
 - **Status:** active
 - **Session id:** 050-next-16-4-2-upgrade
-- **Last activity (state file):** 2026-10-29T18:41:48.446Z
-- **State last written:** 2026-10-29T18:41:48.446Z
+- **Last activity (state file):** 2026-10-29T19:00:07.075Z
+- **State last written:** 2026-10-29T19:00:07.075Z
 
 ## Current Focus
-- **Task:** WORK THE R&D QUEUE NOW THAT IT CAN NO LONGER LOSE ITSELF: the store retains CEO decisions, the revise-lane exit works, and one restored finding (28f9a9a1cb lead WhatsApp/email handoff) is implemented and live.
+- **Task:** CONTINUE THE APPROVED R&D QUEUE: 4 findings now implemented (28f9a9a1cb, 5db29cbee0, 2f4f91ea0d, e802c7da32); 83 approved remain, of which the 8 Crimson OS ones were just rejected with measured evidence. Next S-effort aigen finding: cc1ee00faf (Intelligent Process Insights into Owner Portal).
 - **Project:** aigen
 - **Priority:** high
-- **Next:** Reject the 8 Crimson OS feature findings with measured evidence (crimsoncore-os-advert is 4 static files, no runtime), then implement the next S-effort aigen finding 5db29cbee0 (Social Pipeline CSV export) with a proof script, rebuild the image and re-verify live.
-- **Notes:** Measured 2026-10-29: the R&D store was evicting the OLDEST findings - i.e. the reviewed ones - with a blind slice(0,150). 108 had already vanished against the 22 Oct post-triage backup, 79 of them decided. Fixed with status-aware retention + an archive + fail-closed eviction, 16 decisions recovered,...
+- **Next:** Implement cc1ee00faf (Embed Intelligent Process Insights into Owner Portal) by hand with a proof script, rebuild, verify live, mark implemented. Then 5dfa84a35d (safe-mode cleanup toggle, pcpitstop) and 85e8a3ec1c (HAGS toggle).
+- **Notes:** Measured 2026-10-29: retention fix live (150 rows, 102 decided, archive 21 rejected); revise-lane exit fixed and proven; lead handoff + social CSV export shipped and verified live. Crimson OS feature findings (8) rejected: the tree is 4 static files with no runtime. State is durable and the containe...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -53,7 +53,7 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
-- **WORK THE 91 CEO-APPROVED R&D FINDINGS, AND STOP THE QUEUE FROM BEING NOISE. Measured 2026-10-29 after the recovery: 150 rows (91 approved, 8 revise, 47 rejected, 3 implemented, 1 suggested), 0 exact duplicate titles, but only 17 approved findings carry an assignedAgent and 8 of the approved ones are Crimson OS features that cannot exist in the tree that represents Crimson OS: C:/Users/simon/WebstormProjects/crimsoncore-os-advert contains exactly 4 files (index.html 15,246 B, styles.css 10,149 B, app.js 147 B, assets/README.txt 253 B) with no package.json and no runtime - the same reason the 2026-10-22 triage rejected all 15 Crimson features. Next: reject those 8 with that evidence, then assign owners to the rest and implement them one at a time, hand-built with a proof script (28f9a9a1cb is done this way). The blind app-engineer lane stays session-gated and has refused 9 patches correctly (invented imports, ESM/CJS mixing) - do not relax it.** [aigen] (high)
+- **WORK THE REMAINING APPROVED R&D FINDINGS. After the 2026-10-29 work the queue is 150 rows: 83 approved, 8 revise, 55 rejected, 4 implemented, 1 suggested. The 8 Crimson OS feature findings were rejected with measured evidence (4-file static tree). Still unimplemented S-effort aigen items include cc1ee00faf (process insights, owner portal), 85e8a3ec1c (HAGS toggle), 4518c36b1e (charity badge), 40431a7a44 (simplify workforce agents), 960f529308 (UK SMB context), 70266f4313 (one-click report export), 550bc92cfb (dark mode, pcpitstop), 5dfa84a35d (safe mode, pcpitstop), e59601dd86 (builder copy quote), and the M-effort items 1c4cb06782, f29ecf677e, 4f8a0fc65d, 170678e3b9. Implement one at a time, hand-built, with a proof script and a live verification - the blind app-engineer lane stays session-gated (it has correctly refused 9 patches).** [aigen] (high)
 - **FINISH THE /BUSINESS DEMO SOURCING - server route NOW PRICEABLE (research returned 2026-10-09). Option A: ASRock Rack EC266D4U (C266, AST2600 IPMI, 4x DIMM DDR5 ECC UDIMM) GBP 431.83 in stock at networkdistri + Xeon E-2436 GBP 367.36 (lambda-tek, Check Stock) + 2x32GB DDR5-4800 ECC UDIMM ~450 (kingson/keepitsimple - swings 225-347 per stick) = ~1,249. Option B: W680-ACE (469.99 Scan) or W680M + Core i5-13500 (ECC=Yes, 244.99 AWD tray 269) = ~1,176. 4x16GB ECC UDIMM is DISCONTINUED across UK sources (KSM48E40BS8KI-16HA), so 2x32GB is the only realistic 64GB mix. Gaps still open: NAS (DS-1522) boot SSD and workstation case+cooler; reconfirm E-2436 + RAM stock before quoting.** [pc-builder] (high)
 - **ADD CREDITS (OWNER) THEN ACTIVATE THE OPENAI CHATGPT CITATION LANE. The key is wired (config.js + OPENAI_API_KEY in .env.local) and authenticates, but a real chat completion returns HTTP 429 insufficient_quota (credit_balance_exhausted) - the org has no credits. The image has since been rebuilt and the container recreated several times (2026-10-29), so the key is now loaded by the running app; only credits and one real probe remain. Do not claim the lane is live until a probe returns 200.** [aigen] (high)
 - **DURABLE STATE HAS A PER-PROCESS CACHE, SO AN OUT-OF-BAND WRITE IS INVISIBLE UNTIL RESTART. Measured 2026-10-29: scripts/restore-rd-findings.mjs and mark-finding-implemented.mjs wrote the local file AND Neon (persisted:true), but /api/rd-scout kept serving its primed snapshot (total 30 findings, lead handoff still "approved") until `docker restart aigen_app`, after which it correctly reported total=150, implemented=3. makeDurable.prime() only runs once per process by design. Next: decide whether prime() should re-read on a TTL (e.g. 60s) for admin stores, or whether every admin write must go through the HTTP API. Until then, restart the container after any script-side state write, and say so when reporting.** [aigen] (medium)
@@ -77,10 +77,10 @@
 - rebuild: The sanctioned deploy path is `docker compose build aigen` then `docker compose up -d aigen` from deployment/self-hosted (project self-hosted); .local is the named volume aigen_local, so state survives. NEVER run `next build` inside the running container - the app-engineer refuses it for good reason (it rewrites /app/.next and takes the studio down). After a rebuild, verify: /api/health 200, then the changed strings inside the built client chunk, then the live API behaviour. PowerShell 5.1 reports a native command's stderr as an error - a `docker`/`node` invocation that prints to stderr can show "Exited with code 1" while $LASTEXITCODE is 0, so check $LASTEXITCODE before believing a failure.
 
 ## Recent Completed (latest first)
+- CRIMSON OS FEATURE FINDINGS REJECTED WITH MEASURED EVIDENCE (2026-10-29). The tree C:/Users/simon/WebstormProjects/crimsoncore-os-advert contains exactly 4 files - index.html (15,2...
+- SOCIAL PIPELINE CSV/EXCEL EXPORT SHIPPED (finding 5db29cbee0, 2026-10-29). The published-post log was trapped inside the studio. src/lib/socialExport.js holds a pure builder (injec...
 - R&D STORE NO LONGER EATS ITS OWN DECISIONS - FIXED, PROVEN, SHIPPED (2026-10-29). Measured defect, not a guess: runRdScout merged with `[...fresh, ...(st.findings || [])].slice(0, ...
 - 16 LOST CEO DECISIONS RECOVERED FROM THE EVICTION (2026-10-29). restoreFindings() was added so a recovery goes through the durable path (cache -> local file -> Neon) instead of edi...
-- LEAD HANDOFF SHIPPED (finding 28f9a9a1cb) - THE CRM CAN NOW START A CONVERSATION (2026-10-29). Built by hand rather than blind-patched, because it writes customer-facing copy. src/...
-- THE REVISE LANE HAD NO WORKING EXIT - TWO BUGS, BOTH FIXED AND PROVEN LIVE (2026-10-29). Found while shipping the handoff, and it explains why 8 findings had been stuck in revise. ...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
