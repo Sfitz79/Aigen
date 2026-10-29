@@ -1606,7 +1606,7 @@ export default function OwnerPortalPanel() {
 
       {/* Process insights - lightweight analytics from existing records (R&D cc1ee00faf) */}
       <Card>
-        <SectionHeader icon={Activity} title="Process insights - what the pipeline is doing" info="Computed from records already on disk: leads captured per day, lead status mix, and workforce agent run reliability. No ML, no new service. Numbers reconcile with the underlying lead CSV and workforce job history." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">updated {relativeTime(data?.processInsights?.generatedAt)}</span>} />
+        <SectionHeader icon={Activity} title="Process insights - what the pipeline is doing" info="Computed from records already on disk: leads captured per day, lead status mix, and workforce agent run reliability. No ML, no new service. Numbers reconcile with the underlying lead CSV and workforce job history." right={<div className="flex items-center gap-3"><a href="/api/owner-portal/handover" target="_blank" rel="noreferrer" className="text-[10px] uppercase tracking-wider text-[var(--pctg-primary)] hover:text-[#e0313f]">Client handover (print/PDF)</a><span className="text-[10px] uppercase tracking-wider text-slate-500">updated {relativeTime(data?.processInsights?.generatedAt)}</span></div>} />
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-2">Leads captured (last {data?.processInsights?.windowDays || 14} days)</div>

@@ -1600,6 +1600,26 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     }
   }
 
+  // ==========================================================================
+  console.log('\n=== 19. Client handover report is print-ready A4 HTML ===');
+  // Finding 70266f4313. A one-click print/PDF report of the month's leads, posts
+  // and workforce stats, with no paid PDF dependency (browser print dialog).
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-client-handover.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/CLIENT HANDOVER PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real builder');
+      else fail('verify-client-handover.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the client handover proof failed: ${detail}`);
+    }
+  }
+
   console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
