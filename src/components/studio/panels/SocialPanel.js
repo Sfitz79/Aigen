@@ -56,6 +56,8 @@ export default function SocialPanel() {
   const [videoUrl, setVideoUrl] = useState('');
   const [groupId, setGroupId] = useState('');
   const [platforms, setPlatforms] = useState(['facebook-page']);
+  const [digest, setDigest] = useState(null);
+  const [digestBusy, setDigestBusy] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [results, setResults] = useState([]);
   // BOSS OVERRIDE of the quality gate (CEO decision, 2026-10-05). The Boss is the
@@ -224,6 +226,14 @@ export default function SocialPanel() {
     } catch {}
   };
   useEffect(() => { loadSavedLeads(); }, []);
+  useEffect(() => {
+    (async () => {
+      try {
+        const d = await (await fetch('/api/social/digest')).json();
+        if (d.ok) setDigest(d.latest || null);
+      } catch {}
+    })();
+  }, []);
 
   const setLeadJunk = async (lead, junk) => {
     try {
@@ -635,6 +645,30 @@ export default function SocialPanel() {
       {authMsg && (
         <div className={`text-xs rounded-lg p-3 border ${authMsg.status === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`}>{authMsg.text}</div>
       )}
+      <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-4 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-slate-200">Daily social digest</span>
+          <button
+            disabled={digestBusy}
+            onClick={async () => {
+              setDigestBusy(true);
+              try {
+                const r = await fetch('/api/social/digest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interactions: [] }) });
+                const d = await r.json();
+                if (d.ok) setDigest(d.digest);
+              } catch {}
+              setDigestBusy(false);
+            }}
+            className="text-[11px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-50"
+          >{digestBusy ? 'Generating…' : 'Generate (no interactions)'}</button>
+        </div>
+        {digest ? (
+          <p className="text-xs text-slate-300 leading-relaxed">{digest.summary}</p>
+        ) : (
+          <p className="text-xs text-slate-500">No digest yet. Generate one after social interactions are recorded.</p>
+        )}
+        {digest && <div className="text-[10px] text-slate-500">{digest.interactions} interaction(s) · {digest.generatedAt?.slice(0, 19).replace('T', ' ')}</div>}
+      </div>
       <div className="flex flex-wrap items-center gap-3 border border-slate-800 bg-slate-900/50 rounded-xl p-4">
         <div className="flex-1 min-w-0">
           <div className="text-sm text-slate-200">Facebook Login for the Web (JS SDK)</div>

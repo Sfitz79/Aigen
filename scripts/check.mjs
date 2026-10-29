@@ -1620,6 +1620,27 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     }
   }
 
+  // ==========================================================================
+  console.log('\n=== 20. Social pipeline daily digest is grounded in stored interactions ===');
+  // Finding 4e7013119c. A 3-sentence digest of the day's social interactions,
+  // produced by the local LLM, citing only stored interactions; empty store ->
+  // an explicit "nothing to summarise" with no LLM call.
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-social-digest.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/SOCIAL DIGEST PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real socialDigest helpers');
+      else fail('verify-social-digest.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the social digest proof failed: ${detail}`);
+    }
+  }
+
   console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
