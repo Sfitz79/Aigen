@@ -1579,7 +1579,28 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     }
   }
 
-  console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED - ${failures} problem(s)`));
+  // ==========================================================================
+  console.log('\n=== 18. Process insights are computed from existing records ===');
+  // Finding cc1ee00faf. Owner portal gains a lightweight analytics view: leads
+  // per day, status mix, per-agent run counts, failure rate - with an honest null
+  // for the median that cannot be computed without a qualified-at timestamp.
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-process-insights.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/PROCESS INSIGHTS PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real computeProcessInsights()');
+      else fail('verify-process-insights.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the process insights proof failed: ${detail}`);
+    }
+  }
+
+  console.log('\n' + (failures === 0 ? 'CHECK PASSED' : `CHECK FAILED — ${failures} problem(s)`));
 
 // Set exitCode instead of calling process.exit(). When stdout is a PIPE (i.e. every
 // `npm run check`, every CI run, every redirect to a file) process.exit() kills the

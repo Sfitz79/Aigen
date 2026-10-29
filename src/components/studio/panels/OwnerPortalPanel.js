@@ -1081,13 +1081,13 @@ export default function OwnerPortalPanel() {
                   <div className="ml-auto flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => runAction('insight-implement', { id: ik.id }, {})}
+                      onClick={() => runAction(ik.id === 'rd-top' && ik.needsCeoDecision ? 'rd-ceo-review' : 'insight-implement', ik.id === 'rd-top' && ik.needsCeoDecision ? { id: ik.findingId } : { id: ik.id }, {})}
                       disabled={!!busy}
                       title={isRdPending ? 'Delegate to the Genie/app engineer to implement now' : isOwnerOnly ? 'This item needs the owner — auto-implement opens Manual actions' : 'Tell the Genie to run this next step now'}
                       className="inline-flex items-center gap-1 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-md disabled:opacity-50 transition-all"
                     >
                       {busy === 'insight-implement' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
-                      <span>Auto-implement</span>
+                      <span>{ik.id === 'rd-top' && ik.needsCeoDecision ? 'Send to CEO' : 'Auto-implement'}</span>
                     </button>
                     <button
                       type="button"
@@ -1604,6 +1604,48 @@ export default function OwnerPortalPanel() {
         </Card>
       </div>
 
+      {/* Process insights - lightweight analytics from existing records (R&D cc1ee00faf) */}
+      <Card>
+        <SectionHeader icon={Activity} title="Process insights - what the pipeline is doing" info="Computed from records already on disk: leads captured per day, lead status mix, and workforce agent run reliability. No ML, no new service. Numbers reconcile with the underlying lead CSV and workforce job history." right={<span className="text-[10px] uppercase tracking-wider text-slate-500">updated {relativeTime(data?.processInsights?.generatedAt)}</span>} />
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-2">Leads captured (last {data?.processInsights?.windowDays || 14} days)</div>
+            <div className="flex items-end gap-1 h-16">
+              {(data?.processInsights?.leads?.byDay || []).map((d) => {
+                const max = Math.max(1, ...(data?.processInsights?.leads?.byDay || []).map((x) => x.count));
+                const h = Math.round((d.count / max) * 100);
+                return <div key={d.date} title={`${d.date}: ${d.count}`} className="flex-1 bg-slate-800 rounded-t" style={{ height: `${Math.max(4, h)}%` }} />;
+              })}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
+              <span>Total {data?.processInsights?.leads?.total ?? 0}</span>
+              <span>In window {data?.processInsights?.leads?.inWindow ?? 0}</span>
+              {Object.entries(data?.processInsights?.leads?.byStatus || {}).map(([k, v]) => <span key={k} className="rounded bg-slate-800/60 px-1.5 py-0.5">{k}: {v}</span>)}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-2">Agent runs</div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="rounded-lg border border-slate-800 bg-slate-900/50 px-2 py-2"><div className="text-slate-500">Jobs</div><div className="text-slate-100 font-medium">{data?.processInsights?.agents?.totalJobs ?? 0}</div></div>
+              <div className="rounded-lg border border-slate-800 bg-slate-900/50 px-2 py-2"><div className="text-slate-500">Runs</div><div className="text-slate-100 font-medium">{data?.processInsights?.agents?.totalRuns ?? 0}</div></div>
+              <div className="rounded-lg border border-slate-800 bg-slate-900/50 px-2 py-2"><div className="text-slate-500">Errors</div><div className="text-rose-300 font-medium">{data?.processInsights?.agents?.totalErrors ?? 0} ({data?.processInsights?.agents?.errorRate ?? 0}%)</div></div>
+            </div>
+            <div className="mt-2 text-[11px] text-slate-500">
+              Failed runs (30d): {data?.processInsights?.agents?.failedRuns30d ?? 0} of {data?.processInsights?.agents?.totalRuns30d ?? 0}.
+              Median sweep-to-qualified: {data?.processInsights?.medianSweepToQualifiedDays == null ? 'n/a' : data.processInsights.medianSweepToQualifiedDays + ' days'} - {data?.processInsights?.medianSweepToQualifiedNote}
+            </div>
+            <div className="mt-2 max-h-40 overflow-y-auto space-y-1">
+              {(data?.processInsights?.agents?.perJob || []).filter((j) => j.errors > 0 || j.runs > 0).slice(0, 8).map((j) => (
+                <div key={j.id} className="flex items-center gap-2 text-[11px] text-slate-400">
+                  <span className="truncate flex-1">{j.name}</span>
+                  <span className="text-slate-500">{j.done}✓ {j.errors}✗</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Card>
+
       {/* Sticky action toast. MEASURED 2026-10-04: runAction reported failures
           into panel-level `error`, which renders at the bottom of this panel,
           so buttons in earlier cards (e.g. Go / Implement in the R&D card)
@@ -1683,7 +1725,10 @@ export default function OwnerPortalPanel() {
         <div className="mt-4 flex items-center gap-1.5 border-b border-slate-800 pb-2">
           {[
             { id: 'all', label: `All (${(data?.rdScout?.recent || []).length})` },
-            { id: 'pending', label: `Ready to implement (${(data?.rdScout?.recent || []).filter((f) => f.status !== 'implemented').length})` },
+            { id: 'pending', label: `Ready to implement (${(data?.rdScout?.recent || []).filter(f => f.workflow?.readyToImplement).length})` },
+            { id: 'ceo', label: `CEO workflow (${(data?.rdScout?.recent || []).filter(f => f.workflow?.needsCeoReview).length})` },
+            { id: 'blocked', label: `Engineering blocked (${(data?.rdScout?.recent || []).filter(f => f.workflow?.lane === 'engineering-blocked').length})` },
+            { id: 'rejected', label: `Rejected (${(data?.rdScout?.recent || []).filter(f => f.status === 'rejected').length})` },
             { id: 'implemented', label: `Implemented (${(data?.rdScout?.recent || []).filter((f) => f.status === 'implemented').length})` },
           ].map((tab) => (
             <button
@@ -1704,7 +1749,10 @@ export default function OwnerPortalPanel() {
         <div className="mt-3 max-h-96 space-y-2.5 overflow-y-auto pr-1">
           {(data?.rdScout?.recent || [])
             .filter((f) => {
-              if (rdFilter === 'pending') return f.status !== 'implemented';
+              if (rdFilter === 'pending') return !!f.workflow?.readyToImplement;
+              if (rdFilter === 'ceo') return !!f.workflow?.needsCeoReview;
+              if (rdFilter === 'blocked') return f.workflow?.lane === 'engineering-blocked';
+              if (rdFilter === 'rejected') return f.status === 'rejected';
               if (rdFilter === 'implemented') return f.status === 'implemented';
               return true;
             })
@@ -1733,13 +1781,14 @@ export default function OwnerPortalPanel() {
                       </span>
                     ) : (
                       <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-medium text-cyan-300 flex items-center gap-1">
-                        <Lightbulb className="h-3 w-3 text-cyan-400" /> Proposed
+                        <Lightbulb className="h-3 w-3 text-cyan-400" /> {f.workflow?.label || f.status}
                       </span>
                     )}
 
                     <span className="min-w-0 font-medium text-xs text-slate-100">{f.title}</span>
                   </div>
 
+                  {f.workflow?.blocker && <p className="mt-2 text-xs text-amber-300">{f.workflow.blocker}</p>}
                   {f.why && <div className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{f.why}</div>}
                   {f.action && (
                     <div className="mt-1 text-[11px] leading-relaxed text-cyan-200/90">
@@ -1761,24 +1810,24 @@ export default function OwnerPortalPanel() {
                           type="button"
                           onClick={() =>
                             runAction(
-                              'rd-implement',
+                              f.workflow?.needsCeoReview ? 'rd-ceo-review' : 'rd-implement',
                               { id: f.id },
                               {
                                 onError: (message) => setRdNotice((p) => ({ ...p, [f.id]: { type: 'error', text: message } })),
                                 after: (json) =>
                                   setRdNotice((p) => ({
                                     ...p,
-                                    [f.id]: { type: 'ok', text: json?.note || json?.detail || 'Implementation applied.' },
+                                    [f.id]: { type: 'ok', text: json?.note || json?.detail || 'R&D action completed.' },
                                   })),
                               },
                             )
                           }
-                          disabled={!!busy}
-                          title="Authorize the agent to implement this change with full authority under Genie CEO/COO manager guidance"
+                          disabled={!!busy || (!f.workflow?.readyToImplement && !f.workflow?.needsCeoReview)}
+                          title={f.workflow?.needsCeoReview ? "Send to Genie CEO for a decision before engineering" : f.workflow?.blocker || "Implement this CEO-approved finding"}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--pctg-primary)] hover:bg-[var(--pctg-primary-dark)] px-3 py-1.5 text-xs font-semibold text-white shadow-md disabled:opacity-50 transition-all"
                         >
                           {busy === 'rd-implement' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
-                          <span>Go / Implement</span>
+                          <span>{f.workflow?.needsCeoReview ? 'Send to CEO' : f.workflow?.readyToImplement ? 'Go / Implement' : 'Not ready'}</span>
                         </button>
                       ) : (
                         <button

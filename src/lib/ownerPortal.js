@@ -1,3 +1,4 @@
+import { findingWorkflow } from './rdWorkflow.js';
 ﻿/**
  * ownerPortal.js - Owner Portal data engine.
  *
@@ -28,6 +29,7 @@ import path from 'node:path';
 import { writePath } from './runtimeStore.js';
 import { readPublishedPosts } from './publishedStore.js';
 import { readLeads, parseLeadRow, updateLead } from './leads.js';
+import { computeProcessInsights } from './processInsights.js';
 import { readOutreachState, classifyJunk } from './outreach.js';
 import { readPartnerships, updatePartnership } from './partnerships.js';
 import { makeJunkRule, addJunkRule, readJunkRules } from './junkRules.js';
@@ -769,6 +771,10 @@ export function readPortal() {
       categories: leadCategories,
     },
     insights: { updatedAt: insights.updatedAt, count: insights.count, items: insights.items },
+    processInsights: computeProcessInsights({
+      leads: (leads.leads || []).map((line) => parseLeadRow(line)),
+      workforceJobs: Object.values(jobs || {}),
+    }),
     manualActions,
     manualArchive: (st.manualActionLog || []).slice(0, 30),
     junkRules: readJunkRules().slice(0, 50),
@@ -822,7 +828,7 @@ export function readPortal() {
       total: Array.isArray(rdScout.findings) ? rdScout.findings.length : 0,
       implementedCount: Array.isArray(rdScout.findings) ? rdScout.findings.filter((f) => f.status === 'implemented').length : 0,
       recent: Array.isArray(rdScout.findings)
-        ? rdScout.findings.slice(0, 15).map((f) => ({
+        ? rdScout.findings.slice(0, 150).map((f) => ({
             id: f.id,
             title: f.title,
             category: f.category,
@@ -833,6 +839,9 @@ export function readPortal() {
             source: f.source,
             at: f.at,
             status: f.status || 'suggested',
+            workflow: findingWorkflow(f),
+            ceoGuidance: f.ceoGuidance || '',
+            ceoSignedOffAt: f.ceoSignedOffAt || null,
             implementedAt: f.implementedAt || null,
             assignedAgent: f.assignedAgent || null,
             managerGuidance: f.managerGuidance || null,
