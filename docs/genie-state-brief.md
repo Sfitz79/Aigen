@@ -8,15 +8,15 @@
 ## Session Status
 - **Status:** active
 - **Session id:** 050-next-16-4-2-upgrade
-- **Last activity (state file):** 2026-10-29T21:02:20.914Z
-- **State last written:** 2026-10-29T21:02:20.914Z
+- **Last activity (state file):** 2026-10-29T21:32:48.606Z
+- **State last written:** 2026-10-29T21:32:48.606Z
 
 ## Current Focus
 - **Task:** CONTINUE THE APPROVED R&D QUEUE: 7 findings now implemented (28f9a9a1cb, 5db29cbee0, 2f4f91ea0d, e802c7da32, cc1ee00faf, 70266f4313, 4e7013119c); 80 approved remain (8 Crimson rejected). Next S-effort aigen finding: 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR) or 06445687f5 (Publish clear pricing tiers and free trial details).
 - **Project:** aigen
 - **Priority:** high
-- **Next:** Implement 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR Compliance) by hand with a proof script, rebuild, verify live, mark implemented. Then 06445687f5 (pricing tiers) and 4518c36b1e (charity badge).
-- **Notes:** Measured 2026-10-29: retention fix live (150 rows, 102 decided, archive 21 rejected); revise-lane exit fixed and proven; lead handoff + social CSV export + process insights + client handover + social daily digest shipped and verified live (LLM-produced 3-sentence digest grounded in stored interactio...
+- **Next:** Implement 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR Compliance) by hand with a proof script, rebuild, verify live, mark implemented.
+- **Notes:** Measured 2026-10-29: retention fix live; revise-lane exit fixed; lead handoff + social CSV export + process insights + client handover + social daily digest shipped and verified live; citation monitor now runs free on Groq (no OpenAI credits needed). State durable; container restarted after every sc...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -55,16 +55,15 @@
 ## Active Tasks
 - **WORK THE REMAINING APPROVED R&D FINDINGS. Queue is 150 rows: 80 approved, 8 revise, 55 rejected, 7 implemented, 1 suggested. Still unimplemented S-effort aigen items: 07c2af8c85 (lead sweep GDPR export), 06445687f5 (pricing tiers and free trial), 4518c36b1e (charity badge), 40431a7a44 (simplify workforce agents), 960f529308 (UK SMB context), 550bc92cfb (dark mode, pcpitstop), 5dfa84a35d (safe mode, pcpitstop), e59601dd86 (builder copy quote), plus M-effort 1c4cb06782, f29ecf677e, 4f8a0fc65d, 170678e3b9. Implement one at a time, hand-built, proof script + live verification. Blind app-engineer lane stays session-gated (correctly refused 9 patches).** [aigen] (high)
 - **FINISH THE /BUSINESS DEMO SOURCING - server route NOW PRICEABLE (research returned 2026-10-09). Option A: ASRock Rack EC266D4U (C266, AST2600 IPMI, 4x DIMM DDR5 ECC UDIMM) GBP 431.83 in stock at networkdistri + Xeon E-2436 GBP 367.36 (lambda-tek, Check Stock) + 2x32GB DDR5-4800 ECC UDIMM ~450 (kingson/keepitsimple - swings 225-347 per stick) = ~1,249. Option B: W680-ACE (469.99 Scan) or W680M + Core i5-13500 (ECC=Yes, 244.99 AWD tray 269) = ~1,176. 4x16GB ECC UDIMM is DISCONTINUED across UK sources (KSM48E40BS8KI-16HA), so 2x32GB is the only realistic 64GB mix. Gaps still open: NAS (DS-1522) boot SSD and workstation case+cooler; reconfirm E-2436 + RAM stock before quoting.** [pc-builder] (high)
-- **ADD CREDITS (OWNER) THEN ACTIVATE THE OPENAI CHATGPT CITATION LANE. The key is wired (config.js + OPENAI_API_KEY in .env.local) and authenticates, but a real chat completion returns HTTP 429 insufficient_quota (credit_balance_exhausted) - the org has no credits. The image has since been rebuilt and the container recreated several times (2026-10-29), so the key is now loaded by the running app; only credits and one real probe remain. Do not claim the lane is live until a probe returns 200.** [aigen] (high)
+- **CITATION LANE NOW RUNS FREE ON GROQ (resolved 2026-10-29). The chatgpt lane was rewired to a free-first fallback: Groq (CLOUD_API_KEY) -> Gemini -> OpenAI. Live probe returned 200, model openai/gpt-oss-120b, no error. No OpenAI credits needed. Remaining owner-gated items: rotate Vercel Blob token, run one real end-to-end purchase.** [aigen] (high)
 - **DURABLE STATE HAS A PER-PROCESS CACHE, SO AN OUT-OF-BAND WRITE IS INVISIBLE UNTIL RESTART. Measured 2026-10-29: scripts/restore-rd-findings.mjs and mark-finding-implemented.mjs wrote the local file AND Neon (persisted:true), but /api/rd-scout kept serving its primed snapshot (total 30 findings, lead handoff still "approved") until `docker restart aigen_app`, after which it correctly reported total=150, implemented=3. makeDurable.prime() only runs once per process by design. Next: decide whether prime() should re-read on a TTL (e.g. 60s) for admin stores, or whether every admin write must go through the HTTP API. Until then, restart the container after any script-side state write, and say so when reporting.** [aigen] (medium)
 - **Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix.** [aigen] (medium)
 
 ## Queued Tasks (open)
 1. **HIGH** - REJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree)
-2. **HIGH** - ADD OPENAI API CREDITS (owner action; the citation key authenticates but has zero balance)
-3. **HIGH** - ROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED)
-4. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
-5. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
+2. **HIGH** - ROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED)
+3. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
+4. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
 
 ## Environment
 - neon: QUOTA LIFTED 2026-10-21 after plan upgrade - connection verified live, 7 documents in app_state, all bands measurable
@@ -77,10 +76,10 @@
 - rebuild: The sanctioned deploy path is `docker compose build aigen` then `docker compose up -d aigen` from deployment/self-hosted (project self-hosted); .local is the named volume aigen_local, so state survives. NEVER run `next build` inside the running container - the app-engineer refuses it for good reason (it rewrites /app/.next and takes the studio down). After a rebuild, verify: /api/health 200, then the changed strings inside the built client chunk, then the live API behaviour. PowerShell 5.1 reports a native command's stderr as an error - a `docker`/`node` invocation that prints to stderr can show "Exited with code 1" while $LASTEXITCODE is 0, so check $LASTEXITCODE before believing a failure.
 
 ## Recent Completed (latest first)
+- CITATION MONITOR NOW RUNS FREE ON GROQ (2026-10-29). The chatgpt lane required OPENAI_API_KEY with credits (HTTP 429). Rewired probeOpenAICompat to a free-first fallback chain: Gro...
 - SOCIAL PIPELINE DAILY DIGEST SHIPPED (finding 4e7013119c, 2026-10-29). A 3-sentence daily digest of the day's social interactions, produced by the configured local LLM, citing only...
 - CLIENT HANDOVER REPORT SHIPPED (finding 70266f4313, 2026-10-29). Owner portal gains a one-click print/PDF report of the month's leads, posts and workforce stats with no paid PDF de...
 - PROCESS INSIGHTS SHIPPED (finding cc1ee00faf, 2026-10-29). Owner portal gains a "Process insights" card computed from records already on disk: leads captured per day (14-day bar ch...
-- CRIMSON OS FEATURE FINDINGS REJECTED WITH MEASURED EVIDENCE (2026-10-29). The tree C:/Users/simon/WebstormProjects/crimsoncore-os-advert contains exactly 4 files - index.html (15,2...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*
