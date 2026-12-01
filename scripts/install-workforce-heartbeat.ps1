@@ -34,12 +34,27 @@
 [CmdletBinding()]
 param(
   [int]$IntervalMinutes = 5,
+  [string]$Url = '',
   [switch]$Install,
   [switch]$Uninstall
 )
 
 $ErrorActionPreference = 'Continue'
-$Url = 'https://aigen.pctechguy.app/api/cron/workforce'
+
+# WHERE THE TICK MUST GO: the LOCAL app, not the public hostname.
+#
+# MEASURED 2026-12-01. aigen.pctechguy.app resolves to the Vercel deployment
+# (x-vercel-id on every response), and that deployment has NO filesystem, NO PHP,
+# NO Byparr, NO Ollama and NO ComfyUI. So a tick sent there can never replace a
+# supplier feed, run the PcBuilder importer, or refresh retailer prices - it just
+# reports success while doing none of the work the Boss asked for.
+#
+# The local container on :3000 is the only process that has all of those, and it
+# is published at the same hostname through the Cloudflare tunnel. Ticking it
+# directly removes the hop and the class of "green heartbeat, no work" failures.
+# Override with AIGEN_WORKFORCE_URL or -Url when the app moves.
+if (-not $Url) { $Url = $env:AIGEN_WORKFORCE_URL }
+if (-not $Url) { $Url = 'http://127.0.0.1:3000/api/cron/workforce' }
 $TaskName = 'PCTG aigen workforce heartbeat'
 $LogDir = Join-Path $env:APPDATA 'pctg\heartbeat'
 $LogFile = Join-Path $LogDir 'heartbeat.log'

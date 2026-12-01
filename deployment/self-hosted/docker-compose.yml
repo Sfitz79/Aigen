@@ -237,6 +237,23 @@ services:
     environment:
       - OLLAMA_URL=http://host.docker.internal:11434
       - COMFYUI_URL=http://host.docker.internal:8188
+      # BYPARR runs on the HOST (scripts/launch-byparr.ps1, port 8191). Inside the
+      # container 127.0.0.1 is the container itself, so the default
+      # http://localhost:8191/v1 can never connect and the evening
+      # retailer/PCPartPicker refresh silently degrades to source warnings.
+      - BYPARR_URL=http://host.docker.internal:8191/v1
+      # SUPPLIER PRICE FEEDS + PcBuilder artisan. The feed folder and the Laravel
+      # project both live in the host OneDrive tree and are bind-mounted at
+      # /products/pc-builder below. The defaults in src/lib/config.js are WINDOWS
+      # paths (C:/Users/simon/OneDrive/...) which do not exist inside a Linux
+      # container, so they must be overridden here or every feed pass fails with
+      # "Price Feed folder not found".
+      - PC_BUILDER_PROJECT_DIR=/products/pc-builder
+      - PRICE_FEED_FOLDER=/products/pc-builder/Price Feeds
+      # The live storefront (pctechguy.app) reads the Neon database configured in
+      # pc-builder/.env.production.neon. Ingesting into any other database would
+      # update a copy nobody serves. Verified reachable 2026-12-01.
+      - PC_BUILDER_ARTISAN_ENV=production.neon
       # Inside the container 127.0.0.1 is the container itself â€” the distribution
       # stack is reached by docker service name (bridge network aigen_net).
       - MIXPOST_URL=http://mixpost:80
@@ -341,7 +358,11 @@ services:
       # read-only mount would leave the lane permanently half-working. The blast
       # radius is these four trees and nothing else, and auto-apply stays gated on
       # productEngineAutoApply (default: medium and above).
-      - ../../../pc-builder:/products/pc-builder
+      # MEASURED 2026-12-01: this used to mount ../../../pc-builder, which after the
+      # OneDrive move is an EMPTY SHELL containing only a scripts/ folder. The real
+      # Laravel project (and its "Price Feeds" directory) lives in the OneDrive
+      # tree, so the price-feed importer could never have worked in the container.
+      - C:/Users/simon/OneDrive/PCTECHGUY/pc-builder:/products/pc-builder
       - ../../../pctg-system optimizer:/products/pctg-system optimizer
       - ../../../crimsoncore-os-advert:/products/crimsoncore-os-advert
       - ../../../pcpitstop-system optimizer:/products/pcpitstop-system optimizer
