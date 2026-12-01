@@ -1,10 +1,12 @@
 # Aigen Local Studio
 
+The primary studio runs in Docker on this PC. Both https://aigen.pctechguy.app and https://studio.pctechguyonline.com reach it through Cloudflare tunnels. See [local Codex citations](docs/local-codex-citations.md) for the personal ChatGPT connection.
+
 A fully local, free and unlimited AI creation app: marketing copy, images, video and narration — running on your own hardware via **Ollama** (text), **ComfyUI** (images/video) and **Kokoro** (text-to-speech). No API keys, no credits, no internet needed once installed.
 
 ## One-click launch
 
-Double-click `start-all.bat` (or the **Aigen Studio** desktop shortcut) — it starts the local services the app needs (Docker stack, Ollama, ComfyUI), verifies the production app and opens **https://aigen.pctechguy.app** (Vercel-hosted). For local dev on `http://localhost:3000`, run `start-all.ps1 -Dev`.
+Double-click `start-all.bat` (or the Aigen Studio desktop shortcut). It starts the local Docker app and supporting services, the Cloudflare tunnel, and the personal Codex citation connection. The public studio address reaches this PC; use `start-all.ps1 -Dev` for local development.
 
 ## Requirements
 
@@ -17,7 +19,7 @@ Double-click `start-all.bat` (or the **Aigen Studio** desktop shortcut) — it s
 
 ## Run the app
 
-The production app lives on Vercel: **https://aigen.pctechguy.app** — no local server needed day to day.
+The primary studio runs locally in Docker. Both **https://aigen.pctechguy.app** and **https://studio.pctechguyonline.com** tunnel to this PC on port 3000. The local Codex connection is disabled in any separate Vercel deployment.
 
 For local dev:
 

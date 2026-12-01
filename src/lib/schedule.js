@@ -157,6 +157,8 @@ export async function runDue() {
         videoUrl: absolutizeMedia(s.videoUrl),
         platforms: s.platforms,
         kind: s.kind,
+        catalogueProduct:s.catalogueProduct||null,
+        productTagMode:s.productTagMode||'auto',
         bossOverride: s.bossOverride || null,
       });
       // Honest status: 'published' only when EVERY targeted platform took the

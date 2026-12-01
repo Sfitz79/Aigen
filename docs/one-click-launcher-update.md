@@ -1,4 +1,4 @@
-# Aigen Studio - One-Click Launcher Update
+﻿# Aigen Studio - One-Click Launcher Update
 
 ## What Was Changed
 
@@ -25,14 +25,14 @@ The shortcut now points to `start-all.ps1`, which:
 ## Files
 
 ### New Script: `start-all.ps1`
-- **Location**: `C:\Users\simon\WebstormProjects\aigen\start-all.ps1`
+- **Location**: `C:\Users\simon\OneDrive\PCTECHGUY\aigen\start-all.ps1`
 - **Purpose**: One-click launcher that starts everything automatically
 - **Behavior**: Silent, hidden, no interaction
 
 ### Updated Shortcut: `Aigen Studio.lnk`
 - **Location**: `C:\Users\simon\OneDrive\Desktop\Aigen Studio.lnk`
-- **Target**: `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\simon\WebstormProjects\aigen\start-all.ps1"`
-- **Working Directory**: `C:\Users\simon\WebstormProjects\aigen`
+- **Target**: `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\simon\OneDrive\PCTECHGUY\aigen\start-all.ps1"`
+- **Working Directory**: `C:\Users\simon\OneDrive\PCTECHGUY\aigen`
 - **Icon**: `C:\Users\simon\Downloads\favicon.ico`
 
 ## What Happens When You Click
@@ -62,7 +62,7 @@ The original `launcher.ps1` is preserved for advanced users who want to:
 
 To use the original launcher:
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Users\simon\WebstormProjects\aigen\launcher.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Users\simon\OneDrive\PCTECHGUY\aigen\launcher.ps1"
 ```
 
 ## Troubleshooting
@@ -72,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\simon\WebstormProjects\aigen\
 2. Verify Ollama is installed at the expected location
 3. Verify ComfyUI is installed at the expected location
 4. Verify ngrok is installed (`winget install ngrok`) and configured (`ngrok config check`)
-5. Check Studio logs at `C:\Users\simon\WebstormProjects\aigen\.local\app.log`
+5. Check Studio logs at `C:\Users\simon\OneDrive\PCTECHGUY\aigen\.local\app.log`
 
 ### If browser doesn't open
 1. Manually navigate to http://localhost:3000

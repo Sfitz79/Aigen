@@ -21,8 +21,8 @@ export default function BuildPanel() {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState('');
 
-  const builderPrimary = builderUrlOverride || backend.pcBuilderUrl || 'https://pctechguy.app';
-  const builderFallbackUrl = backend.pcBuilderFallbackUrl || 'https://pctechguy.app';
+  const builderPrimary = builderUrlOverride || backend.pcBuilderUrl || 'https://pctechguy.app/builder';
+  const builderFallbackUrl = backend.pcBuilderFallbackUrl || 'https://pctechguy.app/builder';
   const useLocal = builderMode === 'local' && localReady === true;
   const localVersion = localInfo?.buildInfo?.version || null;
   const localOutdated = !!(localInfo && localVersion && localInfo.upToDate === false);

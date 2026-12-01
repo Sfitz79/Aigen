@@ -2,23 +2,39 @@ import { NextResponse } from 'next/server';
 import { runCitationMonitor, citationSummary, citationState } from '@/lib/citationMonitor';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 95;
+
+function historyError(error) {
+  console.error('[citations]', error?.message);
+  return NextResponse.json({ error: 'Could not read the AI visibility history. Check the app storage.' }, { status: 503 });
+}
 
 export async function GET() {
-  return NextResponse.json(citationSummary());
+  try {
+    return NextResponse.json(citationSummary());
+  } catch (error) {
+    return historyError(error);
+  }
 }
 
 export async function POST(request) {
-  let force = false;
-  let limit;
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Send a JSON object to start a probe.' }, { status: 400 });
+  }
+  const engines = Array.isArray(body.engines) ? body.engines.filter(engine => typeof engine === 'string') : undefined;
   try {
-    const body = await request.json().catch(() => ({}));
-    force = !!body.force;
-    limit = body.limit ? Number(body.limit) : undefined;
-  } catch {}
-  const result = await runCitationMonitor({ force, limit });
-  return NextResponse.json({ ...result, summary: citationSummary() }, { status: result.status === 'ok' ? 200 : 200 });
+    const result = await runCitationMonitor({ limit: body.limit, engines });
+    return NextResponse.json({ ...result, summary: citationSummary() });
+  } catch (error) {
+    return historyError(error);
+  }
 }
 
 export async function PUT() {
-  return NextResponse.json({ state: citationState() });
+  try {
+    return NextResponse.json({ state: citationState() });
+  } catch (error) {
+    return historyError(error);
+  }
 }

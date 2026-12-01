@@ -3,10 +3,10 @@ import { readJson, writeJson } from '@/lib/content';
 import { runKeywordSearch, LEAD_KEYWORD_CATALOG } from '@/lib/leadSearch';
 import { getSocialToken } from '@/lib/socialAuth';
 import { leadsSummary } from '@/lib/leads';
+import { requireAuth } from '@/lib/apiUtils';
+import { flushOutreach, primeOutreach, stageRedditPcReply } from '@/lib/outreach';
 
 export const dynamic = 'force-dynamic';
-
-const DEFAULT_SUBREDDITS = ['buildapc', 'buildapcforme', 'buildapcsalesuk', 'GamingPCBuildHelp', 'PC_Builders', 'pcmasterrace', 'UK_PC', 'techsupport', 'pchelp', 'windows', 'windowshelp', 'smallbusiness', 'SysAdmin', 'msp'];
 
 function fillDefaults(json) {
   const cfg = json || {};
@@ -22,8 +22,8 @@ function fillDefaults(json) {
     sources: {
       rss: { enabled: sources.rss?.enabled !== false, minHits: Math.max(1, Number(sources.rss?.minHits ?? 1)), requireTitlePc: sources.rss?.requireTitlePc !== false },
       reddit: {
-        enabled: sources.reddit?.enabled !== false,
-        subreddits: Array.isArray(sources.reddit?.subreddits) && sources.reddit.subreddits.length ? sources.reddit.subreddits : DEFAULT_SUBREDDITS,
+        enabled: sources.reddit?.enabled === true, // default OFF (Boss 2026-10-27: Reddit monitored manually)
+        subreddits: Array.isArray(sources.reddit?.subreddits) ? sources.reddit.subreddits : [],
         limit: Number(sources.reddit?.limit ?? 25),
         timeWindow: sources.reddit?.timeWindow || 'week',
         minHits: Math.max(1, Number(sources.reddit?.minHits ?? 1)),
@@ -68,6 +68,16 @@ export async function GET() {
 export async function POST(request) {
   const body = await request.json().catch(() => ({}));
   const cfg = fillDefaults(readJson('lead-search.json', null));
+  if (body.redditThread) {
+    const authError = await requireAuth(request);
+    if (authError) return authError;
+    await primeOutreach();
+    const { ok, duplicate, error } = await stageRedditPcReply(body.redditThread);
+    if (!ok) return NextResponse.json({ ok: false, error }, { status: 422 });
+    const saved = await flushOutreach();
+    if (!saved.ok) return NextResponse.json({ ok: false, error: 'The reply queue could not be saved.' }, { status: 503 });
+    return NextResponse.json({ ok: true, duplicate: !!duplicate });
+  }
   const requested = Array.isArray(body.sources) ? body.sources : ['rss', 'reddit', 'x', 'facebook'];
   const sources = requested.filter((s) => ['rss', 'reddit', 'x', 'facebook'].includes(s));
   const dryRun = body.dryRun === true;

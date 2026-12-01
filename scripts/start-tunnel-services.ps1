@@ -1,4 +1,4 @@
-# start-tunnel-services.ps1 - brings the aigen hosting services up at logon.
+﻿# start-tunnel-services.ps1 - brings the aigen hosting services up at logon.
 #
 # WHY THIS EXISTS (2026-10-10): cloudflared and the comfy/ollama token proxies
 # were started by hand (Start-Process). Every reboot silently killed
@@ -32,8 +32,12 @@ $ErrorActionPreference = 'Stop'
 $tokenDir    = Join-Path $env:USERPROFILE '.aigen\tokens'
 $logDir      = Join-Path $env:USERPROFILE '.aigen\proxies'
 $taskFile    = Join-Path $PSScriptRoot 'start-tunnel-services.ps1'
+$repoRoot    = Split-Path -Parent $PSScriptRoot
 $nodeBin     = 'C:\Program Files\nodejs\node.exe'
-$cloudflared = 'C:\Program Files (x86)\cloudflared\cloudflared.exe'
+$cloudflared = Join-Path $env:LOCALAPPDATA 'Programs\cloudflared\cloudflared.exe'
+if (-not (Test-Path -LiteralPath $cloudflared)) {
+  $cloudflared = 'C:\Program Files (x86)\cloudflared\cloudflared.exe'
+}
 New-Item -ItemType Directory -Force -Path $tokenDir, $logDir | Out-Null
 
 function Write-Log($msg) {
@@ -108,7 +112,7 @@ if (Get-Process -Name cloudflared -ErrorAction SilentlyContinue) {
 # which misses 0.0.0.0 listeners here - see Test-Port above.)
 if (-not (Test-Port 8189)) {
   $env:AIGEN_COMFY_TUNNEL_TOKEN = $comfyToken
-  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\comfy-tunnel-proxy.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
+  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\comfy-tunnel-proxy.cjs' -WorkingDirectory $repoRoot -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'comfy-proxy.out.log') `
     -RedirectStandardError  (Join-Path $logDir 'comfy-proxy.err.log')
   Write-Log 'comfy proxy started (8189)'
@@ -118,7 +122,11 @@ if (-not (Test-Port 8189)) {
 
 if (-not (Test-Port 11435)) {
   $env:AIGEN_OLLAMA_TUNNEL_TOKEN = $ollaToken
-  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\ollama-tunnel-proxy.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
+  $genieTokenFile = Join-Path $tokenDir 'genie-tunnel-token.txt'
+  if (Test-Path -LiteralPath $genieTokenFile) {
+    $env:AIGEN_GENIE_TUNNEL_TOKEN = (Get-Content -Raw -LiteralPath $genieTokenFile).Trim()
+  }
+  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\ollama-tunnel-proxy.cjs' -WorkingDirectory $repoRoot -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'ollama-proxy.out.log') `
     -RedirectStandardError  (Join-Path $logDir 'ollama-proxy.err.log')
   Write-Log 'ollama proxy started (11435)'
@@ -165,7 +173,7 @@ if ([IO.File]::ReadAllText($ttsTokenFile).Trim() -ne $ttsToken) {
 
 if (-not (Test-Port 8187)) {
   $env:TTS_BRIDGE_TOKEN = $ttsToken
-  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\host-tts-service.cjs' -WorkingDirectory 'C:\Users\simon\WebstormProjects\aigen' -WindowStyle Hidden `
+  Start-Process -FilePath $nodeBin -ArgumentList 'scripts\host-tts-service.cjs' -WorkingDirectory $repoRoot -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $env:USERPROFILE '.aigen\host-tts.out.log') `
     -RedirectStandardError  (Join-Path $env:USERPROFILE '.aigen\host-tts.err.log')
   Write-Log "host TTS bridge started (8187, arm $(Get-Arm $ttsToken))"
@@ -190,3 +198,7 @@ if ($ttsToken) {
 Start-Sleep -Seconds 3
 Write-Log "post-run: 3000=$(Test-Port 3000) 8187=$(Test-Port 8187) 8189=$(Test-Port 8189) 11435=$(Test-Port 11435); cloudflared=$( [bool](Get-Process -Name cloudflared -ErrorAction SilentlyContinue) )"
 Write-Log '=== done ==='
+
+# Personal ChatGPT/Codex citation connection (Windows host; Docker uses host gateway).
+& (Join-Path $PSScriptRoot 'start-codex-service.ps1')
+

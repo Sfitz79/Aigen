@@ -32,7 +32,7 @@ export const TABS = [
   { id: 'advert', name: 'Master Video Maker', icon: 'Megaphone', desc: 'Script → AI video → music → voiceover → final MP4. Resolution, FPS, duration and file-size controls. Attach a reference image for image-to-video.' },
   { id: 'marketing', name: 'Marketing Suite', icon: 'FileText', desc: 'Ads, social posts, blogs, SEO packs and product copy — tuned for pctechguyonline.com.' },
   { id: 'build', name: 'Build Studio', icon: 'Cpu', desc: 'Embedded PC builder. Import builds, make accurate mockups, export CSV, market them.' },
-  { id: 'shopify', name: 'Shopify', icon: 'Boxes', desc: 'Review the connected Shopify catalogue and create unpublished product drafts from verified PC builds.' },
+  { id: 'shopify', name: 'Catalogue', icon: 'Boxes', desc: 'Browse and edit the shared product catalogue, refresh product images and create marketing.' },
   { id: 'poster', name: 'Poster Creator', icon: 'Wand2', desc: 'AI image + headline overlay for ads and social posts.' },
   { id: 'image', name: 'Image Studio', icon: 'Image', desc: 'Product images via Grok Imagine (measured best, ~15s), with local Flux or SDXL checkpoints as fallbacks.' },
   { id: 'editImage', name: 'Image Editor', icon: 'Scissors', desc: 'Remove backgrounds, replace scenes, or generate new backgrounds for product photos using AI.' },

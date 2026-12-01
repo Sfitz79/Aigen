@@ -1,4 +1,4 @@
-# Genie State Persistence - Implementation Summary
+﻿# Genie State Persistence - Implementation Summary
 
 ## What Was Created
 
@@ -122,7 +122,7 @@ Server crashes → Genie reads state → Finds task at 40% → Resumes seamlessl
 ## Files Location
 
 ```
-C:\Users\simon\WebstormProjects\aigen\
+C:\Users\simon\OneDrive\PCTECHGUY\aigen\
 ├── docs/
 │   ├── genie-state.json              (Structured state)
 │   ├── genie-state-schema.md         (Schema documentation)

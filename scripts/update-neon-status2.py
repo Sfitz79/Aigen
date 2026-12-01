@@ -1,6 +1,6 @@
 import json
 
-state_path = r'C:\Users\simon\WebstormProjects\aigen\docs\genie-state.json'
+state_path = r'C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\genie-state.json'
 
 with open(state_path, 'r', encoding='utf8') as f:
     state = json.load(f)

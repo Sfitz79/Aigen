@@ -86,11 +86,12 @@ export function openDrafts() {
  * Queue a marketing draft for Boss image approval. The post is NOT scheduled
  * or published until the Boss attaches/selects an image via approveDraft.
  */
-export function queueDraft({ kind = 'marketing', topic = '', message, platforms = ['facebook', 'instagram'], scheduledAt = '', note = '', specs = '' } = {}) {
+export function queueDraft({ kind = 'marketing', topic = '', message, platforms = ['facebook', 'instagram'], scheduledAt = '', note = '', specs = '', catalogueProduct = null } = {}) {
   const list = readInbox();
   const draft = {
     id: `draft-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
     kind: kind || 'marketing',
+    ...(catalogueProduct?{catalogueProduct}:{}),
     topic: String(topic || '').slice(0, 400),
     message: String(message || ''),
     platforms: Array.isArray(platforms) && platforms.length ? platforms.slice() : ['facebook', 'instagram'],
@@ -159,6 +160,7 @@ export function approveDraft(id, { imageUrl, videoUrl, immediate = false, bossOv
     error: '',
     platformResults: null,
     kind: draft.kind,
+    ...(draft.catalogueProduct?{catalogueProduct:draft.catalogueProduct,productTagMode:'auto'}:{}),
     specs: draft.specs || '',
     ...(draft.imageBlobUrl ? { imageBlobUrl: draft.imageBlobUrl } : {}),
     ...(draft.videoBlobUrl ? { videoBlobUrl: draft.videoBlobUrl } : {}),

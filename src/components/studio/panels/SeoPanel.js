@@ -129,8 +129,9 @@ export default function SeoPanel() {
     if (!data || data.configured === false) return [];
     const rows = [];
     for (const s of [data.mobile, data.desktop]) {
-      if (!s || s.error) { rows.push({ strategy: s?.strategy || 'desktop', error: s?.error }); continue; }
-      rows.push({ strategy: s.strategy, scores: s.scores, lab: s.lab, field: s.field });
+      if (!s) continue;
+      if (s.error) { rows.push({ strategy: s.strategy, error: s.error }); continue; }
+      rows.push({ strategy: s.strategy, scores: s.scores, lab: s.lab, field: s.field, timestamp: s.timestamp });
     }
     return rows;
   }, [ov.data?.pagespeed]);
@@ -141,7 +142,7 @@ export default function SeoPanel() {
         <div className="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-3">
           <span className="text-[11px] text-slate-500 uppercase tracking-wider">Page speed (PageSpeed Insights)</span>
           <p className="mt-1">{data?.error || 'Page speed data unavailable.'}</p>
-          <p className="text-[11px] text-slate-500 mt-1">Checks {ov.data?.pagespeed?.url || 'your domain'}. Free — no API key required (add PAGESPEED_API_KEY for higher quota).</p>
+          <p className="text-[11px] text-slate-500 mt-1">Checks {data?.url || 'your domain'}.{data?.nextAttemptAt && ' Next eligible check: ' + new Date(data.nextAttemptAt).toLocaleString() + '.'}</p>
         </div>
       );
     }
@@ -149,6 +150,7 @@ export default function SeoPanel() {
     return (
       <div>
         <span className="text-[11px] text-slate-400 uppercase tracking-wider">Page speed — {data.url}</span>
+        {data.error && <p className="mt-1 text-xs text-amber-400">{data.error}{data.nextAttemptAt && ' Next eligible check: ' + new Date(data.nextAttemptAt).toLocaleString() + '.'}</p>}
         <div className="grid lg:grid-cols-2 gap-4 mt-2">
           {rows.map((r) => (
             <div key={r.strategy} className="border border-slate-800 bg-slate-950 rounded-xl p-4 space-y-3">
@@ -156,6 +158,7 @@ export default function SeoPanel() {
                 <span className="text-xs font-medium text-slate-200 uppercase tracking-wider">{r.strategy === 'mobile' ? 'Mobile' : 'Desktop'}</span>
                 <span className={`text-2xl font-bold ${r.scores ? perfColor(r.scores.performance) : 'text-slate-500'}`}>{r.scores?.performance ?? '—'}</span>
               </div>
+              {r.timestamp && <p className="text-xs text-slate-400">Audited {new Date(r.timestamp).toLocaleString()}</p>}
               {r.error ? (
                 <p className="text-xs text-rose-300">{r.error}</p>
               ) : (
@@ -191,7 +194,7 @@ export default function SeoPanel() {
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-slate-400 mt-1">Field data (LCP·INP·CLS) is real-user experience from the Chrome UX Report when available; lab metrics are from a fresh Lighthouse run.</p>
+        <p className="text-[10px] text-slate-400 mt-1">Field data (LCP·INP·CLS) is real-user experience from the Chrome UX Report when available; lab metrics are from the dated Lighthouse audit.</p>
       </div>
     );
   });
@@ -567,8 +570,8 @@ export default function SeoPanel() {
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <PanelLabel>Competitor SEO — how they're indexed</PanelLabel>
-            <p className="text-[11px] text-slate-500 mt-1">Sitemap URL count (indexed pages), robots.txt and an on-page audit of their homepage.</p>
+            <PanelLabel>Competitor SEO</PanelLabel>
+            <p className="text-[11px] text-slate-500 mt-1">Sitemap entries and homepage audit results. Sitemap counts show submitted entries, while Google indexing is measured separately.</p>
           </div>
           <button onClick={() => loadComps(true)} disabled={comps.status === 'running'} className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-md flex items-center gap-1.5 disabled:opacity-50">
             <RefreshCw className={`w-3.5 h-3.5 ${comps.status === 'running' ? 'animate-spin' : ''}`} /> {comps.status === 'running' ? 'Probing…' : 'Run audit'}
@@ -596,31 +599,48 @@ export default function SeoPanel() {
               <thead>
                 <tr className="text-slate-500 text-left border-b border-slate-800">
                   <th className="py-2 pr-3 font-medium">Domain</th>
-                  <th className="py-2 pr-3 font-medium">Indexed (sitemap)</th>
-                  <th className="py-2 pr-3 font-medium">Score</th>
+                  <th className="py-2 pr-3 font-medium">Sitemap coverage</th>
+                  <th className="py-2 pr-3 font-medium">Homepage score</th>
                   <th className="py-2 pr-3 font-medium">Title</th>
                   <th className="py-2 pr-3 font-medium">Words</th>
-                  <th className="py-2 pr-3 font-medium">Schema</th>
+                  <th className="py-2 pr-3 font-medium">JSON-LD</th>
                   <th className="py-2 font-medium">Issues</th>
                 </tr>
               </thead>
               <tbody>
-                {comps.list.map((c) => (
-                  <tr key={c.domain} className="border-b border-slate-800/50 align-top">
-                    <td className="py-2 pr-3 text-[#8ecbff] font-mono">{c.domain}{c.homepageError ? <span className="text-rose-400"> · {c.homepageError}</span> : ''}</td>
-                    <td className="py-2 pr-3 text-slate-200">{typeof c.sitemap?.count === 'object' ? `${c.sitemap.count.subSitemaps} sub-sitemaps` : c.sitemap?.count ?? '—'}</td>
-                    <td className="py-2 pr-3"><span className={`font-mono ${c.homepage?.score >= 70 ? 'text-emerald-300' : c.homepage?.score >= 40 ? 'text-amber-300' : 'text-rose-300'}`}>{c.homepage?.score ?? '—'}</span></td>
-                    <td className="py-2 pr-3 text-slate-300 truncate max-w-[12rem]" title={c.homepage?.title}>{c.homepage?.title || '—'}</td>
-                    <td className="py-2 pr-3 text-slate-400">{c.homepage?.wordCount ?? '—'}</td>
-                    <td className="py-2 pr-3 text-slate-400">{c.homepage?.hasSchema ? '✓' : '✗'}</td>
-                    <td className="py-2 text-slate-500 max-w-[14rem] truncate" title={(c.homepage?.issues || []).join('; ')}>{c.homepage?.issues?.length ?? '—'}</td>
-                  </tr>
-                ))}
+                {comps.list.map(({ domain, homepage, homepageError, sitemap }) => {
+                  const count = sitemap?.count;
+                  const coverage = typeof count === 'number'
+                    ? (count === 0 ? 'No entries detected' : count + (count === 1 ? ' URL' : ' URLs'))
+                    : count?.subSitemaps != null
+                      ? count.subSitemaps + (count.subSitemaps === 1 ? ' child sitemap' : ' child sitemaps')
+                      : 'Unknown';
+                  const sparse = homepage && !homepage.title && homepage.wordCount <= 1;
+                  const audit = homepageError || sparse ? null : homepage;
+                  const score = audit?.score;
+                  const crawlStatus = homepageError
+                    ? (/^HTTP (401|403)\b/.test(homepageError) ? 'Blocked during audit' : 'Audit unavailable')
+                    : sparse ? 'Verify crawl' : null;
+                  return (
+                    <tr key={domain} className="border-b border-slate-800/50 align-top">
+                      <td className="py-2 pr-3 text-[#8ecbff] font-mono">
+                        {domain}
+                        {crawlStatus && <span className="block text-amber-300" title={homepageError || 'The crawler extracted at most one word and found no page title.'}>{crawlStatus}</span>}
+                      </td>
+                      <td className="py-2 pr-3 text-slate-200">{coverage}</td>
+                      <td className="py-2 pr-3">{score == null ? 'Unknown' : <span className={'font-mono ' + (score >= 70 ? 'text-emerald-300' : score >= 40 ? 'text-amber-300' : 'text-rose-300')}>{score}</span>}</td>
+                      <td className="py-2 pr-3 text-slate-300 truncate max-w-[12rem]" title={audit?.title}>{audit ? audit.title || 'Missing' : 'Unknown'}</td>
+                      <td className="py-2 pr-3 text-slate-400">{(sparse ? homepage : audit)?.wordCount ?? 'Unknown'}</td>
+                      <td className="py-2 pr-3 text-slate-400">{audit?.hasSchema === true ? 'Detected' : audit?.hasSchema === false ? 'Not detected' : 'Unknown'}</td>
+                      <td className="py-2 text-slate-500 max-w-[14rem] truncate" title={audit?.issues?.join('; ')}>{audit?.issues?.length ?? 'Unknown'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
-        {comps.status === 'done' && comps.domains.length === 0 && <p className="text-[11px] text-slate-500">Add competitor domains above to see how they compare on indexing and on-page SEO.</p>}
+        {comps.status === 'done' && comps.domains.length === 0 && <p className="text-[11px] text-slate-500">Add competitor domains above to compare sitemap coverage and on-page SEO.</p>}
       </div>
     </div>
   );

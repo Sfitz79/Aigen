@@ -108,10 +108,10 @@
     "state": ".local/product-qc.json (per-product last run + history), .local/app-engineer.json (implementation log), .local/product-patch-backups/<product>/ (pre-patch backups for manual restore).",
     "productRoots": {
       "aigen": "this repo (Next.js)",
-      "builder": "C:/Users/simon/WebstormProjects/pc-builder (Laravel 12 + Blade, artisan boots 12.65)",
-      "optimizer": "C:/Users/simon/WebstormProjects/untitled1 (React+Vite+Express — Optimizer Pro / Crimson Core, 28 modules incl OEM/MSP/InsightSphere)",
-      "crimson": "C:/Users/simon/WebstormProjects/crimsoncore-os-advert (static landing)",
-      "pcpitstop": "C:/Users/simon/WebstormProjects/pcpitstop-system optimizer (charity Node stub)"
+      "builder": "C:/Users/simon/OneDrive/PCTECHGUY/pc-builder (Laravel 12 + Blade, artisan boots 12.65)",
+      "optimizer": "C:/Users/simon/OneDrive/PCTECHGUY/untitled1 (React+Vite+Express — Optimizer Pro / Crimson Core, 28 modules incl OEM/MSP/InsightSphere)",
+      "crimson": "C:/Users/simon/OneDrive/PCTECHGUY/crimsoncore-os-advert (static landing)",
+      "pcpitstop": "C:/Users/simon/OneDrive/PCTECHGUY/pcpitstop-system optimizer (charity Node stub)"
     }
   },
   "developmentGuide": "A comprehensive development guide is available at public/content/app-development-guide.md — read it before suggesting any code changes.",

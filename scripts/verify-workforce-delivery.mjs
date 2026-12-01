@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {deliveryOutcome,businessDeliverySummary} from '../src/lib/workforceDelivery.js';
+assert.equal(deliveryOutcome('app-engineer',{status:'ok',applied:0,note:'Patch refused for undeclared handler'}).state,'blocked');
+assert.equal(deliveryOutcome('app-engineer',{status:'ok',applied:1}).state,'prepared');
+const refusal={status:'ok',applied:0,findingId:'approved-1',note:'Patch refused'};
+const completed={id:'approved-1',status:'implemented',implementedAt:'2026-11-12',implementationEvidence:['src/lib/complaintAlerts.js']};
+assert.equal(deliveryOutcome('app-engineer',refusal,completed).state,'resolved');
+assert.equal(deliveryOutcome('app-engineer',refusal,{...completed,id:'other'}).state,'blocked');
+assert.equal(deliveryOutcome('app-engineer',refusal,{...completed,implementationEvidence:[]}).state,'blocked');
+assert.equal(deliveryOutcome('app-engineer',refusal,{...completed,status:'approved'}).state,'blocked');
+assert.equal(deliveryOutcome('self-improve',{status:'ok',modelIntel:{distill:{error:'Provider failed'}}}).state,'blocked');
+assert.equal(deliveryOutcome('auto-campaign',{status:'skipped',note:'content window closed'}).state,'deferred');
+assert.equal(deliveryOutcome('outreach-send',{status:'ok',sent:0,commentsParked:27}).state,'blocked');
+assert.equal(deliveryOutcome('outreach-send',{status:'ok',sent:2}).state,'delivered');
+const summary=businessDeliverySummary({'app-engineer':{lastResult:{status:'ok',applied:0,note:'Patch refused'}}},[{id:'1',platform:'instagram',date:new Date().toISOString()}]);assert.equal(summary.recordedPublications7Days,1);assert.equal(summary.blockers.length,1);
+console.log('PASS: failed delivery, deferred jobs, hidden provider errors and research cannot masquerade as published or deployed outputs');

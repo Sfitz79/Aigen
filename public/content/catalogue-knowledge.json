@@ -1,0 +1,6141 @@
+{
+  "key": "catalogue-knowledge",
+  "updatedAt": "2026-12-01T13:49:23.787Z",
+  "currency": "GBP",
+  "sources": {
+    "pcBuilder": "https://pctechguy.app/builder/catalog",
+    "shopify": "u6wauz-py.myshopify.com"
+  },
+  "components": {
+    "cpu": [
+      {
+        "id": 202,
+        "name": "AMD Ryzen 5 5500 — 100-100000457BOX",
+        "price": 79.99,
+        "stock": 1
+      },
+      {
+        "id": 203,
+        "name": "AMD Ryzen 5 5500F — 100-100001905BOX",
+        "price": 84.98,
+        "stock": 1
+      },
+      {
+        "id": 207,
+        "name": "AMD Ryzen 5 7400 — 100-100001900BOX",
+        "price": 119.99,
+        "stock": 1
+      },
+      {
+        "id": 194,
+        "name": "Intel Core i5-12400F — BX8071512400F",
+        "price": 135.94,
+        "stock": 1
+      },
+      {
+        "id": 195,
+        "name": "Intel Core i5-14400F — BX8071514400F",
+        "price": 137.99,
+        "stock": 1
+      },
+      {
+        "id": 204,
+        "name": "AMD Ryzen 5 5600XT — 100-100001585BOX",
+        "price": 139.99,
+        "stock": 1
+      },
+      {
+        "id": 211,
+        "name": "AMD Ryzen 5 8400F — 100-100001591BOX",
+        "price": 139.99,
+        "stock": 1
+      },
+      {
+        "id": 212,
+        "name": "AMD Ryzen 5 8500G — 100-100000931BOX",
+        "price": 142.99,
+        "stock": 1
+      },
+      {
+        "id": 221,
+        "name": "Intel Core Ultra 5 225F — BX80768225F",
+        "price": 149.99,
+        "stock": 1
+      },
+      {
+        "id": 200,
+        "name": "Intel Core i5-14400 — BX8071514400",
+        "price": 159.97,
+        "stock": 1
+      },
+      {
+        "id": 197,
+        "name": "Intel Core i5-12600KF — BX8071512600KF",
+        "price": 169.94,
+        "stock": 1
+      },
+      {
+        "id": 213,
+        "name": "AMD Ryzen 5 8600G — 100-100001237BOX",
+        "price": 172.99,
+        "stock": 1
+      },
+      {
+        "id": 219,
+        "name": "Intel Core i5-13400F — BX8071513400F",
+        "price": 175.07,
+        "stock": 1
+      },
+      {
+        "id": 205,
+        "name": "AMD Ryzen 7 5700X — 100-100000926WOF",
+        "price": 175.99,
+        "stock": 1
+      },
+      {
+        "id": 208,
+        "name": "AMD Ryzen 5 7600X — 100-100000593WOF",
+        "price": 184.99,
+        "stock": 1
+      },
+      {
+        "id": 222,
+        "name": "Intel Core Ultra 5 250KF Plus — BX80768250KF",
+        "price": 184.99,
+        "stock": 1
+      },
+      {
+        "id": 215,
+        "name": "AMD Ryzen 5 9600 — 100-100000718BOX",
+        "price": 185.99,
+        "stock": 1
+      },
+      {
+        "id": 196,
+        "name": "Intel Core Ultra 5 250K Plus — BX80768250K",
+        "price": 189.99,
+        "stock": 1
+      },
+      {
+        "id": 199,
+        "name": "Intel Core i5-12600K — BX8071512600K",
+        "price": 193.92,
+        "stock": 1
+      },
+      {
+        "id": 216,
+        "name": "AMD Ryzen 5 9600X — 100-100001405WOF",
+        "price": 194.99,
+        "stock": 1
+      },
+      {
+        "id": 206,
+        "name": "AMD Ryzen 7 5700G — 100-100000263BOX",
+        "price": 209.99,
+        "stock": 1
+      },
+      {
+        "id": 220,
+        "name": "Intel Core i5-14600KF — BX8071514600KF",
+        "price": 214.99,
+        "stock": 1
+      },
+      {
+        "id": 214,
+        "name": "AMD Ryzen 7 8700G — 100-100001236SBX",
+        "price": 239.99,
+        "stock": 1
+      },
+      {
+        "id": 210,
+        "name": "AMD Ryzen 7 7700X — 100-100000591WOF",
+        "price": 251.99,
+        "stock": 1
+      },
+      {
+        "id": 209,
+        "name": "AMD Ryzen 7 7700 — 100-100000592SBX",
+        "price": 259.99,
+        "stock": 1
+      },
+      {
+        "id": 198,
+        "name": "Intel Core Ultra 7 265KF — BX80768265KF",
+        "price": 273.94,
+        "stock": 1
+      },
+      {
+        "id": 217,
+        "name": "AMD Ryzen 7 9700X — 100-100001404WOF",
+        "price": 286.99,
+        "stock": 1
+      },
+      {
+        "id": 223,
+        "name": "Intel Core Ultra 7 270K Plus — BX80768270K",
+        "price": 289.98,
+        "stock": 1
+      },
+      {
+        "id": 201,
+        "name": "Intel Core i9-12900KF — BX8071512900KF",
+        "price": 333.94,
+        "stock": 1
+      },
+      {
+        "id": 218,
+        "name": "AMD Ryzen 9 9900X — 100-100000662WOF",
+        "price": 349.99,
+        "stock": 1
+      }
+    ],
+    "motherboard": [
+      {
+        "id": 120,
+        "name": "MSI PRO B550M-P",
+        "price": 79.73,
+        "stock": 72
+      },
+      {
+        "id": 116,
+        "name": "MSI PRO B760M-P DDR4",
+        "price": 82.58,
+        "stock": 69
+      },
+      {
+        "id": 125,
+        "name": "MSI PRO B760M-P",
+        "price": 90.18,
+        "stock": 14
+      },
+      {
+        "id": 80,
+        "name": "ASUS PRIME B760M-K",
+        "price": 92.96,
+        "stock": 33
+      },
+      {
+        "id": 150,
+        "name": "ASUS TUF Gaming B550-PLUS",
+        "price": 93.79,
+        "stock": 1
+      },
+      {
+        "id": 294,
+        "name": "ASUS PRIME B850M-K",
+        "price": 109.15,
+        "stock": 26
+      },
+      {
+        "id": 77,
+        "name": "ASUS PRO B760M-C-CSM",
+        "price": 113.41,
+        "stock": 21
+      },
+      {
+        "id": 75,
+        "name": "ASUS PRIME B760-PLUS",
+        "price": 114.34,
+        "stock": 12
+      },
+      {
+        "id": 123,
+        "name": "MSI PRO B860M-P WIFI6E",
+        "price": 118.64,
+        "stock": 23
+      },
+      {
+        "id": 72,
+        "name": "ASUS PRIME B760M-A WIFI D4",
+        "price": 118.98,
+        "stock": 62
+      },
+      {
+        "id": 68,
+        "name": "ASUS PRIME B860M-A-CSM",
+        "price": 119.92,
+        "stock": 5
+      },
+      {
+        "id": 271,
+        "name": "ASUS TUF GAMING B850M-E WIFI",
+        "price": 124.79,
+        "stock": 3
+      },
+      {
+        "id": 74,
+        "name": "ASUS TUF Gaming B760-Plus WIFI",
+        "price": 127.16,
+        "stock": 1
+      },
+      {
+        "id": 71,
+        "name": "ASUS PRIME B850M-A-CSM",
+        "price": 132,
+        "stock": 2
+      },
+      {
+        "id": 310,
+        "name": "MSI B760 GAMING PLUS WIFI DDR4",
+        "price": 135.67,
+        "stock": 39
+      },
+      {
+        "id": 122,
+        "name": "MSI PRO B850M-P WIFI",
+        "price": 137.62,
+        "stock": 37
+      },
+      {
+        "id": 79,
+        "name": "ASUS PRIME B860M-A WIFI",
+        "price": 139.44,
+        "stock": 44
+      },
+      {
+        "id": 308,
+        "name": "MSI B650E GAMING WIFI",
+        "price": 140.53,
+        "stock": 300
+      },
+      {
+        "id": 309,
+        "name": "MSI PRO B850-S WIFI6E",
+        "price": 140.53,
+        "stock": 22
+      },
+      {
+        "id": 161,
+        "name": "GIGABYTE B650 GAMING X AX V2 Motherboard",
+        "price": 140.79,
+        "stock": 2
+      },
+      {
+        "id": 73,
+        "name": "ASUS PRIME B650M-A II-CSM",
+        "price": 142.22,
+        "stock": 9
+      },
+      {
+        "id": 133,
+        "name": "MSI PRO B850-S EVO WIFI",
+        "price": 147.12,
+        "stock": 93
+      },
+      {
+        "id": 164,
+        "name": "GIGABYTE B860M GAMING X WIFI6E Motherboard",
+        "price": 148.79,
+        "stock": 2
+      },
+      {
+        "id": 152,
+        "name": "ASUS TUF GAMING B650M-PLUS WIFI",
+        "price": 158.29,
+        "stock": 3
+      },
+      {
+        "id": 151,
+        "name": "ASUS TUF GAMING B850M-PLUS II",
+        "price": 163.79,
+        "stock": 2
+      },
+      {
+        "id": 153,
+        "name": "ASUS TUF GAMING B850-E WIFI",
+        "price": 163.79,
+        "stock": 2
+      },
+      {
+        "id": 124,
+        "name": "MSI MAG B850 GAMING PLUS MAX WIFI",
+        "price": 166.1,
+        "stock": 34
+      },
+      {
+        "id": 129,
+        "name": "MSI MAG B850M MORTAR WIFI",
+        "price": 166.1,
+        "stock": 83
+      },
+      {
+        "id": 76,
+        "name": "ASUS PRIME Z790-P",
+        "price": 171.98,
+        "stock": 30
+      },
+      {
+        "id": 70,
+        "name": "ASUS ROG STRIX B760-G GAMING WIFI",
+        "price": 172.91,
+        "stock": 10
+      },
+      {
+        "id": 118,
+        "name": "MSI MPG B850 EDGE TI WIFI",
+        "price": 175.61,
+        "stock": 49
+      },
+      {
+        "id": 126,
+        "name": "MSI PRO Z890-A WIFI",
+        "price": 175.61,
+        "stock": 38
+      },
+      {
+        "id": 169,
+        "name": "MSI AM5 PRO B850M-A WIFI PZ M-ATX",
+        "price": 181.79,
+        "stock": 1
+      },
+      {
+        "id": 66,
+        "name": "ASUS TUF GAMING B850M-PLUS WIFI7",
+        "price": 185.92,
+        "stock": 50
+      },
+      {
+        "id": 67,
+        "name": "ASUS ROG STRIX B650E-I GAMING WIFI",
+        "price": 186.85,
+        "stock": 12
+      },
+      {
+        "id": 128,
+        "name": "MSI Z890 GAMING WIFI",
+        "price": 189.83,
+        "stock": 2
+      },
+      {
+        "id": 154,
+        "name": "ASUS PRIME Z890-P",
+        "price": 191.79,
+        "stock": 2
+      },
+      {
+        "id": 117,
+        "name": "MSI MAG X870E GAMING MAX WIFI",
+        "price": 194.58,
+        "stock": 89
+      },
+      {
+        "id": 69,
+        "name": "ASUS ROG STRIX B650E-E GAMING WIFI",
+        "price": 197.08,
+        "stock": 22
+      },
+      {
+        "id": 131,
+        "name": "MSI B850 GAMING PLUS WIFI PZ",
+        "price": 199.33,
+        "stock": 23
+      },
+      {
+        "id": 78,
+        "name": "ASUS Prime X870-P WIFI",
+        "price": 204.52,
+        "stock": 353
+      },
+      {
+        "id": 307,
+        "name": "MSI PRO X870E-S EVO WIFI",
+        "price": 208.34,
+        "stock": 30
+      },
+      {
+        "id": 130,
+        "name": "MSI Z890 GAMING PLUS WIFI6E",
+        "price": 213.56,
+        "stock": 6
+      },
+      {
+        "id": 132,
+        "name": "MSI MAG B850 TOMAHAWK WIFI",
+        "price": 213.56,
+        "stock": 92
+      },
+      {
+        "id": 155,
+        "name": "ASUS TUF GAMING B850M-PLUS",
+        "price": 222.79,
+        "stock": 2
+      },
+      {
+        "id": 127,
+        "name": "MSI MAG X870E GAMING PLUS MAX WIFI",
+        "price": 232.55,
+        "stock": 9
+      },
+      {
+        "id": 156,
+        "name": "ASUS TUF GAMING B850M-PLUS WIFI",
+        "price": 232.65,
+        "stock": 5
+      },
+      {
+        "id": 305,
+        "name": "MSI MAG B850 TOMAHAWK MAX WIFI II",
+        "price": 242.27,
+        "stock": 154
+      },
+      {
+        "id": 274,
+        "name": "GIGABYTE X870E AORUS ELITE WIFI7 Motherboard",
+        "price": 247.29,
+        "stock": 1
+      },
+      {
+        "id": 115,
+        "name": "MSI MAG X870E TOMAHAWK MAX WIFI PZ",
+        "price": 298.98,
+        "stock": 13
+      },
+      {
+        "id": 162,
+        "name": "GIGABYTE Z890 AORUS PRO ICE Motherboard",
+        "price": 307.79,
+        "stock": 1
+      },
+      {
+        "id": 121,
+        "name": "MSI MAG X870E TOMAHAWK MAX WIFI",
+        "price": 308.47,
+        "stock": 138
+      },
+      {
+        "id": 65,
+        "name": "ASUS ROG MAXIMUS Z890 HERO",
+        "price": 337.12,
+        "stock": 28
+      },
+      {
+        "id": 163,
+        "name": "GIGABYTE Z890 AORUS MASTER Motherboard",
+        "price": 348.78,
+        "stock": 2
+      },
+      {
+        "id": 119,
+        "name": "MSI MPG X870I EDGE TI EVO WIFI",
+        "price": 379.67,
+        "stock": 15
+      },
+      {
+        "id": 293,
+        "name": "ASUS ROG CROSSHAIR X870E HERO BTF",
+        "price": 512.51,
+        "stock": 12
+      },
+      {
+        "id": 306,
+        "name": "MSI MEG X870E ACE MAX",
+        "price": 658.98,
+        "stock": 18
+      }
+    ],
+    "gpu": [
+      {
+        "id": 262,
+        "name": "ASRock Intel Arc B570 Challenger 10GB OC — B570 CL 10GO",
+        "price": 330.95,
+        "stock": 1
+      },
+      {
+        "id": 139,
+        "name": "ASUS DUAL-RTX5050-O8G",
+        "price": 403.79,
+        "stock": 1
+      },
+      {
+        "id": 167,
+        "name": "MSI GeForce RTX 5060 8G VENTUS 2X OC WHITE",
+        "price": 448.78,
+        "stock": 2
+      },
+      {
+        "id": 141,
+        "name": "ASUS DUAL-RTX5060-O8G-WHITE",
+        "price": 450.38,
+        "stock": 1
+      },
+      {
+        "id": 143,
+        "name": "ASUS PRIME-RTX5060TI-O8G",
+        "price": 468.75,
+        "stock": 5
+      },
+      {
+        "id": 140,
+        "name": "ASUS PRIME-RTX5060-O8G",
+        "price": 478.79,
+        "stock": 2
+      },
+      {
+        "id": 142,
+        "name": "ASUS TUF-RTX5060-O8G-GAMING",
+        "price": 488.79,
+        "stock": 1
+      },
+      {
+        "id": 273,
+        "name": "GIGABYTE GeForce RTX 5060 Ti GAMING OC 8G Graphics Card",
+        "price": 542.15,
+        "stock": 2
+      },
+      {
+        "id": 263,
+        "name": "ASUS PRIME-RX9060XT-O16G",
+        "price": 579.98,
+        "stock": 1
+      },
+      {
+        "id": 264,
+        "name": "GIGABYTE Radeon RX 9070 GRE GAMING OC 12G — GV-R907GREGAMING OC-12GD",
+        "price": 579.98,
+        "stock": 1
+      },
+      {
+        "id": 278,
+        "name": "MSI GeForce RTX 5060 TI 16G VENTUS 2X OC PLUS",
+        "price": 738.79,
+        "stock": 2
+      },
+      {
+        "id": 269,
+        "name": "ASUS Prime Radeon RX 9060 XT O16G",
+        "price": 761.48,
+        "stock": 5
+      },
+      {
+        "id": 168,
+        "name": "MSI GeForce RTX 5070 12G GAMING TRIO OC",
+        "price": 857.79,
+        "stock": 1
+      },
+      {
+        "id": 146,
+        "name": "ASUS PRIME-RX9070XT-O16G",
+        "price": 878.79,
+        "stock": 2
+      },
+      {
+        "id": 144,
+        "name": "ASUS TUF-RTX5070-O12G-GAMING",
+        "price": 896.79,
+        "stock": 2
+      },
+      {
+        "id": 145,
+        "name": "ASUS PRIME-RX9070XT-O16G-WHITE",
+        "price": 943.79,
+        "stock": 2
+      },
+      {
+        "id": 147,
+        "name": "ASUS PRIME-RTX5070TI-O16G",
+        "price": 1213.79,
+        "stock": 1
+      },
+      {
+        "id": 148,
+        "name": "ASUS TUF-RTX5070TI-O16G-BTF-WHITE",
+        "price": 1402.16,
+        "stock": 1
+      },
+      {
+        "id": 149,
+        "name": "ASUS UGEN-ARC-PRO-B70-32G",
+        "price": 1464.79,
+        "stock": 3
+      },
+      {
+        "id": 270,
+        "name": "ASUS TUF-RTX5080-O16G-GAMING",
+        "price": 1716,
+        "stock": 5
+      }
+    ],
+    "ram": [
+      {
+        "id": 289,
+        "name": "ADATA AD4S32008G22-DTGN - 16 GB - 2 x 8 GB - DDR4-3200 — CL22",
+        "price": 105.13,
+        "stock": 8
+      },
+      {
+        "id": 32,
+        "name": "XPG GAMMIX D35 - 16 GB - 2 x 8 GB - DDR4-3600 — CL18",
+        "price": 126.31,
+        "stock": 15
+      },
+      {
+        "id": 261,
+        "name": "Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200 CL16 Black — CMK32GX4M2E3200C16",
+        "price": 294.98,
+        "stock": 1
+      },
+      {
+        "id": 31,
+        "name": "XPG SPECTRIX D35G - 64 GB - 2 x 32 GB - DDR4-3200 — CL16",
+        "price": 423.16,
+        "stock": 10
+      },
+      {
+        "id": 34,
+        "name": "XPG LANCER BLADE - 32 GB - 2 x 16 GB - DDR5-5600 — CL45",
+        "price": 445.15,
+        "stock": 4
+      },
+      {
+        "id": 290,
+        "name": "XPG LANCER RGB - 32 GB - 2 x 16 GB - DDR5-6400 — CL32",
+        "price": 497.54,
+        "stock": 19
+      },
+      {
+        "id": 35,
+        "name": "XPG LANCER BLADE RGB DDR5-6000 32 GB (2 x 16 GB) — CL30",
+        "price": 513.22,
+        "stock": 9
+      },
+      {
+        "id": 33,
+        "name": "XPG LANCER BLADE RGB - 64 GB - 2 x 32 GB - DDR5-6000 — CL30",
+        "price": 1015.38,
+        "stock": 8
+      }
+    ],
+    "storage": [
+      {
+        "id": 181,
+        "name": "ADATA SLEG-860-500GCS - 500 GB - SSD - PCIe 4.0",
+        "price": 81.34,
+        "stock": 150
+      },
+      {
+        "id": 180,
+        "name": "XPG GAMMIX S60 - 512 GB - SSD - PCIe 4.0",
+        "price": 83.99,
+        "stock": 4
+      },
+      {
+        "id": 275,
+        "name": "Kingston Technology 500G NV3 M.2 2280 NVMe SSD - 500 GB - PCIe 4.0",
+        "price": 92.79,
+        "stock": 13
+      },
+      {
+        "id": 185,
+        "name": "ADATA ULTIMATE SU630 - 960 GB - SSD - SATA",
+        "price": 104.51,
+        "stock": 11
+      },
+      {
+        "id": 186,
+        "name": "ADATA SLEG-860-1000GCS - 1 TB - SSD - PCIe 4.0",
+        "price": 127.66,
+        "stock": 151
+      },
+      {
+        "id": 276,
+        "name": "Kingston Technology 512G KC3000 M.2 2280 NVMe SSD - 512 GB - PCIe 4.0",
+        "price": 128.79,
+        "stock": 3
+      },
+      {
+        "id": 277,
+        "name": "Kingston Technology 1000G NV3 M.2 2280 NVMe SSD - 1 TB - PCIe 4.0",
+        "price": 137.79,
+        "stock": 33
+      },
+      {
+        "id": 183,
+        "name": "ADATA LEGEND 900 - 1 TB - SSD - PCIe 4.0",
+        "price": 141.06,
+        "stock": 44
+      },
+      {
+        "id": 187,
+        "name": "ADATA SMAR-980B-1TCS - 1 TB - SSD - PCIe 5.0",
+        "price": 168.07,
+        "stock": 10
+      },
+      {
+        "id": 192,
+        "name": "Samsung 990 SSD PCIe 4.0x4 NVMe M.2 - 1 TB",
+        "price": 179.75,
+        "stock": 11
+      },
+      {
+        "id": 191,
+        "name": "Samsung MZ-V9S1T0 - 1 TB - SSD - PCIe 4.0",
+        "price": 194.79,
+        "stock": 9
+      },
+      {
+        "id": 182,
+        "name": "ADATA LEGEND 710 - 2 TB - SSD - PCIe 3.0",
+        "price": 248.16,
+        "stock": 23
+      },
+      {
+        "id": 291,
+        "name": "ADATA SLEG-860-2000GCS - 2 TB - SSD - PCIe 4.0",
+        "price": 251.52,
+        "stock": 28
+      },
+      {
+        "id": 189,
+        "name": "Samsung 870 EVO - 1 TB - SSD - SATA III",
+        "price": 270.79,
+        "stock": 5
+      },
+      {
+        "id": 188,
+        "name": "ADATA SMAR-980B-2TCS - 2 TB - SSD - PCIe 5.0",
+        "price": 313.79,
+        "stock": 1
+      },
+      {
+        "id": 193,
+        "name": "Samsung 9100 PRO PCIe® 5.0 NVMe™ M.2 SSD - 2 TB - PCIe 5.0",
+        "price": 418.79,
+        "stock": 4
+      },
+      {
+        "id": 184,
+        "name": "XPG GAMMIX S70 Blade - 4 TB - SSD - PCIe 4.0",
+        "price": 587.95,
+        "stock": 4
+      },
+      {
+        "id": 190,
+        "name": "Samsung MZ-V9S4T0 - 4 TB - SSD - PCIe 4.0",
+        "price": 593.79,
+        "stock": 3
+      }
+    ],
+    "psu": [
+      {
+        "id": 313,
+        "name": "VIDA 650W Heracles Black ATX Gaming PSU, 80+ Bronze, 14cm Ultra-Quiet FDM Fan, Flat Black Cables, Power Lead Not Included",
+        "price": 31.8,
+        "stock": 708
+      },
+      {
+        "id": 138,
+        "name": "VIDA 750W Heracles White ATX Gaming PSU, 80+ Bronze, 14cm Ultra-Quiet FDM Fan, Flat White Cables, Power Lead Not Included",
+        "price": 33.3,
+        "stock": 30
+      },
+      {
+        "id": 312,
+        "name": "VIDA 750W Heracles Black ATX Gaming PSU, 80+ Bronze, 14cm Ultra-Quiet FDM Fan, Flat Black Cables, Power Lead Not Included",
+        "price": 34.2,
+        "stock": 481
+      },
+      {
+        "id": 112,
+        "name": "MSI MAG A650BN UK PSU '650W, 80 Plus Bronze certified, 12V Single-Rail, DC-to-DC Circuit, 120mm Fan, Non-Modular, Sleeved Cables, ATX Power Supply Unit, UK Powercord, Black'",
+        "price": 43.16,
+        "stock": 296
+      },
+      {
+        "id": 136,
+        "name": "VIDA 750W Heracles Black ATX 3.1 Gaming PSU, 80+ Gold, Fully Modular, 14cm Ultra-Quiet FDM Fan, Flat Black Cables, PCIe 5.1, Power Lead Not Included",
+        "price": 46.2,
+        "stock": 380
+      },
+      {
+        "id": 137,
+        "name": "Vida 850W Heracles Black ATX 3.1 Gaming PSU, 80+ Gold, Fully Modular, 140mm Ultra-Quiet FDM Fan, Flat Black Cables, PCIe 5.1, Power Lead Not Included",
+        "price": 51.6,
+        "stock": 210
+      },
+      {
+        "id": 171,
+        "name": "MSI MAG A650BN PCIE5 II",
+        "price": 53.79,
+        "stock": 2
+      },
+      {
+        "id": 64,
+        "name": "ASUS ATS-750G",
+        "price": 55.03,
+        "stock": 372
+      },
+      {
+        "id": 172,
+        "name": "MSI A750BN PCIE5",
+        "price": 62.79,
+        "stock": 1
+      },
+      {
+        "id": 109,
+        "name": "MSI MAG A750BN PCIE5 II",
+        "price": 64.26,
+        "stock": 10
+      },
+      {
+        "id": 299,
+        "name": "be quiet! Pure Power 13 M | 650W",
+        "price": 75.34,
+        "stock": 12
+      },
+      {
+        "id": 110,
+        "name": "MSI A750GL PCIE5",
+        "price": 85.37,
+        "stock": 273
+      },
+      {
+        "id": 173,
+        "name": "MSI A850G PCIE5",
+        "price": 93.75,
+        "stock": 5
+      },
+      {
+        "id": 159,
+        "name": "be quiet! Pure Power 13 M | 850W",
+        "price": 97.79,
+        "stock": 1
+      },
+      {
+        "id": 158,
+        "name": "ASUS TUF Gaming 850W Gold",
+        "price": 98.79,
+        "stock": 2
+      },
+      {
+        "id": 114,
+        "name": "MSI A850GL PCIE5",
+        "price": 102.64,
+        "stock": 517
+      },
+      {
+        "id": 113,
+        "name": "MSI A850GL PCIE5 WHITE",
+        "price": 111.28,
+        "stock": 164
+      },
+      {
+        "id": 174,
+        "name": "MSI A850GS PCIE5",
+        "price": 111.79,
+        "stock": 3
+      },
+      {
+        "id": 17,
+        "name": "be quiet! Pure Power 13 M | 1000W",
+        "price": 113.21,
+        "stock": 13
+      },
+      {
+        "id": 111,
+        "name": "MSI A1000G PCIE5",
+        "price": 119.92,
+        "stock": 46
+      },
+      {
+        "id": 298,
+        "name": "be quiet! Pure Power 13 M | 1200W",
+        "price": 124.16,
+        "stock": 5
+      },
+      {
+        "id": 175,
+        "name": "MSI MAG A1000PLS PCIE5",
+        "price": 135.79,
+        "stock": 6
+      },
+      {
+        "id": 61,
+        "name": "ASUS ROG Loki SFX-L 750W Platinum",
+        "price": 144.35,
+        "stock": 21
+      },
+      {
+        "id": 303,
+        "name": "MSI MAG A1200PLS PCIE5",
+        "price": 156.71,
+        "stock": 19
+      },
+      {
+        "id": 20,
+        "name": "be quiet! Dark Power 14 850 W - 80 Plus Titanium",
+        "price": 160.12,
+        "stock": 3
+      },
+      {
+        "id": 19,
+        "name": "be quiet! Dark Power 14 1000 W - 80 Plus Titanium",
+        "price": 180,
+        "stock": 3
+      },
+      {
+        "id": 60,
+        "name": "ASUS ROG Loki SFX-L 850W Platinum",
+        "price": 180.43,
+        "stock": 19
+      },
+      {
+        "id": 59,
+        "name": "ASUS ROG Loki SFX-L 1000W Platinum",
+        "price": 189.46,
+        "stock": 3
+      },
+      {
+        "id": 63,
+        "name": "ASUS Loki SFX-L 850W Platinum White",
+        "price": 189.46,
+        "stock": 25
+      },
+      {
+        "id": 18,
+        "name": "be quiet! Dark Power 14 1200 W - 80 Plus Titanium",
+        "price": 197.96,
+        "stock": 8
+      },
+      {
+        "id": 304,
+        "name": "MSI AI1300P PCIE5",
+        "price": 254.64,
+        "stock": 19
+      },
+      {
+        "id": 297,
+        "name": "be quiet! Dark Power Pro 13 | 1600W",
+        "price": 293.04,
+        "stock": 2
+      },
+      {
+        "id": 160,
+        "name": "be quiet! Dark Power Pro 13 | 1300W",
+        "price": 301.79,
+        "stock": 4
+      },
+      {
+        "id": 58,
+        "name": "ASUS Pro WS 1600W Platinum",
+        "price": 311.27,
+        "stock": 3
+      },
+      {
+        "id": 176,
+        "name": "MSI MPG Ai1300TS PCIE5",
+        "price": 338.79,
+        "stock": 2
+      },
+      {
+        "id": 62,
+        "name": "ASUS Pro WS 2200W Platinum",
+        "price": 406.01,
+        "stock": 2
+      },
+      {
+        "id": 302,
+        "name": "MSI Ai1600T PCIE5",
+        "price": 504.4,
+        "stock": 4
+      }
+    ],
+    "case": [
+      {
+        "id": 2,
+        "name": "Aerocool CS-103",
+        "price": 14.4,
+        "stock": 7
+      },
+      {
+        "id": 135,
+        "name": "VIDA ENTERPRISE-M",
+        "price": 15.23,
+        "stock": 787
+      },
+      {
+        "id": 134,
+        "name": "VIDA Corporate",
+        "price": 18,
+        "stock": 511
+      },
+      {
+        "id": 311,
+        "name": "VIDA Commerce",
+        "price": 33.6,
+        "stock": 50
+      },
+      {
+        "id": 232,
+        "name": "Montech SKY TWO GX Mid Tower Chassis - Black — SKY TWO GX (B)",
+        "price": 39.98,
+        "stock": 1
+      },
+      {
+        "id": 233,
+        "name": "Montech SKY TWO GX Mid Tower Chassis - White — SKY TWO GX (W)",
+        "price": 39.98,
+        "stock": 1
+      },
+      {
+        "id": 259,
+        "name": "Montech X2 Plus Chassis - Black — X2 Plus (B)",
+        "price": 39.98,
+        "stock": 1
+      },
+      {
+        "id": 260,
+        "name": "Montech X2 Plus Chassis - White — X2 Plus (W)",
+        "price": 39.98,
+        "stock": 1
+      },
+      {
+        "id": 237,
+        "name": "Montech X3 MESH - Black — X3 MESH (B)",
+        "price": 44.99,
+        "stock": 1
+      },
+      {
+        "id": 238,
+        "name": "Montech X3 MESH - White — X3 MESH (W)",
+        "price": 44.99,
+        "stock": 1
+      },
+      {
+        "id": 87,
+        "name": "MSI MAG FORGE 100R Mid Tower Gaming Computer Case 'Black, 2x 120mm ARGB PWM Fan, 1x 120mm Fan, 1-6 ARGB Hub, Mystic Light Sync, Tempered Glass Panel, ATX, mATX, mini-ITX'",
+        "price": 48.85,
+        "stock": 272
+      },
+      {
+        "id": 95,
+        "name": "MSI Forge 120A AIRFLOW",
+        "price": 48.85,
+        "stock": 205
+      },
+      {
+        "id": 224,
+        "name": "Montech XR - Black — XR (B)",
+        "price": 49.98,
+        "stock": 1
+      },
+      {
+        "id": 225,
+        "name": "Montech XR - White — XR (W)",
+        "price": 49.98,
+        "stock": 1
+      },
+      {
+        "id": 256,
+        "name": "Montech HS01 PRO Mid Tower Chassis - Black — HS01 PRO (B)",
+        "price": 49.98,
+        "stock": 1
+      },
+      {
+        "id": 239,
+        "name": "Montech X5 - Black — X5 (B)",
+        "price": 49.99,
+        "stock": 1
+      },
+      {
+        "id": 240,
+        "name": "Montech X5 - White — X5 (W)",
+        "price": 49.99,
+        "stock": 1
+      },
+      {
+        "id": 257,
+        "name": "Montech HS01 PRO Mid Tower Chassis - White — HS01 PRO (W)",
+        "price": 49.99,
+        "stock": 1
+      },
+      {
+        "id": 82,
+        "name": "MSI Forge 112R",
+        "price": 53.83,
+        "stock": 121
+      },
+      {
+        "id": 4,
+        "name": "Aerocool P500C",
+        "price": 53.96,
+        "stock": 50
+      },
+      {
+        "id": 5,
+        "name": "Aerocool P500A-BK",
+        "price": 53.96,
+        "stock": 50
+      },
+      {
+        "id": 90,
+        "name": "MSI Forge M100R",
+        "price": 54.83,
+        "stock": 116
+      },
+      {
+        "id": 89,
+        "name": "MSI MAG FORGE M120R AIRFLOW",
+        "price": 57.82,
+        "stock": 199
+      },
+      {
+        "id": 94,
+        "name": "MSI MAG FORGE M110R AIRFLOW",
+        "price": 57.82,
+        "stock": 77
+      },
+      {
+        "id": 6,
+        "name": "Aerocool P500A-WT",
+        "price": 58.5,
+        "stock": 50
+      },
+      {
+        "id": 229,
+        "name": "Montech TG3 Chassis - Black — TG3 (B)",
+        "price": 59.99,
+        "stock": 1
+      },
+      {
+        "id": 243,
+        "name": "Montech KING 45 PRO Mid Tower Chassis - Black — KING 45 PRO (B)",
+        "price": 59.99,
+        "stock": 1
+      },
+      {
+        "id": 247,
+        "name": "Montech AIR 903 MAX - Black — AIR 903 MAX (B)",
+        "price": 59.99,
+        "stock": 1
+      },
+      {
+        "id": 248,
+        "name": "Montech HS02 PRO Mid Tower Dual Chamber Curved Glass Reversible Layout - Black — HS02 PRO (B)",
+        "price": 59.99,
+        "stock": 1
+      },
+      {
+        "id": 249,
+        "name": "Montech HS02 PRO Mid Tower Dual Chamber Curved Glass Reversible Layout - White — HS02 PRO (W)",
+        "price": 59.99,
+        "stock": 1
+      },
+      {
+        "id": 3,
+        "name": "Aerocool Dryft Mini",
+        "price": 62.96,
+        "stock": 50
+      },
+      {
+        "id": 242,
+        "name": "Corsair FRAME 4000D - White — CC-9011291-WW",
+        "price": 62.99,
+        "stock": 1
+      },
+      {
+        "id": 254,
+        "name": "CORSAIR 3000D RGB Airflow - Black — CC-9011255-WW",
+        "price": 64.99,
+        "stock": 1
+      },
+      {
+        "id": 255,
+        "name": "CORSAIR 3000D RGB Airflow - White — CC-9011256-WW",
+        "price": 64.99,
+        "stock": 1
+      },
+      {
+        "id": 170,
+        "name": "MSI MAG FORGE 320R AIRFLOW",
+        "price": 65.79,
+        "stock": 2
+      },
+      {
+        "id": 86,
+        "name": "MSI Forge 320R AIRFLOW",
+        "price": 66.79,
+        "stock": 87
+      },
+      {
+        "id": 85,
+        "name": "MSI MAG PANO 130R PZ",
+        "price": 69.79,
+        "stock": 206
+      },
+      {
+        "id": 91,
+        "name": "MSI MAG PANO 130R PZ WHITE",
+        "price": 69.79,
+        "stock": 35
+      },
+      {
+        "id": 244,
+        "name": "Montech KING 45 PRO Mid Tower Chassis - White — KING 45 PRO (W)",
+        "price": 69.98,
+        "stock": 1
+      },
+      {
+        "id": 258,
+        "name": "Thermaltake Retro 360 TG Chassis - Beige — CA-11Q-00MQWN-00",
+        "price": 69.98,
+        "stock": 1
+      },
+      {
+        "id": 83,
+        "name": "MSI MAG PANO 110R PZ",
+        "price": 79.75,
+        "stock": 60
+      },
+      {
+        "id": 92,
+        "name": "MSI MAG PANO M100R PZ",
+        "price": 79.75,
+        "stock": 20
+      },
+      {
+        "id": 93,
+        "name": "MSI MAG PANO 110R PZ WHITE",
+        "price": 79.75,
+        "stock": 100
+      },
+      {
+        "id": 1,
+        "name": "be quiet! Pure Base 600",
+        "price": 81,
+        "stock": 5
+      },
+      {
+        "id": 252,
+        "name": "Lian Li O11D Mini V2 - Black — O11DMIV2FX",
+        "price": 83.99,
+        "stock": 1
+      },
+      {
+        "id": 253,
+        "name": "Lian Li O11D Mini V2 - White — O11DMIV2FW",
+        "price": 83.99,
+        "stock": 1
+      },
+      {
+        "id": 24,
+        "name": "ARCTIC Xtender (Mirror Black) Premium E-ATX PC Case",
+        "price": 84.7,
+        "stock": 1
+      },
+      {
+        "id": 27,
+        "name": "ARCTIC Xtender (Black) Premium E-ATX PC Case",
+        "price": 84.7,
+        "stock": 4
+      },
+      {
+        "id": 30,
+        "name": "ARCTIC Xtender Black (Clear Glass)",
+        "price": 84.7,
+        "stock": 1
+      },
+      {
+        "id": 36,
+        "name": "AP201 ASUS PRIME CASE TG",
+        "price": 84.8,
+        "stock": 71
+      },
+      {
+        "id": 37,
+        "name": "AP201 ASUS CASE TG WHITE",
+        "price": 84.8,
+        "stock": 2
+      },
+      {
+        "id": 43,
+        "name": "ASUS AP201 MicroATX",
+        "price": 84.8,
+        "stock": 11
+      },
+      {
+        "id": 28,
+        "name": "ARCTIC Xtender (White) Premium E-ATX PC Case",
+        "price": 88.92,
+        "stock": 3
+      },
+      {
+        "id": 41,
+        "name": "ASUS Prime AP303 Mesh",
+        "price": 89.52,
+        "stock": 28
+      },
+      {
+        "id": 230,
+        "name": "Lian Li LANCOOL 216 - Black — LAN216RX",
+        "price": 89.99,
+        "stock": 1
+      },
+      {
+        "id": 88,
+        "name": "MSI Pano 100R PZ",
+        "price": 94.7,
+        "stock": 79
+      },
+      {
+        "id": 241,
+        "name": "Corsair FRAME 4000D - Black — CC-9011296-WW",
+        "price": 94.99,
+        "stock": 1
+      },
+      {
+        "id": 231,
+        "name": "Lian Li LANCOOL 216 - White — LAN216RW",
+        "price": 95.99,
+        "stock": 1
+      },
+      {
+        "id": 234,
+        "name": "Montech KING 95 PRO Mid Tower Chassis - Black — KING 95 PRO (B)",
+        "price": 99.98,
+        "stock": 1
+      },
+      {
+        "id": 226,
+        "name": "Lian Li LANCOOL 217 - Black — LAN217X",
+        "price": 102.98,
+        "stock": 1
+      },
+      {
+        "id": 23,
+        "name": "ARCTIC Xtender VG (Mirror Black) Premium E-ATX PC Case with Vertical GPU Mounting",
+        "price": 105.88,
+        "stock": 2
+      },
+      {
+        "id": 26,
+        "name": "ARCTIC Xtender VG (Black) Premium E-ATX PC Case with Vertical GPU Mounting",
+        "price": 105.88,
+        "stock": 22
+      },
+      {
+        "id": 29,
+        "name": "ARCTIC Xtender VG Black (Clear Glass)",
+        "price": 105.88,
+        "stock": 5
+      },
+      {
+        "id": 227,
+        "name": "Lian Li LANCOOL 217 - White — LAN217W",
+        "price": 106.99,
+        "stock": 1
+      },
+      {
+        "id": 84,
+        "name": "MSI MPG VELOX 300R AIRFLOW PZ",
+        "price": 109.66,
+        "stock": 10
+      },
+      {
+        "id": 228,
+        "name": "Lian Li O11 Vision Compact - Black — O11VPX",
+        "price": 109.99,
+        "stock": 1
+      },
+      {
+        "id": 25,
+        "name": "ARCTIC Xtender VG (White) Premium E-ATX PC Case with Vertical GPU Mounting",
+        "price": 110.11,
+        "stock": 4
+      },
+      {
+        "id": 235,
+        "name": "Montech KING 95 PRO Mid Tower Chassis - White — KING 95 PRO (W)",
+        "price": 124.99,
+        "stock": 1
+      },
+      {
+        "id": 246,
+        "name": "CORSAIR FRAME 5000D RS Mid Tower Chassis - White — CC-9011308-WW",
+        "price": 124.99,
+        "stock": 1
+      },
+      {
+        "id": 236,
+        "name": "Montech KING 95 PRO Mid Tower Chassis - Red — KING 95 PRO (R)",
+        "price": 124.99,
+        "stock": 1
+      },
+      {
+        "id": 250,
+        "name": "Lian Li O11D EVO RGB - Black — O11DERGBX",
+        "price": 139.99,
+        "stock": 1
+      },
+      {
+        "id": 40,
+        "name": "ASUS PRIME AP304 TG ARGB WHITE",
+        "price": 141.35,
+        "stock": 2
+      },
+      {
+        "id": 272,
+        "name": "ASUS PRIME AP304 TG ARGB BLACK",
+        "price": 144.33,
+        "stock": 2
+      },
+      {
+        "id": 245,
+        "name": "CORSAIR FRAME 5000D RS Mid Tower Chassis - Black — CC-9011309-WW",
+        "price": 149.99,
+        "stock": 1
+      },
+      {
+        "id": 251,
+        "name": "Lian Li O11D EVO RGB - White — O11DERGBW",
+        "price": 149.99,
+        "stock": 1
+      },
+      {
+        "id": 81,
+        "name": "be quiet! LIGHT BASE 900 FX White",
+        "price": 183.8,
+        "stock": 16
+      },
+      {
+        "id": 7,
+        "name": "be quiet! Dark Base 701",
+        "price": 199.38,
+        "stock": 1
+      },
+      {
+        "id": 38,
+        "name": "ASUS ProArt PA602 Wood Edition Modern Black - Metal Panel",
+        "price": 245,
+        "stock": 3
+      },
+      {
+        "id": 47,
+        "name": "ASUS ProArt PA602 Wood Edition Modern Black - Tempered Glass Panel",
+        "price": 245,
+        "stock": 13
+      },
+      {
+        "id": 39,
+        "name": "ASUS ROG Strix Helios II GX601S",
+        "price": 329.81,
+        "stock": 35
+      },
+      {
+        "id": 44,
+        "name": "ASUS ROG Strix Helios II",
+        "price": 329.81,
+        "stock": 2
+      },
+      {
+        "id": 46,
+        "name": "ASUS HYPERION GR701",
+        "price": 400.49,
+        "stock": 12
+      },
+      {
+        "id": 45,
+        "name": "ASUS GR701 Hyperion White",
+        "price": 409.92,
+        "stock": 5
+      },
+      {
+        "id": 42,
+        "name": "ASUS ROG Hyperion GR701 BTF Edition",
+        "price": 452.32,
+        "stock": 1
+      }
+    ],
+    "cooler": [
+      {
+        "id": 12,
+        "name": "be quiet! Pure Rock Slim 3",
+        "price": 21.6,
+        "stock": 9
+      },
+      {
+        "id": 179,
+        "name": "MSI MAG COREFROZR AA13 WHITE",
+        "price": 23.51,
+        "stock": 1
+      },
+      {
+        "id": 286,
+        "name": "ARCTIC Liquid Freezer III 280 A-RGB - Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 51.72,
+        "stock": 4
+      },
+      {
+        "id": 100,
+        "name": "MSI Coreliquid A13 240",
+        "price": 54.67,
+        "stock": 72
+      },
+      {
+        "id": 103,
+        "name": "MSI Coreliquid A13 240 WHITE",
+        "price": 54.67,
+        "stock": 42
+      },
+      {
+        "id": 165,
+        "name": "GIGABYTE GAMING 240 Liquid CPU Cooler",
+        "price": 57.79,
+        "stock": 4
+      },
+      {
+        "id": 104,
+        "name": "MSI Coreliquid A15 240",
+        "price": 59.47,
+        "stock": 20
+      },
+      {
+        "id": 21,
+        "name": "ARCTIC Liquid Freezer III Pro 240 A-RGB - Multi Compatible All-in-One CPU Water Cooler with A-RGB White",
+        "price": 59.99,
+        "stock": 11
+      },
+      {
+        "id": 177,
+        "name": "MSI MAG CORELIQUID A13 360",
+        "price": 61.75,
+        "stock": 2
+      },
+      {
+        "id": 178,
+        "name": "MSI Coreliquid E240 WHITE",
+        "price": 62.79,
+        "stock": 2
+      },
+      {
+        "id": 53,
+        "name": "ASUS LC 240 ARGB",
+        "price": 63.14,
+        "stock": 6
+      },
+      {
+        "id": 10,
+        "name": "be quiet! PURE LOOP 3 LX",
+        "price": 63.95,
+        "stock": 4
+      },
+      {
+        "id": 166,
+        "name": "GIGABYTE GAMING 360 Liquid CPU Cooler",
+        "price": 64.79,
+        "stock": 1
+      },
+      {
+        "id": 11,
+        "name": "be quiet! PURE LOOP 3",
+        "price": 64.99,
+        "stock": 2
+      },
+      {
+        "id": 98,
+        "name": "MSI Coreliquid E240",
+        "price": 65.23,
+        "stock": 12
+      },
+      {
+        "id": 288,
+        "name": "ARCTIC Liquid Freezer III Pro 280 A-RGB - Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 65.6,
+        "stock": 7
+      },
+      {
+        "id": 279,
+        "name": "ARCTIC Liquid Freezer III Pro 360 - Multi Compatible All-in-One CPU Water Cooler",
+        "price": 65.79,
+        "stock": 1
+      },
+      {
+        "id": 22,
+        "name": "ARCTIC Liquid Freezer III Pro 280 A-RGB (White) Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 67.43,
+        "stock": 42
+      },
+      {
+        "id": 107,
+        "name": "MSI Coreliquid A13 360 WHITE",
+        "price": 68.11,
+        "stock": 1
+      },
+      {
+        "id": 287,
+        "name": "ARCTIC Liquid Freezer III Pro 420 - Multi Compatible All-in-One CPU Water Cooler",
+        "price": 68.87,
+        "stock": 15
+      },
+      {
+        "id": 282,
+        "name": "ARCTIC Liquid Freezer III Pro 360 A-RGB - Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 69.26,
+        "stock": 48
+      },
+      {
+        "id": 300,
+        "name": "MSI Coreliquid A13 360",
+        "price": 69.54,
+        "stock": 30
+      },
+      {
+        "id": 280,
+        "name": "ARCTIC Liquid Freezer III Pro 360 A-RGB (White) - Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 71.95,
+        "stock": 6
+      },
+      {
+        "id": 52,
+        "name": "ASUS TUF GAMING LC II 240 ARGB",
+        "price": 72.17,
+        "stock": 5
+      },
+      {
+        "id": 97,
+        "name": "MSI Coreliquid I240",
+        "price": 74.82,
+        "stock": 7
+      },
+      {
+        "id": 106,
+        "name": "MSI Coreliquid A15 360",
+        "price": 74.82,
+        "stock": 24
+      },
+      {
+        "id": 285,
+        "name": "ARCTIC Liquid Freezer III Pro 420 A-RGB Multi Compatible All-in-One CPU Water Cooler with A-RGB",
+        "price": 76.45,
+        "stock": 9
+      },
+      {
+        "id": 99,
+        "name": "MSI MAG CORELIQUID E360",
+        "price": 78.66,
+        "stock": 6
+      },
+      {
+        "id": 105,
+        "name": "MSI Coreliquid E360 White",
+        "price": 78.66,
+        "stock": 36
+      },
+      {
+        "id": 101,
+        "name": "MSI MPG CORELIQUID P22 240",
+        "price": 84.41,
+        "stock": 4
+      },
+      {
+        "id": 49,
+        "name": "ASUS Prime LC 360 ARGB White Edition",
+        "price": 85.72,
+        "stock": 2
+      },
+      {
+        "id": 8,
+        "name": "be quiet! LIGHT LOOP 240mm Black",
+        "price": 86.6,
+        "stock": 2
+      },
+      {
+        "id": 108,
+        "name": "MSI Coreliquid I360",
+        "price": 88.26,
+        "stock": 23
+      },
+      {
+        "id": 9,
+        "name": "be quiet! LIGHT LOOP 240mm White",
+        "price": 89.99,
+        "stock": 1
+      },
+      {
+        "id": 301,
+        "name": "MSI Coreliquid I360 WHITE",
+        "price": 90.11,
+        "stock": 2
+      },
+      {
+        "id": 157,
+        "name": "ASUS TUF GAMING LC III 360 ARGB",
+        "price": 93.79,
+        "stock": 2
+      },
+      {
+        "id": 295,
+        "name": "be quiet! LIGHT LOOP 360mm Black",
+        "price": 100.04,
+        "stock": 5
+      },
+      {
+        "id": 102,
+        "name": "MSI MPG CORELIQUID P22 360",
+        "price": 100.72,
+        "stock": 7
+      },
+      {
+        "id": 296,
+        "name": "be quiet! LIGHT LOOP 360mm White",
+        "price": 104.14,
+        "stock": 13
+      },
+      {
+        "id": 281,
+        "name": "ARCTIC WS360-SP6",
+        "price": 113.53,
+        "stock": 33
+      },
+      {
+        "id": 284,
+        "name": "ARCTIC WS360-4710",
+        "price": 119.84,
+        "stock": 6
+      },
+      {
+        "id": 283,
+        "name": "ARCTIC WS360-SP5",
+        "price": 124.88,
+        "stock": 4
+      },
+      {
+        "id": 96,
+        "name": "MSI MPG CORELIQUID P13",
+        "price": 125.65,
+        "stock": 7
+      },
+      {
+        "id": 292,
+        "name": "ASUS ROG STRIX LC II 240 ARGB White Edition",
+        "price": 125.99,
+        "stock": 4
+      },
+      {
+        "id": 15,
+        "name": "be quiet! Light Loop IO LCD 240 mm Black",
+        "price": 143.96,
+        "stock": 4
+      },
+      {
+        "id": 16,
+        "name": "be quiet! Light Loop IO LCD 240 mm White",
+        "price": 143.96,
+        "stock": 3
+      },
+      {
+        "id": 54,
+        "name": "ASUS ROG Strix LC III 240 ARGB",
+        "price": 144.35,
+        "stock": 2
+      },
+      {
+        "id": 55,
+        "name": "ASUS ROG Strix LC III 240 ARGB White Edition",
+        "price": 144.35,
+        "stock": 10
+      },
+      {
+        "id": 57,
+        "name": "ASUS ROG Ryuo III 240 ARGB",
+        "price": 153.37,
+        "stock": 5
+      },
+      {
+        "id": 13,
+        "name": "be quiet! Light Loop IO LCD 360 mm Black",
+        "price": 162,
+        "stock": 13
+      },
+      {
+        "id": 14,
+        "name": "be quiet! Light Loop IO LCD 360 mm White",
+        "price": 162,
+        "stock": 8
+      },
+      {
+        "id": 56,
+        "name": "ASUS ROG Ryujin III 240 ARGB",
+        "price": 193.98,
+        "stock": 1
+      },
+      {
+        "id": 48,
+        "name": "ASUS ProArt LC 420",
+        "price": 261.64,
+        "stock": 12
+      },
+      {
+        "id": 50,
+        "name": "ASUS ROG Ryujin III 360 ARGB Extreme",
+        "price": 261.64,
+        "stock": 11
+      },
+      {
+        "id": 51,
+        "name": "ASUS ROG Ryuo IV SLC 360 ARGB",
+        "price": 324.8,
+        "stock": 25
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": "gid://shopify/Product/16692893712775",
+      "title": "ACER *Non Cancellable/Non Returnable (NCNR)* GAMING DESKTOP 3Y CARRY IN X1-10 | SV.WDGAP.A01",
+      "handle": "pctg-gear-acer-sv-wdgap-a01-d7fc9661",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-sv-wdgap-a01-d7fc9661",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900586375",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D6C9E59984EF112AA0",
+          "price": 65
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893614471",
+      "title": "ACER 27 ZEROFRAME IPS 5K 60HZ WEBCAM | UM.HP0EE.013",
+      "handle": "pctg-gear-acer-um-hp0ee-013-3d10f04f",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hp0ee-013-3d10f04f",
+      "updatedAt": "2026-11-27T19:04:06Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900488071",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-773DB2F57979107CB4",
+          "price": 725
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893647239",
+      "title": "ACER 31.5 ZEROFRAME 6K TOUCH WEBCAM | UM.JP0EE.009",
+      "handle": "pctg-gear-acer-um-jp0ee-009-f018ca8c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-jp0ee-009-f018ca8c",
+      "updatedAt": "2026-11-27T19:04:06Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900553607",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E231DF16220AF1265B",
+          "price": 1035
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633887623",
+      "title": "Acer Aspire 14 AI NX.JP3EK.008 | Snapdragon X1, 16GB, 512GB",
+      "handle": "pctg-laptop-nx-jp3ek-008",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jp3ek-008",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670812039",
+          "title": "Default Title",
+          "sku": "NX.JP3EK.008",
+          "price": 1025
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633920391",
+      "title": "Acer Aspire 16 AI NX.JP1EK.00D-ACER | Core Ultra 5, 16GB, 512GB",
+      "handle": "pctg-laptop-nx-jp1ek-00d-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jp1ek-00d-acer",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670844807",
+          "title": "Default Title",
+          "sku": "NX.JP1EK.00D-ACER",
+          "price": 925
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633789319",
+      "title": "Acer Aspire 3 NX.K6SEK.00K-ACER | Core i7, 8GB, 512GB",
+      "handle": "pctg-laptop-nx-k6sek-00k-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-k6sek-00k-acer",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670549895",
+          "title": "Default Title",
+          "sku": "NX.K6SEK.00K-ACER",
+          "price": 665
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633658247",
+      "title": "Acer Aspire Go 14 NX.J3NEK.00S | Ryzen 3, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-j3nek-00s",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j3nek-00s",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670254983",
+          "title": "Default Title",
+          "sku": "NX.J3NEK.00S",
+          "price": 465
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633691015",
+      "title": "Acer Aspire Go 15 NX.J3DEK.01E-ACER | Ryzen 3, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-j3dek-01e-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j3dek-01e-acer",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670353287",
+          "title": "Default Title",
+          "sku": "NX.J3DEK.01E-ACER",
+          "price": 425
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633723783",
+      "title": "Acer Aspire Go 15 NX.J4GEK.005 | Core i5, 8GB, 512GB",
+      "handle": "pctg-laptop-nx-j4gek-005",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j4gek-005",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670386055",
+          "title": "Default Title",
+          "sku": "NX.J4GEK.005",
+          "price": 515
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633756551",
+      "title": "Acer Aspire Go 15 NX.J4GEK.00M-ACER | Core i5, 16GB, 512GB",
+      "handle": "pctg-laptop-nx-j4gek-00m-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j4gek-00m-acer",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670418823",
+          "title": "Default Title",
+          "sku": "NX.J4GEK.00M-ACER",
+          "price": 785
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633625479",
+      "title": "Acer Aspire Go NX.W3JEK.002 | Snapdragon C1, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-w3jek-002",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-w3jek-002",
+      "updatedAt": "2026-11-27T19:03:01Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670156679",
+          "title": "Default Title",
+          "sku": "NX.W3JEK.002",
+          "price": 455
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633854855",
+      "title": "Acer Aspire Lite 14 NX.DZNEK.001 | Ryzen 3, 8GB, 256GB",
+      "handle": "pctg-laptop-nx-dznek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-dznek-001",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670713735",
+          "title": "Default Title",
+          "sku": "NX.DZNEK.001",
+          "price": 455
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880966023",
+      "title": "Acer B277Gbmiqpruzx 27'' FHD IPS 120Hz HDMI DP Type-C MM USB3.2x4 AdaptiveSync | UM.HB7EE.G49",
+      "handle": "pctg-gear-acer-um-hb7ee-g49-6b0456c9",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hb7ee-g49-6b0456c9",
+      "updatedAt": "2026-11-27T19:03:31Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887151495",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-47C76C535B7A7DD208",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880605575",
+      "title": "Acer CE270UX 27\" OLED QHD 240Hz 0.03ms 2xHDMI 2xDP MM FreeSync Premium White | UM.GCXEE.X04",
+      "handle": "pctg-gear-acer-um-gcxee-x04-52e1c4c9",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-gcxee-x04-52e1c4c9",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886791047",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-0BCAC1A341DAD140AE",
+          "price": 515
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881392007",
+      "title": "Acer CE320QKX 31.5\" 4K Ultra HD QD-OLED 240Hz 0.03ms USB-C Height Adjustable Gaming Monitor with Speakers | UM.JC0EE.X02",
+      "handle": "pctg-gear-acer-um-jc0ee-x02-6dd1db15",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-jc0ee-x02-6dd1db15",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887577479",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FF3315AD5628A9AC93",
+          "price": 1035
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638245767",
+      "title": "Acer Chromebook 314 NX.W0MEK.002 | MediaTek Kompanio, 4GB, 64GB",
+      "handle": "pctg-laptop-nx-w0mek-002",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-w0mek-002",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684935047",
+          "title": "Default Title",
+          "sku": "NX.W0MEK.002",
+          "price": 375
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638311303",
+      "title": "Acer Chromebook 315 NX.JUUEK.009-ACER | MediaTek, 4GB, 64GB",
+      "handle": "pctg-laptop-nx-juuek-009-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-juuek-009-acer",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685000583",
+          "title": "Default Title",
+          "sku": "NX.JUUEK.009-ACER",
+          "price": 285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638344071",
+      "title": "Acer ChromeBook 315 NX.KBAEK.001 | Celeron, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-kbaek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-kbaek-001",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685033351",
+          "title": "Default Title",
+          "sku": "NX.KBAEK.001",
+          "price": 395
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638376839",
+      "title": "Acer Chromebook Plus 514 NX.JKAEK.005-Acer | Core 5, 8GB, 512GB",
+      "handle": "pctg-laptop-nx-jkaek-005-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jkaek-005-acer",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685098887",
+          "title": "Default Title",
+          "sku": "NX.JKAEK.005-Acer",
+          "price": 555
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638409607",
+      "title": "Acer Chromebook Plus 515 NX.J34EK.007 | Core 3, 8GB, 256GB",
+      "handle": "pctg-laptop-nx-j34ek-007",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j34ek-007",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685328263",
+          "title": "Default Title",
+          "sku": "NX.J34EK.007",
+          "price": 465
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638573447",
+      "title": "Acer Chromebook Plus 516 NX.JCLEK.008-ACER | Core i3, 8GB, 256GB",
+      "handle": "pctg-laptop-nx-jclek-008-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jclek-008-acer",
+      "updatedAt": "2026-11-27T19:03:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685819783",
+          "title": "Default Title",
+          "sku": "NX.JCLEK.008-ACER",
+          "price": 465
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638475143",
+      "title": "Acer Chromebook Plus 516 NX.JCMEK.003 | Core i3, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-jcmek-003",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jcmek-003",
+      "updatedAt": "2026-11-27T19:03:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685361031",
+          "title": "Default Title",
+          "sku": "NX.JCMEK.003",
+          "price": 455
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638507911",
+      "title": "Acer Chromebook Plus 516 NX.JCMEK.005 | Core i3, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-jcmek-005",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jcmek-005",
+      "updatedAt": "2026-11-27T19:03:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685426567",
+          "title": "Default Title",
+          "sku": "NX.JCMEK.005",
+          "price": 515
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638606215",
+      "title": "Acer Chromebook Plus 516 NX.JCMEK.006 | Core 5, 8GB, 128GB",
+      "handle": "pctg-laptop-nx-jcmek-006",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jcmek-006",
+      "updatedAt": "2026-11-27T19:03:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801685852551",
+          "title": "Default Title",
+          "sku": "NX.JCMEK.006",
+          "price": 565
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638278535",
+      "title": "Acer ChromeBook Spin 314  NX.J37EK.001 | Celeron, 4GB, 64GB",
+      "handle": "pctg-laptop-nx-j37ek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j37ek-001",
+      "updatedAt": "2026-11-27T19:03:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684967815",
+          "title": "Default Title",
+          "sku": "NX.J37EK.001",
+          "price": 215
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880408967",
+      "title": "Acer EK221Q J0bi 21.5\" Full HD VA LED 120Hz 1ms Adaptive-Sync ZeroFrame Design Monitor - Black | UM.WE1EE.007",
+      "handle": "pctg-gear-acer-um-we1ee-007-d4ae7bfc",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-we1ee-007-d4ae7bfc",
+      "updatedAt": "2026-11-27T19:03:29Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886594439",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-813F313CDCEF97C2D9",
+          "price": 75
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893548935",
+      "title": "ACER GAMING CHAIR PGC010  4D ARMREST  BB | GP.G0Z11.001",
+      "handle": "pctg-gear-acer-gp-g0z11-001-998ab87a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-gp-g0z11-001-998ab87a",
+      "updatedAt": "2026-11-27T19:04:06Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900422535",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-CE2E0C7178CCCEA943",
+          "price": 245
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880441735",
+      "title": "Acer KB242YP0bi 24\" Full HD 144Hz 1ms Freesync VGA HDMI ZeroFrame Design Monitor with Speakers | UM.QK2EE.011",
+      "handle": "pctg-gear-acer-um-qk2ee-011-cf06e60b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-qk2ee-011-cf06e60b",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886627207",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-10850F61BF37B40EDC",
+          "price": 85
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880507271",
+      "title": "Acer Nitro KG240YW3 24\" IPS Full HD 240Hz 0.5ms Freesync Premium Gaming Monitor with Speakers | UM.QX0EE.328",
+      "handle": "pctg-gear-acer-um-qx0ee-328-3fca1522",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-qx0ee-328-3fca1522",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886692743",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-7E9AFD633B64B4D174",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881031559",
+      "title": "Acer Nitro KG270W3 27\" IPS Full HD 240Hz 0.5ms Freesync Premium Gaming Monitor with Speakers | UM.HX0EE.335",
+      "handle": "pctg-gear-acer-um-hx0ee-335-757de93a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hx0ee-335-757de93a",
+      "updatedAt": "2026-11-27T19:03:31Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887217031",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-05975F031D441742CC",
+          "price": 145
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634149767",
+      "title": "Acer Nitro V15 NH.QZ9EK.006-ACER | Core i7, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-qz9ek-006-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qz9ek-006-acer",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801671860615",
+          "title": "Default Title",
+          "sku": "NH.QZ9EK.006-ACER",
+          "price": 1085
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634182535",
+      "title": "Acer Nitro V15 NH.QZAEK.008-ACER | Core i7, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qzaek-008-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qzaek-008-acer",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672155527",
+          "title": "Default Title",
+          "sku": "NH.QZAEK.008-ACER",
+          "price": 1285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634051463",
+      "title": "Acer Nitro V15 NH.U3PEK.00M | Ryzen 5, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-u3pek-00m",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u3pek-00m",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670975879",
+          "title": "Default Title",
+          "sku": "NH.U3PEK.00M",
+          "price": 1575
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634084231",
+      "title": "Acer Nitro V15 NH.U3PEK.00U | Ryzen 7, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-u3pek-00u",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u3pek-00u",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801671008647",
+          "title": "Default Title",
+          "sku": "NH.U3PEK.00U",
+          "price": 1555
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634116999",
+      "title": "Acer Nitro V15 NH.U3PEK.00U-ACER | Ryzen 7, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-u3pek-00u-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u3pek-00u-acer",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801671827847",
+          "title": "Default Title",
+          "sku": "NH.U3PEK.00U-ACER",
+          "price": 1455
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634313607",
+      "title": "Acer Nitro V16 AI NH.QYXEK.004 | Ryzen 5, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qyxek-004",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qyxek-004",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672286599",
+          "title": "Default Title",
+          "sku": "NH.QYXEK.004",
+          "price": 1715
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634346375",
+      "title": "Acer Nitro V16 AI NH.QYYEK.002 | Ryzen 7, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qyyek-002",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qyyek-002",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672319367",
+          "title": "Default Title",
+          "sku": "NH.QYYEK.002",
+          "price": 2065
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634411911",
+      "title": "Acer Nitro V16 AI NH.U59EK.008 | Core 7, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-u59ek-008",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u59ek-008",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672352135",
+          "title": "Default Title",
+          "sku": "NH.U59EK.008",
+          "price": 1475
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634248071",
+      "title": "Acer Nitro V16 NH.QYWEK.003 | Ryzen 7, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-qywek-003",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qywek-003",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672221063",
+          "title": "Default Title",
+          "sku": "NH.QYWEK.003",
+          "price": 1795
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634280839",
+      "title": "Acer Nitro V16 NH.QYYEK.006-ACER | Ryzen AI 7, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qyyek-006-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qyyek-006-acer",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672253831",
+          "title": "Default Title",
+          "sku": "NH.QYYEK.006-ACER",
+          "price": 2015
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634215303",
+      "title": "Acer Nitro V16 NH.U58EK.002 | Core 5, 16GB, 512GB",
+      "handle": "pctg-laptop-nh-u58ek-002",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u58ek-002",
+      "updatedAt": "2026-11-27T19:03:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672188295",
+          "title": "Default Title",
+          "sku": "NH.U58EK.002",
+          "price": 1615
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634444679",
+      "title": "Acer Nitro V17 AI NH.QZJEK.001 | Ryzen 7, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qzjek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qzjek-001",
+      "updatedAt": "2026-11-27T19:03:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672614279",
+          "title": "Default Title",
+          "sku": "NH.QZJEK.001",
+          "price": 2015
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881129863",
+      "title": "Acer Nitro VG270UP6 27\" Quad HD IPS 144Hz 1ms Gaming Monitor with Speakers | UM.HV0EE.612",
+      "handle": "pctg-gear-acer-um-hv0ee-612-17d01362",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hv0ee-612-17d01362",
+      "updatedAt": "2026-11-27T19:03:31Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887315335",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-6DED99D68A95614A44",
+          "price": 175
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881195399",
+      "title": "Acer Nitro VG272UW2 27\" IPS Quad HD 240Hz 0.5ms FreeSync Premium Gaming Monitor with Speakers | UM.HV2EE.202",
+      "handle": "pctg-gear-acer-um-hv2ee-202-e249dacb",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hv2ee-202-e249dacb",
+      "updatedAt": "2026-11-27T19:03:31Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887380871",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-0588B1C9BFBA69F115",
+          "price": 225
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881621383",
+      "title": "Acer NITRO XZ0 XZ340CURJ0 34\" Ultrawide Quad HD VA 120Hz 1ms Height Adjustable Curved Gaming Monitor with Speakers | UM.CX0EE.022",
+      "handle": "pctg-gear-acer-um-cx0ee-022-da28ca50",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-cx0ee-022-da28ca50",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887806855",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FFA6995AD1F13E541A",
+          "price": 265
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881064327",
+      "title": "Acer Nitro XZ272S3 27\" Full HD VA FreeSync Premium 180Hz Curved Gaming Monitor | UM.HX2EE.311",
+      "handle": "pctg-gear-acer-um-hx2ee-311-62469227",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-hx2ee-311-62469227",
+      "updatedAt": "2026-11-27T19:03:31Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887249799",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5C818AB79B36A41833",
+          "price": 185
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881228167",
+      "title": "Acer Nitro XZ322QUV3 curved gaming monitor - 31.5\", 1500R, Quad HD, 180Hz, 1ms, FreeSync, DisplayHDR 400, HDMI & DP | UM.JX0EE.307",
+      "handle": "pctg-gear-acer-um-jx0ee-307-ad156fa4",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-jx0ee-307-ad156fa4",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887413639",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-854AC8988891A124D7",
+          "price": 225
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881686919",
+      "title": "Acer Nitro XZ340CURX0 34\" Curved Ultrawide QHD 200Hz 1ms Freesync Premium ZeroFrame Design Height Adjustable Gaming Monitor | UM.CX0EE.016",
+      "handle": "pctg-gear-acer-um-cx0ee-016-a2e1ae34",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-cx0ee-016-a2e1ae34",
+      "updatedAt": "2026-11-27T19:03:33Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887872391",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5C4B683969C1B01EA5",
+          "price": 335
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880310663",
+      "title": "Acer PD193QE Dual Portable Display - 2 x 18.5\" IPS FHD 100Hz USB-C & HDMI | UM.XP3EE.E02",
+      "handle": "pctg-gear-acer-um-xp3ee-e02-b7be2c6b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-xp3ee-e02-b7be2c6b",
+      "updatedAt": "2026-11-27T19:03:29Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886496135",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5E9D5DCAC778021FC3",
+          "price": 395
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880212359",
+      "title": "Acer PM161QT 15.6\" Full HD IPS 60Hz 6ms USB-C HDR10 TouchScreen Portable Monitor with Speakers | UM.ZP1EE.011",
+      "handle": "pctg-gear-acer-um-zp1ee-011-0a6cf682",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-zp1ee-011-0a6cf682",
+      "updatedAt": "2026-11-27T19:03:29Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886397831",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-75A01B76B123317C94",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634510215",
+      "title": "Acer Predator Helios Neo 14 AI NH.QY1EK.004 | Core Ultra 7, 32GB, 1TB",
+      "handle": "pctg-laptop-nh-qy1ek-004",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qy1ek-004",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672679815",
+          "title": "Default Title",
+          "sku": "NH.QY1EK.004",
+          "price": 2285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634477447",
+      "title": "Acer Predator Helios Neo 14 AI NH.QY1EK.005-ACER | Core Ultra 7, 32GB, 1TB",
+      "handle": "pctg-laptop-nh-qy1ek-005-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qy1ek-005-acer",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672647047",
+          "title": "Default Title",
+          "sku": "NH.QY1EK.005-ACER",
+          "price": 2145
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634575751",
+      "title": "Acer Predator Helios Neo 16 AI NH.U46EK.001 | Core Ultra 9, 32GB, 1TB",
+      "handle": "pctg-laptop-nh-u46ek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u46ek-001",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672909191",
+          "title": "Default Title",
+          "sku": "NH.U46EK.001",
+          "price": 3735
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634641287",
+      "title": "Acer Predator Helios Neo 18 AI NH.QVLEK.005 | Core Ultra 9, 32GB, 2TB",
+      "handle": "pctg-laptop-nh-qvlek-005",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qvlek-005",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672974727",
+          "title": "Default Title",
+          "sku": "NH.QVLEK.005",
+          "price": 2875
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634608519",
+      "title": "Acer Predator Helios Neo 18 AI NH.QVLEK.006 | Core Ultra 9, 16GB, 1TB",
+      "handle": "pctg-laptop-nh-qvlek-006",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-qvlek-006",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801672941959",
+          "title": "Default Title",
+          "sku": "NH.QVLEK.006",
+          "price": 2975
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634674055",
+      "title": "Acer Predator Helious Neo 16 AI NH.U46EK.003 | Core Ultra 9 , 16GB, 1TB",
+      "handle": "pctg-laptop-nh-u46ek-003",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nh-u46ek-003",
+      "updatedAt": "2026-11-27T19:03:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801673007495",
+          "title": "Default Title",
+          "sku": "NH.U46EK.003",
+          "price": 3275
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880703879",
+      "title": "Acer Predator X27 X1 27\" QD-OLED 4K UHD 280 Hz 0.03ms Quantum Dot Height Adjustable Gaming Monitor with Speakers | UM.GXXEE.112",
+      "handle": "pctg-gear-acer-um-gxxee-112-c6e0df88",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-gxxee-112-c6e0df88",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886889351",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-9BBFF592357A4FF534",
+          "price": 745
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880802183",
+      "title": "Acer Predator X27U F5 27\" QD-OLED Quad HD 500 Hz 0.03ms Quantum Dot Height Adjustable Gaming Monitor with Speakers | UM.GXXEE.504",
+      "handle": "pctg-gear-acer-um-gxxee-504-83dab462",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-gxxee-504-83dab462",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886987655",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F176110C4ECF3CE8B7",
+          "price": 685
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692880638343",
+      "title": "Acer Predator X27UW3 26.5\" Quad HD QD-OLED 240Hz 0.03ms Height Adjustable Gaming Monitor with Speakers | UM.GXXEE.308",
+      "handle": "pctg-gear-acer-um-gxxee-308-5315a43b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-gxxee-308-5315a43b",
+      "updatedAt": "2026-11-27T19:03:30Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119886823815",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-8BC55A7A744CE6BE17",
+          "price": 455
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881359239",
+      "title": "Acer Predator X32 X5 32\" QD-OLED 4K UHD 240 Hz 0.03ms AI ProxiSense Height Adjustable Gaming Monitor with Speakers | UM.JXXEE.504",
+      "handle": "pctg-gear-acer-um-jxxee-504-d684c0f5",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-jxxee-504-d684c0f5",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887544711",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-ED18AFFD94132896FD",
+          "price": 865
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881293703",
+      "title": "Acer Predator XB323QKV4 32\" Dual Frame UHD 4K 160Hz / 320Hz FHD FreeSync Premium Gaming Monitor | UM.JX3EE.404",
+      "handle": "pctg-gear-acer-um-jx3ee-404-dd5a7994",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-jx3ee-404-dd5a7994",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887479175",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-56F94710DF673A3F1F",
+          "price": 515
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692881457543",
+      "title": "Acer SA322QUA 32\" IPS Quad HD 75Hz 1ms Freesync Ultra-Thin 7.2mm monitor with speakers | UM.JS2EE.A14",
+      "handle": "pctg-gear-acer-um-js2ee-a14-b05051a7",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-acer-um-js2ee-a14-b05051a7",
+      "updatedAt": "2026-11-27T19:03:32Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119887643015",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C4DDCA94E5289F5A5F",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633985927",
+      "title": "Acer Swift 14 AI Go NX.KYXEK.003-ACER | Snapdragon X Plus, 16GB, 1TB",
+      "handle": "pctg-laptop-nx-kyxek-003-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-kyxek-003-acer",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670910343",
+          "title": "Default Title",
+          "sku": "NX.KYXEK.003-ACER",
+          "price": 895
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663633953159",
+      "title": "Acer Swift 14 AI NX.J2KEK.002-ACER | Core Ultra 5, 16GB, 1TB",
+      "handle": "pctg-laptop-nx-j2kek-002-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-j2kek-002-acer",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670877575",
+          "title": "Default Title",
+          "sku": "NX.J2KEK.002-ACER",
+          "price": 1015
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634018695",
+      "title": "Acer Swift Go 14 AI NX.JDAEK.001 | Ryzen AI 7, 16GB, 1TB",
+      "handle": "pctg-laptop-nx-jdaek-001",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-jdaek-001",
+      "updatedAt": "2026-11-27T19:03:02Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801670943111",
+          "title": "Default Title",
+          "sku": "NX.JDAEK.001",
+          "price": 1125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634706823",
+      "title": "Acer TravelMate TMP216 NX.B9GEK.00A-ACER | Core i5, 16GB, 512GB",
+      "handle": "pctg-laptop-nx-b9gek-00a-acer",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-nx-b9gek-00a-acer",
+      "updatedAt": "2026-11-27T19:03:06Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801673040263",
+          "title": "Default Title",
+          "sku": "NX.B9GEK.00A-ACER",
+          "price": 765
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663634739591",
+      "title": "ALIENWARE Alienware 15 AWDA15260-ALIENWARE | Core 5, 16GB, 512GB",
+      "handle": "pctg-laptop-awda15260-alienware",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-awda15260-alienware",
+      "updatedAt": "2026-11-27T19:03:06Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801673073031",
+          "title": "Default Title",
+          "sku": "AWDA15260-ALIENWARE",
+          "price": 1125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894728583",
+      "title": "ANDASEAT KAISER 4 PREM L GAMING CHAIR BK FAB | 12YDDCL20BCF",
+      "handle": "pctg-gear-andaseat-12yddcl20bcf-f9035fa4",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcl20bcf-f9035fa4",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901602183",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F09F4AEC44A9341EF2",
+          "price": 445
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894335367",
+      "title": "ANDASEAT KAISER 4 PREM L GAMING CHAIR BLACK | 12YDDCL20BPVC",
+      "handle": "pctg-gear-andaseat-12yddcl20bpvc-f492495b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcl20bpvc-f492495b",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901208967",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-691DAC1ECCC0791D55",
+          "price": 445
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894433671",
+      "title": "ANDASEAT KAISER 4 PREM L GAMING CHAIR GY FAB | 12YDDCL20GCF",
+      "handle": "pctg-gear-andaseat-12yddcl20gcf-01162165",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcl20gcf-01162165",
+      "updatedAt": "2026-11-27T19:04:09Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901307271",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-321FD272E5E1AE307F",
+          "price": 445
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894531975",
+      "title": "ANDASEAT KAISER 4 PREM L GAMING CHAIR PURPLE | 12YDDCL20VPVC",
+      "handle": "pctg-gear-andaseat-12yddcl20vpvc-cd6da5e6",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcl20vpvc-cd6da5e6",
+      "updatedAt": "2026-11-27T19:04:09Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901405575",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4AA4F1DCAFFB508A74",
+          "price": 445
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894663047",
+      "title": "ANDASEAT KAISER 4 PREM XL GAMING CHAIR BK FAB | 12YDDCXLL20BCF",
+      "handle": "pctg-gear-andaseat-12yddcxll20bcf-cbdb92c8",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcxll20bcf-cbdb92c8",
+      "updatedAt": "2026-11-27T19:04:09Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901536647",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-9E89F39AC96A2C045A",
+          "price": 475
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894499207",
+      "title": "ANDASEAT KAISER 4 PREM XL GAMING CHAIR BLACK | 12YDDCXLL20BPVC",
+      "handle": "pctg-gear-andaseat-12yddcxll20bpvc-a1266795",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcxll20bpvc-a1266795",
+      "updatedAt": "2026-11-27T19:04:09Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901372807",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-8C07851CBF238DDAF4",
+          "price": 475
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894761351",
+      "title": "ANDASEAT KAISER 4 PREM XL GAMING CHAIR GY FAB | 12YDDCXLL20GCF",
+      "handle": "pctg-gear-andaseat-12yddcxll20gcf-88674e24",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcxll20gcf-88674e24",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901634951",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5B01A0040E0F3E292D",
+          "price": 475
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894400903",
+      "title": "ANDASEAT KAISER 4 PREM XL GAMING CHAIR PURPLE | 12YDDCXLL20VPVC",
+      "handle": "pctg-gear-andaseat-12yddcxll20vpvc-8771bb80",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-12yddcxll20vpvc-8771bb80",
+      "updatedAt": "2026-11-27T19:04:09Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901274503",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-06C04587E4543F0FED",
+          "price": 475
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894269831",
+      "title": "ANDASEAT NOVIS MAX L GAMING CHAIR GREY FABRIC | 23L01GFB03",
+      "handle": "pctg-gear-andaseat-23l01gfb03-c356c77b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-23l01gfb03-c356c77b",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901143431",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-336D4C4DB2475A76E3",
+          "price": 255
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894237063",
+      "title": "ANDASEAT NOVIS MAX XL GAMING CHAIR BLACK | 23XL01BPVB03",
+      "handle": "pctg-gear-andaseat-23xl01bpvb03-119eae8c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-23xl01bpvb03-119eae8c",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901110663",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3CDAA5F3E08FBB6728",
+          "price": 305
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894138759",
+      "title": "ANDASEAT NOVIS MAX XL GAMING CHAIR GREY FAB | 23XL01GFB03",
+      "handle": "pctg-gear-andaseat-23xl01gfb03-b1fa62a3",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-23xl01gfb03-b1fa62a3",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901012359",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-10B11F584B33CE0475",
+          "price": 305
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894171527",
+      "title": "ANDASEAT NOVIS ULTRA XL GAMING CHAIR BLACK | 23XL01BPVB02",
+      "handle": "pctg-gear-andaseat-23xl01bpvb02-1c441ef7",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-23xl01bpvb02-1c441ef7",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901045127",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F5105BB95EA6491294",
+          "price": 325
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894105991",
+      "title": "ANDASEAT NOVIS ULTRA XL GAMING CHAIR GREY FAB | 23XL01GFG02",
+      "handle": "pctg-gear-andaseat-23xl01gfg02-ae0cb442",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-andaseat-23xl01gfg02-ae0cb442",
+      "updatedAt": "2026-11-27T19:04:08Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900979591",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-8E025B87D423183BE2",
+          "price": 325
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894957959",
+      "title": "ANKER 322 USB-C TO LGT CABLE 3FT BRAIDED W | A81B5G21",
+      "handle": "pctg-gear-anker-a81b5g21-84ce329a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a81b5g21-84ce329a",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901831559",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DEFE5582DC42A77F33",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895121799",
+      "title": "ANKER 511 NANO USB-C WALL CHARGER 30W | A2337V21",
+      "handle": "pctg-gear-anker-a2337v21-c0a1111a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a2337v21-c0a1111a",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901995399",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1FC149E565716965B0",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895285639",
+      "title": "ANKER 675 USB-C DOCKING STAT MONITOR STAND | A83772Z1",
+      "handle": "pctg-gear-anker-a83772z1-9718d7fc",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a83772z1-9718d7fc",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902159239",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F83A31D14CA5EDC9E0",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895056263",
+      "title": "ANKER BRAIDED 60W USB-C TO USB-C CABLE WHI | A81F7H21-1",
+      "handle": "pctg-gear-anker-a81f7h21-1-d0f017ba",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a81f7h21-1-d0f017ba",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901929863",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1DDBC2F2414723C83D",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894859655",
+      "title": "ANKER FASTCHARGING 25W WITH USB-C CABLE BK | B2656K11",
+      "handle": "pctg-gear-anker-b2656k11-4f129074",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-b2656k11-4f129074",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901733255",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3BD3DA6B22F5A58916",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895023495",
+      "title": "ANKER USB-A TO USB-C BRAIDED CABLE 1.8M WH | A81H6H21",
+      "handle": "pctg-gear-anker-a81h6h21-79bb3718",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a81h6h21-79bb3718",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901897095",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-63E543194B37515C36",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894826887",
+      "title": "ANKER USB-C CHARGER 20W FAST CHARGING WH | A2699K21",
+      "handle": "pctg-gear-anker-a2699k21-38ff82b3",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a2699k21-38ff82b3",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901700487",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-02AF581582B7999D79",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895351175",
+      "title": "ANKER USB-C TO USB-C BRAID CABLE 1.8M BL | A81F6H11",
+      "handle": "pctg-gear-anker-a81f6h11-362b2c13",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a81f6h11-362b2c13",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902224775",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C3CE9BEF917F5BB7EA",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895220103",
+      "title": "ANKER ZOLO POWERBANK 10K 22.5W USB-C CABLE | A110DH11",
+      "handle": "pctg-gear-anker-a110dh11-b0dcc821",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a110dh11-b0dcc821",
+      "updatedAt": "2026-11-27T19:04:11Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902093703",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FA1A529944EE8DC0C8",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692894925191",
+      "title": "ANKER ZOLO POWERBANK 20K 22.5W USB-C CABLE | A110EH11",
+      "handle": "pctg-gear-anker-a110eh11-87d1c120",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a110eh11-87d1c120",
+      "updatedAt": "2026-11-27T19:04:10Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119901798791",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DC2F6EA9EDF60D6ED2",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895416711",
+      "title": "ANKER ^POWERLINE SELECT+ USBCABLE LIGHTING | A8012H12",
+      "handle": "pctg-gear-anker-a8012h12-00791153",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-anker-a8012h12-00791153",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902290311",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E2E73277C1E2750EA3",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882866567",
+      "title": "AOC 16T20E2 15.6\" Full HD IPS 60Hz 4ms USB-C Portable Monitor with Speakers And Magnetic Cover With Stand",
+      "handle": "pctg-gear-aoc-16t20e2-64a70d38",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-16t20e2-64a70d38",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889052039",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C89DBD18BE19DDAFC5",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882932103",
+      "title": "AOC 24B36X 24\" IPS FHD 144Hz 0.5ms Adaptive Sync Gaming Monitor",
+      "handle": "pctg-gear-aoc-24b36x-e55a201d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-24b36x-e55a201d",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889117575",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D2B353D6BEA3FC7DF3",
+          "price": 85
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883423623",
+      "title": "AOC 27B36X 27\" IPS FHD 144Hz 0.5ms Adaptive Sync Gaming Monitor - 27B36X",
+      "handle": "pctg-gear-aoc-27b36x-5c6249b9",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-27b36x-5c6249b9",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889674631",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-98BEDA8A9E7E379A1B",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883751303",
+      "title": "AOC AGON 27G4ZR 27\" Full HD Fast IPS 260Hz 0.3ms G-Sync Height Adjustable Gaming Monitor",
+      "handle": "pctg-gear-aoc-27g4zr-cf216344",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-27g4zr-cf216344",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890002311",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-CEF0D423D81174A997",
+          "price": 165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883980679",
+      "title": "AOC AGON C27G42FE 27\" Full HD VA 144Hz 0.5ms Adaptive Sync HDR10 Curved Gaming Monitor",
+      "handle": "pctg-gear-aoc-c27g42fe-0e7f8ca7",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-c27g42fe-0e7f8ca7",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890231687",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-BFF74FEAC1058B6FED",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883063175",
+      "title": "AOC AGON CS24A 24\" FHD 610Hz Ultra-Fast TN eSports Counter-Strike 2 Gaming Monitor - CS24A",
+      "handle": "pctg-gear-aoc-cs24a-339bc685",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-cs24a-339bc685",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889248647",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DFA013D4D60B712389",
+          "price": 625
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692884046215",
+      "title": "AOC AGON CU34G4ZCA 34\" Ultrawide Quad HD Fast VA 250Hz 0.3ms Height Adjustable Curved Gaming Monitor with Speakers",
+      "handle": "pctg-gear-aoc-cu34g4zca-f66271a3",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-cu34g4zca-f66271a3",
+      "updatedAt": "2026-11-27T19:03:40Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890297223",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-BDA80D5E98E3A4EBDD",
+          "price": 375
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883292551",
+      "title": "AOC Agon PRO AG276QZD2 27\" OLED QHD Ultra Wide 240Hz Gaming Monitor Resp 0.03ms",
+      "handle": "pctg-gear-aoc-ag276qzd2-c46fb651",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-ag276qzd2-c46fb651",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889478023",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5ED47089F9BD933E52",
+          "price": 395
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882899335",
+      "title": "AOC B2 22B2H/EU 21.5\" Full HD VA 75Hz 4ms Frameless Eye Care Monitor",
+      "handle": "pctg-gear-aoc-22b2h-eu-0520927e",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-22b2h-eu-0520927e",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889084807",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-74D91DA8663A37BF33",
+          "price": 85
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882964871",
+      "title": "AOC C24G42FE 23.6\" Full HD VA 180Hz 4ms Adaptive-Sync Curved Gaming Monitor",
+      "handle": "pctg-gear-aoc-c24g42fe-0240f651",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-c24g42fe-0240f651",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889150343",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FD216140C2DE88C894",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883718535",
+      "title": "AOC C27G4Z2 27\" Full HD Fast VA 260Hz 0.3ms Height Adjustable Curved Gaming Monitor",
+      "handle": "pctg-gear-aoc-c27g4z2-ab7ec229",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-c27g4z2-ab7ec229",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889969543",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-06FEF866EEBF93B93D",
+          "price": 165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692884013447",
+      "title": "AOC C32G4Z 31.5\" Full HD VA 260Hz 0.3ms Height Adjustable Curved Gaming Monitor with Speakers",
+      "handle": "pctg-gear-aoc-c32g4z-e8145b9f",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-c32g4z-e8145b9f",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890264455",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E855A904E8DB6E6B28",
+          "price": 205
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883128711",
+      "title": "AOC G3 25G3ZM/BK Gaming monitor 62.2 cm (24.5\") 1920 x 1080 pixels FHD Black, Red - 25G3ZM/BK",
+      "handle": "pctg-gear-aoc-25g3zm-bk-bb9c6658",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-25g3zm-bk-bb9c6658",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889314183",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4443EEF818BBCC3375",
+          "price": 175
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883882375",
+      "title": "AOC G3 Q27G3XMN/BK 27\" 2K Ultra HD VA 180Hz Flat Gaming Monitor",
+      "handle": "pctg-gear-aoc-q27g3xmn-bk-f3ae049c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g3xmn-bk-f3ae049c",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890133383",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-A681EF8733C96C3936",
+          "price": 325
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883030407",
+      "title": "AOC G4 24G4ZREÂ 24\" Full HD 260Hz Fast IPS 1ms Gaming Monitor - 24G4ZRE",
+      "handle": "pctg-gear-aoc-24g4zre-d8c905f2",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-24g4zre-d8c905f2",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889215879",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F8922650BCDA528F2B",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883194247",
+      "title": "AOC G4 25G4KUR 25\" Fast IPS Full HD 420Hz 0.3ms G-Sync compatible Height Adjustable Gaming Monitor",
+      "handle": "pctg-gear-aoc-25g4kur-a5dc2cee",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-25g4kur-a5dc2cee",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889379719",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-895F6C2A16F0B51DA6",
+          "price": 195
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883587463",
+      "title": "AOC G4 27G4ZREÂ 27\" Full HD 260Hz Fast IPS 1ms Gaming Monitor - 27G4ZRE",
+      "handle": "pctg-gear-aoc-27g4zre-0933b09d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-27g4zre-0933b09d",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889838471",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-B335255B2634A13C10",
+          "price": 145
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883227015",
+      "title": "AOC G4 Q27G41ZDF 27\" QD-OLED Quad HD 240Hz 0.03ms G-Sync compatible Gaming Monitor",
+      "handle": "pctg-gear-aoc-q27g41zdf-6d2e806e",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g41zdf-6d2e806e",
+      "updatedAt": "2026-11-27T19:03:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889412487",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D5E97FF6ABB2DCF388",
+          "price": 325
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883816839",
+      "title": "AOC G4 Q27G42ZE 27\" Fast IPS Quad HD 260Hz 0.3ms Gaming monitor",
+      "handle": "pctg-gear-aoc-q27g42ze-5c519885",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g42ze-5c519885",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890067847",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F069E2A485382BA426",
+          "price": 175
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883947911",
+      "title": "AOC G4 Q27G4SRU 27\" Fast IPS Quad HD 320Hz 0.3ms G-Sync compatible Height Adjustable Gaming Monitor",
+      "handle": "pctg-gear-aoc-q27g4sru-b0de80d0",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g4sru-b0de80d0",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890198919",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-10D2CB0EA649B4752F",
+          "price": 265
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883915143",
+      "title": "AOC G4 Q27G4ZD 27\" Fast IPS Quad HD 240Hz 0.3ms G-Sync compatible Height Adjustable Gaming Monitor",
+      "handle": "pctg-gear-aoc-q27g4zd-0ba4a50c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g4zd-0ba4a50c",
+      "updatedAt": "2026-11-27T19:03:39Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119890166151",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D2C0495E0B0441C4F9",
+          "price": 495
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883489159",
+      "title": "AOC Q27B35E 27\" IPS Quad HD 75Hz HDMI Displayport Monitor",
+      "handle": "pctg-gear-aoc-q27b35e-294e5491",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27b35e-294e5491",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889740167",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-78BE9A596E7620EB49",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883554695",
+      "title": "AOC Q27B36X 27\" IPS Quad HD 144Hz 0.5ms Gaming Monitor",
+      "handle": "pctg-gear-aoc-q27b36x-458e42ec",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27b36x-458e42ec",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889805703",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-53204603B0CDAFBBC0",
+          "price": 145
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692883652999",
+      "title": "AOC Q27G42XNE 27\" Quad HD 180Hz 0.5ms Gaming monitor with speakers",
+      "handle": "pctg-gear-aoc-q27g42xne-f080cd4f",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-aoc-q27g42xne-f080cd4f",
+      "updatedAt": "2026-11-27T19:03:38Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889904007",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-24DCBB5A93824A7EB2",
+          "price": 175
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895711623",
+      "title": "APPLE *LIGHTNING TO USB 3 CAMERA ADAPTER | MX5J3ZM/A",
+      "handle": "pctg-gear-apple-mx5j3zm-a-07090eaf",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mx5j3zm-a-07090eaf",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902617991",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-5D96110D625D18A113",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896530823",
+      "title": "APPLE *MAGIC MOUSE - WHITE | MXK53Z/A",
+      "handle": "pctg-gear-apple-mxk53z-a-d2284768",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mxk53z-a-d2284768",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902880135",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F1EAC6468433E8791B",
+          "price": 85
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895908231",
+      "title": "APPLE 140W USB-C POWER ADAPTER | MW2M3B/A",
+      "handle": "pctg-gear-apple-mw2m3b-a-6bfdff6d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw2m3b-a-6bfdff6d",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902716295",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-23EBB7C268D3AFEF20",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895678855",
+      "title": "APPLE 240W USB-C CHARGE CABLE (2M) | MYQT3ZM/A",
+      "handle": "pctg-gear-apple-myqt3zm-a-1d547509",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-myqt3zm-a-1d547509",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902585223",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-172A62B87A6CC00221",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895777159",
+      "title": "APPLE 60W USB-C CHARGE CABLE (1M) | MW493ZM/A",
+      "handle": "pctg-gear-apple-mw493zm-a-1ab6c665",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw493zm-a-1ab6c665",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902683527",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-A211B4527E523C399A",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895613319",
+      "title": "APPLE LIGHTNING TO USB CABLE (1M) | MUQW3ZM/A",
+      "handle": "pctg-gear-apple-muqw3zm-a-15484bd2",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-muqw3zm-a-15484bd2",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902454151",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1DEF9C05AE65BA544C",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896203143",
+      "title": "APPLE MAGIC KEYBOARD-BRITISH | MXCL3B/A",
+      "handle": "pctg-gear-apple-mxcl3b-a-1deef387",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mxcl3b-a-1deef387",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902781831",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-ACD8946C026CB8C643",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896792967",
+      "title": "APPLE POWERBEATS FIT  NC  EARBUDS  G GREY | ME2K4ZM/A",
+      "handle": "pctg-gear-apple-me2k4zm-a-ecf418da",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-me2k4zm-a-ecf418da",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902945671",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-8783AB61638D19CB54",
+          "price": 235
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692897087879",
+      "title": "APPLE POWERBEATS FIT  NC  EARBUDS  JET BLK | ME2J4ZM/A",
+      "handle": "pctg-gear-apple-me2j4zm-a-2704db67",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-me2j4zm-a-2704db67",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903011207",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E4E5F19489AFB0404E",
+          "price": 235
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692897218951",
+      "title": "APPLE POWERBEATS FIT  NC  EARBUDS  ORANGE | ME2M4ZM/A",
+      "handle": "pctg-gear-apple-me2m4zm-a-aae3368a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-me2m4zm-a-aae3368a",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903043975",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4291BF47736BA76C21",
+          "price": 235
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896924039",
+      "title": "APPLE POWERBEATS FIT  NC  EARBUDS  P PINK | ME2L4ZM/A",
+      "handle": "pctg-gear-apple-me2l4zm-a-6bcd00ae",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-me2l4zm-a-6bcd00ae",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902978439",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-AA28701EBB3396EB32",
+          "price": 235
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896334215",
+      "title": "APPLE THUNDERBOLT 4 USB_C PRO CABLE 1.8 M | MW5J3ZM/A",
+      "handle": "pctg-gear-apple-mw5j3zm-a-c6232b9a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw5j3zm-a-c6232b9a",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902814599",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-70DF15ABCB2A34FC57",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895482247",
+      "title": "APPLE USB-C TO LIGHTNING CABLE (1M) | MUQ93ZM/A",
+      "handle": "pctg-gear-apple-muq93zm-a-2f77c93c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-muq93zm-a-2f77c93c",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902355847",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D5CC23A3A6977CF5D4",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692895515015",
+      "title": "APPLE USB-C TO LIGHTNING CABLE (2M) | MW2R3ZM/A",
+      "handle": "pctg-gear-apple-mw2r3zm-a-62fb2d10",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw2r3zm-a-62fb2d10",
+      "updatedAt": "2026-11-27T19:04:12Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902388615",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E48A428E4F37AACD83",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896072071",
+      "title": "APPLE USB-C TO MAGSAFE 3 CABLE (2M) | MW613ZM/A",
+      "handle": "pctg-gear-apple-mw613zm-a-1b4f45a1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw613zm-a-1b4f45a1",
+      "updatedAt": "2026-11-27T19:04:13Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902749063",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-152258960F12BFFA6E",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692896661895",
+      "title": "APPLE USB-C TO USB ADAPTER | MW5L3ZM/A",
+      "handle": "pctg-gear-apple-mw5l3zm-a-7ae489dc",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-apple-mw5l3zm-a-7ae489dc",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119902912903",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-237929692993B6E5D9",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893778311",
+      "title": "ARCTIC Z1 GEN 3 SINGLE MONITOR ARM | AEMNT00052A",
+      "handle": "pctg-gear-arctic-aemnt00052a-e98a0647",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-arctic-aemnt00052a-e98a0647",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900651911",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-6B4DA95F8EEC9A281F",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692964131207",
+      "title": "Asetek SimSports Forte S Sim Racing Gas- and Brake Pedal | 40-010-0010007",
+      "handle": "pctg-gear-asetek-40-010-0010007-857f1e66",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0010007-857f1e66",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120010916231",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-6CEAA127DD220F0A58",
+          "price": 525
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692966424967",
+      "title": "Asetek Simsports Forte Sim Racing Throttle and Brake for Sim Racing (40-010-0000 | 40-010-0000003",
+      "handle": "pctg-gear-asetek-40-010-0000003-d1c466ab",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0000003-d1c466ab",
+      "updatedAt": "2026-11-27T19:06:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120013209991",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DED9B5B289A697D997",
+          "price": 485
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692964065671",
+      "title": "Asetek SimSports Initium Monitor Mount | 40-062-0062001",
+      "handle": "pctg-gear-asetek-40-062-0062001-4e4c9fad",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-062-0062001-4e4c9fad",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120010850695",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-CCE8238715922120EA",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692963967367",
+      "title": "Asetek SimSports Initium Pedals | 40-010-0010010",
+      "handle": "pctg-gear-asetek-40-010-0010010-b86ccbe0",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0010010-b86ccbe0",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120010752391",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-2A36C94F805CF6C436",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692966162823",
+      "title": "Asetek Simsports Invicta Clutch for Sim Racing (40-010-0000002)",
+      "handle": "pctg-gear-asetek-40-010-0000002-8d9cf315",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0000002-8d9cf315",
+      "updatedAt": "2026-11-27T19:06:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120012947847",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-B5B347D0F287AE59A8",
+          "price": 265
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692964196743",
+      "title": "Asetek SimSports Invicta S Sim Racing Gas- and Brake Pedal | 40-010-0010006",
+      "handle": "pctg-gear-asetek-40-010-0010006-67afc765",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0010006-67afc765",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120010981767",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-529DD7FCB30BDC6AFE",
+          "price": 765
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692964295047",
+      "title": "Asetek SimSports Invicta S-Series THORP II Pedalset - Black | 40-010-0010009",
+      "handle": "pctg-gear-asetek-40-010-0010009-810bf4da",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0010009-810bf4da",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120011080071",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DA489DA23A5641D479",
+          "price": 875
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692964229511",
+      "title": "Asetek SimSports Invicta THORP II Pedalset - Black | 40-010-0010008",
+      "handle": "pctg-gear-asetek-40-010-0010008-effdf960",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0010008-effdf960",
+      "updatedAt": "2026-11-27T19:06:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120011014535",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3B254C9F26CEB020A0",
+          "price": 825
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692966097287",
+      "title": "Asetek Simsports Invicta Throttle  Brake for Sim Racing (40-010-0000001)",
+      "handle": "pctg-gear-asetek-40-010-0000001-c049e60c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-010-0000001-c049e60c",
+      "updatedAt": "2026-11-27T19:06:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120012882311",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-390A4749E933CCEF0D",
+          "price": 725
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692966326663",
+      "title": "Asetek SimSports Pagani Huayra R Sim Racing Pedals | 40-090-0000001",
+      "handle": "pctg-gear-asetek-40-090-0000001-939836da",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asetek-40-090-0000001-939836da",
+      "updatedAt": "2026-11-27T19:06:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68120013111687",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-EA57FEDC40EC904AF4",
+          "price": 855
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893811079",
+      "title": "ASROCK 24 FHD MONITOR + CABL | CL25FFB-TFT",
+      "handle": "pctg-gear-asrock-cl25ffb-tft-bc3dc64a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asrock-cl25ffb-tft-bc3dc64a",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900684679",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-6C692288B6DC1A17AC",
+          "price": 75
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893909383",
+      "title": "ASROCK 24.5 FHD GAMING MONITOR | CL25FFB",
+      "handle": "pctg-gear-asrock-cl25ffb-c04401ed",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asrock-cl25ffb-c04401ed",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900782983",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-7485BF0548C1DA0913",
+          "price": 75
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893974919",
+      "title": "ASROCK 27 FHD MONITOR PG27FF1A",
+      "handle": "pctg-gear-asrock-pg27ff1a-869ea570",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asrock-pg27ff1a-869ea570",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900848519",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-A751247F440CBEAF67",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692893876615",
+      "title": "ASROCK ^PG27QRT1B MONITOR/ 180HZ DP HDMI",
+      "handle": "pctg-gear-asrock-pg27qrt1b-62ab5b63",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asrock-pg27qrt1b-62ab5b63",
+      "updatedAt": "2026-11-27T19:04:07Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119900750215",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-AF893A274BAD6CBCDC",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902199687",
+      "title": "ASUS 23.8 TUF SERIES 5 MONITOR VG249QM5A",
+      "handle": "pctg-gear-asus-vg249qm5a-317d54ae",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-vg249qm5a-317d54ae",
+      "updatedAt": "2026-11-27T19:04:22Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905993095",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-763C0D63EF10113E07",
+          "price": 145
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882145671",
+      "title": "ASUS 24.5 TUF MONITOR VG259QL5A",
+      "handle": "pctg-gear-asus-vg259ql5a-785e4438",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-vg259ql5a-785e4438",
+      "updatedAt": "2026-11-27T19:03:34Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888331143",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F3688156FB87367475",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882342279",
+      "title": "ASUS 245 FHD TUF GAMING SER5 MONITOR | VG259QM5A",
+      "handle": "pctg-gear-asus-vg259qm5a-4f5bc980",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-vg259qm5a-4f5bc980",
+      "updatedAt": "2026-11-27T19:03:34Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888494983",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3D27C30AB6C679ED63",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901773703",
+      "title": "ASUS 27 TUF SERIES 5 MONITOR VG27AQ5A",
+      "handle": "pctg-gear-asus-vg27aq5a-8dd71132",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-vg27aq5a-8dd71132",
+      "updatedAt": "2026-11-27T19:04:21Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905534343",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-DC5FA34BE82845A973",
+          "price": 195
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902494599",
+      "title": "ASUS 27 VA279HG MONITOR",
+      "handle": "pctg-gear-asus-va279hg-924c0dfb",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-va279hg-924c0dfb",
+      "updatedAt": "2026-11-27T19:04:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119906288007",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-59A23EDA868A467537",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892139911",
+      "title": "ASUS 4G-AX56 wireless router Gigabit Ethernet Dual-band (2.4 GHz / 5 GHz) Black - 90IG06G0-MO3110",
+      "handle": "pctg-gear-asus-90ig06g0-mo3110-1391d50c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig06g0-mo3110-1391d50c",
+      "updatedAt": "2026-11-27T19:04:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899013511",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-8367DF10897C29C641",
+          "price": 165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903543175",
+      "title": "ASUS 68W USB-C ADAPTER | 90XB0B4N-MPW010",
+      "handle": "pctg-gear-asus-90xb0b4n-mpw010-4a3293a6",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0b4n-mpw010-4a3293a6",
+      "updatedAt": "2026-11-27T19:04:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907336583",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-285853697C18CD0FC0",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902789511",
+      "title": "ASUS BE24ECSNK VIDEO CONF MONITOR",
+      "handle": "pctg-gear-asus-be24ecsnk-6803ea2f",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-be24ecsnk-6803ea2f",
+      "updatedAt": "2026-11-27T19:04:24Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119906582919",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-9303316299AA183059",
+          "price": 325
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902330759",
+      "title": "ASUS BE24EQK BUSINESS MONITOR",
+      "handle": "pctg-gear-asus-be24eqk-41965056",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-be24eqk-41965056",
+      "updatedAt": "2026-11-27T19:04:22Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119906124167",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-424CCABEB695F3022E",
+          "price": 185
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638180231",
+      "title": "ASUS Chromebook 15  CM1505C4-S70007-ASUS | MediaTek, 4GB, 128GB",
+      "handle": "pctg-laptop-cm1505c4-s70007-asus",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-cm1505c4-s70007-asus",
+      "updatedAt": "2026-11-27T19:03:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684869511",
+          "title": "Default Title",
+          "sku": "CM1505C4-S70007-ASUS",
+          "price": 285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638114695",
+      "title": "ASUS Chromebook CM14 (CM1405) CM1405C4-S60004-ASUS | MediaTek Kompanio, 4GB, 64GB",
+      "handle": "pctg-laptop-cm1405c4-s60004-asus",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-cm1405c4-s60004-asus",
+      "updatedAt": "2026-11-27T19:03:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684803975",
+          "title": "Default Title",
+          "sku": "CM1405C4-S60004-ASUS",
+          "price": 285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638147463",
+      "title": "ASUS Chromebook CM14 CM1402CM2A-NK0116-ASUS | MediaTek, 4GB, 128GB",
+      "handle": "pctg-laptop-cm1402cm2a-nk0116-asus",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-cm1402cm2a-nk0116-asus",
+      "updatedAt": "2026-11-27T19:03:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684836743",
+          "title": "Default Title",
+          "sku": "CM1402CM2A-NK0116-ASUS",
+          "price": 345
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638212999",
+      "title": "ASUS Chromebook CX15 CX1505CTA-S70154-ASUS | Core 3, 8GB, 256GB",
+      "handle": "pctg-laptop-cx1505cta-s70154-asus",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-cx1505cta-s70154-asus",
+      "updatedAt": "2026-11-27T19:03:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684902279",
+          "title": "Default Title",
+          "sku": "CX1505CTA-S70154-ASUS",
+          "price": 395
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663638081927",
+      "title": "ASUS Chromebook Enterprise CL30 Detachable CL3001DM2A-R70337 | MediaTek Kompanio, 4GB, 64GB",
+      "handle": "pctg-laptop-cl3001dm2a-r70337",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-cl3001dm2a-r70337",
+      "updatedAt": "2026-11-27T19:03:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801684771207",
+          "title": "Default Title",
+          "sku": "CL3001DM2A-R70337",
+          "price": 305
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904198535",
+      "title": "ASUS CW100 KB+MOUSE/BK/UK/105/2.4GHZ | 90XB0700-BKM0W0",
+      "handle": "pctg-gear-asus-90xb0700-bkm0w0-43fdc5f6",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0700-bkm0w0-43fdc5f6",
+      "updatedAt": "2026-11-27T19:04:29Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907991943",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-CD21A9E5FD8EF2406C",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903739783",
+      "title": "ASUS DC300 TRIPLE USB-C DOCK 150W | 90XB08CN-BDS0A0",
+      "handle": "pctg-gear-asus-90xb08cn-bds0a0-c09dbfce",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb08cn-bds0a0-c09dbfce",
+      "updatedAt": "2026-11-27T19:04:27Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907533191",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D27AE7807B7AAA922A",
+          "price": 195
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904100231",
+      "title": "ASUS DC500 DOCK | 90XB08DN-BDS020",
+      "handle": "pctg-gear-asus-90xb08dn-bds020-db861c3c",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb08dn-bds020-db861c3c",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907893639",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-2D6234DDB353048778",
+          "price": 295
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892860807",
+      "title": "ASUS EBM68(1PK) â€“ Expert Wifi Tri-band (2.4 GHz / 5 GHz / 5 GHz) Wi-Fi 6 (802.11ax) White 3 Internal - 90IG0880-MO3C00",
+      "handle": "pctg-gear-asus-90ig0880-mo3c00-692892b2",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig0880-mo3c00-692892b2",
+      "updatedAt": "2026-11-27T19:04:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899734407",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D86C44DCD425562587",
+          "price": 95
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628808583",
+      "title": "ASUS ExpertBook B1 (B1403) B1403CV-5U12X | Core 5, 16GB, 256GB",
+      "handle": "pctg-laptop-b1403cv-5u12x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b1403cv-5u12x",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801652560263",
+          "title": "Default Title",
+          "sku": "B1403CV-5U12X",
+          "price": 855
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628841351",
+      "title": "ASUS ExpertBook B1 (B1403) B1403CV-7U15X | Core 7, 16GB, 512GB",
+      "handle": "pctg-laptop-b1403cv-7u15x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b1403cv-7u15x",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801652986247",
+          "title": "Default Title",
+          "sku": "B1403CV-7U15X",
+          "price": 1025
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628874119",
+      "title": "ASUS Expertbook B1 (B1503) B1503CV-5U12X | Core 5, 16GB, 256GB",
+      "handle": "pctg-laptop-b1503cv-5u12x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b1503cv-5u12x",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653084551",
+          "title": "Default Title",
+          "sku": "B1503CV-5U12X",
+          "price": 855
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628906887",
+      "title": "ASUS Expertbook B1 (B1503) B1503CV-715X | Core 7, 16GB, 512GB",
+      "handle": "pctg-laptop-b1503cv-715x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b1503cv-715x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653117319",
+          "title": "Default Title",
+          "sku": "B1503CV-715X",
+          "price": 935
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628939655",
+      "title": "ASUS ExpertBook B5 (B5405) B5405CC-LYU715X | Core Ultra 7, 16GB, 512GB",
+      "handle": "pctg-laptop-b5405cc-lyu715x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b5405cc-lyu715x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653281159",
+          "title": "Default Title",
+          "sku": "B5405CC-LYU715X",
+          "price": 1165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628972423",
+      "title": "ASUS ExpertBook B5 (B5605) B5605CC-MBU715X | Core Ultra 7, 16GB, 512GB",
+      "handle": "pctg-laptop-b5605cc-mbu715x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b5605cc-mbu715x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653444999",
+          "title": "Default Title",
+          "sku": "B5605CC-MBU715X",
+          "price": 1225
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629005191",
+      "title": "ASUS ExpertBook B9 (B9406) B9406CA-U731X | Core Ultra 7, 32GB, 1TB",
+      "handle": "pctg-laptop-b9406ca-u731x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b9406ca-u731x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653477767",
+          "title": "Default Title",
+          "sku": "B9406CA-U731X",
+          "price": 2735
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629037959",
+      "title": "ASUS Expertbook P1 (P1503) PM1503CD-715X | Ryzen 7, 16GB, 512GB",
+      "handle": "pctg-laptop-pm1503cd-715x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-pm1503cd-715x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653510535",
+          "title": "Default Title",
+          "sku": "PM1503CD-715X",
+          "price": 895
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629070727",
+      "title": "ASUS ExpertBook P3 (PM3406) PM3406CK-R515X | Ryzen AI 5, 16GB, 512GB",
+      "handle": "pctg-laptop-pm3406ck-r515x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-pm3406ck-r515x",
+      "updatedAt": "2026-11-27T19:02:42Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801653543303",
+          "title": "Default Title",
+          "sku": "PM3406CK-R515X",
+          "price": 945
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629169031",
+      "title": "ASUS ExpertBook P3 (PM360) PM3606CK-R715X | Ryzen AI 7, 16GB, 512GB",
+      "handle": "pctg-laptop-pm3606ck-r715x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-pm3606ck-r715x",
+      "updatedAt": "2026-11-27T19:02:43Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801654133127",
+          "title": "Default Title",
+          "sku": "PM3606CK-R715X",
+          "price": 1085
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629234567",
+      "title": "ASUS Expertbook P5 (P5405) P5405CSA-U731X | Core Ultra 7, 32GB, 1TB",
+      "handle": "pctg-laptop-p5405csa-u731x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-p5405csa-u731x",
+      "updatedAt": "2026-11-27T19:02:43Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801654231431",
+          "title": "Default Title",
+          "sku": "P5405CSA-U731X",
+          "price": 1555
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629201799",
+      "title": "ASUS Expertbook P5 (P5405) P5405CSA-U735W | Core Ultra 7, 32GB, 512GB",
+      "handle": "pctg-laptop-p5405csa-u735w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-p5405csa-u735w",
+      "updatedAt": "2026-11-27T19:02:43Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801654165895",
+          "title": "Default Title",
+          "sku": "P5405CSA-U735W",
+          "price": 1285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663629267335",
+      "title": "ASUS ExpertBook Ultra B9406CA-GX931X | Core Ultra X9, 32GB, 1TB",
+      "handle": "pctg-laptop-b9406ca-gx931x",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-b9406ca-gx931x",
+      "updatedAt": "2026-11-27T19:02:43Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801654395271",
+          "title": "Default Title",
+          "sku": "B9406CA-GX931X",
+          "price": 3045
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892664199",
+      "title": "ASUS ExpertWiFi EBG15 wired router Gigabit Ethernet White | 90IG08E0-MO3B00",
+      "handle": "pctg-gear-asus-90ig08e0-mo3b00-3fd4196b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig08e0-mo3b00-3fd4196b",
+      "updatedAt": "2026-11-27T19:04:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899537799",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C814DBE581BC432648",
+          "price": 215
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892303751",
+      "title": "ASUS ExpertWiFi EBM68 WiFi 6 Tri-Band 2 Pack Router White - 90IG07V0-MO3A40",
+      "handle": "pctg-gear-asus-90ig07v0-mo3a40-8c8a828e",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig07v0-mo3a40-8c8a828e",
+      "updatedAt": "2026-11-27T19:04:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899177351",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-55EB398D3AE609F08F",
+          "price": 295
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904034695",
+      "title": "ASUS FRAGRANCE MOUSE MD101 PINK | 90XB08U0-BMU010",
+      "handle": "pctg-gear-asus-90xb08u0-bmu010-45bff17d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb08u0-bmu010-45bff17d",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907828103",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C80930A9D20C4B700C",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903313799",
+      "title": "ASUS FRAGRANCE MOUSE MD101 WHITE | 90XB08U0-BMU000",
+      "handle": "pctg-gear-asus-90xb08u0-bmu000-b5d7a7f1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb08u0-bmu000-b5d7a7f1",
+      "updatedAt": "2026-11-27T19:04:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907107207",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-2BCFE40DA708A54197",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892402055",
+      "title": "ASUS GT-BE19000 WiFi 7 Router - 90IG0850-MO9A0V",
+      "handle": "pctg-gear-asus-90ig0850-mo9a0v-9da990c6",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig0850-mo9a0v-9da990c6",
+      "updatedAt": "2026-11-27T19:04:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899242887",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-20A359D262D9F9AA73",
+          "price": 615
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903674247",
+      "title": "ASUS KD201 KEYBOARD/MK-WH/UK/81 | 90XB0A10-BKB060",
+      "handle": "pctg-gear-asus-90xb0a10-bkb060-a13adb89",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0a10-bkb060-a13adb89",
+      "updatedAt": "2026-11-27T19:04:26Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907467655",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-BA1AED3C8904791459",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903477639",
+      "title": "ASUS KD201 KEYBOARD/VT-GN/UK/81 | 90XB0A10-BKB070",
+      "handle": "pctg-gear-asus-90xb0a10-bkb070-3b2f4653",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0a10-bkb070-3b2f4653",
+      "updatedAt": "2026-11-27T19:04:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907271047",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-00E411E90967C4AE6D",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692897743239",
+      "title": "ASUS KEYBOARD WRIST REST | 90MP04J0-BKUA00",
+      "handle": "pctg-gear-asus-90mp04j0-bkua00-f401472b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp04j0-bkua00-f401472b",
+      "updatedAt": "2026-11-27T19:04:14Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903076743",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C45E1D4F932FCBFB51",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903707015",
+      "title": "ASUS KW100 KEYBOARD (GREEN) | 90XB0880-BKB160",
+      "handle": "pctg-gear-asus-90xb0880-bkb160-c60d2c80",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0880-bkb160-c60d2c80",
+      "updatedAt": "2026-11-27T19:04:27Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907500423",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-7DD29011D9A27369E7",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903575943",
+      "title": "ASUS KW100 KEYBOARD (OAT) | 90XB0880-BKB150",
+      "handle": "pctg-gear-asus-90xb0880-bkb150-067c4376",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0880-bkb150-067c4376",
+      "updatedAt": "2026-11-27T19:04:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907369351",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4ABE34928622822529",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903641479",
+      "title": "ASUS KW100 KEYBOARD (WHITE) | 90XB0880-BKB4D0",
+      "handle": "pctg-gear-asus-90xb0880-bkb4d0-0db0396d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0880-bkb4d0-0db0396d",
+      "updatedAt": "2026-11-27T19:04:26Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907434887",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-676258483419831AE7",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903969159",
+      "title": "ASUS MARSHMALLOW KEYBOARD KW100 PINK | 90XB0880-BKB4E0",
+      "handle": "pctg-gear-asus-90xb0880-bkb4e0-e3f64d5d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0880-bkb4e0-e3f64d5d",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907762567",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C9CA0C4987FB7EC9E2",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903444871",
+      "title": "ASUS MD100 MOUSE/BG | 90XB07A0-BMU0A0",
+      "handle": "pctg-gear-asus-90xb07a0-bmu0a0-b7f19077",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb07a0-bmu0a0-b7f19077",
+      "updatedAt": "2026-11-27T19:04:25Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907238279",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-ACB5AB9C7BAEA3B03F",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904264071",
+      "title": "ASUS MD100 MOUSE/BL | 90XB07A0-BMU000",
+      "handle": "pctg-gear-asus-90xb07a0-bmu000-8f5e6990",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb07a0-bmu000-8f5e6990",
+      "updatedAt": "2026-11-27T19:04:29Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119908057479",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-F6295B08403E16D693",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904165767",
+      "title": "ASUS MD100 MOUSE/PUR | 90XB07A0-BMU010",
+      "handle": "pctg-gear-asus-90xb07a0-bmu010-ea555b75",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb07a0-bmu010-ea555b75",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907959175",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-2A90A83F08C599D8D4",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903608711",
+      "title": "ASUS MD200 MOUSE GREEN | 90XB0790-BMU030",
+      "handle": "pctg-gear-asus-90xb0790-bmu030-d3848d6d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0790-bmu030-d3848d6d",
+      "updatedAt": "2026-11-27T19:04:26Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907402119",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E36369A20976D9F2F9",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692904067463",
+      "title": "ASUS MD200 MOUSE | 90XB0790-BMU0F0",
+      "handle": "pctg-gear-asus-90xb0790-bmu0f0-379b900d",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0790-bmu0f0-379b900d",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907860871",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1C7FE6ADC7EA3F8727",
+          "price": 55
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892696967",
+      "title": "ASUS PCE-BE6500 WiFi 7 PCI-E Adapter with 2 External Antennas - 90IG09G0-MO0B00",
+      "handle": "pctg-gear-asus-90ig09g0-mo0b00-bf25dade",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig09g0-mo0b00-bf25dade",
+      "updatedAt": "2026-11-27T19:04:05Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899570567",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3F2B529BAF2FE67CBF",
+          "price": 45
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882669959",
+      "title": "ASUS ProArt 27\" WQHD Professional Monitor (PA278CV) IPS 2560 x 1440 5ms HDMI 2 DP (Daisy-chaining",
+      "handle": "pctg-gear-asus-pa278cv-cc4b72c9",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa278cv-cc4b72c9",
+      "updatedAt": "2026-11-27T19:03:35Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888855431",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-33DC990C9271C73FCA",
+          "price": 275
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882768263",
+      "title": "ASUS ProArt 31.5\" WQHD IPS LED Monitor Built\" Speakers Aspect Ratio 16:9 Response Time 5ms USB HDMI DisplayPort - PA328QV",
+      "handle": "pctg-gear-asus-pa328qv-a72742a1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa328qv-a72742a1",
+      "updatedAt": "2026-11-27T19:03:35Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888953735",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C0169B6348E240E51F",
+          "price": 505
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882735495",
+      "title": "ASUS PROART DISPLAY 5K MONITOR | PA27JCV",
+      "handle": "pctg-gear-asus-pa27jcv-154e7bfb",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa27jcv-154e7bfb",
+      "updatedAt": "2026-11-27T19:03:35Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888920967",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-0D4655CA5283BA9E85",
+          "price": 705
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882604423",
+      "title": "ASUS ProArt Display PA248QV Gen2 24.1\" WUXGA Height Adjustable Professional Monitor with Speakers | PA248QFV",
+      "handle": "pctg-gear-asus-pa248qfv-6960b767",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa248qfv-6960b767",
+      "updatedAt": "2026-11-27T19:03:35Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888789895",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D7CFC1E9DEDFB3A1EF",
+          "price": 165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901872007",
+      "title": "ASUS PROART DISPLAY PA24ACRV MONITOR",
+      "handle": "pctg-gear-asus-pa24acrv-fa3e1376",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa24acrv-fa3e1376",
+      "updatedAt": "2026-11-27T19:04:21Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905665415",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E4255E86FF926F3E11",
+          "price": 415
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902756743",
+      "title": "ASUS PROART DISPLAY PA24US MONITOR",
+      "handle": "pctg-gear-asus-pa24us-e351529e",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa24us-e351529e",
+      "updatedAt": "2026-11-27T19:04:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119906550151",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3E825AD00D570C2A99",
+          "price": 1785
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628743047",
+      "title": "ASUS ProArt P16 OLED  H7606WX-SE001W | Ryzen AI 9, 64GB, 4TB",
+      "handle": "pctg-laptop-h7606wx-se001w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-h7606wx-se001w",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801651741063",
+          "title": "Default Title",
+          "sku": "H7606WX-SE001W",
+          "price": 5065
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882833799",
+      "title": "Asus ProArt PA32UCDM 32\" UHD 4K QD-OLED 240Hz 0.1ms ThunderBolt 4 PD 96W Professional monitor",
+      "handle": "pctg-gear-asus-pa32ucdm-3c4c4462",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-pa32ucdm-3c4c4462",
+      "updatedAt": "2026-11-27T19:03:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119889019271",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-0B0BCE59B5688F4D2F",
+          "price": 1175
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628644743",
+      "title": "ASUS ProArt PX13 OLED HN7306EA-LX037W | Ryzen AI MAX+, 64GB, 1TB",
+      "handle": "pctg-laptop-hn7306ea-lx037w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-hn7306ea-lx037w",
+      "updatedAt": "2026-11-27T19:02:40Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801651511687",
+          "title": "Default Title",
+          "sku": "HN7306EA-LX037W",
+          "price": 2645
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628677511",
+      "title": "ASUS ProArt PX13 OLED HN7306EAC-LX084W | Ryzen AI MAX+, 128GB, 2TB",
+      "handle": "pctg-laptop-hn7306eac-lx084w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-hn7306eac-lx084w",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801651544455",
+          "title": "Default Title",
+          "sku": "HN7306EAC-LX084W",
+          "price": 4025
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663628710279",
+      "title": "ASUS ProArt PZ14 HT7407NA-SN035W | Snapdragon X2, 16GB, 1TB",
+      "handle": "pctg-laptop-ht7407na-sn035w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-ht7407na-sn035w",
+      "updatedAt": "2026-11-27T19:02:41Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801651577223",
+          "title": "Default Title",
+          "sku": "HT7407NA-SN035W",
+          "price": 2245
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900069767",
+      "title": "ASUS ROG AZOTH (WHITE) - NX SNOW KEYBOARD | 90MP031A-BKEA11",
+      "handle": "pctg-gear-asus-90mp031a-bkea11-d7d26516",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp031a-bkea11-d7d26516",
+      "updatedAt": "2026-11-27T19:04:16Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903732103",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-0FA50494062A16EECF",
+          "price": 285
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692899316103",
+      "title": "ASUS ROG AZOTH X GAMING KEYBOARD | 90MP044F-BKEA30",
+      "handle": "pctg-gear-asus-90mp044f-bkea30-0fa19087",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp044f-bkea30-0fa19087",
+      "updatedAt": "2026-11-27T19:04:16Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903601031",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4E78D405A51DF824A4",
+          "price": 295
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692903903623",
+      "title": "ASUS ROG BULWARK DOCK | 90XB0A4N-BDS000",
+      "handle": "pctg-gear-asus-90xb0a4n-bds000-f206c368",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90xb0a4n-bds000-f206c368",
+      "updatedAt": "2026-11-27T19:04:28Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119907697031",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-9713237D8459EEA5F6",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900168071",
+      "title": "ASUS ROG CARNYX USB MICROPHONE | 90YH03Z0-BAUA00",
+      "handle": "pctg-gear-asus-90yh03z0-baua00-b061148b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh03z0-baua00-b061148b",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903797639",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-9814199043DABFC304",
+          "price": 185
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692897939847",
+      "title": "ASUS ROG CETRA II CORE HEADSET | 90YH02V1-B2UA00",
+      "handle": "pctg-gear-asus-90yh02v1-b2ua00-f73245d1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh02v1-b2ua00-f73245d1",
+      "updatedAt": "2026-11-27T19:04:15Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903142279",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-EFA5347E29B481D9CC",
+          "price": 65
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692898595207",
+      "title": "ASUS ROG DELTA II HEADSET WHT | 90YH03W0-BHUA10",
+      "handle": "pctg-gear-asus-90yh03w0-bhua10-57c113ac",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh03w0-bhua10-57c113ac",
+      "updatedAt": "2026-11-27T19:04:15Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903371655",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-662FB167E4BD228CFC",
+          "price": 205
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692898431367",
+      "title": "ASUS ROG DELTA II TRI-MODE HEADSET | 90YH03W0-BHUA00",
+      "handle": "pctg-gear-asus-90yh03w0-bhua00-76893fc5",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh03w0-bhua00-76893fc5",
+      "updatedAt": "2026-11-27T19:04:15Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903306119",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-3B880C64BDBEA2ACA3",
+          "price": 205
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692899152263",
+      "title": "ASUS ROG DELTA II-KJP WL HEADSET | 90YH04C0-BHUA10",
+      "handle": "pctg-gear-asus-90yh04c0-bhua10-5d3c1661",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh04c0-bhua10-5d3c1661",
+      "updatedAt": "2026-11-27T19:04:16Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903535495",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-BC7717C0D4D3D71C5B",
+          "price": 315
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692898103687",
+      "title": "ASUS ROG DELTA S CORE GAMING HEADSET | 90YH03JC-B1UA00",
+      "handle": "pctg-gear-asus-90yh03jc-b1ua00-22db3eb6",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh03jc-b1ua00-22db3eb6",
+      "updatedAt": "2026-11-27T19:04:15Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903207815",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-B42747F0237F7A1F02",
+          "price": 95
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692902691207",
+      "title": "ASUS ROG ERGO MONITOR | AAS01R",
+      "handle": "pctg-gear-asus-aas01r-a086b48e",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-aas01r-a086b48e",
+      "updatedAt": "2026-11-27T19:04:23Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119906484615",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-B7F6BF58B9E4E1C146",
+          "price": 185
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901511559",
+      "title": "ASUS ROG EYE S USB FHD WEBCAM | 90YH0350-B2UA00",
+      "handle": "pctg-gear-asus-90yh0350-b2ua00-0f5aecc0",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh0350-b2ua00-0f5aecc0",
+      "updatedAt": "2026-11-27T19:04:20Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905272199",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-41FB3EF875CE49EFEC",
+          "price": 95
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900987271",
+      "title": "ASUS ROG GLADIUS III AIMPOINT MOUSE | 90MP02Y0-BMUA01",
+      "handle": "pctg-gear-asus-90mp02y0-bmua01-e17944f1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp02y0-bmua01-e17944f1",
+      "updatedAt": "2026-11-27T19:04:19Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904747911",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-7764D445A066EA9AAB",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900364679",
+      "title": "ASUS ROG GLADIUS III AIMPOINT MOUSE | 90MP02Y0-BMUA11",
+      "handle": "pctg-gear-asus-90mp02y0-bmua11-884e2d88",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp02y0-bmua11-884e2d88",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903994247",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E2E1AB24BD16C02C07",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901151111",
+      "title": "ASUS ROG GLADIUS III GAMING MOUSE | 90MP0270-BMUA00",
+      "handle": "pctg-gear-asus-90mp0270-bmua00-6ac90e3a",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp0270-bmua00-6ac90e3a",
+      "updatedAt": "2026-11-27T19:04:19Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904911751",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-7D6F9960B207AFF7F6",
+          "price": 85
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900921735",
+      "title": "ASUS ROG GLADIUS IV ACE BLK MOUSE | 90MP04R0-BMUA00",
+      "handle": "pctg-gear-asus-90mp04r0-bmua00-cbc07cbd",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp04r0-bmua00-cbc07cbd",
+      "updatedAt": "2026-11-27T19:04:19Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904682375",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1944652892DA6E9199",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900528519",
+      "title": "ASUS ROG GLADIUS IV ACE BLUE MOUSE | 90MP04R0-BMUA30",
+      "handle": "pctg-gear-asus-90mp04r0-bmua30-62bf0c95",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp04r0-bmua30-62bf0c95",
+      "updatedAt": "2026-11-27T19:04:18Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904158087",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-1366024D36EFAF0785",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901085575",
+      "title": "ASUS ROG GLADIUS IV ACE RED MOUSE | 90MP04R0-BMUA20",
+      "handle": "pctg-gear-asus-90mp04r0-bmua20-b7614a69",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp04r0-bmua20-b7614a69",
+      "updatedAt": "2026-11-27T19:04:19Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904846215",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-CF78CF8733E512977D",
+          "price": 155
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900266375",
+      "title": "ASUS ROG HARPE ACE AIM LAB MOUSE | 90MP02W0-BMUA10",
+      "handle": "pctg-gear-asus-90mp02w0-bmua10-4c2a18fc",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp02w0-bmua10-4c2a18fc",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903895943",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FCCC63DF6A459D8802",
+          "price": 105
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900200839",
+      "title": "ASUS ROG HARPE ACE EXTREME MOUSE | 90MP03U0-BMUA00",
+      "handle": "pctg-gear-asus-90mp03u0-bmua00-d0d35f98",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp03u0-bmua00-d0d35f98",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903830407",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D7CB789A81CFC7C0C3",
+          "price": 235
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901249415",
+      "title": "ASUS ROG HARPE ACE MINI MOUSE BLK | 90MP03Z0-BMUA00",
+      "handle": "pctg-gear-asus-90mp03z0-bmua00-1571cdf3",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp03z0-bmua00-1571cdf3",
+      "updatedAt": "2026-11-27T19:04:20Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905010055",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-FB66E6BA0C2E90A0C2",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900659591",
+      "title": "ASUS ROG HARPE ACE MINI MOUSE WHT | 90MP03Z0-BMUA10",
+      "handle": "pctg-gear-asus-90mp03z0-bmua10-38c47124",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp03z0-bmua10-38c47124",
+      "updatedAt": "2026-11-27T19:04:18Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904289159",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-D6579D15B60E9FA6CA",
+          "price": 115
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900725127",
+      "title": "ASUS ROG HARPE II ACE GAMING MOUSE | 90MP0490-BMUA00",
+      "handle": "pctg-gear-asus-90mp0490-bmua00-16f39023",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp0490-bmua00-16f39023",
+      "updatedAt": "2026-11-27T19:04:18Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904485767",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-4612D98FC7C20405A3",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901314951",
+      "title": "ASUS ROG HARPE II ACE GAMING MOUSE | 90MP0490-BMUA10",
+      "handle": "pctg-gear-asus-90mp0490-bmua10-a3be00e9",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp0490-bmua10-a3be00e9",
+      "updatedAt": "2026-11-27T19:04:20Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905075591",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-C6CFF49408D034A96E",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900790663",
+      "title": "ASUS ROG HARPE II ACE/RED MOUSE | 90MP0490-BMUA20",
+      "handle": "pctg-gear-asus-90mp0490-bmua20-92deaa45",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp0490-bmua20-92deaa45",
+      "updatedAt": "2026-11-27T19:04:18Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904551303",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-27FDA99A7EBBCDB402",
+          "price": 165
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892041607",
+      "title": "ASUS ROG Herculx EVA02 Edition -  Graphics Card Holder, Universal, Graphic card holder, Thermoplastic, Zinc, Black, Grey, Blue, Green, Red, 3-pin Addressable RGB - 90DA0020-B09000",
+      "handle": "pctg-gear-asus-90da0020-b09000-f3ad51f5",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90da0020-b09000-f3ad51f5",
+      "updatedAt": "2026-11-27T19:04:03Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119898915207",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-833AE24FB4A7664749",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900331911",
+      "title": "ASUS ROG KERIS AIMPOINT MOUSE | 90MP02V0-BMUA10",
+      "handle": "pctg-gear-asus-90mp02v0-bmua10-5e6664ea",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp02v0-bmua10-5e6664ea",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903961479",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-A38988748D1E07881F",
+          "price": 95
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901020039",
+      "title": "ASUS ROG KERIS II ACE MOUSE | 90MP03N0-BMUA00",
+      "handle": "pctg-gear-asus-90mp03n0-bmua00-fa863dfd",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp03n0-bmua00-fa863dfd",
+      "updatedAt": "2026-11-27T19:04:19Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904780679",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-14235AE14724D18963",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900495751",
+      "title": "ASUS ROG KERIS II ACE MOUSE | 90MP03N0-BMUA10",
+      "handle": "pctg-gear-asus-90mp03n0-bmua10-6b4e4ddf",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp03n0-bmua10-6b4e4ddf",
+      "updatedAt": "2026-11-27T19:04:18Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904125319",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-6DF5C0D7A7B74EAA0D",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692900430215",
+      "title": "ASUS ROG KERIS II ORIGIN MOUSE | 90MP04A0-BMUA10",
+      "handle": "pctg-gear-asus-90mp04a0-bmua10-cbc8dca3",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp04a0-bmua10-cbc8dca3",
+      "updatedAt": "2026-11-27T19:04:17Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119904059783",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-13C89262285B9772C5",
+          "price": 135
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692898759047",
+      "title": "ASUS ROG PELTA (WHITE) HEADSET | 90YH0410-BHUA10",
+      "handle": "pctg-gear-asus-90yh0410-bhua10-c9b5f704",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh0410-bhua10-c9b5f704",
+      "updatedAt": "2026-11-27T19:04:16Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903404423",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E4F584941D09B3B5A0",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692898955655",
+      "title": "ASUS ROG PELTA TRI-MODE RGB HEADSET | 90YH0410-BHUA00",
+      "handle": "pctg-gear-asus-90yh0410-bhua00-da4ccc11",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90yh0410-bhua00-da4ccc11",
+      "updatedAt": "2026-11-27T19:04:16Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119903469959",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-21C8C2626B8E41BE84",
+          "price": 125
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692892500359",
+      "title": "ASUS ROG RAPTURE GT-BE98 WIFI 7 ROUTER | 90IG08F0-MO9A0V",
+      "handle": "pctg-gear-asus-90ig08f0-mo9a0v-f0f23b4b",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90ig08f0-mo9a0v-f0f23b4b",
+      "updatedAt": "2026-11-27T19:04:04Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119899373959",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-2EFB596781360A7684",
+          "price": 675
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692901478791",
+      "title": "ASUS ROG SHEATH BLK MOUSE PAD | 90MP00K3-B0UA00",
+      "handle": "pctg-gear-asus-90mp00k3-b0ua00-121b5994",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-90mp00k3-b0ua00-121b5994",
+      "updatedAt": "2026-11-27T19:04:20Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119905239431",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-E61CFAD2074C9071DA",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16692882080135",
+      "title": "ASUS ROG Strix 32\" OLED 4K UHD USB-C Neo Proximity Sensor Height Adjustable Glossy Gaming Monitor | XG32UCWMG",
+      "handle": "pctg-gear-asus-xg32ucwmg-73a3f0c1",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-gear-asus-xg32ucwmg-73a3f0c1",
+      "updatedAt": "2026-11-27T19:03:34Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/68119888265607",
+          "title": "Default Title",
+          "sku": "PCTG-GEAR-BE1F5BD53C6C34DAAF",
+          "price": 765
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627727239",
+      "title": "ASUS ROG Strix G16 G614FM-S5053W | Ryzen 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g614fm-s5053w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614fm-s5053w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649021319",
+          "title": "Default Title",
+          "sku": "G614FM-S5053W",
+          "price": 2995
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627825543",
+      "title": "ASUS ROG Strix G16 G614FR-TS323W | Ryzen 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g614fr-ts323w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614fr-ts323w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649742215",
+          "title": "Default Title",
+          "sku": "G614FR-TS323W",
+          "price": 3335
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627694471",
+      "title": "ASUS ROG Strix G16 G614PM-RV007W | Ryzen 9, 16GB, 1TB",
+      "handle": "pctg-laptop-g614pm-rv007w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614pm-rv007w",
+      "updatedAt": "2026-11-27T19:02:35Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801648988551",
+          "title": "Default Title",
+          "sku": "G614PM-RV007W",
+          "price": 2185
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627432327",
+      "title": "ASUS ROG Strix G16 G614PM-RV065W | Ryzen 9, 16GB, 1TB",
+      "handle": "pctg-laptop-g614pm-rv065w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614pm-rv065w",
+      "updatedAt": "2026-11-27T19:02:34Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801648529799",
+          "title": "Default Title",
+          "sku": "G614PM-RV065W",
+          "price": 1895
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627760007",
+      "title": "ASUS ROG Strix G16 G614PP-RV230W | Ryzen 9, 16GB, 1TB",
+      "handle": "pctg-laptop-g614pp-rv230w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614pp-rv230w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649414535",
+          "title": "Default Title",
+          "sku": "G614PP-RV230W",
+          "price": 2305
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627858311",
+      "title": "ASUS ROG Strix G16 G615LP-TS203W | Core Ultra 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g615lp-ts203w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g615lp-ts203w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649774983",
+          "title": "Default Title",
+          "sku": "G615LP-TS203W",
+          "price": 2995
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627891079",
+      "title": "ASUS ROG Strix G16 G615LW-TS262W | Core Ultra 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g615lw-ts262w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g615lw-ts262w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649807751",
+          "title": "Default Title",
+          "sku": "G615LW-TS262W",
+          "price": 3775
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627792775",
+      "title": "ASUS ROG Strix G16  G614PR-RV081W | Ryzen 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g614pr-rv081w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g614pr-rv081w",
+      "updatedAt": "2026-11-27T19:02:36Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649447303",
+          "title": "Default Title",
+          "sku": "G614PR-RV081W",
+          "price": 2875
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627956615",
+      "title": "ASUS ROG Strix G18 G814PP-S9052W | Ryzen 9, 32GB, 1TB",
+      "handle": "pctg-laptop-g814pp-s9052w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g814pp-s9052w",
+      "updatedAt": "2026-11-27T19:02:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649873287",
+          "title": "Default Title",
+          "sku": "G814PP-S9052W",
+          "price": 2955
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Product/16663627989383",
+      "title": "ASUS ROG Strix G18 G815LW-SA265W | Core Ultra 9, 32GB, 2TB",
+      "handle": "pctg-laptop-g815lw-sa265w",
+      "status": "ACTIVE",
+      "url": "https://pctechguyonline.myshopify.com/products/pctg-laptop-g815lw-sa265w",
+      "updatedAt": "2026-11-27T19:02:37Z",
+      "tags": [],
+      "variants": [
+        {
+          "id": "gid://shopify/ProductVariant/67801649971591",
+          "title": "Default Title",
+          "sku": "G815LW-SA265W",
+          "price": 4135
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "activeProducts": 250,
+    "shopifyTruncated": true,
+    "componentCount": 309,
+    "lowestPrice": 14.4,
+    "highestPrice": 5065
+  },
+  "errors": []
+}

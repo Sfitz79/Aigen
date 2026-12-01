@@ -1111,11 +1111,27 @@ export default function OwnerPortalPanel() {
       </Card>
 
       {/* Manual actions needed — owner-only items, sorted by priority */}
-      {((data?.manualActions && data.manualActions.length > 0) || (data?.manualArchive && data.manualArchive.length > 0)) && (
+      {data?.manualActions?.some((item) => item.kind === 'complaint') && (
+        <Card id="owner-urgent-actions">
+          <SectionHeader icon={AlertTriangle} title="Urgent actions" info="Customer messages containing complaint, refund or issue keywords from verified Meta webhooks. Review the original message before responding." />
+          <div className="mt-3 space-y-3">
+            {data.manualActions.filter((item) => item.kind === 'complaint').map((item) => (
+              <div key={item.id} className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-3">
+                <p className="text-sm font-semibold text-rose-200">{item.title}</p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-xs text-slate-300">{item.detail}</p>
+                <p className="mt-2 text-[11px] text-slate-500">{item.at}</p>
+                <button type="button" disabled={!!busy} onClick={() => runAction('manual-action', { id: item.id, resolution: 'done', title: item.title }, {})} className="mt-3 rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs text-emerald-300 disabled:opacity-50">Mark resolved</button>
+                <button type="button" disabled={!!busy} onClick={() => runAction('manual-action', { id: item.id, resolution: 'skip', title: item.title }, {})} className="ml-2 rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 disabled:opacity-50">Dismiss</button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+      {((data?.manualActions && data.manualActions.some((item) => item.kind !== 'complaint')) || (data?.manualArchive && data.manualArchive.length > 0)) && (
         <Card id="owner-manual-actions">
           <SectionHeader icon={AlertTriangle} title="Manual actions needed" info="Items the Genie cannot handle alone — outreach leads, OEM/partnership applications, OAuth re-consents, blockers waiting on the owner. Sorted by priority. Mark done when you've actioned it, or skip if it's not needed." />
           <div className="mt-3 space-y-2">
-            {data.manualActions.slice(0, 12).map((a, i) => {
+            {data.manualActions.filter((item) => item.kind !== 'complaint').slice(0, 12).map((a, i) => {
               const priStyle = PRIORITY_STYLES[a.priority] || PRIORITY_STYLES.LOW;
               const KIcon = a.kind === 'outreach' ? MessageSquareReply : a.kind === 'partnership' ? Briefcase : a.kind === 'blocker' ? ShieldAlert : Wrench;
               return (
@@ -2115,7 +2131,8 @@ export default function OwnerPortalPanel() {
 <button
                               type="button"
                               onClick={() => copyText(`rcopy:${it.id}`, String(it.message || ''))}
-                              title="Copy the prepared reply, then open the thread and paste it."
+                              disabled={it.kind !== 'reddit-pc-review'}
+                              title={it.kind === 'reddit-pc-review' ? 'Read the draft and check the subreddit rules before posting.' : 'Older generic draft. Open the thread to write your own reply.'}
                               className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:text-white"
                             >
                               {copiedId === `rcopy:${it.id}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />} {copiedId === `rcopy:${it.id}` ? 'Copied' : 'Copy reply'}
@@ -2124,11 +2141,21 @@ export default function OwnerPortalPanel() {
                               href={it.postUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title="Open the Reddit thread, paste the prepared reply, send as yourself — no API needed."
+                              title="Check that the thread is still open and follow the subreddit rules."
                               className="inline-flex items-center gap-1 rounded-md border border-[var(--pctg-primary)]/40 bg-[var(--pctg-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/20"
                             >
                               <ExternalLink className="h-3 w-3" /> Reply on Reddit
                             </a>
+                            {it.kind === 'reddit-pc-review' ? (
+                              <button
+                                type="button"
+                                onClick={() => runAction('reddit-reply-posted', { id: it.id }, {})}
+                                disabled={!!busy}
+                                className="rounded-md border border-slate-700 px-2 py-1 text-[10px] text-slate-300 disabled:opacity-50"
+                              >
+                                Mark posted
+                              </button>
+                            ) : <span className="text-[10px] text-amber-300">Older generic draft</span>}
                           </>
                         ) : (
                           <span className="ml-auto text-[10px] text-slate-500">Needs Reddit/manual reply — not auto-sendable</span>

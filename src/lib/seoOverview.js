@@ -1,8 +1,8 @@
 import { CONFIG } from './config.js';
-import { gscQuery, ga4Report, lastNDays, googleStatus } from './google.js';
-import { getPageSpeed } from './pagespeed.js';
+import { gscQuery, ga4Report, googleStatus } from './google.js';
 import { getSocialToken } from './socialAuth.js';
 import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
+import { readPageSpeed } from './pagespeed.js';
 import { readDurable, writeDurable } from './durableStore.js';
 
 /**
@@ -81,13 +81,6 @@ export async function fetchLiveOverview(days = 30) {
     errors,
   };
 
-  try {
-    out.pagespeed = await getPageSpeed();
-  } catch (err) {
-    errors.pagespeed = err.message;
-    out.pagespeed = { configured: false, error: err.message };
-  }
-
   if (!hasAuth) {
     out.googleConfigured = false;
     out.asOf = null;
@@ -98,7 +91,8 @@ export async function fetchLiveOverview(days = 30) {
 
   try {
     const prev = prevPeriod(period, days);
-    const [queries, pages, countries, devices, prevQueries, dates] = await Promise.all([
+    const [totals, queries, pages, countries, devices, prevQueries, dates] = await Promise.all([
+      gscQuery({ dimensions: [], ...period, rowLimit: 1 }),
       gscQuery({ dimensions: ['query'], ...period, rowLimit: 25 }),
       gscQuery({ dimensions: ['page'], ...period, rowLimit: 25 }),
       gscQuery({ dimensions: ['country'], ...period, rowLimit: 15 }),
@@ -126,10 +120,8 @@ export async function fetchLiveOverview(days = 30) {
       };
     });
     out.gsc = {
-      totals: queries.reduce(
-        (a, r) => ({ clicks: a.clicks + r.clicks, impressions: a.impressions + r.impressions }),
-        { clicks: 0, impressions: 0 },
-      ),
+      totals: { clicks: totals[0]?.clicks ?? 0, impressions: totals[0]?.impressions ?? 0 },
+      totalsScope: 'property',
       queries: deltas,
       pages: pages.map((r) => ({ key: num(r, 0), clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position })),
       countries: countries.map((r) => ({ key: num(r, 0), clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position })),
@@ -141,19 +133,16 @@ export async function fetchLiveOverview(days = 30) {
   }
 
   try {
-    const [channels, sources, countries, ages, genders] = await Promise.all([
+    const [totals, channels, sources, countries, ages, genders] = await Promise.all([
+      ga4Report({ dimensions: [], metrics: ['screenPageViews', 'sessions'], ...period, rowLimit: 1 }),
       ga4Report({ dimensions: ['sessionDefaultChannelGroup'], metrics: ['screenPageViews', 'sessions'], ...period, rowLimit: 10 }),
       ga4Report({ dimensions: ['sessionSource', 'sessionMedium'], metrics: ['screenPageViews', 'sessions'], ...period, rowLimit: 15 }),
       ga4Report({ dimensions: ['country'], metrics: ['screenPageViews', 'sessions', 'activeUsers'], ...period, rowLimit: 15 }),
       ga4Report({ dimensions: ['userAgeBracket'], metrics: ['activeUsers'], ...period, rowLimit: 10 }),
       ga4Report({ dimensions: ['userGender'], metrics: ['activeUsers'], ...period, rowLimit: 5 }),
     ]);
-    const totals = channels.reduce(
-      (a, r) => ({ views: a.views + r.metrics[0], sessions: a.sessions + r.metrics[1] }),
-      { views: 0, sessions: 0 },
-    );
     out.ga4 = {
-      totals,
+      totals: { views: totals[0]?.metrics[0] ?? 0, sessions: totals[0]?.metrics[1] ?? 0 },
       channels: channels.map((r) => ({ key: r.dims[0], views: r.metrics[0], sessions: r.metrics[1] })),
       sources: sources.map((r) => ({ key: `${r.dims[0]} / ${r.dims[1]}`, views: r.metrics[0], sessions: r.metrics[1] })),
       countries: countries.map((r) => ({ key: r.dims[0], views: r.metrics[0], sessions: r.metrics[1], users: r.metrics[2] })),
@@ -192,19 +181,29 @@ export async function fetchLiveOverview(days = 30) {
   return out;
 }
 
-/** Read the cached overview: durable Blob first, then this instance, then the committed seed. */
+function restoreOverview({ data, asOf }) {
+  const gsc = data.gsc;
+  const dates = gsc?.dates;
+  // Older snapshots calculated headline totals from a limited query list.
+  const totals = gsc?.totalsScope === 'property' ? gsc.totals : dates?.reduce(
+    (sum, day) => ({ clicks: sum.clicks + day.clicks, impressions: sum.impressions + day.impressions }),
+    { clicks: 0, impressions: 0 },
+  );
+  return { ...data, asOf: asOf || data.asOf || null, gsc: gsc ? { ...gsc, totals: totals || null } : gsc };
+}
+
+/** Read the newest wrapped overview, then fall back to the committed seed. */
 export async function readCachedOverview(days = 30) {
   const fromDurable = await readDurable(DURABLE_KEY);
-  if (fromDurable && fromDurable.days === days && fromDurable.data) return fromDurable.data;
-
   const stored = readRuntimeJson(OVERVIEW_CACHE_PARTS, null);
-  // Our own cache is wrapped as { days, asOf, data }.
-  if (stored && stored.data && stored.days === days) return stored.data;
+  const snapshots = [fromDurable, stored].filter((item) => item?.days === days && item.data);
+  snapshots.sort((a, b) => (Date.parse(b.asOf) || 0) - (Date.parse(a.asOf) || 0));
+  if (snapshots[0]) return restoreOverview(snapshots[0]);
   // The committed seed is the bare shape with no wrapper. It is a last resort,
   // never a fresh answer, and it is stamped stale here so it cannot masquerade
   // as live data - which is precisely how it hid on the dashboard for a week.
   if (stored && stored.gsc) {
-    return { ...stored, asOf: null, stale: true, staleReason: 'Showing the last committed snapshot. Live data has not loaded yet.' };
+    return { ...restoreOverview({ data: stored }), asOf: null, stale: true, staleReason: 'Showing the last committed snapshot. Live data has not loaded yet.' };
   }
   return null;
 }
@@ -244,13 +243,18 @@ export async function getOverview({ days = 30, ttlMs = 30 * 60 * 1000, force = f
   const cached = await readCachedOverview(days);
 
   if (!force && cached && cached.asOf && Date.now() - new Date(cached.asOf).getTime() < ttlMs) {
-    return { ...cached, cached: true, stale: false };
+    return { ...cached, cached: true };
   }
 
   // A cache-only reader must never trigger a live query. Callers use this for a
   // fast first paint, and turning it into a Google round-trip would defeat that.
   if (cacheOnly && !force) {
-    if (cached) return { ...cached, cached: true, stale: !!cached.stale };
+    if (cached) return {
+      ...cached,
+      cached: true,
+      stale: true,
+      staleReason: cached.staleReason || 'Showing the last successful Google refresh.',
+    };
     return {
       googleConfigured: false,
       configured: { google: false, gsc: false, ga4: false },
@@ -262,8 +266,21 @@ export async function getOverview({ days = 30, ttlMs = 30 * 60 * 1000, force = f
     };
   }
 
+  if (!refreshes.has(days)) {
+    refreshes.set(days, refreshOverview(days, cached).finally(() => refreshes.delete(days)));
+  }
+  return refreshes.get(days);
+}
+
+const refreshes = new Map();
+
+async function refreshOverview(days, cached) {
   try {
+    if (cached?.pagespeed || cached?.errors?.pagespeed) await readPageSpeed(cached);
     const live = await fetchLiveOverview(days);
+    if (!live.gsc && !live.ga4) {
+      throw new Error(live.staleReason || live.errors.gsc || live.errors.ga4 || 'Google returned no analytics');
+    }
     const payload = await writeCachedOverview(days, live);
     // Record a position snapshot per day for the history view.
     try {

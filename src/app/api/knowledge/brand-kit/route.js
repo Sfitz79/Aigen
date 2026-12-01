@@ -1,3 +1,4 @@
+import { receiveKnowledgeUpload } from '@/lib/knowledgeUploadServer';
 import { NextResponse } from 'next/server';
 import { mkdir, writeFile, unlink } from 'fs/promises';
 import fs from 'node:fs';
@@ -76,7 +77,9 @@ export async function POST(request) {
       const form = await request.formData();
       const vertical = form.get('vertical') || '';
       const kind = form.get('kind') || '';
-      const files = form.getAll('files');
+      const upload = await receiveKnowledgeUpload(form, 'brand-kit');
+      if (upload.pending) return NextResponse.json({ ok: true, pending: true });
+      const files = upload.files;
       const note = form.get('note') || '';
       const name = form.get('name') || '';
 

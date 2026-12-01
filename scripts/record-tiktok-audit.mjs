@@ -16,7 +16,7 @@ import { createRequire } from 'module';
 import { readFileSync, mkdirSync, readdirSync, renameSync, rmSync } from 'fs';
 import { execSync } from 'child_process';
 
-const require = createRequire('C:/Users/simon/WebstormProjects/pc-builder/package.json');
+const require = createRequire('C:/Users/simon/OneDrive/PCTECHGUY/pc-builder/package.json');
 const { chromium } = require('playwright');
 
 const BASE = 'http://localhost:3000';
@@ -24,7 +24,7 @@ const OUT = 'C:/Users/simon/AppData/Local/Temp/opencode/pctg-audit';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-const env = readFileSync('C:/Users/simon/WebStormProjects/aigen/.env.local', 'utf8');
+const env = readFileSync('C:/Users/simon/OneDrive/PCTECHGUY/aigen/.env.local', 'utf8');
 const PASSWORD = (env.match(/^AUTH_PASSWORD=(.+)$/m)?.[1] || '').trim();
 if (!PASSWORD) { console.error('AUTH_PASSWORD not found'); process.exit(1); }
 

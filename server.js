@@ -151,7 +151,15 @@ async function main() {
   const next = require('next');
   const dev = process.env.NODE_ENV !== 'production';
   const app = next({ dev, hostname: host, port });
-  const handle = app.getRequestHandler();
+  const handleNextRequest = app.getRequestHandler();
+  const handle = (req, res) => {
+    const pathname = req.url?.split('?', 1)[0];
+    if (pathname === '/login' || pathname === '/login/') {
+      // The public proxy must fetch current HTML after the origin is rebuilt.
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
+    return handleNextRequest(req, res);
+  };
   await app.prepare();
 
   const httpServer = http.createServer((req, res) => {

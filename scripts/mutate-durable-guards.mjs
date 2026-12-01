@@ -68,7 +68,7 @@ const MUTATIONS = [
     // indent as the audit-trail line above it, so this one is anchored by its
     // neighbours: `jobId,` above and the spread below.
     file: 'src/lib/workforce.js',
-    from: /^    jobId,\n    status: rec\.status,\n    result,\n    lastNote: rec\.lastNote,\n    persisted: persisted\.ok,$/m,
+    from: /^    jobId,\r?\n    status: rec\.status,\r?\n    result,\r?\n    lastNote: rec\.lastNote,\r?\n    persisted: persisted\.ok,$/m,
     to: '    jobId,\n    status: rec.status,\n    result,\n    lastNote: rec.lastNote,',
     expectGreen: false,
   },

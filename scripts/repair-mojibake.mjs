@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { execSync } from 'child_process';
 
 const WRITE = process.argv.includes('--write');
-const ROOT = 'C:/Users/simon/WebStormProjects/aigen';
+const ROOT = 'C:/Users/simon/OneDrive/PCTECHGUY/aigen';
 
 const LEAD = /[\u00C2\u00C3\u00E2]/;
 const RUN = /[^\x00-\x7F]+/g;

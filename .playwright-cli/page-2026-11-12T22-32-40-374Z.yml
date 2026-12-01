@@ -1,0 +1,99 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - complementary [ref=f4e3]:
+      - generic [ref=f4e4]:
+        - img "PCTG brand icon" [ref=f4e5]
+        - generic [ref=f4e6]:
+          - generic [ref=f4e7]: PCTG.AIGEN
+          - generic [ref=f4e8]: Command Center
+      - generic [ref=f4e9]:
+        - generic [ref=f4e10]: Command
+        - generic [ref=f4e11]:
+          - button "Dashboard" [ref=f4e12] [cursor=pointer]
+          - button "Leads" [ref=f4e17] [cursor=pointer]
+          - button "Workflows" [ref=f4e24] [cursor=pointer]
+          - button "Bots" [ref=f4e30] [cursor=pointer]
+          - button "Logs" [ref=f4e35] [cursor=pointer]
+          - button "Settings" [ref=f4e40] [cursor=pointer]
+        - generic [ref=f4e45]: Executive
+        - generic [ref=f4e46]:
+          - generic [ref=f4e47]:
+            - button "AiGen Strategy" [ref=f4e48] [cursor=pointer]
+            - generic [ref=f4e60]: CEO
+          - generic [ref=f4e61]:
+            - button "Finance" [ref=f4e62] [cursor=pointer]
+            - generic [ref=f4e66]: CFO
+          - generic [ref=f4e67]:
+            - button "Competitors" [ref=f4e68] [cursor=pointer]
+            - generic [ref=f4e75]: CMO
+          - generic [ref=f4e76]:
+            - button "SEO & Analytics" [ref=f4e77] [cursor=pointer]
+            - generic [ref=f4e81]: CMO
+          - generic [ref=f4e82]:
+            - button "Development" [ref=f4e83] [cursor=pointer]
+            - generic [ref=f4e88]: CTO
+          - generic [ref=f4e89]:
+            - button "Automation" [ref=f4e90] [cursor=pointer]
+            - generic [ref=f4e95]: COO
+        - generic [ref=f4e96]: All tools
+        - button "Toolbox" [ref=f4e97] [cursor=pointer]
+      - generic [ref=f4e106]:
+        - button "Ask the Genie" [ref=f4e107] [cursor=pointer]
+        - button "Owner Portal" [ref=f4e110] [cursor=pointer]
+    - generic [ref=f4e113]:
+      - banner [ref=f4e114]:
+        - generic [ref=f4e115]:
+          - generic [ref=f4e117]:
+            - generic [ref=f4e118]:
+              - 'generic "Ollama: Warning" [ref=f4e119]':
+                - generic [ref=f4e126]: Ollama
+                - generic [ref=f4e127]: Warning
+              - 'generic "ComfyUI: Warning" [ref=f4e128]':
+                - generic [ref=f4e135]: ComfyUI
+                - generic [ref=f4e136]: Warning
+            - 'generic "Social media — 0/8 networks linked (Warning) Facebook: Checking Instagram: Checking Messenger: Checking WhatsApp: Checking X: Checking YouTube: Checking TikTok: Checking LinkedIn: Checking" [ref=f4e138]':
+              - generic [ref=f4e148]: Social
+              - generic [ref=f4e149]: 0/8
+            - generic [ref=f4e151]:
+              - generic [ref=f4e155]: Live
+              - generic [ref=f4e156]: ·
+              - generic [ref=f4e157]: checked …
+            - button "Refresh" [ref=f4e158] [cursor=pointer]
+          - generic [ref=f4e164]:
+            - 'generic "Autopilot mode: idle (0 ticks)" [ref=f4e165]':
+              - generic [ref=f4e169]: idle
+              - generic [ref=f4e170]: · 0 ticks
+            - button "Open Owner Portal" [ref=f4e171] [cursor=pointer]
+            - generic [ref=f4e175]: 01:00:00
+            - button "Settings" [ref=f4e180] [cursor=pointer]
+        - generic [ref=f4e184]:
+          - generic [ref=f4e185]:
+            - heading "Ops Center" [level=1] [ref=f4e187]
+            - paragraph [ref=f4e188]: Campaign ops, funnel execution, AI advisor, local SEO, and support desk insights in one operating overview.
+          - generic [ref=f4e189]:
+            - button "New task" [ref=f4e190] [cursor=pointer]
+            - button "Owner Portal" [ref=f4e193] [cursor=pointer]
+      - main [ref=f4e196]:
+        - main "Ops Center workspace" [ref=f4e198]:
+          - generic [ref=f4e199]: Loading Ops Center…
+    - generic [ref=f4e203]:
+      - generic [ref=f4e204]:
+        - generic [ref=f4e205]:
+          - paragraph [ref=f4e206]: Welcome
+          - heading "Set up your AI business operator" [level=3] [ref=f4e207]
+        - button "Skip" [ref=f4e208] [cursor=pointer]
+      - generic [ref=f4e209]:
+        - button "AI CEO mode Let your Genie act as your chief executive across operations, sales, finance, and marketing. It will prioritise missed tasks and next actions automatically." [ref=f4e210] [cursor=pointer]:
+          - generic [ref=f4e211]: AI CEO mode
+          - paragraph [ref=f4e212]: Let your Genie act as your chief executive across operations, sales, finance, and marketing. It will prioritise missed tasks and next actions automatically.
+        - button "Owner mode Stay hands-on and use the app as a guided operating dashboard. The Genie still advises, but you keep direct control." [ref=f4e213] [cursor=pointer]:
+          - generic [ref=f4e214]: Owner mode
+          - paragraph [ref=f4e215]: Stay hands-on and use the app as a guided operating dashboard. The Genie still advises, but you keep direct control.
+      - paragraph [ref=f4e216]: Either way, anything generated with AI images waits for you to attach the picture before it can go out. Creator reposts, lead outreach and job assignment run without asking.
+      - generic [ref=f4e217]:
+        - generic [ref=f4e218]: Quick start
+        - list [ref=f4e219]:
+          - listitem [ref=f4e220]: • Review the AI CEO brief on the Home tab
+          - listitem [ref=f4e221]: • Check what needs attention next
+          - listitem [ref=f4e222]: • Launch a campaign, review CRM, or build a plan
+  - alert [ref=f4e223]

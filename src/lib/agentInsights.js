@@ -1,3 +1,4 @@
+import { findingWorkflow } from './rdWorkflow.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLeads } from './leads.js';
@@ -275,7 +276,7 @@ export function buildAgentInsights({ force = false, manualActions = [] } = {}) {
   const rd = readJson(dataFile('rd-scout.json'), {});
   const findings = Array.isArray(rd.findings) ? rd.findings : [];
   const effortRank = { S: 0, M: 1, L: 2 };
-  const pendingFindings = findings.filter((f) => f.status !== 'implemented');
+  const pendingFindings = findings.filter(f => f.status !== 'implemented' && f.status !== 'rejected');
   const targetFindings = pendingFindings.length ? pendingFindings : findings;
   const score = (f) =>
     (FINDING_RANK[f.priority] ?? 3) * 10 + (effortRank[f.effort] ?? 3);
@@ -288,13 +289,10 @@ export function buildAgentInsights({ force = false, manualActions = [] } = {}) {
   const eligibleFindings = targetFindings
     .filter(
       (f) =>
-        f.status === 'approved' &&
-        (f.ceoSignedOffAt || f.ceoGuidance) &&
-        /S|M/.test(String(f.effort || 'M')) &&
-        !f.engineer?.applied
+        findingWorkflow(f).readyToImplement && !f.engineer?.applied
     )
     .sort((a, b) => score(a) - score(b));
-  const topFinding = eligibleFindings[0] || [...targetFindings].sort((a, b) => score(a) - score(b))[0];
+  const topFinding = eligibleFindings[0] || targetFindings.filter(f => findingWorkflow(f).needsCeoReview).sort((a, b) => score(a) - score(b))[0];
   if (topFinding) {
     const isImpl = topFinding.status === 'implemented';
     items.push({
@@ -303,12 +301,12 @@ export function buildAgentInsights({ force = false, manualActions = [] } = {}) {
       priority: isImpl ? 'LOW' : String(topFinding.priority || 'medium').toUpperCase(),
       title: isImpl ? `R&D initiative implemented: ${topFinding.title}` : `R&D scout suggests: ${topFinding.title}`,
       detail: `${String(topFinding.why || '').slice(0, 150)} Action: ${String(topFinding.action || '').slice(0, 150)}`,
-      action: isImpl ? `Implemented by ${topFinding.assignedAgent || 'agent'} under Genie CEO/COO guidance` : `Effort ${topFinding.effort || '?'} — click "Go / Implement" to authorize the agent under manager guidance`,
+      action: isImpl ? `Implemented by ${topFinding.assignedAgent || 'agent'} under Genie CEO/COO guidance` : !findingWorkflow(topFinding).readyToImplement ? findingWorkflow(topFinding).blocker : `Effort ${topFinding.effort || '?'} — click "Go / Implement" to authorize the agent under manager guidance`,
       source: topFinding.source || 'docs/rd-scout.md',
       findingId: topFinding.id,
       product: topFinding.product || 'aigen',
       findingStatus: topFinding.status || 'suggested',
-      needsCeoDecision: !eligibleFindings.length && !isImpl,
+      needsCeoDecision: findingWorkflow(topFinding).needsCeoReview,
     });
   }
 

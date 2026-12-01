@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$projectDir = "C:\Users\simon\WebstormProjects\pc-builder"
+$projectDir = "C:\Users\simon\OneDrive\PCTECHGUY\pc-builder"
 $dist = Join-Path $projectDir "dist"
 $outDir = Join-Path $root "public\builder"
 

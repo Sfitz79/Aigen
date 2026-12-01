@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { registeredPanelIds } from './lib/panel-registry-check.mjs';
+import { classifyJunk } from '../src/lib/outreachQuality.js';
+import { STUDIO_TAB_IDS } from '../src/lib/studioTabs.js';
+const require = createRequire(import.meta.url);
+const { parse } = require('next/dist/compiled/babel/parser');
+const registry = fs.readFileSync(new URL('../src/components/studio/panels/PanelRegistry.js',import.meta.url),'utf8');
+assert.deepEqual([...registeredPanelIds(registry,parse)].sort(), [...STUDIO_TAB_IDS].sort());
+assert.deepEqual(registeredPanelIds("export const PANEL_REGISTRY = { home: dynamic(() => import('./Home')), ops: OpsPanel, 'automation': OpsPanel };",parse), ['home','ops','automation']);
+assert.throws(() => registeredPanelIds('export const PANEL_REGISTRY = {...other};',parse), /unresolved/);
+const removed = registry.replace(/\s+automation: OpsPanel,/, '');
+assert.ok(!registeredPanelIds(removed,parse).includes('automation'), 'A truly missing panel must still be detected');
+const genuine = { channel:'email', to:'buyer@example.com', leadSnippet:'Looking for a gaming PC for my son. Budget GBP 1000, based in Manchester.', message:'Thanks for asking about a custom gaming PC. What games does he play?' };
+assert.equal(classifyJunk(genuine).junk,false);
+assert.equal(classifyJunk({...genuine,leadSnippet:'unsubscribe from our newsletter'}).junk,true);
+assert.equal(classifyJunk({...genuine,to:'noreply@example.com'}).junk,true);
+assert.equal(classifyJunk({...genuine,leadSnippet:'We can help your business grow your revenue with our marketing agency.'}).junk,true);
+assert.equal(classifyJunk({...genuine,leadSnippet:'Content-Type: multipart/alternative\n--_000_RAW'}).junk,true);
+assert.equal(classifyJunk({...genuine,message:'Happy to help with your PC after your experience with poor reviews.'}).junk,false,'Vendor classification must inspect lead words, not our drafted reply');
+console.log('PASS: actual tab keys, static/dynamic imports, missing-entry detection, buyer drafts, and spam rejection.');
+
+assert.equal(classifyJunk({...genuine,leadSnippet:'[data-ogsb] .dark-image{display:block!important;width:auto!important;overflow:visible!important}'}).junk,true);
+assert.equal(classifyJunk({...genuine,leadSnippet:'Just one final email about building your company its own AI concierge.'}).junk,true);
+assert.equal(classifyJunk({...genuine,leadSnippet:'I need a gaming PC that can also run an AI assistant locally.'}).junk,false);
+console.log('PASS: real CSS/AI vendor regressions rejected; local AI PC buyer preserved.');

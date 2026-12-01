@@ -1,11 +1,19 @@
 ﻿/**
  * Which social platforms are currently available to publish to.
  *
- * LinkedIn is retired. Keep it blocked so already-scheduled legacy drafts fail
- * closed instead of being mistaken for a supported platform.
+ * LinkedIn is BACK (Boss, 2026-10-27): its OAuth/publish wiring is in place
+ * again, so the platform appears on the connect card once configured and
+ * publishes after the member authorisation completes.
+ *
+ * Reddit is RETIRED. Keep it blocked so connected tokens cannot post - the Boss
+ * monitors Reddit manually now (2026-10-27) after the autopilot's Reddit legs
+ * failed on every run with 'Subreddit is required'.
  */
 
-const DEFAULT_DISABLED = ['linkedin'];
+const DEFAULT_DISABLED = ['reddit'];
+const RETIRED_REASONS = {
+  reddit: 'retired 2026-10-27: the Boss monitors Reddit manually, so no automated Reddit publishes. Connected tokens remain in the store but the lane fails closed.',
+};
 
 /**
  * Platforms that still EXIST and stay connected, but must never publish.
@@ -82,6 +90,10 @@ export function publishingBlockedReason(id) {
   const key = String(id || '').toLowerCase();
   if (!key) return '';
   if (!isPlatformEnabled(key)) {
+    const retired = RETIRED_REASONS[key];
+    if (retired) {
+      return `${key} is switched off in this project and ${retired} Re-enable it in src/lib/platformAvailability.js if that changes.`;
+    }
     return `${key} is switched off in this project, so this leg was not attempted. It has no credentials configured. Re-enable it in src/lib/platformAvailability.js when it is ready.`;
   }
   if (publishingDisabledPlatforms().includes(key)) {

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { readSchedule, primeSchedule } from '@/lib/schedule';
 import { readRaw, readBrief, primeKnowledge } from '@/lib/knowledge';
 import { readMarket } from '@/lib/market';
@@ -6,8 +6,12 @@ import { readEvents, upcomingEvents, primeCalendar } from '@/lib/calendar';
 import { socialConnectSummary } from '@/lib/socialAnalytics';
 import { readRuntimeJson } from '@/lib/runtimeStore';
 import { getOverview } from '@/lib/seoOverview';
+import { pageSpeedDue, readPageSpeed, refreshPageSpeed } from '@/lib/pagespeed';
 
 export const dynamic = 'force-dynamic';
+
+const ANALYTICS_TTL_MS = 6 * 60 * 60 * 1000;
+const refreshAttempts = new Map();
 
 export async function GET(request) {
   // Prime the Brand Brain before reading it. Unprimed, readRaw()/readBrief()
@@ -26,18 +30,25 @@ export async function GET(request) {
    * were whatever was in git, and no amount of refreshing would move them. It
    * also disagreed with the SEO tab, which did fetch live - so two screens in the
    * same app showed two different truths. getOverview() is now the single source,
-   * shared with the SEO panel. Dashboard polling reads its cache only; live refresh
-   * stays an explicit SEO-panel action so a slow upstream cannot block the dashboard.
+   * shared with the SEO panel. Polls return the cache immediately and schedule
+   * stale analytics for refresh after responding. The dashboard button can force it.
    */
   const days = Math.min(90, Math.max(7, Number(new URL(request.url).searchParams.get('days')) || 30));
   let overview = null;
   let overviewError = '';
   try {
-    overview = await getOverview({ days, cacheOnly: true });
+    const force = new URL(request.url).searchParams.get('refresh') === '1';
+    overview = await getOverview({ days, force, cacheOnly: !force, ttlMs: ANALYTICS_TTL_MS });
+    if (!force && overview.stale && Date.now() - (refreshAttempts.get(days) || 0) >= 5 * 60 * 1000) {
+      refreshAttempts.set(days, Date.now());
+      after(() => getOverview({ days, ttlMs: ANALYTICS_TTL_MS }));
+    }
   } catch (err) {
     overviewError = String(err?.message || err);
   }
 
+  const pagespeed = await readPageSpeed(overview);
+  if (pageSpeedDue(pagespeed)) after(() => refreshPageSpeed(pagespeed));
   const schedule = readSchedule().sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
   const upcoming = schedule.filter((s) => new Date(s.scheduledFor) > new Date() && s.status === 'scheduled').slice(0, 3);
   const recentPosts = [...schedule]
@@ -78,6 +89,7 @@ export async function GET(request) {
     gscDates: overview?.gsc?.dates || [],
     gscPages: overview?.gsc?.pages || [],
     ga4Channels: overview?.ga4?.channels || [],
+    pagespeed,
     // Freshness is part of the payload, not an afterthought. A number with no
     // timestamp on it is a rumour.
     freshness: {
@@ -85,7 +97,7 @@ export async function GET(request) {
       stale: !!overview?.stale,
       staleReason: overview?.staleReason || (overviewError ? overviewError : null),
       period: overview?.period || null,
-      errors: overview?.errors || {},
+      errors: { gsc: overview?.errors?.gsc, ga4: overview?.errors?.ga4 },
       googleConfigured: overview?.googleConfigured ?? false,
     },
     social,

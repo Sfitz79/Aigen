@@ -26,7 +26,7 @@ console.log(lines[0] && lines[0].toLowerCase().includes('git-nowindow')
   ? 'PASS  the shim resolves FIRST'
   : 'FAIL  the shim does not win');
 
-const cwd = 'C:\\Users\\simon\\WebstormProjects\\aigen';
+const cwd = 'C:\\Users\\simon\\OneDrive\\PCTECHGUY\\aigen';
 const via = (cmd) => spawnSync('cmd.exe', ['/c', cmd], { encoding: 'utf8', env, cwd }).stdout || '';
 const without = (cmd) => spawnSync('cmd.exe', ['/c', cmd], { encoding: 'utf8', cwd }).stdout || '';
 

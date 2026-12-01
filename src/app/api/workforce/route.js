@@ -1,3 +1,6 @@
+import { getBusinessSales } from '@/lib/businessSales';
+import {businessDeliverySummary} from '@/lib/workforceDelivery';
+import {readPublishedPosts} from '@/lib/publishedStore';
 ﻿import { NextResponse } from 'next/server';
 import { runWorkforceTick, readWorkforceState, workforceNextRuns, workforceJobsWithMeta, isWorkforceBusy, runSingleJob, primeWorkforce, inUnattendedWindow, windowHours } from '@/lib/workforce';
 import { readOutreachState } from '@/lib/outreach';
@@ -16,6 +19,7 @@ export async function GET() {
     // endpoint needs priming: it is read-only, but it reads.
     await primeWorkforce();
     const st = readWorkforceState();
+    const sales = await getBusinessSales();
     const outreach = readOutreachState();
     const items = Array.isArray(outreach?.items) ? outreach.items : [];
     const stagedCount = items.filter((it) => it?.status === 'ready').length;
@@ -33,6 +37,7 @@ export async function GET() {
       tickCount: st?.tickCount || 0,
       probe: st?.probe || null,
       jobs: workforceJobsWithMeta(st || {}),
+      businessDelivery: { ...businessDeliverySummary(st?.jobs||{},readPublishedPosts()), targets: sales.targets, sales },
       nextRuns: workforceNextRuns(st || {}),
       outreach: {
         ready: stagedCount,

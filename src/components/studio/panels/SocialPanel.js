@@ -52,6 +52,8 @@ export default function SocialPanel() {
   const { socialPrefill: prefill, copiedId, copyText, settingsVersion: refreshKey } = useStudio();
   const [status, setStatus] = useState(null);
   const [postText, setPostText] = useState('');
+  const [catalogueProduct,setCatalogueProduct]=useState(null);
+  const [productTagMode,setProductTagMode]=useState('auto');
   const [imageUrl, setImageUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [groupId, setGroupId] = useState('');
@@ -170,7 +172,7 @@ export default function SocialPanel() {
       const res = await fetch('/api/social/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: tt.caption, platforms: [payload], bossOverride: { acknowledged: ttBossOverride, reason: ttBossOverrideReason } }),
+        body: JSON.stringify({ message: tt.caption, catalogueProduct, productTagMode, platforms: [payload], bossOverride: { acknowledged: ttBossOverride, reason: ttBossOverrideReason } }),
       });
       const d = await res.json();
       const r = (d.results || [])[0] || (d.error ? { ok: false, error: d.error } : { ok: false, error: 'No result' });
@@ -295,6 +297,29 @@ export default function SocialPanel() {
   const [ksEn, setKsEn] = useState({ rss: true, reddit: true, x: false, facebook: true });
   const [ksRun, setKsRun] = useState({ status: 'idle', text: '', error: '', bySource: [], matches: [] });
 
+  const [redditDraft, setRedditDraft] = useState({ url: '', text: '' });
+  const [redditDraftStatus, setRedditDraftStatus] = useState({ busy: false, error: false, message: '' });
+
+  const prepareRedditReply = async (event) => {
+    event.preventDefault();
+    setRedditDraftStatus({ busy: true, error: false, message: '' });
+    try {
+      const res = await fetch('/api/leads/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ redditThread: redditDraft }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.ok) throw new Error(result.error || 'Unable to prepare a Reddit reply.');
+      setRedditDraftStatus({ busy: false, error: false, message: result.duplicate
+        ? 'This thread already has an outreach record.'
+        : 'Draft saved in Owner Portal → Outreach.' });
+      setRedditDraft({ url: '', text: '' });
+    } catch (error) {
+      setRedditDraftStatus({ busy: false, error: true, message: error.message });
+    }
+  };
+
   const loadKsConfig = async () => {
     try {
       const d = await (await fetch('/api/leads/search')).json();
@@ -377,7 +402,7 @@ export default function SocialPanel() {
     }
   }, [loadStatus]);
 
-  const startConnect = (provider) => {
+  const startConnect = (provider,shopping=false) => {
     setAuthMsg(null);
     if (!status?.oauth?.appConfigured?.[provider]) {
       setAuthMsg({ status: 'error', text: `Add ${provider} app credentials in Settings → Social → OAuth to enable one-click login.` });
@@ -386,7 +411,7 @@ export default function SocialPanel() {
     reconnectRef.current = Boolean(status?.oauth?.connected?.[provider]);
     connectedAtBeforeRef.current = Number(status?.facebook?.connectedAt) || 0;
     setConnecting(provider);
-    const popup = window.open(`/api/social/auth/${provider}`, '_blank', 'width=640,height=720,popup=yes');
+    const popup = window.open(`/api/social/auth/${provider}${shopping?'?shopping=1':''}`, '_blank', 'width=640,height=720,popup=yes');
     popupRef.current = popup;
     if (!popup) {
       setConnecting(null);
@@ -447,6 +472,8 @@ export default function SocialPanel() {
   useEffect(() => {
     if (!prefill?.text || !prefill?.ts) return;
     setPostText(prefill.text);
+    setImageUrl(prefill.imageUrl||'');setVideoUrl(prefill.videoUrl||'');setCatalogueProduct(prefill.product||null);setProductTagMode('auto');setBossOverride(false);setBossOverrideReason('');setTtBossOverride(false);setTtBossOverrideReason('');
+    if(prefill.videoUrl)setTt(s=>({...s,videoPath:'public'+new URL(prefill.videoUrl,window.location.origin).pathname,caption:prefill.text}));
   }, [prefill?.ts]);
 
   const loadSchedule = async () => {
@@ -461,7 +488,7 @@ export default function SocialPanel() {
     if (!postText.trim() || !schedAt) return;
     setScheduleStatus({ status: 'running', error: '' });
     try {
-      const d = await (await fetch('/api/schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, platforms, scheduledFor: schedAt }) })).json();
+      const d = await (await fetch('/api/schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, catalogueProduct, productTagMode, platforms, scheduledFor: schedAt }) })).json();
       if (d.error) { setScheduleStatus({ status: 'error', error: d.error }); return; }
       setSchedule(d.schedule || []);
       setScheduleStatus({ status: 'done', error: '' });
@@ -565,7 +592,7 @@ export default function SocialPanel() {
       setPublishing(true);
       setResults([]);
       try {
-        const res = await fetch('/api/social/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, platforms: platforms.map((id) => (id === 'facebook-group' ? { id, groupId } : id)), bossOverride: { acknowledged: bossOverride, reason: bossOverrideReason } }) });
+        const res = await fetch('/api/social/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: postText, imageUrl, videoUrl, catalogueProduct, productTagMode, platforms: platforms.map((id) => (id === 'facebook-group' ? { id, groupId } : id)), bossOverride: { acknowledged: bossOverride, reason: bossOverrideReason } }) });
         const d = await res.json();
         setResults(d.error ? [{ platform: 'all', ok: false, error: d.error }] : d.results || []);
         if (d.bossOverrideApplied) setBossOverride(false);
@@ -731,6 +758,7 @@ export default function SocialPanel() {
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <PanelLabel>Publish a post</PanelLabel>
+        {catalogueProduct&&<div className="space-y-2 rounded-lg border border-lime-500/40 p-3"><p className="text-sm text-lime-100">Product advert: {catalogueProduct.title} · £{Number(catalogueProduct.price).toLocaleString('en-GB',{minimumFractionDigits:2})}</p><a className="break-all text-xs text-lime-300 underline" href={catalogueProduct.url} target="_blank" rel="noreferrer">Selected configuration purchase link</a><label className="block text-xs">Shopping tag behaviour<select className="ml-2 rounded border border-slate-600 bg-slate-950 p-2" value={productTagMode} onChange={e=>setProductTagMode(e.target.value)}><option value="auto">Include link; add native product tag where available</option><option value="required">Require native product tag; block unsupported channels</option><option value="off">Product link only</option></select></label><p className="text-xs text-slate-400">Aigen rechecks the product and price before posting. Native Instagram image tags need a matching product in the connected shop. Meta must also grant the app product-tagging permission. Video and other unsupported shopping tags are reported explicitly.</p><button type="button" className="mr-4 text-xs underline text-lime-200" onClick={()=>startConnect('facebook',true)}>Connect Instagram shopping tags</button><button type="button" className="text-xs underline text-slate-400" onClick={()=>setCatalogueProduct(null)}>Detach product and use the general composer</button></div>}
         <textarea value={postText} onChange={(e) => setPostText(e.target.value)} placeholder="Write or paste the post to publish (use content from the Marketing Suite, build marketing, or an advert)…" className="w-full h-32 bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)] resize-none" />
         <div className="grid sm:grid-cols-2 gap-3">
           <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Optional image URL (required for Instagram / FB photo)" className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-500 focus:outline-none focus:border-[var(--pctg-primary)]" />
@@ -773,7 +801,7 @@ export default function SocialPanel() {
           <div className="space-y-2">
             {results.map((r, i) => (
               <div key={i} className={`text-xs rounded-lg p-2 border ${r.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`}>
-                <span className="font-medium capitalize">{r.platform === 'all' ? 'Publish' : r.platform.replace('-', ' ')}</span>: {r.ok ? `Published (${r.id || 'ok'})` : r.error}
+                <span className="font-medium capitalize">{r.platform === 'all' ? 'Publish' : r.platform.replace('-', ' ')}</span>: {r.ok ? `Published (${r.id || 'ok'})` : r.error}{r.productTag?.notice&&<p className="mt-1 text-slate-300">{r.productTag.notice}</p>}
               </div>
             ))}
           </div>
@@ -1341,6 +1369,23 @@ export default function SocialPanel() {
           </div>
         )}
       </div>
+
+      <form onSubmit={prepareRedditReply} className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-3">
+        <PanelLabel>Prepare a Reddit reply</PanelLabel>
+        <p className="text-xs text-slate-400">Open Reddit yourself to find a current PC-buying question. Add the link and summarise the budget, location and what they need. Automated search requires Reddit's written commercial approval.</p>
+        <label className="block text-xs text-slate-300">
+          Reddit thread URL
+          <input required type="url" value={redditDraft.url} onChange={(e) => setRedditDraft((draft) => ({ ...draft, url: e.target.value }))} className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2" />
+        </label>
+        <label className="block text-xs text-slate-300">
+          What is the buyer asking for?
+          <textarea required maxLength={1200} rows={3} value={redditDraft.text} onChange={(e) => setRedditDraft((draft) => ({ ...draft, text: e.target.value }))} className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2" />
+        </label>
+        <button type="submit" disabled={redditDraftStatus.busy} className="rounded-md bg-slate-800 px-3 py-2 text-xs disabled:opacity-50">
+          {redditDraftStatus.busy ? 'Preparing…' : 'Prepare reply for review'}
+        </button>
+        {redditDraftStatus.message && <p role="status" className={redditDraftStatus.error ? 'text-xs text-rose-300' : 'text-xs text-emerald-300'}>{redditDraftStatus.message}</p>}
+      </form>
 
       <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">

@@ -1,7 +1,7 @@
-# PCTG AI Builder — Hardware Scout (prices · value · compatibility · reliability)
-Updated: 29 September at 11:57 · Run #27 · 121 record(s) on file (see C:\Users\simon\WebstormProjects\aigen\docs\pcb-hardware-scout.md for full state)
+﻿# PCTG AI Builder — Hardware Scout (prices · value · compatibility · reliability)
+Updated: 23 October at 18:51 · Run #28 · 121 record(s) on file (see C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\pcb-hardware-scout.md for full state)
 
-Latest research: "gaming PC build best value parts UK £800 £1200 2026"
+Latest research: "PSU reliability rankings 2026 UK which PSU brand"
 
 ## Hardware Intel on File
 ### [PRICE] Forge PC offers an £800 Gaming PC Build for 2026 — £800

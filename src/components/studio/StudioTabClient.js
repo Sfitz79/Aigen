@@ -2,6 +2,7 @@
 
 import PanelErrorBoundary from '@/components/studio/PanelErrorBoundary';
 import { PANEL_REGISTRY } from '@/components/studio/panels/PanelRegistry';
+import OpsPanel from '@/components/studio/panels/OpsPanel';
 import { TABS } from '@/components/studio/constants';
 
 /**
@@ -47,8 +48,12 @@ const TAB_LABELS = {
  * on every single tab click. This component now renders only the panel.
  */
 export default function StudioTabClient({ tab }) {
-  const Panel = PANEL_REGISTRY[tab];
+  const Panel = tab === 'automation' ? OpsPanel : PANEL_REGISTRY[tab];
   const tabLabel = TAB_LABELS[tab] || TABS.find((t) => t.id === tab)?.name || 'Studio workspace';
+
+  if (!Panel) {
+    return <main aria-label={`${tabLabel} workspace`} className="contents"><div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">No panel is registered for “{tab}”.</div></main>;
+  }
 
   return (
     <main aria-label={`${tabLabel} workspace`} className="contents">

@@ -124,6 +124,10 @@ function extractPurpose(message) {
  */
 const SOLICITATIONS = [
   [
+    /\b(?:building\s+your\s+(?:company|business)\s+(?:its\s+own|an?)|we\s+(?:build|create|offer|sell)\s+(?:your\s+(?:company|business)\s+)?(?:an?\s+)?(?:own\s+)?)\s*AI\s+(?:concierge|chatbot|receptionist|assistant)\b/i,
+    'AI service vendor solicitation - selling to us, not a PC buyer',
+  ],
+  [
     /(negative|bad|poor|fake)\s+(google\s+)?reviews?|review\s+(removal|takedown|management|cleanup)|manage\s+(your\s+)?(negative\s+)?(google\s+)?reviews|online\s+reputation|reputation\s+management|boost\s+(your\s+)?(online\s+)?(perception|reputation)|no\s+win,?\s*no\s+fee/i,
     'review/reputation management vendor — selling to us, not a PC buyer',
   ],

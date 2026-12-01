@@ -11,7 +11,8 @@ import {
   updateB2bInitiative,
   resolveManualAction,
 } from '@/lib/ownerPortal';
-import { apiOk, apiError } from '@/lib/apiUtils';
+import { apiOk, apiError, requireAuth } from '@/lib/apiUtils';
+import { primeComplaints, resolveComplaint, flushComplaints } from '@/lib/complaintAlerts';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -39,7 +40,8 @@ export async function GET(request) {
       import('@/lib/bossInbox'),
       import('@/lib/mediaLinks'),
     ]);
-    await Promise.all([primeOutreach(), primeOrg(), primeInbox()]);
+    const { primeScout } = await import('@/lib/rdScout');
+    await Promise.all([primeOutreach(), primeOrg(), primeInbox(), primeScout(), primeComplaints()]);
     // Produce due briefs cheaply on read if their time has passed and they don't exist yet.
     generateDueBriefs();
     const portal = readPortal();
@@ -110,6 +112,15 @@ export async function POST(request) {
         return apiOk({ ...result, initiatives: readPortal().b2bInitiatives });
       }
       case 'manual-action': {
+        if (String(body.id || '').startsWith('complaint:')) {
+          await primeComplaints();
+          const result = resolveComplaint(body.id, body.resolution);
+          if (!result.ok) return apiError(result.error);
+          const saved = await flushComplaints();
+          if (!saved.ok) return apiError(saved.error || 'Complaint resolution could not be saved.');
+          const portal = readPortal();
+          return apiOk({ ...result, manualActions: portal.manualActions, manualArchive: portal.manualArchive });
+        }
         const result = resolveManualAction(body.id, { resolution: body.resolution, title: body.title, note: body.note });
         if (!result.ok) return apiError(result.error);
         const portal = readPortal();
@@ -133,10 +144,21 @@ export async function POST(request) {
         const result = await runRdScout();
         return apiOk({ ...result, rdScout: readPortal().rdScout });
       }
+      case 'rd-ceo-review': {
+        const { ceoReviewFindings, primeScout, flushScout } = await import('@/lib/rdScout');
+        await primeScout();
+        const result = await ceoReviewFindings({ limit: 1, findingIds: [String(body.id)] });
+        const persisted = await flushScout();
+        if (result.status === 'error' || persisted?.ok === false) return apiError(result.note || persisted.error);
+        return apiOk({ ...result, rdScout: readPortal().rdScout });
+      }
       case 'rd-implement': {
-        const { implementFinding } = await import('@/lib/rdScout');
+        const { implementFinding, primeScout, flushScout } = await import('@/lib/rdScout');
+        await primeScout();
         const result = await implementFinding(body.id, { guidance: body.guidance });
         if (!result.ok) return apiError(result.error);
+        const saved = await flushScout();
+        if (saved?.ok === false) return apiError(saved.error);
         return apiOk({ ...result, rdScout: readPortal().rdScout });
       }
       case 'outreach-gate': {
@@ -145,6 +167,17 @@ export async function POST(request) {
         const result = applyQualityGate();
         await flushOutreach();
         return apiOk({ ...result, outreach: readPortal().outreach });
+      }
+      case 'reddit-reply-posted': {
+        const authError = await requireAuth(request);
+        if (authError) return authError;
+        const { primeOutreach, flushOutreach, markRedditReplyPosted } = await import('@/lib/outreach');
+        await primeOutreach();
+        const result = markRedditReplyPosted(body.id);
+        if (!result.ok) return apiError(result.error, 404);
+        const saved = await flushOutreach();
+        if (!saved.ok) return apiError('The reply status could not be saved.', 503);
+        return apiOk({ note: 'Reddit reply recorded as manually posted.' });
       }
       case 'outreach-send': {
         // primeOutreach loads the durable outbox from Neon; flushOutreach awaits

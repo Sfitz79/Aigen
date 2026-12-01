@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: { serverActions: { bodySizeLimit: '10mb' }, agentUpgrade: 'security' },
   reactStrictMode: false,
   typescript: { ignoreBuildErrors: true },
   compiler: { styledComponents: true },
@@ -39,3 +40,4 @@ const nextConfig = {
 };
 
 export default nextConfig;
+

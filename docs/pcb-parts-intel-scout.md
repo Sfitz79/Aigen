@@ -1,9 +1,38 @@
-# PCTG AI Builder — Parts Intelligence Scout (availability · supersession · brands · render references)
-Updated: 29 September at 13:41 · Run #19 · 54 record(s) on file (see C:\Users\simon\WebstormProjects\aigen\docs\pcb-parts-intel-scout.md for full state)
+﻿# PCTG AI Builder — Parts Intelligence Scout (availability · supersession · brands · render references)
+Updated: 23 October at 18:52 · Run #20 · 58 record(s) on file (see C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\pcb-parts-intel-scout.md for full state)
 
-Latest research: "discontinued AMD CPU models 2026 superseded replacement UK"
+Latest research: "RTX 5000 series discontinued RTX 4000 superseded stock 2026"
 
 ## Parts & Render Intel on File
+### [AVAILABLE · ASUS] GeForce RTX 5060 (gpu)
+- Notes: The ASUS Dual GeForce RTX 5060 is currently stocked with 8GB GDDR7 memory and PCIe 5.0 support; features DLSS 4 and HDMI 2.1b.
+- Reliability: praise
+- Image render reference: dual-fan mid-tower GPU, tempered glass shroud, axial fan design, GDDR7 memory modules visible on PCB
+- Source: https://www.amazon.co.uk/rtx/s?k=rtx
+
+
+### [RESTOCK · NVIDIA] GeForce RTX 4090 (gpu)
+- Notes: High-end RTX 4090 models are currently hard to find in UK retail stock due to high demand and recent supply chain shifts.
+- Reliability: praise
+- Image render reference: triple-fan full-length reference design, triple-slot width, robust heatsink shroud, GDDR6X memory
+- Source: https://www.nvidia.com/en-gb/geforce/
+
+
+### [AVAILABLE · NVIDIA] GeForce RTX 5070 Ti (gpu)
+- Notes: The RTX 5070 Ti is part of the new 50-series lineup and is available with DLSS 4 support and improved power efficiency.
+- Reliability: praise
+- Image render reference: dual-fan or triple-fan mid-tower GPU, tempered glass side panel, GDDR7 memory, PCIe 5.0 slot
+- Source: https://www.nvidia.com/en-gb/geforce/rtx/
+
+
+### [SUPERSEDED · NVIDIA] GeForce RTX 4060 Ti (gpu)
+- Replaces/superseded by: GeForce RTX 5060 / 5070
+- Notes: The RTX 4060 Ti has been superseded by the newer RTX 50-series equivalents; older stock is being replaced in retailers.
+- Reliability: mixed
+- Image render reference: single-fan compact design, tempered glass shroud, GDDR6 memory, PCIe x16 slot
+- Source: https://www.nvidia.com/en-gb/geforce/rtx/
+
+
 ### [SUPERSEDED · AMD] AMD Ryzen 7 5700X3D (cpu)
 - Replaces/superseded by: AMD Ryzen 7 5800X3D (original name)
 - Notes: The original 5700X3D model has been phased out by AMD.
@@ -130,30 +159,4 @@ Latest research: "discontinued AMD CPU models 2026 superseded replacement UK"
 - Notes: This describes a common visual characteristic for high-performance GPUs, particularly those with triple-fan cooling solutions.
 - Image render reference: Graphics card with triple cooling fans, brushed metal shroud, copper heat pipes, and aluminum heatsink.
 - Source: https://stock.adobe.com/images/graphics-card-with-triple-cooling-fans-and-brushed-metal-shroud-on-dark-slate-background-with-lens-flare-featuring-copper-heat-pipes-and-aluminum-heatsink-for-pc-gaming-hardware/2163460503
-
-
-### [IMAGE-REF · NVIDIA] RTX 4090 AD102 GPU Cooler Design (gpu)
-- Notes: Flagship NVIDIA GeForce RTX 40 series cards, specifically the AD102 GPU, are noted to feature 4-slot coolers with triple-fan reference designs.
-- Image render reference: 4-slot cooler with triple-fan reference design.
-- Source: https://blog.progressiverobot.com/flagship-nvidia-geforce-rtx-40-ad102-gpu-powered-graphics-cards-could-feature-4-slot-coolers-with-triple-fan-reference-designs
-
-
-### [AVAILABLE · Various] Triple Fan Graphics Cards (General Class) (gpu)
-- Notes: Multiple sources confirm the availability and testing of various triple-fan graphics card models for 2026, indicating this is a current and relevant product class.
-- Reliability: praise
-- Source: https://www.guidespot.com/best-triple-fan-graphics-cards/
-
-
-### [AVAILABLE · Crucial] Crucial (storage)
-- Notes: Praised for reliability and performance, Crucial offers a wide range of SSDs suitable for various use cases.
-- Reliability: praise
-- Image render reference: 2.5-inch M.2 NVMe SSD
-- Source: https://duckduckgo.com/y.js?ad_domain=oneclearwinner.co.uk&ad_provider=bingv7aa&ad_type=txad&click_metadata=ErRZhoF8WF9ffBO6xq0ZZVzVntN1KSx1doET3flbAdtFFBHBr4OdRES-2lqZ8lYw1UZpxlwskbuXjctKHZmJ0Slg6aJ8rVy-9XmxgYULTo_ApFuwNw5ObojciaPT4vx1DT59
-
-
-### [AVAILABLE · Samsung] Samsung (storage)
-- Notes: Samsung is renowned for its high reliability and excellent performance, making it a top choice for many users.
-- Reliability: praise
-- Image render reference: 2.5-inch M.2 NVMe SSD
-- Source: https://diskprices.org/data-research/best-ssd-brands-samsung-western-digital-crucial-reliability-2026
 

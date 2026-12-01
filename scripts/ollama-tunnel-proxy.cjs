@@ -14,7 +14,7 @@
  * The token is NOT in this file and NOT in git. It is read from:
  *   1. AIGEN_OLLAMA_TUNNEL_TOKEN (env)
  *   2. %TEMP%\ollama-tunnel-token.txt
- * The same value must be set on Vercel as OLLAMA_URL_USER (see llm.js support).
+ * The same value must be set on Vercel as OLLAMA_TUNNEL_TOKEN (see llm.js).
  *
  * Fails CLOSED: if no token is configured, every request is refused. A proxy that
  * silently allows traffic when it cannot authenticate is worse than no proxy.
@@ -36,6 +36,8 @@ function loadToken() {
 }
 
 const TOKEN = loadToken();
+const GENIE_TOKEN = (process.env.AIGEN_GENIE_TUNNEL_TOKEN || '').trim();
+let genieActive = false;
 if (!TOKEN) {
   console.error('[ollama-proxy] NO TOKEN CONFIGURED - refusing all traffic (fail closed).');
   console.error(`[ollama-proxy] Write one to: ${TOKEN_FILE}`);
@@ -63,17 +65,35 @@ const server = http.createServer((req, res) => {
   const q = req.url.indexOf('?');
   const tokenQ = new URL(req.url, 'http://x').searchParams.get('token') || '';
   const supplied = bearer || req.headers['x-api-key'] || tokenQ;
-  if (!supplied || !timingSafeEqual(supplied, TOKEN)) {
+  const studio = supplied && timingSafeEqual(supplied, TOKEN);
+  const genie = !studio && GENIE_TOKEN && bearer && timingSafeEqual(bearer, GENIE_TOKEN);
+  if (!studio && !genie) {
     res.writeHead(401, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ error: 'unauthorized' }));
   }
 
   const stripped = q >= 0 ? req.url.slice(0, q) : req.url;
+  if (genie && (req.method !== 'POST' || req.url !== '/api/chat')) {
+    res.writeHead(404, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'not found' }));
+  }
+  if (genie && genieActive) {
+    res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '5' });
+    return res.end(JSON.stringify({ error: 'Genie is busy' }));
+  }
+  if (genie) genieActive = true;
   const up = http.request({ host: TARGET, port: TARGET_PORT, path: stripped, method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json' } }, (upRes) => {
     res.writeHead(upRes.statusCode || 502, { 'content-type': 'application/json' });
     upRes.pipe(res);
   });
+  res.once('close', () => {
+    if (genie) genieActive = false;
+    if (!res.writableFinished) up.destroy();
+  });
+  if (genie) up.setTimeout(35000, () => up.destroy());
   up.on('error', (e) => {
+    if (res.destroyed) return;
+    if (res.headersSent) return res.destroy();
     res.writeHead(502, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: `ollama unreachable: ${e.code || e.message}` }));
   });

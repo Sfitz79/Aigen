@@ -59,12 +59,8 @@ export async function GET() {
       channelId: CONFIG.youtubeChannelId || '',
       oauth: false,
     },
-    reddit: {
-      configured: oauth.appConfigured.reddit || oauth.connected.reddit,
-      username: oauth.accounts.reddit.username || '',
-      clientId: CONFIG.redditClientId ? CONFIG.redditClientId.slice(0, 8) + '…' : '',
-      oauth: oauth.connected.reddit,
-    },
+    // reddit intentionally omitted from the status payload (retired 2026-10-27,
+    // Boss monitors it manually); its token stays in the store, unused.
     tiktok: {
       configured: !!CONFIG.tiktokAccessToken || oauth.connected.tiktok,
       hasToken: !!CONFIG.tiktokAccessToken || oauth.connected.tiktok,
@@ -77,6 +73,12 @@ export async function GET() {
       username: oauth.accounts.threads.username || '',
       displayName: oauth.accounts.threads.displayName || '',
       oauth: oauth.connected.threads,
+    },
+    linkedin: {
+      configured: !!oauth.appConfigured.linkedin || !!CONFIG.linkedinAuthorUrn,
+      name: oauth.accounts.linkedin.name || '',
+      authorUrn: oauth.accounts.linkedin.authorUrn || '',
+      oauth: oauth.connected.linkedin,
     },
   });
 }

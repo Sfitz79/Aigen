@@ -151,6 +151,7 @@ export async function POST(request) {
       { status: okCount > 0 ? 200 : 400 },
     );
   } catch (error) {
-    return NextResponse.json({ error: `Upload failed: ${error.message}` }, { status: 500 });
+    console.error('[upload] failed:', error);
+    return NextResponse.json({ error: 'Upload failed. See server logs for details.' }, { status: 500 });
   }
 }

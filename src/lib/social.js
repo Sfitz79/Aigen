@@ -12,7 +12,7 @@ let redditUaCache = '';
 async function redditUserAgent() {
   if (redditUaCache) return redditUaCache;
   try {
-    const { CONFIG } = await import('./config');
+    const { CONFIG } = await import('./config.js');
     redditUaCache = String(CONFIG.redditUserAgent || '').trim() || 'aigen-studio/1.0';
   } catch {
     redditUaCache = 'aigen-studio/1.0';
@@ -27,7 +27,7 @@ function qs(params) {
 }
 
 async function graph(token, path, method = 'GET', body = null) {
-  const { fetchWithRetry } = await import('./utils');
+  const { fetchWithRetry } = await import('./utils.js');
   const url = `${FB}${path}${method === 'GET' && token ? (path.includes('?') ? '&' : '?') + `access_token=${encodeURIComponent(token)}` : ''}`;
   const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000) };
   if (method === 'GET') {
@@ -159,12 +159,12 @@ async function igPublishWithBackoff(accountId, creationId, token) {
   throw new Error(`Instagram media container ${creationId} not ready after timeout (last: ${lastErr || 'unknown'}).`);
 }
 
-export async function igPublish(accountId, caption, imageUrl, token, videoUrl = '') {
+export async function igPublish(accountId, caption, imageUrl, token, videoUrl = '', productTags = []) {
   if (!accountId) throw new Error('Instagram account ID is not configured.');
   if (!imageUrl && !videoUrl) throw new Error('Instagram requires a public image or video URL.');
   const media = videoUrl
     ? await graph(token, `/${accountId}/media`, 'POST', { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: true })
-    : await graph(token, `/${accountId}/media`, 'POST', { image_url: imageUrl, caption });
+    : await graph(token, `/${accountId}/media`, 'POST', { image_url: imageUrl, caption, ...(productTags.length?{product_tags:JSON.stringify(productTags)}:{}) });
   const creationId = media?.id;
   if (!creationId) throw new Error('Instagram returned no creation id.');
   return igPublishWithBackoff(accountId, creationId, token);
@@ -334,7 +334,7 @@ export async function redditSubredditInfo(subreddit, token) {
 }
 
 export async function tiktokCreatorInfo() {
-  const { getSocialToken } = await import('./socialAuth');
+  const { getSocialToken } = await import('./socialAuth.js');
   const { token } = await getSocialToken('tiktok');
   if (!token) throw new Error('TikTok access token is not configured.');
   const res = await fetch(`${TIKTOK_API}/post/publish/creator_info/query/`, {
@@ -381,7 +381,7 @@ export async function tiktokPublish({
   isAigc = false,
   videoUrl = null,
 }) {
-  const { getSocialToken } = await import('./socialAuth');
+  const { getSocialToken } = await import('./socialAuth.js');
   const { token } = await getSocialToken('tiktok');
   if (!token) throw new Error('TikTok access token is not configured (Settings → Social → TikTok).');
 
@@ -395,7 +395,7 @@ export async function tiktokPublish({
   // rejection (url_ownership_unverified), not a slower option - so refuse it loudly at the
   // call site rather than sending a request we know cannot succeed.
   if (!useFileUpload) {
-    const { canUsePullFromUrl } = await import('./tiktokPublishRules');
+    const { canUsePullFromUrl } = await import('./tiktokPublishRules.js');
     if (!canUsePullFromUrl()) {
       throw new Error(
         'TikTok will not pull video from a URL unless the URL domain is verified as ours in the developer portal, and that verification has not been done. Send the video as a file upload instead of a URL.'
@@ -468,7 +468,7 @@ export async function tiktokPublish({
     // Explain the failure instead of relaying TikTok's raw text. The most common
     // message here is "Invalid media_type or post_mode" - TikTok's catch-all invalid_param,
     // which names two fields and is usually about neither. See explainTikTokInitFailure.
-    const { explainTikTokInitFailure } = await import('./tiktokPublishRules');
+    const { explainTikTokInitFailure } = await import('./tiktokPublishRules.js');
     const explained = explainTikTokInitFailure({
       code: initDataRes?.error?.code || '',
       message: initDataRes?.error?.message || '',
@@ -517,7 +517,7 @@ export async function tiktokPublish({
 }
 
 export async function tiktokCheckStatus(publishId) {
-  const { getSocialToken } = await import('./socialAuth');
+  const { getSocialToken } = await import('./socialAuth.js');
   const { token } = await getSocialToken('tiktok');
   if (!token) throw new Error('TikTok access token is not configured.');
   const res = await fetch(`${TIKTOK_API}/post/publish/status/?publish_id=${publishId}`, {
@@ -533,7 +533,7 @@ const THREADS_HOST = 'https://graph.threads.net';
 const THREADS_GRAPH = `${THREADS_HOST}/v1.0`;
 
 async function threadsGraph(token, path, method = 'GET', body = null) {
-  const { fetchWithRetry } = await import('./utils');
+  const { fetchWithRetry } = await import('./utils.js');
   const url = `${THREADS_GRAPH}${path}${method === 'GET' ? (path.includes('?') ? '&' : '?') + `access_token=${encodeURIComponent(token)}` : ''}`;
   const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000) };
   if (method !== 'GET') opts.body = JSON.stringify({ ...body, access_token: token });
@@ -547,7 +547,7 @@ async function threadsGraph(token, path, method = 'GET', body = null) {
 }
 
 export async function threadsPublishText(text, opts = {}) {
-  const { getSocialToken } = await import('./socialAuth');
+  const { getSocialToken } = await import('./socialAuth.js');
   const { token, userId } = await getSocialToken('threads');
   if (!token) throw new Error('Threads access token is not configured.');
   let uid = userId || '';
@@ -561,6 +561,18 @@ export async function threadsPublishText(text, opts = {}) {
   // Threads posts are capped at 500 characters.
   const bodyText = (text || '').length > 497 ? `${(text || '').slice(0, 497)}…` : (text || '');
   const imageUrl = String(opts.imageUrl || '').trim();
+  const videoUrl = String(opts.videoUrl || '').trim();
+  if(videoUrl&&/^https:\/\//i.test(videoUrl)){
+    const container=await threadsGraph(token,`/${uid}/threads`,'POST',{media_type:'VIDEO',video_url:videoUrl,text:bodyText});
+    const deadline=Date.now()+90000;
+    while(Date.now()<deadline){
+      const status=await threadsGraph(token,`/${container.id}?fields=status,error_message`);
+      if(status.status==='FINISHED')return threadsGraph(token,`/${uid}/threads_publish`,'POST',{creation_id:container.id});
+      if(['ERROR','EXPIRED'].includes(status.status))throw new Error('Threads video processing failed: '+(status.error_message||status.status));
+      await new Promise(resolve=>setTimeout(resolve,2500));
+    }
+    throw new Error('Threads video is still processing. Check its status before retrying.');
+  }
   // Threads fetches media from a PUBLIC https URL — a local path is only usable
   // via the public base URL (ngrok), so we only attach truly absolute URLs.
   if (imageUrl && /^https:\/\//i.test(imageUrl)) {
@@ -573,4 +585,69 @@ export async function threadsPublishText(text, opts = {}) {
   const publish = await threadsGraph(token, `/${uid}/threads_publish`, 'POST', { creation_id: container.id });
   const handle = username ? `@${username}` : 'me';
   return { id: publish.id, url: `https://www.threads.net/${handle}/post/${publish.id}` };
+}
+
+/**
+ * Publish a TEXT post as the authorised LinkedIn member.
+ *
+ * Endpoint: POST https://api.linkedin.com/rest/posts (versioned REST content
+ * API). Requires the w_member_social product grant + access token minted via
+ * OAuth2 with openid. Text-only; LinkedIn REST accepts up to 3000 characters
+ * for a standard post (member feeds allow up to 3000 visible).
+ *
+ * Returns { id, url } where url uses the activity id (strip the 'urn:li:share:'
+ * prefix and use the numeric id for a permalink style URL).
+ */
+export async function linkedinPublish(text, opts = {}) {
+  const { getSocialToken, linkedinAuthorUrn } = await import('./socialAuth.js');
+  const { token, sub } = await getSocialToken('linkedin');
+  if (!token) throw new Error('LinkedIn access token is not configured — connect LinkedIn (Settings → Social) first.');
+  const author = opts.authorUrn || linkedinAuthorUrn(sub);
+  if (!author || !/^urn:li:person:/.test(author)) {
+    throw new Error('LinkedIn author URN could not be resolved (member id missing from the stored token). Reconnect LinkedIn or set LINKEDIN_AUTHOR_URN.');
+  }
+  const commentary = (text || '').slice(0, 3000);
+  if (!commentary.trim()) throw new Error('LinkedIn post text is empty.');
+  const res = await fetch('https://api.linkedin.com/rest/posts', {
+    method: 'POST',
+    signal: AbortSignal.timeout(30000),
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      accept: 'application/json',
+      'LinkedIn-Version': '202401',
+      'X-Restli-Protocol-Version': '2.0.0',
+    },
+    body: JSON.stringify({
+      author,
+      commentary,
+      visibility: 'PUBLIC',
+      distribution: {
+        feedDistribution: 'MAIN_FEED',
+        targetEntities: [],
+        thirdPartyDistributionChannels: [],
+      },
+      lifecycleState: 'PUBLISHED',
+      isReshareDisabledByAuthor: false,
+    }),
+  }).catch((e) => { throw new Error(`LinkedIn API unreachable: ${e?.message || e}`); });
+  const raw = await res.text().catch(() => '');
+  if (res.status !== 201 && res.status !== 200) {
+    let detail = raw;
+    try { const j = JSON.parse(raw); detail = j.message || j.errorDetail || j.status || raw; } catch { /* keep raw */ }
+    throw new Error(`LinkedIn post failed (HTTP ${res.status}): ${String(detail).slice(0, 300)}`);
+  }
+  // 201 order: the new entity id arrives in the x-restli-id (v2) or
+  // x-linkedin-id (legacy) header, and sometimes in the body.
+  let id = '';
+  try {
+    const j = raw ? JSON.parse(raw) : {};
+    id = j.id || j.value?.id || '';
+  } catch { /* header fallback below */ }
+  const headerId = res.headers.get('x-restli-id') || res.headers.get('x-restli-partial-update-entity-id') || '';
+  id = id || headerId || res.headers.get('x-linkedin-id') || '';
+  const activity = id.startsWith('urn:li:activity:') || id.startsWith('urn:li:share:')
+    ? id
+    : `urn:li:activity:${id}`;
+  return { id, url: id ? `https://www.linkedin.com/feed/update/${activity}/` : '' };
 }

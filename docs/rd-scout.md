@@ -1,7 +1,7 @@
 # PCTG R&D Scout — 24/7 improvement + market-gap research
-Updated: 29 September at 11:57 · Run #57 · 150 finding(s) on file (12 implemented, 83 CEO-approved for engineering, 0 awaiting CEO, 48 rejected) (see .local/rd-scout.json for full state)
+Updated: 23 October at 18:50 · Run #58 · 150 finding(s) on file (12 implemented, 84 CEO-approved for engineering, 0 awaiting CEO, 46 rejected) (see .local/rd-scout.json for full state)
 
-Latest agenda item: market-gap (query: "what software app are people looking for right now")
+Latest agenda item: app:aigen (query: "AI marketing operations dashboard features 2026")
 
 ## Implemented R&D Initiatives & Executive Sign-offs
 ### [IMPLEMENTED ✓] [FEATURE · HIGH · M] Implement 'Startup Programs' Management
@@ -65,6 +65,27 @@ Latest agenda item: market-gap (query: "what software app are people looking for
 - Manager Guidance (Genie CEO/COO): Approved with full executive authority.
 
 ## CEO-Approved Ready for Engineering (waiting on implementation)
+### [APPROVED ✓] [LAYOUT · HIGH · M] Unified Data Lake for Social & Advert Pipelines
+- Product: Aigen Studio
+- Why: Top 2026 tools (Sources 3, 5) consolidate disparate data sources into a single view to reduce cognitive load; the current separation of 'social pipeline' and 'advert pipeline' creates fragmentation.
+- Action: Refactor the Next.js state management to merge social lead data and advert conversion metrics into a unified dashboard grid, replacing multiple tabs with a single 'All Leads' filterable view.
+- CEO Executive Guidance: Ship: Refactor the Next.js state management to merge social and advert pipelines into a single 'All Leads' view. Prioritise data integrity by ensuring existing lead IDs are preserved during the merge; target this as a core UX improvement for the current sprint.
+- Source: https://improvado.io/blog/ai-dashboard
+
+### [APPROVED ✓] [FUNCTION · MEDIUM · S] Automated Insight Generation (Text-to-Action)
+- Product: Aigen Studio
+- Why: The 2026 guide (Source 4) emphasises AI that explains 'why' metrics move rather than just showing numbers; current static dashboards lack this narrative layer.
+- Action: Enable the LLM agent to scan daily lead sweep results and auto-generate a text summary in the owner portal explaining which specific campaign or social channel drove conversions, with one-click drill-down links.
+- CEO Executive Guidance: Ship: Enable the existing LLM agent to generate daily text summaries explaining conversion drivers. Use the current lead sweep data as context; ensure output is concise and links directly to relevant dashboard rows without requiring new infrastructure.
+- Source: https://www.trackingplan.com/blog/ai-marketing-dashboard
+
+### [APPROVED ✓] [DESIGN · LOW · S] Mobile-First Owner Portal View
+- Product: Aigen Studio
+- Why: 2026 trends (Source 7) dictate responsive, mobile-first interfaces for busy owners who check metrics on-the-go; desktop-heavy layouts miss critical engagement windows.
+- Action: Audit the Next.js CSS grid to ensure the owner portal renders a single-column, touch-friendly layout by default, prioritising 'Action Required' alerts over dense data tables.
+- CEO Executive Guidance: Ship: Audit the Next.js CSS grid to enforce a single-column, touch-friendly layout for the owner portal by default. Prioritise rendering 'Action Required' alerts at the top of the mobile view; this is a low-effort refactor that directly addresses the mobile-first constraint.
+- Source: https://www.greenmo.space/blogs/post/ai-marketing-dashboard
+
 ### [APPROVED ✓] [FEATURE · HIGH · S] Highlight Linux-based foundation and benefits
 - Product: Crimson OS
 - Why: Multiple search results (e.g., realitypathing.com, codecarbon.com, lizensa.com) indicate that Linux is a primary alternative to Windows 11 for businesses in 2026. Emphasising Crimson OS's Linux foundation can immediately position it as a viable and modern alternative, appealing to businesses seeking stability, security, and potentially lower licensing costs.
@@ -183,36 +204,15 @@ Latest agenda item: market-gap (query: "what software app are people looking for
 - CEO Executive Guidance: Develop a diagnostic report feature that clearly outlines detected issues and the actions taken by the optimizer, using simple language. Avoid technical jargon where possible. This will help users understand PC issues without professional help.
 - Source: https://www.iobit.com/en/advancedsystemcarefree.php
 
-### [APPROVED ✓] [FUNCTION · HIGH · M] Add detailed component compatibility checks
-- Product: AI Builder (pctechguy.app)
-- Why: Ensures customers can build a stable PC, reducing support queries and improving customer satisfaction.
-- Action: Implement real-time compatibility checks for each component selected by the user, displaying a warning if a combination might be unstable.
-- CEO Executive Guidance: Implement real-time compatibility checks for each component selected by the user, displaying a warning if a combination might be unstable. Ensure the checks are fast and do not significantly impact the user experience.
-- Source: https://techguided.com/best-custom-pc-builders/
-
-### [APPROVED ✓] [FUNCTION · MEDIUM · M] Offer a 'Quick Build' option
-- Product: AI Builder (pctechguy.app)
-- Why: Allows users to quickly select and configure a pre-defined build, increasing conversion rates and user satisfaction.
-- Action: Add a 'Quick Build' option where users can select from pre-defined configurations (e.g., budget, mid-range, high-end) with all components pre-chosen.
-- CEO Executive Guidance: Add a 'Quick Build' option where users can select from pre-defined configurations (e.g., budget, mid-range, high-end) with all components pre-chosen. Ensure the pre-defined builds are well-researched and competitive.
-- Source: https://techguided.com/best-custom-pc-builders/
-
-### [APPROVED ✓] [FUNCTION · LOW · S] Implement a 'Build History' feature
-- Product: AI Builder (pctechguy.app)
-- Why: Allows users to revisit and modify previous builds, increasing user engagement and satisfaction.
-- Action: Add a 'Build History' section where users can view and edit previous builds, with the option to save and share them.
-- CEO Executive Guidance: Add a 'Build History' section where users can view and edit previous builds, with the option to save and share them. Ensure the feature is easy to use and does not add significant complexity to the app.
-- Source: https://techcult.com/18-best-custom-pc-builder-websites-for-you/
-
 ## Needs Revisions (resubmit for CEO approval)
+- [REVISE] Zero-Click Workflow Triggers — Revise: The request for 'zero-click' auto-routing of leads introduces unacceptable liability for a custom PC builder with no dedicated legal/compliance team. Rewrite the action to 'Auto-route qualified leads with a mandatory 2-second owner confirmation modal that can be disabled only if the owner explicitly opts in', ensuring brand safety and data control.
 - [REVISE] Enhance AI-driven recommendations — Refine the AI algorithm to better understand user preferences and provide more accurate and relevant component recommendations. Focus on improving the accuracy of the AI recommendations rather than overhauling the entire system.
 - [REVISE] Implement Linux Compatibility — Integrating Linux compatibility in Crimson OS is a good idea. However, prioritize the integration of basic Linux support rather than full distribution compatibility. Focus on key components like drivers and system utilities.
 - [REVISE] Advanced Custom PC Configurator with AI-driven Compatibility & Performance Advice — Focus on integrating basic AI-driven compatibility checks and performance estimations. Keep the configurator user-friendly and avoid overcomplicating the interface.
 - [REVISE] Enhance User Interface for Clarity and Simplicity — Simplify the layout and design elements to focus on essential features and make navigation more straightforward. Ensure the changes maintain a clean and professional look while enhancing usability. Prioritize this task as high-effort.
-- [REVISE] AI-Driven Windows PC Optimizer — Focus on integrating AI-driven optimization features into our existing PCTG System Optimizer. No need for a full Windows PC optimizer app.
 ## Rejected by CEO
+- [REJECTED] Predictive Lead Scoring & Churn Alerts — Reject: Implementing a lightweight ML model for predictive lead scoring requires external APIs, training data history, and significant compute resources that exceed the zero-budget constraint of a one-person micro-business. This feature is not actionable without an existing data lake or paid AI service integration.
 - [REJECTED] Integrated Task Management for PC Optimisation — This suggestion is too broad and ambitious for a one-person micro-business with zero budget. Integrating a full-fledged task manager with scheduling, process management, and to-do list functionality is a significant development effort that goes beyond simple optimisation and could introduce scope creep and maintenance burden. The cited source is also an ad domain, not a reliable market research source.
 - [REJECTED] Enhance Real-time Monitoring Capabilities — Real-time monitoring, while desirable, is beyond the scope and resource constraints of a one-person micro-business. It introduces significant complexity in terms of background processes, resource management, and potential conflicts, which we cannot adequately support at this time.
 - [REJECTED] Integrate CRM functionalities into social pipeline — Integrating full CRM functionalities is a significant undertaking, far beyond the scope and budget of a micro-business. Our focus should remain on core social media management, not enterprise-level CRM.
 - [REJECTED] Enhance analytics for AEO foundations — The suggestion mentions 'AEO foundations' without defining what AEO means in our context or how it relates to Aigen. Without a clear understanding of what 'AEO' refers to for PCTechGuy Online, this suggestion is too vague to action.
-- [REJECTED] Develop a 'workforce agent' task management view — The concept of 'workforce agents' within Aigen is not defined or currently implemented. We do not have a 'workforce agent' feature, making this suggestion unactionable and based on a non-existent product component.

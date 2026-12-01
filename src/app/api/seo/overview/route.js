@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { getOverview } from '@/lib/seoOverview';
+import { pageSpeedDue, readPageSpeed, refreshPageSpeed } from '@/lib/pagespeed';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,8 +33,13 @@ export async function GET(request) {
 
   const data = await getOverview({ days, force, cacheOnly });
 
+  const pagespeed = await readPageSpeed(data);
+  if (!cacheOnly && pageSpeedDue(pagespeed)) after(() => refreshPageSpeed(pagespeed));
+  const { pagespeed: oldPageSpeedError, ...errors } = data.errors || {};
   return NextResponse.json({
     ...data,
+    errors,
+    pagespeed,
     cached: data.cached === true,
     stale: data.stale === true,
     asOf: data.asOf || null,

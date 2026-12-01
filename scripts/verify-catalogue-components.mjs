@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {quoteSelection,partName,BUILD_CATEGORIES,buildDescription} from '../src/lib/catalogueBuild.js';
+const catalogue=Object.fromEntries(BUILD_CATEGORIES.map((k,i)=>[k,[{id:i+1,name:k,slug:k,price:100,stock:1}]]));
+const selection=Object.fromEntries(BUILD_CATEGORIES.map((k,i)=>[k,{id:i+1}]));
+const checks=Object.fromEntries(['cpuMotherboard','ramSupported','powerEnough','gpuClearance','coolerMount','storageSupported','pcieSlot','ramSpeedOptimal','gpuPowerConnector','formFactorFits','selectionValid'].map(k=>[k,true]));
+const quote={parts_total:800,complete_price:1136.6,total:1136.6,build_delivery:0};
+const request=async path=>path.endsWith('validate')?checks:quote;
+assert.equal((await quoteSelection(selection,{catalogue,request})).price,'1140.00');
+await assert.rejects(quoteSelection({...selection,cpu:{id:99}},{catalogue,request}),/available processor/);
+await assert.rejects(quoteSelection({cpu:selection.cpu},{catalogue,request}),/eight categories/);
+await assert.rejects(quoteSelection(selection,{catalogue,request:async path=>path.endsWith('validate')?{...checks,cpuMotherboard:false}:quote}),/Compatibility check failed/);
+await assert.rejects(quoteSelection(selection,{catalogue,request:async path=>path.endsWith('validate')?checks:{...quote,total:1200,complete_price:1200}}),/pricing policy/);
+await assert.rejects(quoteSelection(selection,{catalogue,request:async path=>path.endsWith('validate')?checks:{...quote,build_delivery:250}}),/delivery structure/);
+assert.match(partName({name:'FURY Beast',manufacturer:'Kingston',specs:{mpn:'KF560C30BBEK2-32',casLatency:30}}),/Kingston.*KF560C30BBEK2-32.*CL30/);
+const html=buildDescription({descriptionHtml:'<h2>Full system specification</h2><table><tr><td>OLD GPU</td></tr></table><h2>Best use case</h2><p>OLD CLAIM</p><h2>Expected performance</h2><p>999 FPS</p>'},[{category:'gpu',name:'New & Safe GPU'}]);
+assert(!html.includes('OLD GPU')&&!html.includes('999 FPS')&&!html.includes('OLD CLAIM'));assert(html.includes('New &amp; Safe GPU'));
+console.log('PASS: exact selections, compatibility failures, complete-price formula, no double delivery, model/CL labels and specification replacement');

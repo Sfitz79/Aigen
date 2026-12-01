@@ -55,6 +55,6 @@
     "Instagram posts require a public image URL.",
     "WhatsApp requires the WHATSAPP_API_TOKEN / PHONE_NUMBER_ID / BUSINESS_ACCOUNT_ID settings before sending.",
     "Autonomous code apply gates (both default ON as described): PCTG_ENGINEER_AUTO_APPLY=medium (App Engineer risk band) and PCPITSTOP_AUTO_APPLY=low (self-improve loop). Set to 'off' to make the Genie propose-only if ever needed.",
-    "Product roots for QC/engineering: aigen = this repo; AI Builder = C:/Users/simon/WebstormProjects/pc-builder (Laravel 12); Optimizer Pro/Crimson Core = C:/Users/simon/WebstormProjects/untitled1 (React+Vite+Express); Crimson OS landing = crimsoncore-os-advert (static); charity PCTG Optimizer = pcpitstop-system optimizer (Node stub). Backups for every auto-apply live in .local/product-patch-backups/."
+    "Product roots for QC/engineering: aigen = this repo; AI Builder = C:/Users/simon/OneDrive/PCTECHGUY/pc-builder (Laravel 12); Optimizer Pro/Crimson Core = C:/Users/simon/OneDrive/PCTECHGUY/untitled1 (React+Vite+Express); Crimson OS landing = crimsoncore-os-advert (static); charity PCTG Optimizer = pcpitstop-system optimizer (Node stub). Backups for every auto-apply live in .local/product-patch-backups/."
   ]
 }

@@ -59,7 +59,12 @@ export function connectedPlatforms() {
   // find anywhere to post. Threads is connected (measured live 2026-10-13: threads=true,
   // @pctechguyonline) and is text-native, which is exactly what a credited repost needs.
   if (s.connected?.threads) plats.push('threads');
-  if (s.connected?.reddit) plats.push('reddit');
+  // Reddit RETIRED from automated lanes (Boss 2026-10-27): he monitors Reddit
+  // manually and its legs failed on every run ("Subreddit is required"). Do not
+  // re-add here without also clearing the pending schedule targets - the old
+  // entries carried 'reddit' and partial-errored forever.
+  // LinkedIn is back (Boss 2026-10-27): text-native once the member grant lands.
+  if (s.connected?.linkedin) plats.push('linkedin');
   return [...new Set(plats)];
 }
 
@@ -86,8 +91,10 @@ export function textNativePostablePlatforms() {
   const out = [];
   // Threads: connected, text-native, no media required.
   if (s.connected?.threads) out.push('threads');
-  // Reddit: connected, text-native (link posts), so a credited share fits.
-  if (s.connected?.reddit) out.push('reddit');
+  // LinkedIn: back (Boss 2026-10-27), text-native member posts.
+  if (s.connected?.linkedin) out.push('linkedin');
+  // Reddit was here but is RETIRED (Boss 2026-10-27) - monitored manually, so
+  // automated credited reposts to subreddits are gone; see platformAvailability.js.
   // X only while it has a USER token. s.connected.x is false for an app-only token, so this
   // cannot accidentally re-admit the read-only case that broke the lane.
   if (s.connected?.x && !s.connected?.xReadOnly) out.push('x');
@@ -179,8 +186,8 @@ async function builderFloorBuild() {
 // GPU lines add the chipset brand+model when it isn't already in the name
 // (2026-09-27 boss directive: "list gpu brand and model also"):
 //   "Asus DUAL OC (GeForce RTX 3050 6GB)" — brand + chipset + SKU.
-export async function builderFullSpec() {
-  const b = await builderFloorBuild();
+export async function builderFullSpec(build) {
+  const b = build === undefined ? await builderFloorBuild() : build;
   if (!b) return '';
   const names = new Set();
   const lines = (b.components || [])
@@ -200,23 +207,12 @@ export async function builderFullSpec() {
   return `FULL BUILD SPEC (£${total} all-in):\n${lines.join('\n')}`;
 }
 
-async function builderFloorAnchor() {
-  // Engine-verified post-fix floor: genuine 1440p-capable starting point.
-  // 2026-09-27 v3 (PSU-floor + future-proof engine): budget-1050 anchor now
-  // returns £1,222.57 with an MSI GeForce RTX 5060 VENTUS 2X OC + Ultra 5
-  // 250K Plus — 32GB DDR5, 850W PSU, AIO, shroud case, all directive-floors
-  // met. The RTX 5050 build (~£1,166) stays OUT of the 1440p claim — it is
-  // a 1080p card. v2's £1,163.12 (RTX 5060 + CX550) retired: CX550 550W
-  // fails the new 850W 1440p floor.
-  const fallback = 'the cheapest complete 1440p-capable gaming rig today is £1,222.57 all-in (core spec: Intel Core Ultra 5 250K Plus + MSI GeForce RTX 5060 VENTUS 2X OC, 32GB DDR5, 850W PSU, 240mm AIO), hand-built, no hidden extras and a 2-year warranty';
-  const b = await builderFloorBuild();
-  if (!b) return fallback;
-  const total = Number(b?.all_in_total);
-  const byCat = (re) => (b.components || []).find((c) => re.test(String(c.category || '')));
-  const gpu = byCat(/gpu/i)?.name || '';
-  const cpu = byCat(/cpu|processor/i)?.name || '';
-  const parts = [gpu, cpu].filter(Boolean).join(' + ');
-  return `the cheapest complete 1440p gaming rig today is ${total} all-in${parts ? `, built around a ${parts}` : ''}, hand-built, no hidden extras and a 2-year warranty`;
+async function builderFloorAnchor(build) {
+  const b = build === undefined ? await builderFloorBuild() : build;
+  if (!b || !Number.isFinite(Number(b.all_in_total))) return '';
+  const byCat = re => (b.components || []).find(c => re.test(String(c.category || '')));
+  const parts = [byCat(/gpu/i)?.name, byCat(/cpu|processor/i)?.name].filter(Boolean).join(' + ');
+  return 'A current complete custom gaming PC build is GBP ' + Number(b.all_in_total).toFixed(2) + ' all-in' + (parts ? ', built around ' + parts : '') + '. Use only these supplied product facts; do not claim cheapest pricing or unsupported gaming performance.';
 }
 
 async function removeScheduled(id) {
@@ -317,9 +313,9 @@ async function runAutoCampaignInner({ force = false, publishNow = true } = {}) {
   // Anchor the campaign in a REAL, verified price/spec from the live shop
   // catalog. The brand proofing judge refuses specific-less copy and we must
   // never publish numbers we can't back - so write ads around honest facts.
-  let topic = pickCampaignTopic();
-  const anchor = await builderFloorAnchor();
-  if (anchor) topic = `${topic}\n\nREAL SPEC ANCHOR (safe to quote - verified against the live shop catalog): ${anchor}`;
+  const build = await builderFloorBuild();
+  const anchor = await builderFloorAnchor(build);
+  const topic = anchor ? `A complete custom gaming PC from PCTechGuy Online, built for a UK buyer.\n\nREAL SPEC ANCHOR (verified live shop facts): ${anchor}` : 'Custom gaming PC advice from PCTechGuy Online for UK buyers. Ask about the customer games, budget and intended use. Do not invent a specific build, price, stock level or performance claim.';
 
   const platforms = connectedPlatforms();
   const canPublish = enabled && platforms.length > 0;
@@ -336,14 +332,14 @@ async function runAutoCampaignInner({ force = false, publishNow = true } = {}) {
   // FULL spec of the anchored build is attached to every draft so the Boss can
   // match the image to the REAL components (Boss request 2026-09-26). One fetch,
   // shared across batches; empty string when the live catalog is unreachable.
-  const specs = await builderFullSpec();
+  const specs = await builderFullSpec(build);
   try {
-    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours, specs })) });
+    batches.push({ kind: 'image', n: 2, ...(await createPostsAndSchedule({ topic, count: 2, platforms, media: 'image', startAt: imgStart, spacingHours, specs, draftOnly: true })) });
   } catch (e) {
     batches.push({ kind: 'image', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
   try {
-    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 24, specs })) });
+    batches.push({ kind: 'video', n: 1, ...(await createPostsAndSchedule({ topic, count: 1, platforms, media: 'video', startAt: vidStart, spacingHours: 24, specs, draftOnly: true })) });
   } catch (e) {
     batches.push({ kind: 'video', error: String(e?.message || e).slice(0, 200), scheduled: [] });
   }
@@ -353,6 +349,14 @@ async function runAutoCampaignInner({ force = false, publishNow = true } = {}) {
   const errors = batches.filter((b) => b.error).map((b) => `${b.kind}: ${b.error}`);
   const scheduledIds = scheduled.map((s) => s.id);
 
+  if (!scheduled.length && !draftedPosts.length) {
+    const error = errors.join(' | ') || 'No captions passed the creation and brand checks.';
+    st.lastCampaignAttemptAt = new Date().toISOString();
+    st.lastCampaignError = error;
+    writeState(st);
+    return { ran: true, status: 'error', scheduledCount: 0, draftedPosts: [], published: [], batchErrors: errors, reason: 'No marketing drafts or scheduled posts were created: ' + error };
+  }
+  st.lastCampaignError = '';
   let published = [];
   let publishPending = false;
   const wantPublish = publishNow !== false;

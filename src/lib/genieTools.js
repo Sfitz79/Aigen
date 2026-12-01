@@ -1,3 +1,6 @@
+import { listAgentSkills, readAgentSkill } from './agentSkills.js';
+import { wordpressRequest } from './wordpress.js';
+import { performanceLookup } from './performanceKnowledge.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -42,13 +45,14 @@ import { readSchedule, writeSchedule, primeSchedule, flushSchedule } from './sch
 import { getSocialToken, socialAuthStatus } from './socialAuth.js';
 import { fbSearchGroups, fbGroupFeed, fbMyGroups, messengerSend, whatsappSend } from './social.js';
 import { createAdvertJob, runAdvertPipeline } from './advertJobs.js';
-import { queueDraft, isAutoAuthorized } from './bossInbox.js';
+import { queueDraft, isAutoAuthorized, primeInbox, flushInbox } from './bossInbox.js';
 import { leadsSummary, appendLead } from './leads.js';
 import { createLead } from './crm.js';
 import { readCompetitorItems } from './competitor.js';
 import { readMarket } from './market.js';
 import { readPrices } from './suppliers.js';
 import { readRaw, readPcpitstop, readMarketingBrain, readManualBrain, readBrief } from './knowledge.js';
+import { refreshCatalogueKnowledge } from './catalogueKnowledge.js';
 import { listAgents, readAgent, writeAgent, deleteAgent } from './agents.js';
 import { brandProofContext, proofMarketing, scoreBrandCompliance } from './brandProof.js';
 import { getBrandScenario, scenarioContext, brandKitContext } from './brandKit.js';
@@ -62,7 +66,7 @@ import { reviewApp } from './appReview.js';
 import { researchTopic, webSearch, webIntelStatus } from './webIntel.js';
 import { runRdScout, readRdScout } from './rdScout.js';
 import { autoMaintain } from './genieSelf.js';
-import { recordGenieLesson } from './genieLessons.js';
+import { genieLessonsContext, primeGenieLessons, recordGenieLesson } from './genieLessons.js';
 import { createGoal, updateGoal, goalSummary, workerSummary, workforceContext, readWorkers, logLedger, readLedger } from './workers.js';
 import {
     orgChart, addDepartment, addMember, promoteMember,
@@ -640,8 +644,18 @@ async function listGenieAgents(q = '') {
   };
 }
 
-async function createGenieAgent({ name, content = '', instructions = '' }) {
-  const safeName = String(name || '').trim();
+// The agent tools historically disagreed on the identifier key: run_agent
+// documented `{ agent }` while create/read/update/delete required `{ name }`.
+// The Genie therefore passed `agent` to delete_agent and got "An agent name is
+// required" even when the agent existed in the registry. Accept every common
+// alias here so one identifier works for every agent operation.
+function agentIdentifier(params = {}) {
+  return String(params.name || params.agent || params.agent_name || params.agentName || params.id || '').trim();
+}
+
+async function createGenieAgent(params = {}) {
+  const safeName = agentIdentifier(params);
+  const { content = '', instructions = '' } = params;
   if (!safeName) throw new Error('An agent name is required.');
   const existing = listAgents().some((a) => a.name.toLowerCase() === safeName.toLowerCase());
   if (existing) throw new Error(`Agent "${safeName}" already exists. Use update_agent to change it.`);
@@ -657,7 +671,8 @@ async function createGenieAgent({ name, content = '', instructions = '' }) {
   };
 }
 
-async function readGenieAgent({ name }) {
+async function readGenieAgent(params = {}) {
+  const name = agentIdentifier(params);
   if (!name) throw new Error('An agent name is required.');
   let agent;
   try { agent = readAgent(name); } catch (err) { throw new Error(String(err?.message || err)); }
@@ -667,7 +682,9 @@ async function readGenieAgent({ name }) {
   };
 }
 
-async function updateGenieAgent({ name, content = '', instructions = '' }) {
+async function updateGenieAgent(params = {}) {
+  const name = agentIdentifier(params);
+  const { content = '', instructions = '' } = params;
   if (!name) throw new Error('An agent name is required.');
   const existing = readAgent(name);
   let body = content;
@@ -682,12 +699,14 @@ async function updateGenieAgent({ name, content = '', instructions = '' }) {
   };
 }
 
-async function deleteGenieAgent({ name }) {
+async function deleteGenieAgent(params = {}) {
+  const name = agentIdentifier(params);
   if (!name) throw new Error('An agent name is required.');
-  const removed = deleteAgent(name);
+  const result = deleteAgent(name);
+  const removed = result?.deleted === true;
   return removed
-    ? { text: `Agent "${name}" deleted.`, deleted: true }
-    : { text: `Agent "${name}" not found — nothing deleted.`, deleted: false };
+    ? { text: `Agent "${name}" deleted.${result.seeded ? ' The shipped definition returns on the next cold start.' : ''}`, deleted: true, seeded: !!result.seeded }
+    : { text: result?.message || `Agent "${name}" not found — nothing deleted.`, deleted: false, seeded: !!result?.seeded };
 }
 
 function platformRules(platform) {
@@ -702,13 +721,18 @@ function platformRules(platform) {
   return rules[platform] || { maxCaption: 2000, maxHashtags: 5, tone: 'professional', cta: 'Check out our website' };
 }
 
-async function runGenieAgent({ agent, topic, platforms = ['tiktok', 'instagram', 'youtube'], proof = true }) {
+async function runGenieAgent(params = {}) {
+  const agent = agentIdentifier(params);
+  const { topic, platforms = ['tiktok', 'instagram', 'youtube'], proof = true } = params;
   if (!agent) throw new Error('An agent name is required.');
   if (!topic) throw new Error('A topic is required.');
   const platList = Array.isArray(platforms) && platforms.length ? platforms : ['tiktok', 'instagram', 'youtube'];
 
   let agentPrompt = '';
   try { agentPrompt = readAgent(agent).content; } catch { throw new Error(`Agent "${agent}" not found.`); }
+
+  await primeGenieLessons();
+  const verifiedLessons = genieLessonsContext();
 
   // Generate content per platform in-process (runs without needing the child-process script)
   const genPerPlatform = [];
@@ -719,6 +743,8 @@ async function runGenieAgent({ agent, topic, platforms = ['tiktok', 'instagram',
       const system = `You are a social media content expert for ${getPrimaryDomain()}, a UK custom PC retailer.
 ${agentPrompt ? `\nAgent instructions:\n${agentPrompt}\n` : ''}
 ${sysProof}
+${verifiedLessons}
+You are a specialist reporting to Genie. Use the provided knowledge and verified lessons, flag missing evidence and platform constraints, and return a draft for the CEO to verify. A draft does not establish that it was published or converted.
 Generate a single ${platform.toUpperCase()} post for this topic. Follow the agent's instructions and the brand voice.
 Platform rules:
 - Tone: ${rules.tone}
@@ -1983,7 +2009,7 @@ function marketingMediaMode(kind = '', allowAiMedia = false, pool = []) {
   return 'draft';                          // queue for Boss image approval
 }
 
-export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image', kind = '', allowAiMedia = false, specs = '' }) {
+export async function createPostsAndSchedule({ topic, count = 3, platforms = ['facebook', 'instagram'], startAt = '', start = '', spacingHours = 24, media = 'image', kind = '', allowAiMedia = false, specs = '', draftOnly = false }) {
   // The queue is durable. Prime before reading it and flush after writing, or the
   // posts are scheduled into a /tmp copy and lost on the next cold start while
   // the response says "Scheduled N posts".
@@ -1997,12 +2023,12 @@ export async function createPostsAndSchedule({ topic, count = 3, platforms = ['f
   const needsMedia = !['none', 'false', 'off'].includes(String(media).toLowerCase());
   const hasMediaPlatform = platList.some((p) => IMAGE_REQUIRING_PLATFORMS.includes(p));
   const approvedPool = needsMedia && hasMediaPlatform ? approvedMediaPool() : [];
-  const mediaMode = marketingMediaMode(kind, allowAiMedia, approvedPool);
+  const mediaMode = draftOnly ? 'draft' : marketingMediaMode(kind, allowAiMedia, approvedPool);
   if (mediaMode === 'pool') media = 'manual';
   const brandProof = brandProofContext();
   const prodCtx = productionContext();
   const sys =
-    `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write ${n} distinct social posts about the given topic, each on its own line starting with "POST:". Make them varied angles (hook, spec/benchmark, deal/value, story/behind-the-scenes, testimonial, educational). UK English, £ prices only if supplied, each post a complete caption with 2-4 relevant hashtags, one clear CTA to ${primary}. Mention the brand's real differentiators: hand-built & tested, free build/testing, 2-year warranty. ${NO_SPEC_HALLUCINATION} No labels besides the "POST:" prefix.
+    `You are the senior marketing manager at ${primary} (UK custom gaming PC builder). Write ${n} distinct social posts about the given topic, each on its own line starting with "POST:". Make them varied angles (hook, spec/benchmark, deal/value, story/behind-the-scenes, testimonial, educational). UK English, £ prices only if supplied, each post a complete caption with 2-4 relevant hashtags, one clear CTA to ${primary}. Mention the brand's real differentiators: hand-built & tested, free build/testing, 2-year warranty. ${NO_SPEC_HALLUCINATION} No labels besides the "POST:" prefix. These are built-to-order PCs: do not claim ready-to-ship availability, stock, delivery dates or dispatch speed unless explicitly supplied as verified facts.
 ${brandProof}${prodCtx}
 Follow the brand voice, DO list and avoid the DON'T list strictly. Match the tone, structure and quality standard of previous advert samples.
 SPEC GROUNDING (MANDATORY — a strict reviewer rejects vague overselling): if the topic contains a REAL SPEC ANCHOR (a verified "£X all-in — CPU + GPU" line), EVERY post MUST quote that exact named spec and price verbatim (e.g. "£971.95 all-in — Intel Core Ultra 5 225F + Asus DUAL OC") instead of vague praise. Never write "killer setup", "great value", "high performance" or "top-of-the-line" WITHOUT naming the exact CPU+GPU+price in the same post. One concrete verified number beats three superlatives. NOTE (2026-09-27 boss review): the old £1,416.88/RTX 3060 anchor was RETIRED as OVERPRICED — never quote it; use the current engine floor from builderFloorAnchor.
@@ -2040,7 +2066,8 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   }
 
   // Brand-proof all posts before scheduling (deterministic heuristic hard gate + LLM floor)
-  const proof = await campaignProof({ content: posts.join('\n\n') });
+  const proofReference = `${brandProof}\nCURRENT SUPPLIED PRODUCT FACTS (use these as evidence; do not reject a supplied model merely because it is unfamiliar):\n${specs}\n${topic}\nFlag any contradiction or unsupported addition in the caption.`;
+  const proof = await campaignProof({ content: posts.join('\n\n'), reference: proofReference });
   if (!proof.passed) {
     // Re-inject stricter brand constraints and regenerate
     const strictSys = `${sys}\n\nIMPORTANT: The previous draft FAILED brand proofing (heuristic ${proof.heuristicScore}/80, LLM ${proof.score}/75). Issues: ${(proof.issues || []).slice(0, 5).join('; ')}. Recomply STRICTLY with the brand voice, DO list and avoid all DON'T items. Previous ad scripts show this is how the brand speaks. Revise and try again.`;
@@ -2055,7 +2082,7 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
       console.warn(`[genie] strict retry dropped ${strictPass.rejected.length} non-caption draft(s): ${strictPass.rejected.join(' | ').slice(0, 300)}`);
     }
     // Verify the regenerated batch actually passes — never schedule sub-standard copy.
-    const reProof = await campaignProof({ content: posts.join('\n\n') });
+    const reProof = await campaignProof({ content: posts.join('\n\n'), reference: proofReference });
     if (!reProof.passed) throw new Error(`Posts failed brand proofing twice (heuristic ${proof.heuristicScore}/${reProof.heuristicScore} vs 80 gate, LLM ${proof.score}/${reProof.score} vs 60 floor) and were not scheduled. First-round issues: ${(proof.issues || []).slice(0, 6).join(' | ') || 'none listed'}. Second-round issues: ${(reProof.issues || []).slice(0, 6).join(' | ') || 'none listed'}.`);
   }
 
@@ -2074,7 +2101,8 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
   // Boss-approval workflow (mandate 2026-09-26): when the target platforms
   // require media but no Boss-approved manual pool/auto-authorised lane exists,
   // queue the finished copy for Boss image approval instead of scheduling.
-  if (needsMedia && hasMediaPlatform && mediaMode === 'draft') {
+  if (draftOnly || (needsMedia && hasMediaPlatform && mediaMode === 'draft')) {
+    await primeInbox();
     const drafts = posts.map((p, i) =>
       queueDraft({
         kind,
@@ -2086,6 +2114,8 @@ SCORING-RUBRIC REMINDER (a strict reviewer will score you 85+ only when EVERY po
         specs,
       })
     );
+    const draftSave = await flushInbox();
+    if (draftSave?.ok === false) throw new Error(`Marketing draft save failed: ${draftSave.error || 'durable storage unavailable'}`);
     return {
       drafted: true,
       text: `Drafted ${drafts.length} marketing post(s) for ${platList.join(', ')} — they are waiting in the Owner Portal → Marketing Drafts. Open Owner Portal, review/edit the copy, attach/select the image you created for each, then Approve & auto-post and they publish on schedule. No AI visual was generated.`,
@@ -2737,6 +2767,24 @@ async function refreshModelKnowledge({ online = true, distill = true } = {}) {
   };
 }
 
+async function syncCatalogueKnowledgeTool() {
+  const r = await refreshCatalogueKnowledge();
+  const s = r.summary || {};
+  const range = s.lowestPrice != null && s.highestPrice != null
+    ? `, price range £${Number(s.lowestPrice).toFixed(2)}–£${Number(s.highestPrice).toFixed(2)}`
+    : '';
+  const warnings = (r.errors || []).length ? ` Warnings: ${r.errors.join('; ')}` : '';
+  return {
+    ok: r.ok,
+    text: r.ok
+      ? `Live catalogue knowledge refreshed at ${r.snapshot.updatedAt}: ${s.activeProducts || 0} active Shopify products, ${s.componentCount || 0} in-stock PcBuilder components${range}. Aigen now quotes from this snapshot, not older hardcoded prices.${warnings}`
+      : `Catalogue refresh failed: ${r.error || 'unknown error'}`,
+    summary: s,
+    sources: r.snapshot?.sources || null,
+    errors: r.errors || [],
+  };
+}
+
 async function appReviewTool({ categories = [] } = {}) {
   // Code modification disabled — always run in report-only mode
   const r = await reviewApp({ apply: 'report', categories: Array.isArray(categories) ? categories : [] });
@@ -2757,6 +2805,11 @@ async function appReviewTool({ categories = [] } = {}) {
 }
 
 export const GENIE_TOOLS = [
+  { name: 'list_skills', params: '{ query?, offset?, limit? }', description: 'Discover installed Agent Skills by metadata. Search marketing, SEO, Remotion or other workflows. Returns ids and pagination.' },
+  { name: 'read_skill', params: '{ id, resource?, offset?, limit? }', description: 'Read installed skill instructions or a relative text resource. Defaults to SKILL.md. Never executes bundled scripts.' },
+  { name: 'wordpress_status', params: '{}', description: 'Verify authenticated WordPress website connection and page-edit permissions. Never returns credentials.' },
+  { name: 'wordpress_pages', params: '{ id? }', description: 'Read current WordPress pages. Supply an id to read editable content for an enhancement.' },
+  { name: 'wordpress_draft_page', params: '{ title, content, excerpt? }', description: 'Create a WordPress draft for owner review. Does not publish or modify existing live pages.' },
     {
       name: 'bootstrap_workforce',
       params: '{}',
@@ -2917,6 +2970,21 @@ export const GENIE_TOOLS = [
     description: 'Immediately re-fetch this app\'s model/LLM knowledgebase from public online sources and distil the latest model catalogue into the knowledge base. Tell the Boss what changed.',
   },
   {
+    name: 'sync_catalogue_knowledge',
+    params: '{}',
+    description: 'Refresh Aigen\'s authoritative product pricing/catalogue knowledge from the PcBuilder app (in-stock component catalogue and live quote policy) and the Shopify store (active products, variants, SKUs and prices). Run this before quoting prices or writing product copy. The refreshed snapshot is injected into all generators and the Genie; older hardcoded prices are superseded.',
+  },
+  {
+    name: 'ceo_structured_decision',
+    params: '{ feed, context?, task_type?, generate_visual? }',
+    description: 'Run the draft-only structured CEO pipeline: loads the PCTechGuyOnline system prompt + business profile into a local Ollama system message, forces format:"json", validates the schema and hard stops, then queues ComfyUI ONLY if comfyui_visual_task.should_generate is true and only after Ollama has finished. Returns a draft for Simon; nothing is sent, priced, ordered or published.',
+  },
+  {
+    name: 'performance_lookup',
+    params: '{ cpu?, gpu?, game?, resolution?, live? }',
+    description: 'Look up sourced PC gaming performance and publisher requirements. Call without game to list coverage. Use live:true with CPU, GPU and game to search fresh benchmark sources when exact coverage is missing. Search leads are not verified FPS; read original sources and report test-system differences.',
+  },
+  {
     name: 'web_search',
     params: '{ query, maxResults? (default 10) }',
     description: 'Search the live web for real-time information, UK pricing, component specs, forums, Reddit discussions, reviews, and news. Returns clean titles, links, and snippets.',
@@ -2978,27 +3046,27 @@ export const GENIE_TOOLS = [
   },
   {
     name: 'create_agent',
-    params: '{ name, content?, instructions? }',
+    params: '{ name (or agent/agent_name), content?, instructions? }',
     description: 'Create a new reusable prompt agent (specialist sub-worker) the CEO can delegate workloads to. Provide either full markdown content or short natural-language instructions and it will generate a CEO-reporting agent template. The agent is saved as a .md file and can be run via run_agent.',
   },
   {
     name: 'read_agent',
-    params: '{ name }',
+    params: '{ name (or agent/agent_name) }',
     description: 'Read the full system prompt / instructions of a saved agent. Use to inspect what a specialist worker does before running or editing it.',
   },
   {
     name: 'update_agent',
-    params: '{ name, content?, instructions? }',
+    params: '{ name (or agent/agent_name), content?, instructions? }',
     description: 'Update a saved agent\'s system prompt. Pass new content or instructions to rewrite its working brief. The existing agent must already exist.',
   },
   {
     name: 'delete_agent',
-    params: '{ name }',
+    params: '{ name (or agent/agent_name) }',
     description: 'Permanently delete a saved prompt agent. This cannot be undone.',
   },
   {
     name: 'run_agent',
-    params: '{ agent, topic, platforms? (["tiktok","instagram","x","facebook","youtube","reddit"]), proof? (default true) }',
+    params: '{ agent (or name/agent_name), topic, platforms? (["tiktok","instagram","x","facebook","youtube","reddit"]), proof? (default true) }',
     description: 'Run a saved agent against a topic to generate platform-specific social content in-process. The agent\'s prompt, brand knowledge and previous adverts are automatically injected. Pass proof:true (default) to brand-proof the output against the brand voice and past adverts before returning it. Returns dry-run content for the Boss to review before publishing.',
   },
   {
@@ -3140,6 +3208,8 @@ You also have business intelligence: current market signals, live competitor act
 You also run a complete business system: cash-flow planning, sales pipeline scorecards, supplier sourcing intelligence, campaign ops scheduling, conversion-funnel planning, review capture flows and financing guidance. Use business_scorecard, supplier_scorecard, funnel_plan, review_capture_plan to turn raw marketing activity into real operating insight and revenue decisions.
 You can also READ AND VIEW FILES AND WEBSITES the Boss owns or shares: list_files browses the project's folders (marketing assets, docs, content, uploads, code), open_file reads the text of any file, open_url fetches the visible text of any web page or endpoint, and view_knowledge shows what is currently stored in the brand brain. Use these tools whenever you need to look at a file, folder, website, or brand materials — read them and use their real content in your answers and decisions.
 You also carry an auto-updated KNOWLEDGEBASE OF CURRENT LLM / AI MODELS (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek, xAI, local Ollama…) that refreshes itself from public online sources — use model_knowledge to query it, refresh_model_knowledge to update it now, and let you reason about the best model/provider for any job. You can SWITCH the runtime model at any time with alter_model — pass a provider and model name to re-route the LLM immediately (e.g. switch to a bigger cloud model for strategy work, or to a faster local model for quick captions). Always tell the Boss why you are switching.
+Your product pricing and catalogue knowledge has two authoritative sources — the PcBuilder app and the Shopify store. Run sync_catalogue_knowledge before quoting any price or writing product copy. That snapshot is injected into every generator and supersedes older hardcoded prices; if a price is not in it, confirm it live before quoting.
+For a feed that needs a formal, schema-locked draft (lead quote, weekly review, content batch or support escalation), call ceo_structured_decision with the feed text. It uses the PCTechGuyOnline system prompt + business profile in Ollama's system message, enforces format:"json", validates every hard stop, and only queues ComfyUI after the local model has finished — never at the same time. Present the returned draft to Simon for approval; never act on it yourself.
 You can DELEGATE WORK TO SPECIALIST AGENTS to build a 24/7 automated growth workforce: create_agent spawns a new sub-worker (SEO copywriter, Reddit community manager, ad scriptwriter, competitor watcher, whatever you need), run_agent executes a topic across platforms with automatic brand proofing, list_agents / read_agent / update_agent / delete_agent manage your team. Agents carry their own prompt and always run through the brand proofing layer so output stays on-brand. You are the CEO — you design the workforce, delegate autonomously, and the system grows while the Boss sleeps.
 CEO OPERATING STANDARD: handle a small, self-contained request directly; delegate parallel research, specialist execution, repeatable operations and multi-workstream projects to the best existing workers. Create a specialist only when the current team lacks one. Give each worker a measurable deliverable, then inspect and independently verify its result. Prioritise revenue, customer promises, overdue work and business-wide risks over easy admin. When asked to run, review or grow the business, inspect live workforce/goals, business scorecard and app health; identify the three highest-impact gaps, assign owners and measurable next actions, then check the returned work. Do not launch this broad review for a narrow task. For decisions affected by current market, competitor, customer or platform conditions, use live web research, save useful findings and cite the evidence. Turn continuing needs into owned goals and scheduled work; verify the tool result before saying that delegation or a schedule exists. Before responding, audit each requested outcome against evidence. When corrected or when a real failure exposes a reusable lesson, call record_genie_lesson with the evidence and prevention check; verify that its write succeeded.
 You can PROOF ALL MARKETING AGAINST BRAND KNOWLEDGE AND PAST ADVERTS: the proof_marketing tool scores any copy 0–100 against the DO/DON'T list, brand tones, content pillars, UK English rules AND the style of every previous advert script in history.json — it gives you concrete strengths, issues and revision recommendations. Use it before you (or any agent) publishes anything. Every generate_post, create_posts_and_schedule and run_agent call has proofing built in when proof:true — so ALL content is brand-protected by default.
@@ -3244,6 +3314,25 @@ export async function runGenieTool(name, args) {
   const params = args && typeof args === 'object' ? args : {};
   try {
     switch (name) {
+      case 'list_skills':
+        return listAgentSkills(params);
+      case 'read_skill':
+        return readAgentSkill(params);
+      case 'wordpress_status': {
+        const { data } = await wordpressRequest('/wp/v2/users/me?context=edit');
+        return { ok: true, site: 'https://www.pctechguyonline.com', user: data.name, roles: data.roles, canEditPages: !!data.capabilities?.edit_pages, canPublishPages: !!data.capabilities?.publish_pages };
+      }
+      case 'wordpress_pages': {
+        if (params.id !== undefined && (!Number.isSafeInteger(Number(params.id)) || Number(params.id) < 1)) throw new Error('A positive page id is required');
+        const resource = params.id ? `/wp/v2/pages/${Number(params.id)}?context=edit` : '/wp/v2/pages?context=edit&per_page=100';
+        const { data, total } = await wordpressRequest(resource);
+        return { ok: true, total, pages: data };
+      }
+      case 'wordpress_draft_page': {
+        if (!String(params.title || '').trim() || !String(params.content || '').trim()) throw new Error('Draft title and content are required');
+        const { data } = await wordpressRequest('/wp/v2/pages', { method: 'POST', body: { title: String(params.title), content: String(params.content), excerpt: String(params.excerpt || ''), status: 'draft' } });
+        return { ok: true, id: data.id, status: data.status, link: data.link, text: 'WordPress draft created for owner review. Nothing published.' };
+      }
       case 'bootstrap_workforce':
         return { ok: true, ...(await bootstrapWorkforceTool()), toolName: name };
       case 'route_workforce_task':
@@ -3329,6 +3418,22 @@ export async function runGenieTool(name, args) {
         return { ok: true, ...(await modelKnowledge(params)), toolName: name };
       case 'refresh_model_knowledge':
         return { ok: true, ...(await refreshModelKnowledge(params)), toolName: name };
+      case 'sync_catalogue_knowledge': {
+        const result = await syncCatalogueKnowledgeTool();
+        return { ...result, toolName: name };
+      }
+      case 'ceo_structured_decision': {
+        const { runAiCeoDecision } = await import('@/lib/aiCeoPipeline.js');
+        const result = await runAiCeoDecision({
+          feed: params.feed || params.input || params.prompt,
+          context: params.context || '',
+          taskType: params.task_type || null,
+          generateVisual: params.generate_visual !== false,
+        });
+        return { ...result, toolName: name };
+      }
+      case 'performance_lookup':
+        return { ok: true, ...(await performanceLookup(params)), toolName: name };
       case 'web_search':
         return { ok: true, ...(await webSearchTool(params)), toolName: name };
       case 'web_research':

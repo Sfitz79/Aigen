@@ -19,7 +19,7 @@ import { readRuntimeJson, writeRuntimeJson } from './runtimeStore.js';
 // original bundle path off Vercel, so public/ assets and every existing script
 // are untouched) and only redirects the WRITE to a writable dir on Vercel,
 // preferring that value on later reads in the same instance.
-const MODEL_INTEL_PARTS = ['public', 'content', 'model-intel.json'];
+const MODEL_INTEL_PARTS = ['content', 'model-intel.json'];
 
 /* Online sources the Genie uses to keep its model/LLM knowledgebase current.
    Plain public pages (no auth). fetch is best-effort: any source that fails is

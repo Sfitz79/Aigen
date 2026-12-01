@@ -29,6 +29,23 @@ export default function CRMPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({ name: '', email: '', phone: '', source: 'website', budget: '', status: 'new', notes: '' });
+  const [insight, setInsight] = useState(null);
+  const [insightLoading, setInsightLoading] = useState(false);
+
+  const fetchInsight = async () => {
+    try {
+      setInsightLoading(true);
+      const res = await fetch('/api/leads/insights', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      const data = await res.json();
+      if (res.ok && data.ok) setInsight(data.insight);
+    } catch (err) {
+      // non-fatal: insight is a convenience surface
+    } finally {
+      setInsightLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchInsight(); }, []);
 
   const fetchLeads = async () => {
     try {
@@ -125,6 +142,19 @@ export default function CRMPanel() {
         <Metric label="Hot pipeline" value={stats.hot} icon={<TrendingUp className="w-4 h-4" />} />
         <Metric label="Won" value={stats.won} icon={<CheckCircle2 className="w-4 h-4" />} />
         <Metric label="Quote value" value={`£${Number(stats.quoteValue || 0).toLocaleString()}`} icon={<ArrowRight className="w-4 h-4" />} />
+      </div>
+
+      <div className="border border-slate-800 bg-slate-900/50 rounded-xl p-4">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Lead insight (conversion drivers)</h3>
+          <button onClick={fetchInsight} disabled={insightLoading} className="text-[11px] text-slate-400 hover:text-slate-200 disabled:opacity-60">
+            {insightLoading ? 'Analysing…' : 'Refresh'}
+          </button>
+        </div>
+        <div className="text-sm text-slate-200">
+          {insightLoading && !insight ? 'Analysing leads…' : (insight?.summary || 'No insight yet.')}
+        </div>
+        {insight?.leads != null && <div className="mt-2 text-[11px] text-slate-500">{insight.leads} leads analysed</div>}
       </div>
 
       <div className="grid xl:grid-cols-[360px_minmax(0,1fr)] gap-4">

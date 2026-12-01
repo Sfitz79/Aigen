@@ -4,8 +4,8 @@
 # Boss/FGenie can react to. Run detached:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\watch-studio-dns.ps1
 $ErrorActionPreference = 'Stop'
-$flag = 'C:\Users\simon\WebstormProjects\aigen\.local\studio-dns-ready.flag'
-$log  = 'C:\Users\simon\WebstormProjects\aigen\.local\studio-dns-watch.log'
+$flag = 'C:\Users\simon\OneDrive\PCTECHGUY\aigen\.local\studio-dns-ready.flag'
+$log  = 'C:\Users\simon\OneDrive\PCTECHGUY\aigen\.local\studio-dns-watch.log'
 New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null
 
 function Log([string]$m) {

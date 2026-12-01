@@ -27,6 +27,24 @@ export default function OpsPanel() {
     return () => { active = false; };
   }, []);
 
+  const missingComponents = Object.entries({
+    BarChart3,
+    BrainCircuit,
+    CalendarClock,
+    CircleDollarSign,
+    Megaphone,
+    MessageSquareText,
+    Search,
+    ShieldCheck,
+    Sparkles,
+    TrendingUp,
+    PanelLabel,
+  }).filter(([, component]) => component == null).map(([name]) => name);
+
+  if (missingComponents.length > 0) {
+    return <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">Ops Center component exports are missing: {missingComponents.join(', ')}</div>;
+  }
+
   if (loading) {
     return <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-300"><Sparkles className="w-4 h-4 animate-pulse text-[var(--pctg-primary)]" /> Loading Ops Center…</div>;
   }
@@ -53,10 +71,10 @@ export default function OpsPanel() {
           </div>
 
           <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {Object.entries(overview).map(([key, value], index) => (
+            {Object.entries(overview).filter(([key]) => Object.hasOwn(overviewLabels, key)).map(([key, value], index) => (
               <div key={key} className={`rounded-2xl border border-white/10 bg-gradient-to-br ${index % 4 === 0 ? 'from-violet-500/15 to-indigo-500/10' : index % 4 === 1 ? 'from-cyan-500/15 to-sky-500/10' : index % 4 === 2 ? 'from-emerald-500/15 to-teal-500/10' : 'from-amber-500/15 to-orange-500/10'} p-3`}>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">{labelFor(key)}</div>
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">{overviewLabels[key]}</div>
                   <div className={`h-2.5 w-2.5 rounded-full ${dotFor(key, value)}`} />
                 </div>
                 <div className="mt-3 text-2xl font-bold text-white">{formatValue(value)}</div>
@@ -302,7 +320,7 @@ export default function OpsPanel() {
             {(data?.seo || []).length === 0 && <EmptyNote reason={data?.seoReason} />}
           </div>
           <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-[11px] leading-relaxed text-slate-500">
-            {data?.localRankSummary || 'Local rank: not tracked.'}
+            {overview.localRankSummary || 'Local rank: not tracked.'}
           </div>
         </section>
 
@@ -354,7 +372,7 @@ function EmptyNote({ reason }) {
   );
 }
 
-function MiniStat({ icon: Icon, label, value }) {
+function MiniStat({ icon: Icon = BarChart3, label, value }) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
       <div className="flex items-center gap-2 text-slate-400"><Icon className="w-4 h-4 text-[var(--pctg-primary)]" /> <span className="text-[10px] uppercase tracking-[0.18em]">{label}</span></div>
@@ -363,20 +381,27 @@ function MiniStat({ icon: Icon, label, value }) {
   );
 }
 
-function labelFor(key) {
-  const labels = {
-    weeklyRevenue: 'Weekly revenue',
-    pipelineValue: 'Pipeline value',
-    liveCampaigns: 'Posts in flight',
-    failedPosts: 'Failed posts',
-    failedPostCauses: 'Failure causes',
-    totalPosts: 'Posts in queue',
-    pendingApprovals: 'Pending approvals',
-    retentionRate: 'Retention rate',
-    issueBacklog: 'Issue backlog',
-    localRank: 'Local rank',
-  };
-  return labels[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+const overviewLabels = {
+  weeklyRevenue: 'Weekly revenue',
+  pipelineValue: 'Pipeline value',
+  liveCampaigns: 'Posts in flight',
+  failedPosts: 'Failed posts',
+  totalPosts: 'Posts tracked',
+  pendingApprovals: 'Pending approvals',
+  retentionRate: 'Retention rate',
+  issueBacklog: 'Issue backlog',
+  localRank: 'Local rank',
+  hotLeads: 'Hot leads',
+  totalLeads: 'Total leads',
+  dueFollowups: 'Due follow-ups',
+  conversionRate: 'Conversion rate',
+};
+
+function labelFor(source) {
+  return String(source)
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/^./, (letter) => letter.toUpperCase());
 }
 
 /** Never render a bare boolean or null as if it were a metric. */

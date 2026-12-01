@@ -29,7 +29,7 @@ Write-Host "==> Copying .next build (excluding cache)..."
 robocopy (Join-Path $root ".next") (Join-Path $release ".next") /E /NFL /NDL /NJH /NJS /XD cache
 if ($LASTEXITCODE -ge 8) { throw "robocopy .next failed" }
 
-$builderProject = 'C:\Users\simon\WebstormProjects\pc-builder'
+$builderProject = 'C:\Users\simon\OneDrive\PCTECHGUY\pc-builder'
 if (Test-Path (Join-Path $builderProject 'dist\index.html')) {
   Write-Host "==> Syncing embedded pc-builder into public\builder..."
   & (Join-Path $root "scripts\sync-builder.ps1") -SkipBuild

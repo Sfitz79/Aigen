@@ -1,4 +1,4 @@
-$csvPath = 'C:\Users\simon\WebstormProjects\pc-builder\database\scraped\premium-catalogue.csv'
+$csvPath = 'C:\Users\simon\OneDrive\PCTECHGUY\pc-builder\database\scraped\premium-catalogue.csv'
 $rows = Import-Csv -Path $csvPath -Encoding UTF8
 Write-Output "Row count: $($rows.Count)"
 

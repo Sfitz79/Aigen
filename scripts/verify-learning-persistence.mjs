@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pctg-learning-test-'));process.env.AIGEN_DATA_DIR=directory;
+const {writeWebIntel,readWebIntel,webIntelContext}=await import('../src/lib/webIntel.js');
+const {writeModelIntel,readModelIntel}=await import('../src/lib/modelIntel.js');
+const item={topic:'TEST LEARNING',researchedAt:'2026-11-04T00:00:00Z',learned:[{insight:'An evidenced test insight',source:'https://example.com/source'}]};
+writeWebIntel({updatedAt:'2026-11-04T00:00:00Z',items:[item]});writeModelIntel({models:[{id:'TEST-MODEL'}]});
+assert(readWebIntel().items[0].topic==='TEST LEARNING');assert(webIntelContext().includes('An evidenced test insight'));assert(readModelIntel().models[0].id==='TEST-MODEL');
+const code="import {readWebIntel,webIntelContext} from './src/lib/webIntel.js';import{readModelIntel}from './src/lib/modelIntel.js';if(readWebIntel().items[0].topic!=='TEST LEARNING'||!webIntelContext().includes('An evidenced test insight')||readModelIntel().models[0].id!=='TEST-MODEL')process.exit(1);";
+const child=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:process.cwd(),env:process.env,encoding:'utf8'});assert.equal(child.status,0,child.stderr);
+assert(fs.existsSync(path.join(directory,'runtime','public','content','web-intelligence.json')));console.log('PASS: web and model learning survives a fresh process and the marketing context reads the actual learned-item structure; real knowledge untouched');
+fs.rmSync(directory,{recursive:true,force:true});

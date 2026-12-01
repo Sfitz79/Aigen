@@ -1,0 +1,960 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - complementary [ref=f9e3]:
+      - generic [ref=f9e4]:
+        - img "PCTG brand icon" [ref=f9e5]
+        - generic [ref=f9e6]:
+          - generic [ref=f9e7]: PCTG.AIGEN
+          - generic [ref=f9e8]: Command Center
+      - generic [ref=f9e9]:
+        - generic [ref=f9e10]: Command
+        - generic [ref=f9e11]:
+          - button "Dashboard" [ref=f9e12] [cursor=pointer]
+          - button "Leads" [ref=f9e17] [cursor=pointer]
+          - button "Workflows" [ref=f9e24] [cursor=pointer]
+          - button "Bots" [ref=f9e30] [cursor=pointer]
+          - button "Logs" [ref=f9e35] [cursor=pointer]
+          - button "Settings" [ref=f9e40] [cursor=pointer]
+        - generic [ref=f9e45]: Executive
+        - generic [ref=f9e46]:
+          - generic [ref=f9e47]:
+            - button "AiGen Strategy" [ref=f9e48] [cursor=pointer]
+            - generic [ref=f9e60]: CEO
+          - generic [ref=f9e61]:
+            - button "Finance" [ref=f9e62] [cursor=pointer]
+            - generic [ref=f9e66]: CFO
+          - generic [ref=f9e67]:
+            - button "Competitors" [ref=f9e68] [cursor=pointer]
+            - generic [ref=f9e75]: CMO
+          - generic [ref=f9e76]:
+            - button "SEO & Analytics" [ref=f9e77] [cursor=pointer]
+            - generic [ref=f9e81]: CMO
+          - generic [ref=f9e82]:
+            - button "Development" [ref=f9e83] [cursor=pointer]
+            - generic [ref=f9e88]: CTO
+          - generic [ref=f9e89]:
+            - button "Automation" [ref=f9e90] [cursor=pointer]
+            - generic [ref=f9e95]: COO
+        - generic [ref=f9e96]: All tools
+        - button "Toolbox" [ref=f9e97] [cursor=pointer]
+      - generic [ref=f9e106]:
+        - button "Ask the Genie" [ref=f9e107] [cursor=pointer]
+        - button "Owner Portal 14" [ref=f9e201] [cursor=pointer]:
+          - text: Owner Portal
+          - generic [ref=f9e202]: "14"
+    - generic [ref=f9e113]:
+      - banner [ref=f9e114]:
+        - generic [ref=f9e115]:
+          - generic [ref=f9e117]:
+            - generic [ref=f9e118]:
+              - 'generic "Ollama: Connected" [ref=f9e203]':
+                - generic [ref=f9e126]: Ollama
+                - generic [ref=f9e127]: Connected
+              - 'generic "ComfyUI: Offline — check ComfyUI window" [ref=f9e204]':
+                - generic [ref=f9e135]: ComfyUI
+                - generic [ref=f9e136]: Offline
+            - 'generic "Social media — 0/8 networks linked (Offline) Facebook: Not linked Instagram: Not linked Messenger: Not linked WhatsApp: Not linked X: Not linked YouTube: Not linked TikTok: Not linked LinkedIn: Not linked" [ref=f9e205]':
+              - generic [ref=f9e148]: Social
+              - generic [ref=f9e149]: 0/8
+              - generic [ref=f9e206]: ·
+              - generic [ref=f9e207]: Facebook, Instagram +6 not linked
+            - generic [ref=f9e151]:
+              - generic [ref=f9e155]: Live
+              - generic [ref=f9e156]: ·
+              - generic [ref=f9e157]: checked 10:41:32 PM
+            - button "Refresh" [ref=f9e158] [cursor=pointer]
+          - generic [ref=f9e164]:
+            - 'generic "Autopilot mode: idle (0 ticks)" [ref=f9e165]':
+              - generic [ref=f9e169]: idle
+              - generic [ref=f9e170]: · 0 ticks
+            - button "14" [ref=f9e208] [cursor=pointer]
+            - generic [ref=f9e175]: 22:41:32
+            - button "Settings" [ref=f9e180] [cursor=pointer]
+        - generic [ref=f9e184]:
+          - generic [ref=f9e185]:
+            - generic [ref=f9e186]:
+              - heading "Owner Portal" [level=1] [ref=f9e187]
+              - generic [ref=f9e210]: 14 need you
+            - paragraph [ref=f9e188]: Daily briefs, adverts created + launched, leads + responses, app health, AI Builder systems + CSV, counters, B2B and finance at a glance.
+          - generic [ref=f9e189]:
+            - button "New task" [ref=f9e190] [cursor=pointer]
+            - button "Owner Portal 14" [ref=f9e211] [cursor=pointer]:
+              - text: Owner Portal
+              - generic [ref=f9e212]: "14"
+      - main [ref=f9e196]:
+        - main "Owner Portal workspace" [ref=f9e198]:
+          - generic [ref=f9e213]:
+            - generic [ref=f9e216]:
+              - generic [ref=f9e217]:
+                - paragraph [ref=f9e218]: Owner Portal
+                - heading "The business at a glance" [level=3] [ref=f9e219]
+                - paragraph [ref=f9e222]: Live records only — no sample figures. Updated just now · Last workforce tick never (0 ticks, mode idle)
+              - generic [ref=f9e223]:
+                - generic [ref=f9e224]: Not checked yet
+                - generic [ref=f9e228]:
+                  - button "Health check now" [ref=f9e229] [cursor=pointer]
+                  - button "Refresh" [ref=f9e233] [cursor=pointer]
+            - generic [ref=f9e239]:
+              - generic [ref=f9e245]:
+                - generic [ref=f9e246]:
+                  - generic [ref=f9e247]: Direct Input to AI Genie (CEO / COO)
+                  - generic [ref=f9e248]: Executive Command
+                - paragraph [ref=f9e249]: Direct line to your AI Chief Executive. Give strategic commands, request decisions, triage workloads, or get real-time business audits.
+              - generic [ref=f9e250]:
+                - button "📋 CEO Brief & Priorities" [ref=f9e251] [cursor=pointer]
+                - button "🎯 Hot Leads & Pipeline" [ref=f9e252] [cursor=pointer]
+                - button "🔍 Audit the Genie & QC" [ref=f9e253] [cursor=pointer]
+                - button "🌐 Web Research & R&D Scout" [ref=f9e254] [cursor=pointer]
+                - button "🧠 Self-Improvement & Intel" [ref=f9e255] [cursor=pointer]
+                - button "💰 Finance & Margin Strategy" [ref=f9e256] [cursor=pointer]
+              - generic [ref=f9e258]:
+                - textbox "Type a direct command or strategic query to the AI Genie CEO/COO (e.g. 'Review lead follow-ups and tell me today\\'s priority moves'). Press Enter to send..." [ref=f9e259]
+                - generic [ref=f9e260]:
+                  - button "Voice prompt" [ref=f9e261] [cursor=pointer]
+                  - button "Direct" [disabled] [ref=f9e265]
+            - generic [ref=f9e270]:
+              - generic [ref=f9e271]:
+                - paragraph [ref=f9e272]: Your dashboard — pin the stats you want at a glance
+                - generic [ref=f9e276]:
+                  - button "Leads on file" [ref=f9e277] [cursor=pointer]
+                  - button "Outreach ready" [ref=f9e286] [cursor=pointer]
+                  - button "Drafts awaiting you" [ref=f9e293] [cursor=pointer]
+                  - button "Campaigns run" [ref=f9e301] [cursor=pointer]
+                  - button "R&D implemented" [ref=f9e309] [cursor=pointer]
+                  - button "Apps" [ref=f9e315] [cursor=pointer]
+                  - generic [ref=f9e322]: all shown
+              - generic [ref=f9e323]:
+                - generic [ref=f9e324]:
+                  - generic [ref=f9e325]: Leads on file
+                  - generic [ref=f9e331]: "44"
+                  - generic [ref=f9e332]: 0 hot · none
+                - generic [ref=f9e333]:
+                  - generic [ref=f9e334]: Outreach ready
+                  - generic [ref=f9e338]: "0"
+                  - generic [ref=f9e339]: 0 sent · 0 errored
+                - generic [ref=f9e340]:
+                  - generic [ref=f9e341]: Drafts awaiting you
+                  - generic [ref=f9e346]: "3"
+                  - generic [ref=f9e347]: need your image + approve
+                - generic [ref=f9e348]:
+                  - generic [ref=f9e349]: Campaigns run
+                  - generic [ref=f9e354]: "0"
+                  - generic [ref=f9e355]: 0 posts published
+                - generic [ref=f9e356]:
+                  - generic [ref=f9e357]: R&D implemented
+                  - generic [ref=f9e359]: "0"
+                  - generic [ref=f9e360]: 0 open findings
+                - generic [ref=f9e361]:
+                  - generic [ref=f9e362]: Apps
+                  - generic [ref=f9e366]: —
+                  - generic [ref=f9e367]: unknown
+            - generic [ref=f9e368]:
+              - generic [ref=f9e369]:
+                - generic [ref=f9e370]:
+                  - generic [ref=f9e376]: Morning brief (9am)
+                  - generic [ref=f9e377]: last just now
+                  - button "Regenerate" [ref=f9e378] [cursor=pointer]
+                - generic [ref=f9e384]: "Morning briefing - Thursday, 12 November 2026 Focus: Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images - Currently active: Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images; WORK THE REMAINING APPROVED R&D FINDINGS. Queue is 150 rows: 80 approved, 8 revise, 55 rejec Today’s plan (queued by priority): - [high] REJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree) - [high] ROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED) - [medium] Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine - [MEDIUM] After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names Leads: 44 total filed, 0 new today. Partnerships: 0 targets tracked (0 OEM/partnership, 0 funding, 0 client finance, 0 affiliate, 0 support). Priorities for today: sell PCs + brand (P1), PCTG Optimizer licences (P2), Crimson OS B2B (P3). Verify facts, use GBP, protect the 5-star reputation."
+              - generic [ref=f9e385]:
+                - generic [ref=f9e386]:
+                  - generic [ref=f9e389]: Evening brief (7pm)
+                  - generic [ref=f9e390]: last just now
+                  - button "Regenerate" [ref=f9e391] [cursor=pointer]
+                - generic [ref=f9e397]: "Evening briefing - Thursday, 12 November 2026 Focus today: Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images Any failed jobs or unanswered leads are queued as tomorrow’s priority."
+            - generic [ref=f9e398]:
+              - generic [ref=f9e399]:
+                - generic [ref=f9e402]:
+                  - text: Agent insights — what the Genie would do next
+                  - generic [ref=f9e404]:
+                    - generic "A live synthesis of the workforce + lead + outreach + R&D state, ranked by impact. The Genie's own decision-maker showing its hand, so you always know the highest-value next action." [ref=f9e405]: i
+                    - generic: A live synthesis of the workforce + lead + outreach + R&D state, ranked by impact. The Genie's own decision-maker showing its hand, so you always know the highest-value next action.
+                - generic [ref=f9e406]: 1 · updated just now
+              - generic [ref=f9e409]:
+                - generic [ref=f9e410]:
+                  - generic [ref=f9e415]: HIGH
+                  - generic [ref=f9e416]: 13 OEM/partnership applications waiting on you — Intel Partner Alliance (fastest OEM badge)
+                  - generic [ref=f9e417]: opportunity
+                - generic [ref=f9e418]: "Status: new · Type: partnership (needs your sign-up details). CTA: Join Now on intel.com -> Intel Partner Alliance (Partner tier, free) https://www.intel.com/content/www/us/en/par"
+                - generic [ref=f9e419]:
+                  - generic [ref=f9e420]: "Do: Register / apply (owner-only sign-up)"
+                  - generic "https://www.intel.com/content/www/us/en/partner-alliance/overview.html" [ref=f9e421]
+                - generic [ref=f9e422]:
+                  - generic [ref=f9e423]: Owner decision — leave open or decline
+                  - generic [ref=f9e426]:
+                    - button "Auto-implement" [ref=f9e427] [cursor=pointer]
+                    - button "Decline" [ref=f9e431] [cursor=pointer]
+            - generic [ref=f9e451]:
+              - generic [ref=f9e455]:
+                - text: Manual actions needed
+                - generic [ref=f9e457]:
+                  - generic "Items the Genie cannot handle alone — outreach leads, OEM/partnership applications, OAuth re-consents, blockers waiting on the owner. Sorted by priority. Mark done when you've actioned it, or skip if it's not needed." [ref=f9e458]: i
+                  - generic: Items the Genie cannot handle alone — outreach leads, OEM/partnership applications, OAuth re-consents, blockers waiting on the owner. Sorted by priority. Mark done when you've actioned it, or skip if it's not needed.
+              - generic [ref=f9e459]:
+                - generic [ref=f9e460]:
+                  - generic [ref=f9e461]:
+                    - generic [ref=f9e465]: HIGH
+                    - generic [ref=f9e466]: Intel Partner Alliance (fastest OEM badge)
+                    - generic [ref=f9e467]: partnership
+                  - generic [ref=f9e468]: "Status: new · Type: partnership (needs your sign-up details). CTA: Join Now on intel.com -> Intel Partner Alliance (Partner tier, free) https://www.intel.com/content/www/us/en/partner-alliance/overvi…"
+                  - generic [ref=f9e470]:
+                    - button "Done" [ref=f9e471] [cursor=pointer]
+                    - button "Junk" [ref=f9e475] [cursor=pointer]
+                    - button "Skip" [ref=f9e479] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e484] [cursor=pointer]:
+                      - /url: https://www.intel.com/content/www/us/en/partner-alliance/overview.html
+                - generic [ref=f9e489]:
+                  - generic [ref=f9e490]:
+                    - generic [ref=f9e494]: HIGH
+                    - generic [ref=f9e495]: AMD Partner Network (Sell Partner)
+                    - generic [ref=f9e496]: partnership
+                  - generic [ref=f9e497]: "Status: new · Type: partnership (needs your sign-up details). CTA: Complete the APN application on amd.com https://www.amd.com/en/partner/partner-network.html"
+                  - generic [ref=f9e499]:
+                    - button "Done" [ref=f9e500] [cursor=pointer]
+                    - button "Junk" [ref=f9e504] [cursor=pointer]
+                    - button "Skip" [ref=f9e508] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e513] [cursor=pointer]:
+                      - /url: https://www.amd.com/en/partner/partner-network.html
+                - generic [ref=f9e518]:
+                  - generic [ref=f9e519]:
+                    - generic [ref=f9e523]: HIGH
+                    - generic [ref=f9e524]: NVIDIA Select Builder / NPN
+                    - generic [ref=f9e525]: partnership
+                  - generic [ref=f9e526]: "Status: new · Type: partnership (needs your sign-up details). CTA: Register via NVIDIA partner self-registration + contact EMEA system-builder channel https://www.nvidia.com/en-us/about-nvidia/partne…"
+                  - generic [ref=f9e528]:
+                    - button "Done" [ref=f9e529] [cursor=pointer]
+                    - button "Junk" [ref=f9e533] [cursor=pointer]
+                    - button "Skip" [ref=f9e537] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e542] [cursor=pointer]:
+                      - /url: https://www.nvidia.com/en-us/about-nvidia/partners/
+                - generic [ref=f9e547]:
+                  - generic [ref=f9e548]:
+                    - generic [ref=f9e552]: HIGH
+                    - generic [ref=f9e553]: Corsair Gaming Ambassador
+                    - generic [ref=f9e554]: partnership
+                  - generic [ref=f9e555]: "Status: new · Type: partnership (needs your sign-up details). CTA: Apply via the Corsair Gaming Ambassador form (grin.live) https://corsair.grin.live/ambassadorapplication"
+                  - generic [ref=f9e557]:
+                    - button "Done" [ref=f9e558] [cursor=pointer]
+                    - button "Junk" [ref=f9e562] [cursor=pointer]
+                    - button "Skip" [ref=f9e566] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e571] [cursor=pointer]:
+                      - /url: https://corsair.grin.live/ambassadorapplication
+                - generic [ref=f9e576]:
+                  - generic [ref=f9e577]:
+                    - generic [ref=f9e581]: HIGH
+                    - generic [ref=f9e582]: NZXT System Partner Program
+                    - generic [ref=f9e583]: partnership
+                  - generic [ref=f9e584]: "Status: new · Type: partnership (needs your sign-up details). CTA: Apply to be a UK System Partner (Powered by NZXT) https://www.nzxt.com/pages/system-partner-program"
+                  - generic [ref=f9e586]:
+                    - button "Done" [ref=f9e587] [cursor=pointer]
+                    - button "Junk" [ref=f9e591] [cursor=pointer]
+                    - button "Skip" [ref=f9e595] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e600] [cursor=pointer]:
+                      - /url: https://www.nzxt.com/pages/system-partner-program
+                - generic [ref=f9e605]:
+                  - generic [ref=f9e606]:
+                    - generic [ref=f9e610]: HIGH
+                    - generic [ref=f9e611]: ASUS Partner Alliance + Awin affiliate
+                    - generic [ref=f9e612]: partnership
+                  - generic [ref=f9e613]: "Status: new · Type: partnership (needs your sign-up details). CTA: Join ASUS affine Awin (UK) + apply Partner Alliance; request product loans https://www.asus.com/uk/"
+                  - generic [ref=f9e615]:
+                    - button "Done" [ref=f9e616] [cursor=pointer]
+                    - button "Junk" [ref=f9e620] [cursor=pointer]
+                    - button "Skip" [ref=f9e624] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e629] [cursor=pointer]:
+                      - /url: https://www.asus.com/uk/
+                - generic [ref=f9e634]:
+                  - generic [ref=f9e635]:
+                    - generic [ref=f9e639]: HIGH
+                    - generic [ref=f9e640]: MSI Partner Portal + UK channel
+                    - generic [ref=f9e641]: partnership
+                  - generic [ref=f9e642]: "Status: new · Type: partnership (needs your sign-up details). CTA: Register partner.msi.com; UK via ukdps@msi.com https://partner.msi.com/"
+                  - generic [ref=f9e644]:
+                    - button "Done" [ref=f9e645] [cursor=pointer]
+                    - button "Junk" [ref=f9e649] [cursor=pointer]
+                    - button "Skip" [ref=f9e653] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e658] [cursor=pointer]:
+                      - /url: https://partner.msi.com/
+                - generic [ref=f9e663]:
+                  - generic [ref=f9e664]:
+                    - generic [ref=f9e668]: HIGH
+                    - generic [ref=f9e669]: Gigabyte / Aorus (via distributors)
+                    - generic [ref=f9e670]: partnership
+                  - generic [ref=f9e671]: "Status: new · Type: partnership (needs your sign-up details). CTA: Formalise via UK distributor channel (CCL/Box/eBuyer) + UK channel contact https://www.gigabyte.com/WheretoBuy/Consumer"
+                  - generic [ref=f9e673]:
+                    - button "Done" [ref=f9e674] [cursor=pointer]
+                    - button "Junk" [ref=f9e678] [cursor=pointer]
+                    - button "Skip" [ref=f9e682] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e687] [cursor=pointer]:
+                      - /url: https://www.gigabyte.com/WheretoBuy/Consumer
+                - generic [ref=f9e692]:
+                  - generic [ref=f9e693]:
+                    - generic [ref=f9e697]: HIGH
+                    - generic [ref=f9e698]: HyperX Creator / Ambassador
+                    - generic [ref=f9e699]: partnership
+                  - generic [ref=f9e700]: "Status: new · Type: partnership (needs your sign-up details). CTA: Apply to the HyperX creator program https://www.hyperx.com"
+                  - generic [ref=f9e702]:
+                    - button "Done" [ref=f9e703] [cursor=pointer]
+                    - button "Junk" [ref=f9e707] [cursor=pointer]
+                    - button "Skip" [ref=f9e711] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e716] [cursor=pointer]:
+                      - /url: https://www.hyperx.com
+                - generic [ref=f9e721]:
+                  - generic [ref=f9e722]:
+                    - generic [ref=f9e726]: HIGH
+                    - generic [ref=f9e727]: Start Up Loan (British Business Bank)
+                    - generic [ref=f9e728]: partnership
+                  - generic [ref=f9e729]: "Status: new · Type: funding (needs your sign-up details). CTA: Apply online via the Start Up Loans portal https://www.startuploans.co.uk"
+                  - generic [ref=f9e731]:
+                    - button "Done" [ref=f9e732] [cursor=pointer]
+                    - button "Junk" [ref=f9e736] [cursor=pointer]
+                    - button "Skip" [ref=f9e740] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e745] [cursor=pointer]:
+                      - /url: https://www.startuploans.co.uk
+                - generic [ref=f9e750]:
+                  - generic [ref=f9e751]:
+                    - generic [ref=f9e755]: HIGH
+                    - generic [ref=f9e756]: Local Growth Hub (replaced LEPs)
+                    - generic [ref=f9e757]: partnership
+                  - generic [ref=f9e758]: "Status: new · Type: support (needs your sign-up details). CTA: Book a free business adviser session https://www.businesssupport.gov.uk"
+                  - generic [ref=f9e760]:
+                    - button "Done" [ref=f9e761] [cursor=pointer]
+                    - button "Junk" [ref=f9e765] [cursor=pointer]
+                    - button "Skip" [ref=f9e769] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e774] [cursor=pointer]:
+                      - /url: https://www.businesssupport.gov.uk
+                - generic [ref=f9e779]:
+                  - generic [ref=f9e780]:
+                    - generic [ref=f9e784]: HIGH
+                    - generic [ref=f9e785]: PayPal Pay in 3 (client finance)
+                    - generic [ref=f9e786]: partnership
+                  - generic [ref=f9e787]: "Status: new · Type: client-finance (needs your sign-up details). CTA: Enable Pay in 3 in the PayPal dashboard https://www.paypal.com/uk/business/buy-now-pay-later"
+                  - generic [ref=f9e789]:
+                    - button "Done" [ref=f9e790] [cursor=pointer]
+                    - button "Junk" [ref=f9e794] [cursor=pointer]
+                    - button "Skip" [ref=f9e798] [cursor=pointer]
+                    - link "Register / apply (owner-only sign-up)" [ref=f9e803] [cursor=pointer]:
+                      - /url: https://www.paypal.com/uk/business/buy-now-pay-later
+            - generic [ref=f9e808]:
+              - generic [ref=f9e809]:
+                - generic [ref=f9e814]:
+                  - text: Marketing drafts — awaiting your media & approval
+                  - generic [ref=f9e816]:
+                    - generic "Every marketing post is drafted as text first. Add an image or video, edit the copy if you want, then Approve & auto-post — it goes straight into the publish schedule. Only creator reposts and software/app adverts publish without this step." [ref=f9e817]: i
+                    - generic: Every marketing post is drafted as text first. Add an image or video, edit the copy if you want, then Approve & auto-post — it goes straight into the publish schedule. Only creator reposts and software/app adverts publish without this step.
+                - generic [ref=f9e818]: 3 open
+              - generic [ref=f9e820]:
+                - generic [ref=f9e821]:
+                  - generic [ref=f9e822]:
+                    - generic [ref=f9e823]: marketing
+                    - generic [ref=f9e824]: "UK custom PC buyers are asking: PC build good?; Upgrading advice for a low-budget beginner?. REAL SPEC ANCHOR (safe to quote - verified 2026-10-11 against the live shop catalog): our 1440p entry gaming rig is £1,190 all-in, built around a Asus DUAL OC GeForce RTX 5060 Ti 8GB + AMD Ryzen 5 4500 with 32GB DDR5, hand-built, no hidden extras and a 2-year warranty"
+                    - generic [ref=f9e825]: due 45d ago
+                  - generic [ref=f9e830]:
+                    - generic [ref=f9e831]: facebook
+                    - generic [ref=f9e832]: instagram
+                    - generic [ref=f9e833]: Auto-drafted marketing copy awaiting your image — create/select an image, then approve to schedule.
+                  - generic [ref=f9e834]: "Struggling with your old PC? Upgrade to the future with our 1440p entry gaming rig from just £1,190 all-in! Hand-built in the UK with an AMD Ryzen 5 4500 and Asus DUAL OC GeForce RTX 5060 Ti 8GB plus 32GB DDR5, this rig is built and tested to deliver top performance. No hidden fees, no shortcuts, and backed by a 2-year warranty. Ready to level up? Click the link to get your custom build today! #PCTechGuyOnline #GamingPC #CustomPC"
+                  - generic [ref=f9e835]:
+                    - generic [ref=f9e836]: Real build spec — match your image to these exact components
+                    - generic [ref=f9e840]: "FULL BUILD SPEC (£1,190 all-in): CPU: AMD Ryzen 5 4500 GPU: Asus DUAL OC GeForce RTX 5060 Ti 8GB RAM: ADATA XPG SPECTRIX D35G RGB 32 GB STORAGE: Patriot P210 512GB PSU: Gigabyte P850GM 850W CASE: Montech AIR 100 ARGB MOTHERBOARD: Gigabyte A520M K V2 COOLER: ID-COOLING FROSTFLOW X"
+                  - group [ref=f9e841]:
+                    - generic "Edit text" [ref=f9e842] [cursor=pointer]
+                  - generic [ref=f9e846]:
+                    - button "Add image or video" [ref=f9e847] [cursor=pointer]
+                    - generic [ref=f9e852]:
+                      - button "Dismiss" [ref=f9e853] [cursor=pointer]
+                      - button "Approve & auto-post" [disabled] [ref=f9e857]
+                  - group [ref=f9e861]:
+                    - generic "Manual quality-gate override" [ref=f9e862] [cursor=pointer]
+                - generic [ref=f9e863]:
+                  - generic [ref=f9e864]:
+                    - generic [ref=f9e865]: marketing
+                    - generic [ref=f9e866]: "UK custom PC buyers are asking: PC build good?; Upgrading advice for a low-budget beginner?. REAL SPEC ANCHOR (safe to quote - verified 2026-10-11 against the live shop catalog): our 1440p entry gaming rig is £1,190 all-in, built around a Asus DUAL OC GeForce RTX 5060 Ti 8GB + AMD Ryzen 5 4500 with 32GB DDR5, hand-built, no hidden extras and a 2-year warranty"
+                    - generic [ref=f9e867]: due 45d ago
+                  - generic [ref=f9e872]:
+                    - generic [ref=f9e873]: facebook
+                    - generic [ref=f9e874]: instagram
+                    - generic [ref=f9e875]: Auto-drafted marketing copy awaiting your image — create/select an image, then approve to schedule.
+                  - generic [ref=f9e876]: "Thinking of upgrading but on a tight budget? New to PC gaming and want the best start? Don't settle for a compromise! At PCTechGuyOnline, we help low-budget beginners get into proper custom gaming. Every rig is hand-built, rigorously tested for free, and comes with a 2-year warranty for total peace of mind. Our 1440p entry gaming rig, for example, is from £1,190 all-in, rocking an Asus DUAL OC GeForce RTX 5060 Ti 8GB and an AMD Ryzen 5 4500 with 32GB DDR5. That's a serious upgrade for any beginner, built right, built to last. Let's build your first beast. Head over to pctechguyonline.com and design your perfect system today! #BudgetGaming #PCUpgrade #BeginnerPC #CustomBuildUK"
+                  - generic [ref=f9e877]:
+                    - generic [ref=f9e878]: Real build spec — match your image to these exact components
+                    - generic [ref=f9e882]: "FULL BUILD SPEC (£1,190 all-in): CPU: AMD Ryzen 5 4500 GPU: Asus DUAL OC GeForce RTX 5060 Ti 8GB RAM: ADATA XPG SPECTRIX D35G RGB 32 GB STORAGE: Patriot P210 512GB PSU: Gigabyte P850GM 850W CASE: Montech AIR 100 ARGB MOTHERBOARD: Gigabyte A520M K V2 COOLER: ID-COOLING FROSTFLOW X"
+                  - group [ref=f9e883]:
+                    - generic "Edit text" [ref=f9e884] [cursor=pointer]
+                  - generic [ref=f9e888]:
+                    - button "Add image or video" [ref=f9e889] [cursor=pointer]
+                    - generic [ref=f9e894]:
+                      - button "Dismiss" [ref=f9e895] [cursor=pointer]
+                      - button "Approve & auto-post" [disabled] [ref=f9e899]
+                  - group [ref=f9e903]:
+                    - generic "Manual quality-gate override" [ref=f9e904] [cursor=pointer]
+                - generic [ref=f9e905]:
+                  - generic [ref=f9e906]:
+                    - generic [ref=f9e907]: marketing
+                    - generic [ref=f9e908]: "UK custom PC buyers are asking: Missing GPU cable, possible solution?; Need a review on a build. REAL SPEC ANCHOR (safe to quote - verified against the live shop catalog): the cheapest complete 1440p-capable gaming rig today is £1,222.57 all-in, built around an MSI GeForce RTX 5060 VENTUS 2X OC + Intel Core Ultra 5 250K Plus, hand-built, no hidden extras and a 2-year warranty"
+                    - generic [ref=f9e909]: due 46d ago
+                  - generic [ref=f9e914]:
+                    - generic [ref=f9e915]: facebook
+                    - generic [ref=f9e916]: instagram
+                    - generic [ref=f9e917]: "Auto-drafted marketing copy awaiting your image - create/select an image, then approve to schedule. Spec rebuilt 2026-09-27 v3 (PSU-floor + future-proof engine): starter now carries a 750W PSU (Deepcool PL750D) + 32GB DDR5 + 240mm AIO, £1,002.68. Honest 1080p-ultra tier; genuine 1440p floor is now the £1,222.57 MSI RTX 5060 VENTUS build (budget-1050 engine, verified)."
+                  - generic [ref=f9e918]: Great 1080p ultra gaming does NOT need a cheap plastic case or a tiny tower cooler. 💻 Our starter rig (Intel Core Ultra 5 225F + Asus GeForce RTX 3050 6GB DUAL OC, 32GB DDR5, 240mm AIO, Deepcool PL750D 750W PSU, Montech airflow case) is £1,002.68 all-in - hand-built, tested in the UK, 2-year warranty. No hidden fees, proper cooling, a PSU shroud and an 80+ certified 750W power supply included. [Visit pctechguyonline.com for the full build]
+                  - generic [ref=f9e919]:
+                    - generic [ref=f9e920]: Real build spec — match your image to these exact components
+                    - generic [ref=f9e924]: "FULL BUILD SPEC (£1,002.68 all-in): CPU: Intel Core Ultra 5 225F GPU: Asus GeForce RTX 3050 6GB DUAL OC RAM: 32GB DDR5 6000 STORAGE: Kingston NV2 PSU: Deepcool PL750D 750W CASE: Montech AIR 100 ARGB MOTHERBOARD: ASRock H810M-X COOLER: MSI MAG CORELIQUID A13 240mm AIO"
+                  - group [ref=f9e925]:
+                    - generic "Edit text" [ref=f9e926] [cursor=pointer]
+                  - generic [ref=f9e930]:
+                    - button "Add image or video" [ref=f9e931] [cursor=pointer]
+                    - generic [ref=f9e936]:
+                      - button "Dismiss" [ref=f9e937] [cursor=pointer]
+                      - button "Approve & auto-post" [disabled] [ref=f9e941]
+                  - group [ref=f9e945]:
+                    - generic "Manual quality-gate override" [ref=f9e946] [cursor=pointer]
+            - generic [ref=f9e947]:
+              - generic [ref=f9e952]:
+                - text: What the Genie is working on
+                - generic [ref=f9e954]:
+                  - generic "Current focus, queued priorities and recent completions from docs/genie-state.json." [ref=f9e955]: i
+                  - generic: Current focus, queued priorities and recent completions from docs/genie-state.json.
+              - generic [ref=f9e956]:
+                - generic [ref=f9e957]: Current focus
+                - generic [ref=f9e958]: Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images
+                - generic [ref=f9e959]: "Project: pc-builder · Priority: high"
+                - generic [ref=f9e960]: "Next step: Read docs/pc-builder-supplier-import-handoff.md, check the resumable datasource cache, then finish the dry-run/apply product-and-image importer. Do not blindly"
+              - generic [ref=f9e961]:
+                - generic [ref=f9e962]:
+                  - generic [ref=f9e963]: Queued plan
+                  - generic [ref=f9e964]:
+                    - generic [ref=f9e965]: HIGHREJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree)
+                    - generic [ref=f9e966]: HIGHROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED)
+                    - generic [ref=f9e967]: "MEDIUMRun ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine"
+                    - generic [ref=f9e968]: MEDIUMAfter 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rathe
+                - generic [ref=f9e969]:
+                  - generic [ref=f9e970]: Completed by agents
+                  - generic [ref=f9e971]:
+                    - button "CITATION MONITOR NOW RUNS FREE ON GROQ (2026-10-29). The chatgpt lane required OPENAI_API_KEY with credits (HT" [ref=f9e972] [cursor=pointer]
+                    - button "SOCIAL PIPELINE DAILY DIGEST SHIPPED (finding 4e7013119c, 2026-10-29). A 3-sentence daily digest of the day's" [ref=f9e980] [cursor=pointer]
+                    - button "CLIENT HANDOVER REPORT SHIPPED (finding 70266f4313, 2026-10-29). Owner portal gains a one-click print/PDF repo" [ref=f9e988] [cursor=pointer]
+                    - button "PROCESS INSIGHTS SHIPPED (finding cc1ee00faf, 2026-10-29). Owner portal gains a \"Process insights\" card comput" [ref=f9e996] [cursor=pointer]
+                    - button "CRIMSON OS FEATURE FINDINGS REJECTED WITH MEASURED EVIDENCE (2026-10-29). The tree C:/Users/simon/WebstormProj" [ref=f9e1004] [cursor=pointer]
+                    - button "SOCIAL PIPELINE CSV/EXCEL EXPORT SHIPPED (finding 5db29cbee0, 2026-10-29). The published-post log was trapped" [ref=f9e1012] [cursor=pointer]
+                    - button "R&D STORE NO LONGER EATS ITS OWN DECISIONS - FIXED, PROVEN, SHIPPED (2026-10-29). Measured defect, not a guess" [ref=f9e1020] [cursor=pointer]
+                    - button "16 LOST CEO DECISIONS RECOVERED FROM THE EVICTION (2026-10-29). restoreFindings() was added so a recovery goes" [ref=f9e1028] [cursor=pointer]
+                    - button "LEAD HANDOFF SHIPPED (finding 28f9a9a1cb) - THE CRM CAN NOW START A CONVERSATION (2026-10-29). Built by hand r" [ref=f9e1036] [cursor=pointer]
+                    - button "THE REVISE LANE HAD NO WORKING EXIT - TWO BUGS, BOTH FIXED AND PROVEN LIVE (2026-10-29). Found while shipping" [ref=f9e1044] [cursor=pointer]
+                    - button "11-SCENE / 55S ACCEPTANCE REEL COMPLETED AND VERIFIED (2026-10-23T07:04:47.176Z). Job a82d442e4f49 finished su" [ref=f9e1052] [cursor=pointer]
+                    - button "OPENAI CITATION LANE WIRED (2026-10-23T00:02Z). The Boss supplied an OpenAI API key; it validated live (GET /v" [ref=f9e1060] [cursor=pointer]
+            - generic [ref=f9e1068]:
+              - generic [ref=f9e1069]:
+                - generic [ref=f9e1073]:
+                  - text: App health indicators
+                  - generic [ref=f9e1075]:
+                    - generic "Live status checks against each product's public endpoint (cached for 10 minutes)." [ref=f9e1076]: i
+                    - generic: Live status checks against each product's public endpoint (cached for 10 minutes).
+                - generic [ref=f9e1077]: checked never
+              - generic [ref=f9e1079]: Click "Health check now" to run the first check.
+            - generic [ref=f9e1081]:
+              - generic [ref=f9e1082]:
+                - generic [ref=f9e1087]:
+                  - text: Genie efficiency meter
+                  - generic [ref=f9e1089]:
+                    - 'generic "Weighted score from live records: workforce reliability, leads, outreach, campaign publishes and completed improvements." [ref=f9e1090]': i
+                    - generic: "Weighted score from live records: workforce reliability, leads, outreach, campaign publishes and completed improvements."
+                - generic [ref=f9e1093]:
+                  - generic [ref=f9e1094]: "26"
+                  - generic [ref=f9e1099]:
+                    - generic [ref=f9e1100]: Genie efficiency
+                    - generic [ref=f9e1101]: live records only - updated on every portal load.
+                    - generic [ref=f9e1102]:
+                      - generic [ref=f9e1103]: Workforce job reliability
+                      - generic [ref=f9e1107]:
+                        - generic [ref=f9e1108]: Lead pipeline filed
+                        - generic [ref=f9e1111]: "44"
+                      - generic [ref=f9e1112]:
+                        - generic [ref=f9e1113]: Outreach delivered
+                        - generic [ref=f9e1116]: "0"
+                      - generic [ref=f9e1117]:
+                        - generic [ref=f9e1118]: Campaign publishes
+                        - generic [ref=f9e1121]: "0"
+                      - generic [ref=f9e1122]:
+                        - generic [ref=f9e1123]: Completed improvements
+                        - generic [ref=f9e1126]: "101"
+              - generic [ref=f9e1127]:
+                - generic [ref=f9e1131]:
+                  - text: Ideas & self-improvements carried out
+                  - generic [ref=f9e1133]:
+                    - generic "From .local/self-improve.json — tracked by the Genie's self-upgrade loop." [ref=f9e1134]: i
+                    - generic: From .local/self-improve.json — tracked by the Genie's self-upgrade loop.
+                - generic [ref=f9e1135]:
+                  - generic [ref=f9e1136]:
+                    - generic [ref=f9e1147]: Self-improvement review
+                    - generic [ref=f9e1148]: never
+                  - generic [ref=f9e1149]:
+                    - generic [ref=f9e1153]: No web research topic recorded yet.
+                    - generic [ref=f9e1154]: never
+                  - generic [ref=f9e1155]:
+                    - generic [ref=f9e1158]: Market + competitor intel
+                    - generic [ref=f9e1159]: never
+            - generic [ref=f9e1160]:
+              - generic [ref=f9e1161]:
+                - generic [ref=f9e1164]:
+                  - text: Process insights - what the pipeline is doing
+                  - generic [ref=f9e1166]:
+                    - 'generic "Computed from records already on disk: leads captured per day, lead status mix, and workforce agent run reliability. No ML, no new service. Numbers reconcile with the underlying lead CSV and workforce job history." [ref=f9e1167]': i
+                    - generic: "Computed from records already on disk: leads captured per day, lead status mix, and workforce agent run reliability. No ML, no new service. Numbers reconcile with the underlying lead CSV and workforce job history."
+                - generic [ref=f9e1169]:
+                  - link "Client handover (print/PDF)" [ref=f9e1170] [cursor=pointer]:
+                    - /url: /api/owner-portal/handover
+                  - generic [ref=f9e1171]: updated just now
+              - generic [ref=f9e1172]:
+                - generic [ref=f9e1173]:
+                  - generic [ref=f9e1174]: Leads captured (last 14 days)
+                  - generic [ref=f9e1175]:
+                    - 'generic "2026-10-30: 0" [ref=f9e1176]'
+                    - 'generic "2026-10-31: 0" [ref=f9e1177]'
+                    - 'generic "2026-11-01: 0" [ref=f9e1178]'
+                    - 'generic "2026-11-02: 0" [ref=f9e1179]'
+                    - 'generic "2026-11-03: 0" [ref=f9e1180]'
+                    - 'generic "2026-11-04: 0" [ref=f9e1181]'
+                    - 'generic "2026-11-05: 0" [ref=f9e1182]'
+                    - 'generic "2026-11-06: 0" [ref=f9e1183]'
+                    - 'generic "2026-11-07: 0" [ref=f9e1184]'
+                    - 'generic "2026-11-08: 0" [ref=f9e1185]'
+                    - 'generic "2026-11-09: 0" [ref=f9e1186]'
+                    - 'generic "2026-11-10: 0" [ref=f9e1187]'
+                    - 'generic "2026-11-11: 0" [ref=f9e1188]'
+                    - 'generic "2026-11-12: 0" [ref=f9e1189]'
+                  - generic [ref=f9e1190]:
+                    - generic [ref=f9e1191]: Total 44
+                    - generic [ref=f9e1192]: In window 0
+                    - generic [ref=f9e1193]: "new: 20"
+                    - generic [ref=f9e1194]: "staged: 24"
+                - generic [ref=f9e1195]:
+                  - generic [ref=f9e1196]: Agent runs
+                  - generic [ref=f9e1197]:
+                    - generic [ref=f9e1198]:
+                      - generic [ref=f9e1199]: Jobs
+                      - generic [ref=f9e1200]: "0"
+                    - generic [ref=f9e1201]:
+                      - generic [ref=f9e1202]: Runs
+                      - generic [ref=f9e1203]: "0"
+                    - generic [ref=f9e1204]:
+                      - generic [ref=f9e1205]: Errors
+                      - generic [ref=f9e1206]: 0 (0%)
+                  - generic [ref=f9e1207]: "Failed runs (30d): 0 of 0. Median sweep-to-qualified: n/a - Not computable yet: lead records carry a capture date only. To unlock this metric, store a qualified-at timestamp when a lead moves to quoted/won (see updateLead in src/lib/leads.js)."
+            - status [ref=f9e1873]:
+              - generic [ref=f9e1874]: manual-action done.
+              - button "Dismiss" [ref=f9e1875] [cursor=pointer]
+            - generic [ref=f9e1208]:
+              - generic [ref=f9e1209]:
+                - generic [ref=f9e1212]:
+                  - text: R&D scout — 24/7 app + market research
+                  - generic [ref=f9e1214]:
+                    - generic "Rotates deep-dives into Aigen, PCTG Optimizer, Crimson OS and the AI Builder for design/layout/function/feature improvements, plus scouting for market gaps worth filling. Full log in docs/rd-scout.md." [ref=f9e1215]: i
+                    - generic: Rotates deep-dives into Aigen, PCTG Optimizer, Crimson OS and the AI Builder for design/layout/function/feature improvements, plus scouting for market gaps worth filling. Full log in docs/rd-scout.md.
+                - button "Run R&D scan now" [ref=f9e1218] [cursor=pointer]
+              - generic [ref=f9e1221]:
+                - generic [ref=f9e1222]:
+                  - generic [ref=f9e1223]: Findings logged
+                  - generic [ref=f9e1226]: "0"
+                - generic [ref=f9e1227]:
+                  - generic [ref=f9e1228]: Implemented
+                  - generic [ref=f9e1232]: "0"
+                - generic [ref=f9e1233]:
+                  - generic [ref=f9e1234]: Runs
+                  - generic [ref=f9e1239]: "0"
+                - generic [ref=f9e1240]:
+                  - generic [ref=f9e1241]: Last scan
+                  - generic [ref=f9e1245]: never
+                  - generic [ref=f9e1246]: —
+              - generic [ref=f9e1247]:
+                - button "All (0)" [ref=f9e1248] [cursor=pointer]
+                - button "Ready to implement (0)" [ref=f9e1249] [cursor=pointer]
+                - button "CEO workflow (0)" [ref=f9e1250] [cursor=pointer]
+                - button "Engineering blocked (0)" [ref=f9e1251] [cursor=pointer]
+                - button "Rejected (0)" [ref=f9e1252] [cursor=pointer]
+                - button "Implemented (0)" [ref=f9e1253] [cursor=pointer]
+              - generic [ref=f9e1254]: No R&D findings yet — run a scan now or wait for the rd-scout workforce job.
+            - generic [ref=f9e1256]:
+              - generic [ref=f9e1261]:
+                - text: Adverts created & launch status
+                - generic [ref=f9e1263]:
+                  - generic "Recent advert jobs from public/adverts/history.json + published posts by platform." [ref=f9e1264]: i
+                  - generic: Recent advert jobs from public/adverts/history.json + published posts by platform.
+              - generic [ref=f9e1265]:
+                - generic [ref=f9e1266]:
+                  - generic [ref=f9e1267]: Recent adverts (16 total)
+                  - generic [ref=f9e1268]:
+                    - generic [ref=f9e1271]:
+                      - generic [ref=f9e1272]: The 1440p Showstopper Gaming PC Build (7800X3D + 4080 SUPER)
+                      - generic [ref=f9e1273]:
+                        - generic [ref=f9e1274]: done
+                        - generic [ref=f9e1275]: 70d ago
+                    - generic [ref=f9e1278]:
+                      - generic [ref=f9e1279]: High-end 1440p gaming and streaming PC build showcase (7800X3D + 4080 SUPER)
+                      - generic [ref=f9e1280]:
+                        - generic [ref=f9e1281]: done
+                        - generic [ref=f9e1282]: 70d ago
+                    - generic [ref=f9e1285]:
+                      - generic [ref=f9e1286]: Stop buying pre-built junk, focus on custom performance
+                      - generic [ref=f9e1287]:
+                        - generic [ref=f9e1288]: done
+                        - generic [ref=f9e1289]: 70d ago
+                    - generic [ref=f9e1290]:
+                      - generic "Video file no longer on disk" [ref=f9e1291]
+                      - generic [ref=f9e1296]:
+                        - generic [ref=f9e1297]: PCTG System Optimizer Pro
+                        - generic [ref=f9e1298]:
+                          - generic [ref=f9e1299]: done
+                          - generic [ref=f9e1300]: 71d ago
+                    - generic [ref=f9e1301]:
+                      - generic "Video file no longer on disk" [ref=f9e1302]
+                      - generic [ref=f9e1307]:
+                        - generic [ref=f9e1308]: PCTG System Optimizer Pro
+                        - generic [ref=f9e1309]:
+                          - generic [ref=f9e1310]: done
+                          - generic [ref=f9e1311]: 71d ago
+                    - generic [ref=f9e1312]:
+                      - generic "Video file no longer on disk" [ref=f9e1313]
+                      - generic [ref=f9e1318]:
+                        - generic [ref=f9e1319]: 1080p Gaming Build
+                        - generic [ref=f9e1320]:
+                          - generic [ref=f9e1321]: done
+                          - generic [ref=f9e1322]: 72d ago
+                    - generic [ref=f9e1323]:
+                      - generic "Video file no longer on disk" [ref=f9e1324]
+                      - generic [ref=f9e1329]:
+                        - generic [ref=f9e1330]: 1080p Gaming Build
+                        - generic [ref=f9e1331]:
+                          - generic [ref=f9e1332]: done
+                          - generic [ref=f9e1333]: 72d ago
+                    - generic [ref=f9e1334]:
+                      - generic "Video file no longer on disk" [ref=f9e1335]
+                      - generic [ref=f9e1340]:
+                        - generic [ref=f9e1341]: A sale advert for custom gaming PCs in the UK
+                        - generic [ref=f9e1342]:
+                          - generic [ref=f9e1343]: done
+                          - generic [ref=f9e1344]: 73d ago
+                    - generic [ref=f9e1345]:
+                      - generic "Video file no longer on disk" [ref=f9e1346]
+                      - generic [ref=f9e1351]:
+                        - generic [ref=f9e1352]: Back to School PC Build
+                        - generic [ref=f9e1353]:
+                          - generic [ref=f9e1354]: done
+                          - generic [ref=f9e1355]: 76d ago
+                    - generic [ref=f9e1356]:
+                      - generic "Video file no longer on disk" [ref=f9e1357]
+                      - generic [ref=f9e1362]:
+                        - generic [ref=f9e1363]: Crafting Your Ultimate Gaming Machine
+                        - generic [ref=f9e1364]:
+                          - generic [ref=f9e1365]: done
+                          - generic [ref=f9e1366]: 87d ago
+                    - generic [ref=f9e1367]:
+                      - generic "Video file no longer on disk" [ref=f9e1368]
+                      - generic [ref=f9e1373]:
+                        - generic [ref=f9e1374]: "PC Optimizer App: The Ultimate Performance Enhancer"
+                        - generic [ref=f9e1375]:
+                          - generic [ref=f9e1376]: done
+                          - generic [ref=f9e1377]: 87d ago
+                    - generic [ref=f9e1378]:
+                      - generic "Video file no longer on disk" [ref=f9e1379]
+                      - generic [ref=f9e1384]:
+                        - generic [ref=f9e1385]: Ryzen 9 8000X3D 32GB RAM, 2TB NVMe SSD, AMD Radeon RX 9070 XT. Hand-built and tested for seamless 4K gaming. C
+                        - generic [ref=f9e1386]:
+                          - generic [ref=f9e1387]: done
+                          - generic [ref=f9e1388]: 88d ago
+                - generic [ref=f9e1389]:
+                  - generic [ref=f9e1390]: Where launched (0 posts)
+                  - generic [ref=f9e1391]: Nothing published yet.
+                  - generic [ref=f9e1393]: Campaign engine
+                  - generic [ref=f9e1394]:
+                    - generic [ref=f9e1395]:
+                      - generic [ref=f9e1396]: "0"
+                      - generic [ref=f9e1397]: Campaigns
+                    - generic [ref=f9e1398]:
+                      - generic [ref=f9e1399]: "0"
+                      - generic [ref=f9e1400]: Publishes
+                  - generic [ref=f9e1401]: Last campaign never · last publish never
+            - generic [ref=f9e1402]:
+              - generic [ref=f9e1403]:
+                - generic [ref=f9e1404]:
+                  - generic [ref=f9e1410]:
+                    - text: Scouted leads
+                    - generic [ref=f9e1412]:
+                      - generic "Buyer-intent leads filed in public/leads/leads.csv by the lead sweep + group scout, grouped into business categories." [ref=f9e1413]: i
+                      - generic: Buyer-intent leads filed in public/leads/leads.csv by the lead sweep + group scout, grouped into business categories.
+                  - generic [ref=f9e1414]: 44 total
+                - generic [ref=f9e1416]:
+                  - generic [ref=f9e1417]:
+                    - generic [ref=f9e1418]: Hot leads
+                    - generic [ref=f9e1423]: "0"
+                  - generic [ref=f9e1424]:
+                    - generic [ref=f9e1425]: By status
+                    - generic [ref=f9e1429]: —
+                    - generic [ref=f9e1430]: new · contacted · won · lost
+                  - generic [ref=f9e1431]:
+                    - generic [ref=f9e1432]: Total
+                    - generic [ref=f9e1438]: "44"
+                - generic [ref=f9e1439]:
+                  - generic [ref=f9e1440]:
+                    - generic [ref=f9e1441]:
+                      - generic [ref=f9e1444]: New PC build
+                      - generic [ref=f9e1445]: "40"
+                    - generic [ref=f9e1446]:
+                      - link "2026-09-14 rss score 54 https://www.reddit.com/r/buildapcsalesuk/comments/1vx9e7f/uk_only_amd_ryzen_7_9800x3d_am5_tray_cpu_19945/ Reddit r/buildapcsalesuk" [ref=f9e1447] [cursor=pointer]:
+                        - /url: https://www.reddit.com/r/buildapcsalesuk/comments/1vx9e7f/uk_only_amd_ryzen_7_9800x3d_am5_tray_cpu_19945/
+                        - generic [ref=f9e1448]:
+                          - generic [ref=f9e1449]: 2026-09-14
+                          - generic [ref=f9e1450]: rss
+                          - generic [ref=f9e1451]: score 54
+                        - generic [ref=f9e1456]:
+                          - generic "https://www.reddit.com/r/buildapcsalesuk/comments/1vx9e7f/uk_only_amd_ryzen_7_9800x3d_am5_tray_cpu_19945/" [ref=f9e1457]
+                          - generic [ref=f9e1458]: Reddit r/buildapcsalesuk
+                      - link "2026-09-14 rss score 48 https://www.reddit.com/r/buildapcsalesuk/comments/1veo22x/geforce_rtx_5070_windforce_oc_for_450_on_ebay/ Reddit r/buildapcsalesuk" [ref=f9e1459] [cursor=pointer]:
+                        - /url: https://www.reddit.com/r/buildapcsalesuk/comments/1veo22x/geforce_rtx_5070_windforce_oc_for_450_on_ebay/
+                        - generic [ref=f9e1460]:
+                          - generic [ref=f9e1461]: 2026-09-14
+                          - generic [ref=f9e1462]: rss
+                          - generic [ref=f9e1463]: score 48
+                        - generic [ref=f9e1468]:
+                          - generic "https://www.reddit.com/r/buildapcsalesuk/comments/1veo22x/geforce_rtx_5070_windforce_oc_for_450_on_ebay/" [ref=f9e1469]
+                          - generic [ref=f9e1470]: Reddit r/buildapcsalesuk
+                      - link "2026-09-14 rss score 48 https://www.reddit.com/r/buildapcsalesuk/comments/1udq0j0/monitor_msi_mag_274qp_qdoled_x24_27inch_wqhd_2560/ Reddit r/buildapcsalesuk" [ref=f9e1471] [cursor=pointer]:
+                        - /url: https://www.reddit.com/r/buildapcsalesuk/comments/1udq0j0/monitor_msi_mag_274qp_qdoled_x24_27inch_wqhd_2560/
+                        - generic [ref=f9e1472]:
+                          - generic [ref=f9e1473]: 2026-09-14
+                          - generic [ref=f9e1474]: rss
+                          - generic [ref=f9e1475]: score 48
+                        - generic [ref=f9e1480]:
+                          - generic "https://www.reddit.com/r/buildapcsalesuk/comments/1udq0j0/monitor_msi_mag_274qp_qdoled_x24_27inch_wqhd_2560/" [ref=f9e1481]
+                          - generic [ref=f9e1482]: Reddit r/buildapcsalesuk
+                      - link "2026-09-14 rss score 48 https://www.reddit.com/r/buildapcsalesuk/comments/1udqrmm/monitor_samsung_odyssey_gaming_oled_g5/ Reddit r/buildapcsalesuk" [ref=f9e1483] [cursor=pointer]:
+                        - /url: https://www.reddit.com/r/buildapcsalesuk/comments/1udqrmm/monitor_samsung_odyssey_gaming_oled_g5/
+                        - generic [ref=f9e1484]:
+                          - generic [ref=f9e1485]: 2026-09-14
+                          - generic [ref=f9e1486]: rss
+                          - generic [ref=f9e1487]: score 48
+                        - generic [ref=f9e1492]:
+                          - generic "https://www.reddit.com/r/buildapcsalesuk/comments/1udqrmm/monitor_samsung_odyssey_gaming_oled_g5/" [ref=f9e1493]
+                          - generic [ref=f9e1494]: Reddit r/buildapcsalesuk
+                      - generic [ref=f9e1495]: +36 more
+                  - generic [ref=f9e1496]:
+                    - generic [ref=f9e1497]:
+                      - generic [ref=f9e1501]: PCTG local service
+                      - generic [ref=f9e1502]: "1"
+                    - link "2026-09-23 rss score 45 https://www.reddit.com/r/techsupport/comments/1wo3fgz/ethernet_stopped_working_overnight_despite_pc/ Reddit r/techsupport" [ref=f9e1504] [cursor=pointer]:
+                      - /url: https://www.reddit.com/r/techsupport/comments/1wo3fgz/ethernet_stopped_working_overnight_despite_pc/
+                      - generic [ref=f9e1505]:
+                        - generic [ref=f9e1506]: 2026-09-23
+                        - generic [ref=f9e1507]: rss
+                        - generic [ref=f9e1508]: score 45
+                      - generic [ref=f9e1513]:
+                        - generic "https://www.reddit.com/r/techsupport/comments/1wo3fgz/ethernet_stopped_working_overnight_despite_pc/" [ref=f9e1514]
+                        - generic [ref=f9e1515]: Reddit r/techsupport
+                  - generic [ref=f9e1516]:
+                    - generic [ref=f9e1517]:
+                      - generic [ref=f9e1521]: PC optimizer
+                      - generic [ref=f9e1522]: "1"
+                    - link "2026-09-14 rss score 59 https://www.reddit.com/r/buildapcsalesuk/comments/1s4lgbi/pc_freezing_need_recommendations_on_new_psugpu/ Reddit r/buildapcsalesuk" [ref=f9e1524] [cursor=pointer]:
+                      - /url: https://www.reddit.com/r/buildapcsalesuk/comments/1s4lgbi/pc_freezing_need_recommendations_on_new_psugpu/
+                      - generic [ref=f9e1525]:
+                        - generic [ref=f9e1526]: 2026-09-14
+                        - generic [ref=f9e1527]: rss
+                        - generic [ref=f9e1528]: score 59
+                      - generic [ref=f9e1533]:
+                        - generic "https://www.reddit.com/r/buildapcsalesuk/comments/1s4lgbi/pc_freezing_need_recommendations_on_new_psugpu/" [ref=f9e1534]
+                        - generic [ref=f9e1535]: Reddit r/buildapcsalesuk
+                  - generic [ref=f9e1536]:
+                    - generic [ref=f9e1537]:
+                      - generic [ref=f9e1542]: PCTG Business
+                      - generic [ref=f9e1543]: "0"
+                    - generic [ref=f9e1544]: No leads in this category yet.
+                  - generic [ref=f9e1545]:
+                    - generic [ref=f9e1546]:
+                      - generic [ref=f9e1549]: Crimson OS
+                      - generic [ref=f9e1550]: "0"
+                    - generic [ref=f9e1551]: No leads in this category yet.
+                  - generic [ref=f9e1552]:
+                    - generic [ref=f9e1553]:
+                      - generic [ref=f9e1557]: Uncategorised
+                      - generic [ref=f9e1558]: "2"
+                    - generic [ref=f9e1559]:
+                      - link "2026-09-22 rss score 48 https://www.reddit.com/r/UKGames/comments/13xd83s/good_news_the_uk_counterstrike_esports_scene_is/ Reddit r/UKGames" [ref=f9e1560] [cursor=pointer]:
+                        - /url: https://www.reddit.com/r/UKGames/comments/13xd83s/good_news_the_uk_counterstrike_esports_scene_is/
+                        - generic [ref=f9e1561]:
+                          - generic [ref=f9e1562]: 2026-09-22
+                          - generic [ref=f9e1563]: rss
+                          - generic [ref=f9e1564]: score 48
+                        - generic [ref=f9e1569]:
+                          - generic "https://www.reddit.com/r/UKGames/comments/13xd83s/good_news_the_uk_counterstrike_esports_scene_is/" [ref=f9e1570]
+                          - generic [ref=f9e1571]: Reddit r/UKGames
+                      - link "2026-09-28 email Dona Thus score 70 mailto:donathus06@gmail.com Email inbox" [ref=f9e1572] [cursor=pointer]:
+                        - /url: mailto:donathus06@gmail.com
+                        - generic [ref=f9e1573]:
+                          - generic [ref=f9e1574]: 2026-09-28
+                          - generic [ref=f9e1575]: email
+                          - generic [ref=f9e1576]: Dona Thus
+                          - generic [ref=f9e1577]: score 70
+                        - generic [ref=f9e1582]:
+                          - generic "mailto:donathus06@gmail.com" [ref=f9e1583]
+                          - generic [ref=f9e1584]: Email inbox
+              - generic [ref=f9e1585]:
+                - generic [ref=f9e1591]:
+                  - text: Lead responses / outreach
+                  - generic [ref=f9e1593]:
+                    - generic "Staged + sent outreach messages from .local/outreach.json. The quality gate flags junk that must NEVER be sent (newsletters, MIME/CSS scrapes, security notices). Approve individual items or send the batch — only clean items go out, and only via a connected channel (WhatsApp/Messenger/email)." [ref=f9e1594]: i
+                    - generic: Staged + sent outreach messages from .local/outreach.json. The quality gate flags junk that must NEVER be sent (newsletters, MIME/CSS scrapes, security notices). Approve individual items or send the batch — only clean items go out, and only via a connected channel (WhatsApp/Messenger/email).
+                - generic [ref=f9e1595]:
+                  - generic [ref=f9e1596]:
+                    - generic [ref=f9e1597]: Ready
+                    - generic [ref=f9e1601]: "0"
+                  - generic [ref=f9e1602]:
+                    - generic [ref=f9e1603]: Sent
+                    - generic [ref=f9e1607]: "0"
+                  - generic [ref=f9e1608]:
+                    - generic [ref=f9e1609]: Skipped (junk)
+                    - generic [ref=f9e1611]: "0"
+                  - generic [ref=f9e1612]:
+                    - generic [ref=f9e1613]: Failed
+                    - generic [ref=f9e1616]: "0"
+                - generic [ref=f9e1617]:
+                  - button "Re-run quality gate" [ref=f9e1618] [cursor=pointer]
+                  - button "Send approved queue" [disabled] [ref=f9e1621]
+                  - button "Reprice check" [ref=f9e1625] [cursor=pointer]
+                  - generic [ref=f9e1628]: 0 clean & sendable · 0 manual (Reddit/forum)
+                - generic [ref=f9e1629]: Review queue · approval required to send
+                - generic [ref=f9e1630]: Nothing waiting — all ready items handled, sent, or gated as junk.
+                - generic [ref=f9e1632]: Recent activity
+                - generic [ref=f9e1633]: No outreach sent yet.
+            - generic [ref=f9e1635]:
+              - generic [ref=f9e1647]:
+                - text: Systems built with the AI Builder
+                - generic [ref=f9e1649]:
+                  - generic "Real systems the auto-reply + workforce engines have produced, plus your manual log. Exports to a daily CSV for the webstore catalog." [ref=f9e1650]: i
+                  - generic: Real systems the auto-reply + workforce engines have produced, plus your manual log. Exports to a daily CSV for the webstore catalog.
+              - generic [ref=f9e1651]:
+                - generic [ref=f9e1652]:
+                  - generic [ref=f9e1653]:
+                    - generic [ref=f9e1654]: Logged systems
+                    - button "Export daily CSV" [ref=f9e1655] [cursor=pointer]
+                  - generic [ref=f9e1659]: No systems logged yet — add one below or let the workforce log its builds.
+                - generic [ref=f9e1661]:
+                  - generic [ref=f9e1662]:
+                    - generic [ref=f9e1663]: Log a system
+                    - generic [ref=f9e1664]:
+                      - textbox "System name (e.g. Ryzen 5 5500 + RX 6600)" [ref=f9e1665]
+                      - generic [ref=f9e1666]:
+                        - textbox "Complete £ price" [ref=f9e1667]
+                        - textbox "Specs (CPU/GPU/RAM…)" [ref=f9e1668]
+                      - button "Log system" [disabled] [ref=f9e1669]
+                  - generic [ref=f9e1672]:
+                    - generic [ref=f9e1673]: Record a counter event
+                    - generic [ref=f9e1674]:
+                      - combobox [ref=f9e1675]:
+                        - option "System built via AI Builder" [selected]
+                        - option "PC Builder download"
+                        - option "External AI Builder use"
+                        - option "Failed purchase attempt"
+                      - generic [ref=f9e1676]:
+                        - spinbutton [ref=f9e1677]: "1"
+                        - button "Record" [ref=f9e1678] [cursor=pointer]
+              - generic [ref=f9e1682]:
+                - generic [ref=f9e1683]:
+                  - generic [ref=f9e1684]: PC Builder downloads
+                  - generic [ref=f9e1688]: "0"
+                - generic [ref=f9e1689]:
+                  - generic [ref=f9e1690]: External AI Builder uses
+                  - generic [ref=f9e1696]: "0"
+                - generic [ref=f9e1697]:
+                  - generic [ref=f9e1698]: Failed purchase attempts
+                  - generic [ref=f9e1701]: "0"
+                - generic [ref=f9e1702]:
+                  - generic [ref=f9e1703]: Systems built via AI Builder
+                  - generic [ref=f9e1706]: "0"
+            - generic [ref=f9e1707]:
+              - generic [ref=f9e1708]:
+                - generic [ref=f9e1713]:
+                  - text: B2B status — Crimson OS
+                  - generic [ref=f9e1715]:
+                    - generic "Crimson OS B2B initiatives + outreach; B2B uses the B2B brand vertical." [ref=f9e1716]: i
+                    - generic: Crimson OS B2B initiatives + outreach; B2B uses the B2B brand vertical.
+                - generic [ref=f9e1717]: No B2B initiatives tracked yet.
+                - generic [ref=f9e1719]:
+                  - textbox "New initiative (e.g. IT provider outreach)" [ref=f9e1720]
+                  - button "Add" [disabled] [ref=f9e1721]
+              - generic [ref=f9e1722]:
+                - generic [ref=f9e1727]:
+                  - text: Finance, assets & partnerships gathering
+                  - generic [ref=f9e1729]:
+                    - generic "Partnership/funding pipeline from .local/partnerships.json — OEM partnerships, funding routes, client finance and affiliates." [ref=f9e1730]: i
+                    - generic: Partnership/funding pipeline from .local/partnerships.json — OEM partnerships, funding routes, client finance and affiliates.
+                - generic [ref=f9e1731]:
+                  - generic [ref=f9e1732]:
+                    - generic [ref=f9e1733]: "9"
+                    - generic [ref=f9e1734]: partnership
+                  - generic [ref=f9e1735]:
+                    - generic [ref=f9e1736]: "2"
+                    - generic [ref=f9e1737]: funding
+                  - generic [ref=f9e1738]:
+                    - generic [ref=f9e1739]: "1"
+                    - generic [ref=f9e1740]: support
+                  - generic [ref=f9e1741]:
+                    - generic [ref=f9e1742]: "2"
+                    - generic [ref=f9e1743]: client-finance
+                  - generic [ref=f9e1744]:
+                    - generic [ref=f9e1745]: "5"
+                    - generic [ref=f9e1746]: affiliate
+                - generic [ref=f9e1747]: Pipeline status
+                - generic [ref=f9e1748]:
+                  - generic [ref=f9e1749]: "new: 19"
+                  - generic [ref=f9e1750]: "total: 19"
+                - generic [ref=f9e1751]: Top targets
+                - generic [ref=f9e1752]:
+                  - generic [ref=f9e1753]:
+                    - generic [ref=f9e1754]: new
+                    - generic [ref=f9e1755]: Intel Partner Alliance (fastest OEM badge)
+                    - generic [ref=f9e1756]: partnership
+                  - generic [ref=f9e1757]:
+                    - generic [ref=f9e1758]: new
+                    - generic [ref=f9e1759]: AMD Partner Network (Sell Partner)
+                    - generic [ref=f9e1760]: partnership
+                  - generic [ref=f9e1761]:
+                    - generic [ref=f9e1762]: new
+                    - generic [ref=f9e1763]: NVIDIA Select Builder / NPN
+                    - generic [ref=f9e1764]: partnership
+                  - generic [ref=f9e1765]:
+                    - generic [ref=f9e1766]: new
+                    - generic [ref=f9e1767]: Corsair Gaming Ambassador
+                    - generic [ref=f9e1768]: partnership
+                  - generic [ref=f9e1769]:
+                    - generic [ref=f9e1770]: new
+                    - generic [ref=f9e1771]: NZXT System Partner Program
+                    - generic [ref=f9e1772]: partnership
+                  - generic [ref=f9e1773]:
+                    - generic [ref=f9e1774]: new
+                    - generic [ref=f9e1775]: ASUS Partner Alliance + Awin affiliate
+                    - generic [ref=f9e1776]: partnership
+                  - generic [ref=f9e1777]:
+                    - generic [ref=f9e1778]: new
+                    - generic [ref=f9e1779]: MSI Partner Portal + UK channel
+                    - generic [ref=f9e1780]: partnership
+                  - generic [ref=f9e1781]:
+                    - generic [ref=f9e1782]: new
+                    - generic [ref=f9e1783]: Gigabyte / Aorus (via distributors)
+                    - generic [ref=f9e1784]: partnership
+                  - generic [ref=f9e1785]:
+                    - generic [ref=f9e1786]: new
+                    - generic [ref=f9e1787]: HyperX Creator / Ambassador
+                    - generic [ref=f9e1788]: partnership
+                  - generic [ref=f9e1789]:
+                    - generic [ref=f9e1790]: new
+                    - generic [ref=f9e1791]: Start Up Loan (British Business Bank)
+                    - generic [ref=f9e1792]: funding
+                  - generic [ref=f9e1793]:
+                    - generic [ref=f9e1794]: new
+                    - generic [ref=f9e1795]: Local Growth Hub (replaced LEPs)
+                    - generic [ref=f9e1796]: support
+                  - generic [ref=f9e1797]:
+                    - generic [ref=f9e1798]: new
+                    - generic [ref=f9e1799]: PayPal Pay in 3 (client finance)
+                    - generic [ref=f9e1800]: client-finance
+  - alert [ref=f9e200]

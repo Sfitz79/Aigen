@@ -7,6 +7,7 @@ import { fetchHtml } from './seo.js';
 import { fbPagePosts, postUrl } from './social.js';
 import { readPublished } from './publisher.js';
 import { readSchedule } from './schedule.js';
+import { catalogueKnowledgeContext } from './catalogueKnowledge.js';
 
 const RAW_FILE = path.join(process.cwd(), 'public', 'content', 'past-marketing.json');
 const BRIEF_FILE = path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json');
@@ -723,8 +724,9 @@ export function brandContext() {
           .map((f, i) => `${i + 1}. ${f}`)
           .join('\n')}\n${(Array.isArray(b.liveFactsOverride.alwaysReflect) ? b.liveFactsOverride.alwaysReflect : []).map((r, i) => `${i + 1}. ${r}`).join('\n')}\n`
       : '';
-    if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}${assets}${liveFacts}`;
+    if (!b || !b.voice) return `${manual || ''}${kit}${scenarios}${assets}${liveFacts}${catalogueKnowledgeContext()}`;
   return `\n\n=== BRAND VOICE — learned from your past marketing (website, Facebook, Instagram, advert studio runs, published posts, and your local ad files) ===
+OWNER PRODUCT-CLAIM RULE: Hand-built in the UK and the PCTG 2-year warranty apply ONLY to PCs built by PCTG. Never apply these claims to manufacturer-built laptops, third-party systems, components, peripherals, accessories or software. For other products, quote only their individually verified manufacturer/seller warranty terms. If build provenance or warranty is unknown, omit the claim; do not infer it from the shop or brand. This rule overrides generic brand examples and previous marketing samples.
 Brand: ${primary} (UK custom gaming PC builder)
 All domains: ${domains.join(', ')}
 Software products in the brand: PCTG System Optimizer Pro (paid consumer PC optimizer — £30 Standard / £50 PRO + add-ons) and CrimsonCore OS (paid all-in-one business suite for SMBs/IT providers).
@@ -737,7 +739,7 @@ Post formats that recur: ${(b.formats || []).join('; ')}
 CTA style: ${b.cta}
 Do: ${(b.doList || []).join('; ')}
 Avoid: ${(b.dontList || []).join('; ')}
-  Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}${assets}${liveFacts}`;
+  Match this voice unless the request clearly needs another.${manual}${kit}${scenarios}${assets}${liveFacts}${catalogueKnowledgeContext()}`;
 }
 
 // ── Manual Brain ──────────────────────────────────────────────────────────────

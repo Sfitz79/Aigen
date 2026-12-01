@@ -182,6 +182,24 @@ export const PARTNERSHIP_TARGETS = [
     note: 'Government-backed loan/grant support for small businesses. Worth recurring checks.',
     url: 'https://www.british-business-bank.co.uk',
   },
+  {
+    id: 'awin-publisher',
+    name: 'Awin publisher network (UK price feeds)',
+    type: 'affiliate',
+    channel: 'affiliate',
+    cta: 'Nudge pending applications once reviews slip past ~1 week',
+    note: 'Publisher account 2850823 (pctechguyonline), userOwner. API token verified live 2026-10-24 (GET /accounts 200). 5 programmes approved: Alphacores, PCHUB.UK, CJS CD Keys, Amazon Sellers UK, GMKtec US. 11 applications PENDING for the pctechguy.app feed set: Scan, Overclockers UK, Currys, Box.co.uk, Laptops Direct, ASUS UK, AO.com, Inside Tech, Back Market. Feed lane needs the separate Product-Data access key (Awin > Product Data) once approvals land. Keys in pc-builder .env + .local/stack-secrets.env.',
+    url: 'https://ui.awin.com',
+  },
+  {
+    id: 'partnerize-network',
+    name: 'Partnerize publisher network',
+    type: 'affiliate',
+    channel: 'affiliate',
+    cta: 'Simon: finish signup/profile in console.partnerize.com (company + website details)',
+    note: 'User 1110l47236 (pctguk, info@pctechguyonline.com) created 2026-10-24; HTTP Basic pair verified live (GET /user/{id} 200). Publisher entity does not exist yet via API (v2 discovery publisher not found) - profile setup must be completed in the console before applications and feeds are touchable. Keys in pc-builder .env + .local/stack-secrets.env.',
+    url: 'https://console.partnerize.com',
+  },
 ];
 
 function readState() {

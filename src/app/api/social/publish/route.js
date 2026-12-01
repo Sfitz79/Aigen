@@ -8,7 +8,7 @@ export async function POST(request) {
   const authErr = await requireAuth(request);
   if (authErr) return authErr;
   const body = await request.json().catch(() => ({}));
-  const { message, imageUrl = '', platforms = [], bossOverride = null } = body;
+  const { message, imageUrl = '', videoUrl = '', platforms = [], bossOverride = null, catalogueProduct = null, productTagMode = 'auto' } = body;
   if (!message || !message.trim()) return NextResponse.json({ error: 'Post content is required.' }, { status: 400 });
   if (!Array.isArray(platforms) || platforms.length === 0) {
     return NextResponse.json({ error: 'Choose at least one platform.' }, { status: 400 });
@@ -21,6 +21,6 @@ export async function POST(request) {
   const override = bossOverride && typeof bossOverride === 'object'
     ? { acknowledged: bossOverride.acknowledged === true, reason: String(bossOverride.reason || '') }
     : null;
-  const results = await publishPost({ message, imageUrl, platforms, bossOverride: override });
+  const results = await publishPost({ message, imageUrl, videoUrl, platforms, bossOverride: override, catalogueProduct, productTagMode });
   return NextResponse.json({ results, bossOverrideApplied: Boolean(override?.acknowledged) });
 }

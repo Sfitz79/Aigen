@@ -12,7 +12,7 @@ import { registeredPanelIds } from './lib/panel-registry-check.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -441,7 +441,7 @@ console.log('\n=== 5. Read-only bundle guards (EROFS) ===');
       //      code I was writing re-broke the guard I had just fixed.
       // So the slice is the returned object only. `return {\n` is required so the
       // one-line `return { busy: true, ok: false };` early-out cannot match.
-      const responseObject = (body) => (body.match(/return \{\n[\s\S]*?\n\s*\};/) || [''])[0];
+      const responseObject = (body) => (body.match(/return \{\r?\n[\s\S]*?\r?\n\s*\};/) || [''])[0];
       if (!/persisted\s*:/.test(responseObject(tick))) problems.push("runWorkforceTick's response object does not carry a `persisted` field, so a caller cannot tell a remembered tick from a lost one");
       if (!/await\s+primeWorkforce\(\)/.test(single)) problems.push('runSingleJob does not await primeWorkforce() before writing state');
       if (!/await\s+flushWorkforce\(\)/.test(single)) problems.push('runSingleJob does not await flushWorkforce()');
@@ -1638,6 +1638,50 @@ console.log('\n=== 11. The Brand Brain survives a cold start ===');
     } catch (err) {
       const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
       fail(`the social digest proof failed: ${detail}`);
+    }
+  }
+
+  // ==========================================================================
+  console.log('\n=== 21. Lead insight generation is grounded in captured leads ===');
+  // Finding cbdccd4110. A 3-sentence insight of conversion drivers from the
+  // captured leads, produced by the local LLM, citing only stored leads; empty
+  // store -> an explicit "nothing to analyse" with no LLM call.
+  {
+    try {
+      const out = execFileSync(process.execPath, [path.join(root, 'scripts/verify-lead-insights.mjs')], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/LEAD INSIGHTS PROOF PASSED/.test(out)) passOk('behavioural proof passed against the real leadInsights helpers');
+      else fail('verify-lead-insights.mjs did not report PASSED');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /FAIL/.test(l))[0] || err?.message;
+      fail(`the lead insights proof failed: ${detail}`);
+    }
+  }
+
+  // ==========================================================================
+  console.log('\n=== 22. Interactive Genie calls have a bounded local-model timeout ===');
+  // Measured 2026-11-30: Ollama generation hung >90s while /api/tags stayed
+  // healthy, so chat never reached its cloud fallback. timeoutMs must bound it.
+  {
+    try {
+      const out = execFileSync(process.execPath, [
+        '--experimental-loader', pathToFileURL(path.join(root, 'scripts/ext-loader.mjs')).href,
+        '--no-warnings', path.join(root, 'scripts/verify-chat-timeout-fallback.mjs'),
+      ], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60000,
+      });
+      if (/"pass":true/.test(out)) passOk('bounded timeout falls back to cloud within budget');
+      else fail('verify-chat-timeout-fallback.mjs did not report pass:true');
+    } catch (err) {
+      const detail = String(err?.stdout || err?.message || err).split('\n').filter((l) => /AssertionError|pass:false/.test(l))[0] || err?.message;
+      fail(`the bounded-timeout proof failed: ${detail}`);
     }
   }
 

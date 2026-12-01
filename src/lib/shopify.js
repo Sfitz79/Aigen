@@ -25,12 +25,14 @@ function shopifyConfig() {
   else if (!SHOP_DOMAIN_RE.test(domain)) {
     throw new ShopifyConfigError('SHOPIFY_STORE_DOMAIN must be a *.myshopify.com hostname.');
   }
-  if (!token) missing.push('SHOPIFY_ADMIN_ACCESS_TOKEN');
+  const clientId=String(process.env.SHOPIFY_CLIENT_ID||'').trim();
+  const clientSecret=String(process.env.SHOPIFY_CLIENT_SECRET||'').trim();
+  if (!token && (!clientId || !clientSecret)) missing.push('SHOPIFY_ADMIN_ACCESS_TOKEN or SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET');
   if (missing.length) {
     throw new ShopifyConfigError('Shopify is not configured on the server.', missing);
   }
 
-  return { domain, token };
+  return { domain, token, clientId, clientSecret };
 }
 
 export function shopifyConfigurationStatus() {
@@ -45,8 +47,32 @@ export function shopifyConfigurationStatus() {
   }
 }
 
-async function adminGraphql(query, variables = {}) {
-  const { domain, token } = shopifyConfig();
+let cachedToken=null;
+let tokenPromise=null;
+async function accessToken(config){
+  if(config.token)return config.token;
+  if(cachedToken?.domain===config.domain && Date.now()<cachedToken.expiresAt-60000)return cachedToken.value;
+  if(tokenPromise)return tokenPromise;
+  tokenPromise=(async()=>{
+    const response=await fetch(`https://${config.domain}/admin/oauth/access_token`,{
+      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({grant_type:'client_credentials',client_id:config.clientId,client_secret:config.clientSecret}),
+      signal:AbortSignal.timeout(15000),cache:'no-store'
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok || !data?.access_token || !Number.isFinite(Number(data.expires_in)) || Number(data.expires_in)<=60){
+      throw new ShopifyApiError(`The Aigen Shopify app could not authenticate (HTTP ${response.status}). Check that the app is installed on this store.`);
+    }
+    cachedToken={domain:config.domain,value:data.access_token,expiresAt:Date.now()+Number(data.expires_in)*1000};
+    return cachedToken.value;
+  })();
+  try{return await tokenPromise;}finally{tokenPromise=null;}
+}
+
+export async function adminGraphql(query, variables = {}) {
+  const config=shopifyConfig();
+  const domain=config.domain;
+  const token=await accessToken(config);
   let response;
   try {
     response = await fetch(`https://${domain}/admin/api/${API_VERSION}/graphql.json`, {

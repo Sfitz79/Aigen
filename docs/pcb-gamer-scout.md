@@ -1,9 +1,31 @@
-# PCTG AI Builder + Optimizer — Gamer Scout (requirements · platforms · settings)
-Updated: 29 September at 13:40 · Run #24 · 34 record(s) on file (see C:\Users\simon\WebstormProjects\aigen\docs\pcb-gamer-scout.md for full state)
+﻿# PCTG AI Builder + Optimizer — Gamer Scout (requirements · platforms · settings)
+Updated: 23 October at 18:51 · Run #25 · 36 record(s) on file (see C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\pcb-gamer-scout.md for full state)
 
-Latest research: "PC game known issues workarounds latest patch performance"
+Latest research: "most played Steam games system requirements 2026 optimization"
 
 ## Game Intel on File
+### Elden Ring [rpg] — runs best on: pc (PC offers higher resolution options (4K), better frame rates via variable refresh rate, and mod support for texture packs that improve visual fidelity without heavy performance loss.)
+MIN:
+  - Min: CPU Intel Core i7-4790 or AMD Ryzen 3 3200G · GPU NVIDIA GeForce GTX 1060 6GB or AMD Radeon RX 580 · RAM 12 GB · Storage 48.6 GB SSD · VRAM 6 GB
+REC:
+  - Rec: CPU Intel Core i7-8700K or AMD Ryzen 5 3600 · GPU NVIDIA GeForce RTX 2060 or AMD Radeon RX 6600 XT · RAM 16 GB · Storage 48.6 GB SSD · VRAM 8 GB
+- Settings: DLSS On / Performance, Shadows Medium, Textures High, Ray Tracing Off, Cap FPS at monitor refresh rate; Enable Motion Blur for smoother combat feel if desired
+- Known issues: Occasional input lag on high-refresh-rate monitors with older drivers; Loading times increase significantly if using HDD instead of SSD
+- Optimizer profile: quality-balanced
+- Source: https://gamerspecs.com/reports/pc-requirements-2026
+
+
+### Stardew Valley [sim] — runs best on: equal (Performance is nearly identical between PC and console; however, PC allows for easier modding and higher resolutions than standard console outputs.)
+MIN:
+  - Min: CPU Intel Core 2 Duo or AMD Athlon 64 X2 · GPU Intel HD Graphics 4000 or AMD Radeon HD 5450 · RAM 2 GB · Storage 150 MB HDD/SSD · VRAM 512 MB
+REC:
+  - Rec: CPU Intel Core i3-2100 or AMD Ryzen 3 1200 · GPU NVIDIA GeForce GTX 660 or AMD Radeon HD 7850 · RAM 4 GB · Storage 150 MB SSD · VRAM 2 GB
+- Settings: Resolution 1920x1080, Shadows Off, Bloom On, Cap FPS at 60; Enable V-Sync only if experiencing screen tearing
+- Known issues: Rare crash when launching with certain mods installed; Save file corruption if game is closed improperly
+- Optimizer profile: casual-relaxed
+- Source: https://gameluster.com/best-optimized-pc-games-of-2026-great-performance/
+
+
 ### Competitive FPS Games (General) [shooter] — runs best on: pc (Competitive FPS games benefit significantly from higher frame rates, lower input latency, and customisable settings typically found on PC.)
 MIN:
   - Min: CPU Not specified · GPU Not specified · RAM Not specified · Storage Not specified · VRAM Not specified
@@ -249,26 +271,4 @@ REC:
 - Known issues: Performance drops in open-world areas; Audio glitches on lower-end GPUs
 - Optimizer profile: quality-balanced
 - Source: https://blogics.co.uk/reads/2026/03/24/guide-top-steam-games-2026-how-to-optimize-performance.html
-
-
-### Nexon's New MMO [mmo] — runs best on: pc (PC-exclusive with large-scale multiplayer.)
-MIN:
-  - Min: CPU Intel Core i5-10400 / AMD Ryzen 5 3600 · GPU NVIDIA GTX 1660 Super / AMD Radeon RX 5700 · RAM 16 GB · Storage 50 GB · VRAM 6 GB
-REC:
-  - Rec: CPU Intel Core i7-11700K / AMD Ryzen 7 5800X · GPU NVIDIA RTX 3070 / AMD Radeon RX 6800 · RAM 32 GB · Storage 50 GB · VRAM 8 GB
-- Settings: Anisotropic Filtering On / 16x, shadows High->Medium, cap FPS at 120
-- Known issues: Server connection issues during peak hours; Lag on lower-end GPUs
-- Optimizer profile: quality-balanced
-- Source: https://www.geekompc.com/steam-games-and-pc-recommendation/
-
-
-### Counter-Strike: Global Offensive [shooter] — runs best on: pc (PC-exclusive competitive shooter with constant updates and balance changes.)
-MIN:
-  - Min: CPU Intel Core i3-2100 / AMD FX-6300 · GPU NVIDIA GeForce GTX 660 / AMD Radeon HD 7870 · RAM 4 GB · Storage 4 GB · VRAM 2 GB
-REC:
-  - Rec: CPU Intel Core i5-4460 / AMD Ryzen 5 1600 · GPU NVIDIA GeForce GTX 1060 / AMD Radeon RX 5700 · RAM 8 GB · Storage 4 GB · VRAM 4 GB
-- Settings: V-Sync Off; Anti-Aliasing Off; Shadow Quality Medium; Texture Quality High; Resolution 1920x1080; FPS cap Off
-- Known issues: Low FPS on lower-end GPUs
-- Optimizer profile: esports-max-fps
-- Source: https://gamerdent.com/best-game-settings-competitive-fps-2026/
 

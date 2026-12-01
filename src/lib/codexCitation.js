@@ -29,7 +29,7 @@ export async function probeCodexCitation(query) {
   const base = fs.existsSync('/.dockerenv') ? c.url : 'http://127.0.0.1:11436';
   const res = await fetch(`${base}/probe`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.token}` },
-    body: JSON.stringify({ queryIndex }), signal: AbortSignal.timeout(145000),
+    body: JSON.stringify({ queryIndex }), signal: AbortSignal.timeout(80000),
   });
   const result = await res.json();
   if (!res.ok) throw new Error(result.error || `Local Codex service HTTP ${res.status}`);

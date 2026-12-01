@@ -1,5 +1,5 @@
 ﻿import { NextResponse } from 'next/server';
-import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScout, flushScout, resubmitFinding } from '@/lib/rdScout';
+import { runRdScout, readRdScout, implementFinding, ceoReviewFindings, primeScout, flushScout, resubmitFinding, rejectFinding } from '@/lib/rdScout';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -78,6 +78,19 @@ export async function POST(request) {
         updatedAt: updatedSt.updatedAt,
         total: (updatedSt.findings || []).length,
         note: 'Finding resubmitted to CEO review lane.',
+      });
+    }
+    if (body.action === 'reject' && body.id) {
+      const result = await rejectFinding(body.id, { reason: body.reason || body.guidance || '' });
+      if (!result.ok) {
+        return NextResponse.json({ ok: false, error: result.error || 'Reject failed' }, { status: result.status || 400 });
+      }
+      const updatedSt = readRdScout();
+      return NextResponse.json({
+        ok: true,
+        updatedAt: updatedSt.updatedAt,
+        total: (updatedSt.findings || []).length,
+        note: 'Finding rejected.',
       });
     }
     if (body.action === 'implement' || (!body.action && body.id)) {

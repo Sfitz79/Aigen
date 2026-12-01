@@ -1,3 +1,4 @@
+import { receiveKnowledgeUpload } from '@/lib/knowledgeUploadServer';
 import { NextResponse } from 'next/server';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import path from 'path';
@@ -93,7 +94,9 @@ export async function POST(request) {
 
     if (contentType.includes('multipart/form-data')) {
       const form = await request.formData();
-      const files = form.getAll('files');
+      const upload = await receiveKnowledgeUpload(form, 'manual');
+      if (upload.pending) return NextResponse.json({ ok: true, pending: true });
+      const files = upload.files;
       const titleOverride = form.get('title') || '';
       const descriptionOverride = form.get('description') || '';
 

@@ -1,12 +1,112 @@
 {
   "currentFocus": {
-    "task": "CONTINUE THE APPROVED R&D QUEUE: 7 findings now implemented (28f9a9a1cb, 5db29cbee0, 2f4f91ea0d, e802c7da32, cc1ee00faf, 70266f4313, 4e7013119c); 80 approved remain (8 Crimson rejected). Next S-effort aigen finding: 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR) or 06445687f5 (Publish clear pricing tiers and free trial details).",
+    "task": "Recover PCTG publishing after Metricool's account limit",
     "project": "aigen",
     "priority": "high",
-    "notes": "Measured 2026-10-29: retention fix live; revise-lane exit fixed; lead handoff + social CSV export + process insights + client handover + social daily digest shipped and verified live; citation monitor now runs free on Groq (no OpenAI credits needed). State durable; container restarted after every script write. API and file agree (total=150, implemented=7).",
-    "nextStep": "Implement 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR Compliance) by hand with a proof script, rebuild, verify live, mark implemented."
+    "notes": "Owner handoff 2026-11-26: four 26 Nov posts plus the 25 Nov 08:00 reel need direct catch-up. SUPPLIER IMPORT RECHECKED 2026-11-26 and found DONE: live production DB has 264 verified components (IDs 1-264, created 2026-11-02..07, all with mpn/image/price_checked_at), real local images in public/img/components. The old 2708-product catalogue is gone. BANDS REGRESSION RESOLVED 2026-11-28: after committing 165 trusted supplier offers to the live DB, /builder/bands is measured:true again with real floors 1360/1540/2010.",
+    "nextStep": "Check publishing destinations and publish via an authenticated direct channel, recording each live URL."
   },
   "activeTasks": [
+    {
+      "id": "onedrive-move-path-retarget-2026-11-29",
+      "title": "RETARGET HARDCODED PATHS AFTER THE ONEDRIVE PROJECT MOVE (aigen + pc-builder now live under C:\\Users\\simon\\OneDrive\\PCTECHGUY)",
+      "project": "aigen",
+      "priority": "high",
+      "status": "completed",
+      "lastProgress": "2026-11-30T17:10:00Z",
+      "description": "VERIFIED CLOSED 2026-11-30. Owner asked to move the projects; completed 2026-11-29 with robocopy /MOVE. aigen HEAD f01b2ca (61,986 files / 7.19 GB) and pc-builder HEAD 1c37258 (40,022 files / 17.78 GB) are intact at C:\\Users\\simon\\OneDrive\\PCTECHGUY\\{aigen,pc-builder}; this opencode session was retargeted there. MEASURED BREAKAGE: 94+ hardcoded C:/Users/simon/WebstormProjects/... references remain in aigen, including LIVE runtime defaults in src/lib/config.js (pcBuilderProjectDir, marketingDir, PRODUCT_DIRS), src/lib/productControl.js (4 product roots), src/lib/systemProbe.js and src/lib/modelRouter.js (gpu.json host-bridge path), plus scripts (start-all-services.ps1, stop-all-services.ps1, start-tunnel-services.ps1, sync-builder.ps1, stage-release.ps1, activate-neon.ps1, regen-csv.ps1, several verify scripts). Docs contain many more historical paths - do NOT rewrite historical evidence, only live runtime/script paths. Docker Compose mounts are RELATIVE (deployment/self-hosted/../../../pc-builder) so aigen+pc-builder still resolve, but the three other product trees (pctg-system optimizer, crimsoncore-os-advert, pcpitstop-system optimizer) were NOT moved and their mounts now point at missing dirs. Two host processes were started from old paths and are now stale: aigen\\.local\\host-bridge\\loop.ps1 (PID 26608, actively recreating gpu.json at the old path) and the gemini-enterprise MCP node server. WebStorm still has old project roots open and recreated .idea\\workspace.xml at both old paths. OneDrive is syncing ~25 GB including .git, node_modules, vendor, .next and plaintext secret files (creds.txt, grok key.txt, pp key.txt, .env.local) - needs a sync-exclusion decision from the owner.",
+      "nextStep": "No further path work. MEASURED 2026-11-30: src/ has zero old WebstormProjects references; live defaults in src/lib/config.js, productControl.js, systemProbe.js, modelRouter.js and all runtime scripts point at OneDrive\\PCTECHGUY; scripts/verify-product-root-mapping.mjs 6/6 PASS; docker inspect shows all four /products bind mounts and .local/host-bridge sourced from OneDrive\\PCTECHGUY, PCTG_PRODUCTS_ROOT=/products and all four product trees visible inside aigen_app; host-bridge loop.ps1 PID 13644 and gemini-enterprise MCP PID 3420 both already run from the new path; /api/health 200 {ollama:true,comfy:true,comfyAlive:true}; live https://pctechguy.app/builder/bands HTTP 200 measured:true for all three bands. OWNER DECISION RECORDED 2026-11-30: keep syncing everything; no exclusions applied.",
+      "context": {
+        "oldRoot": "C:\\Users\\simon\\WebstormProjects",
+        "newRoot": "C:\\Users\\simon\\OneDrive\\PCTECHGUY",
+        "aigenHead": "f01b2ca",
+        "pcBuilderHead": "1c37258"
+      }
+    },
+    {
+      "id": "genie-chat-model-failure-2026-11-28",
+      "title": "Repair Genie model calls and oversized chat prompt",
+      "priority": "high",
+      "project": "aigen",
+      "status": "completed",
+      "notes": "RESOLVED 2026-11-30. The oversized-prompt half was already fixed in the working tree by boundedGenieContext()/boundedTranscript() (11,031-char system, 1,230-char transcript under the proof fixture). The remaining hang was measured this session: Ollama /api/tags answered in 310 ms but a direct generation hung past 90 s, while the LLM router's blanket 15-minute budget stopped cloud fallback from ever running; an authenticated /api/genie/chat probe timed out after 150 s with only the first status event. Added an optional timeoutMs to callOllama()/generateText(), set to 45 s on the three interactive Genie chat calls, so a slow local model fails over to Groq promptly. WordPress status/pages tools independently succeed.",
+      "nextStep": "No further action. Proof: scripts/verify-chat-timeout-fallback.mjs (local failure -> cloud fallback, abort signals bounded, 63 ms) wired into check.mjs section 22; npm run check CHECK PASSED. Rebuilt via docker compose build aigen + docker compose up -d aigen; /api/health 200 after 5 s; authenticated read-only chat probe returned HTTP 200 in 8.5 s with usedTools:[\"wordpress_status\"] and a factual WordPress connection answer."
+    },
+    {
+      "id": "wordpress-enhancements-2026-11-28",
+      "title": "Audit and enhance the new WordPress/WooCommerce website",
+      "project": "aigen",
+      "priority": "high",
+      "status": "in_progress",
+      "notes": "AUDIT + SAFE DRAFTS DONE 2026-11-30, PUBLICATION BLOCKED ON OWNER DECISIONS. Read all 13 live pages and 21 WooCommerce products via authenticated WordPress tools; all WooCommerce products are draft/out of stock while the WordPress Shop links to Shopify. Live Shopify collections sorted by price: 1080p from £1,160, 1440p from £1,810, 4K from £2,410 (WordPress pricing page still says £2,450). Created six review-only drafts via the Genie wordpress_draft_page tool: IDs 451 Home, 452 About, 453 Contact, 454 Software, 455 Pricing, 456 Shop. Read-back proof: all status=draft, ten banned claim patterns absent (no fixed warranty term, Windows-included claim, £150/£30/£50 fees, perfect-review count, lead-time promise or FPS figures), published IDs unchanged at [2,100,101,102,103,104,105,110,111,112,113,232,433]. Full evidence: docs/wordpress-page-audit-2026-11-30.md. Customer Experience and Legal/Risk both veto the current 2-year warranty and Windows claims. No live page changed.",
+      "nextStep": "Owner review only. Resolve the 11 decisions in docs/wordpress-page-audit-2026-11-30.md (warranty source of truth, Windows, fees, catalogue route, reviews, lead time, FPS, Pay in 3, PcPitStop date, Sample Page, alt text/H1s), then publish or edit the drafts. Draft-only remains in force until then."
+    },
+    {
+      "id": "pctg-social-2026-11-26",
+      "title": "Recover PCTG publishing after Metricool's account limit",
+      "priority": "high",
+      "project": "aigen",
+      "status": "blocked",
+      "notes": "Four 26 November posts plus the 25 November 08:00 reel require direct catch-up. Earlier reels published. See the 26 November entry in docs/genie-session.md for IDs and URLs.",
+      "nextStep": "Check destinations, publish via an authenticated direct channel, and record each live URL.",
+      "lastProgress": "2026-11-26T19:12:57Z"
+    },
+    {
+      "id": "pctg-shopify-2026-11-26",
+      "title": "Verify current WooCommerce catalogue and checkout before campaigns",
+      "priority": "high",
+      "project": "pc-builder",
+      "status": "in_progress",
+      "notes": "Shopify Admin and active 1080p and 4K catalogue entries verified. Checkout, shipping, latest price sync and Meta Commerce catalogue sync are unverified. Website migration update 2026-11-28: primary website is now WordPress/WooCommerce at https://www.pctechguyonline.com. Prior Shopify evidence is historical; verify current product URLs, prices and checkout on WooCommerce before campaign claims.",
+      "nextStep": "Verify current WooCommerce product links, delivered prices and checkout before publishing purchase claims.",
+      "lastProgress": "2026-11-26T19:12:57Z"
+    },
+    {
+      "id": "pctg-reddit-2026-11-26",
+      "title": "Check the requested Reddit appeal follow-up",
+      "priority": "medium",
+      "project": "aigen",
+      "status": "blocked",
+      "notes": "22 November appeal received by Reddit. Follow-up drafted, awaiting signed-in access.",
+      "nextStep": "Check the authenticated appeals page and record the result.",
+      "lastProgress": "2026-11-26T19:12:57Z"
+    },
+    {
+      "id": "pc-builder-new-supplier-products-2026-10-30",
+      "title": "Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images",
+      "project": "pc-builder",
+      "priority": "high",
+      "status": "completed",
+      "lastProgress": "2026-11-26T00:00:00Z",
+      "description": "RECHECKED 2026-11-26 against the live production DB (pgsql :: neondb) and against the live site /builder/catalog. DONE: 264 components (IDs 1-264, created 2026-11-02 19:42 .. 2026-11-07 20:50), all with mpn, image_url and price_checked_at; case 82, cooler 40, cpu 30, gpu 16, motherboard 47, psu 29, ram 6, storage 14. Real local photos exist in public/img/components (5460 files; 1.jpg 60991 B, 2.jpg 37538 B, 264.jpg 19271 B). The prior 2708-product PCPP catalogue is no longer present (old IDs 39005/40259/38932 etc. all MISSING). The 2026-10-30 checkpoint note '0 insertions' was stale. SKUs are PCTG-VERIFIED-* (63 rows) plus numeric-GTIN (192); the committed ImportSupplierProducts command writes GTIN SKUs, so the live rows came from an ad-hoc importer not in the repo - do NOT rerun the committed command expecting a no-op.",
+      "nextStep": "No further import action. Follow the new 'unmeasured price bands' task for the customer-facing regression this catalogue swap exposed.",
+      "context": {
+        "handoff": "C:\\Users\\simon\\WebstormProjects\\aigen\\docs\\pc-builder-supplier-import-handoff.md",
+        "candidateManifest": "C:\\Users\\simon\\WebstormProjects\\pc-builder\\storage\\app\\private\\supplier-import\\candidates.json",
+        "cache": "C:\\Users\\simon\\WebstormProjects\\pc-builder\\storage\\app\\private\\supplier-import\\details",
+        "checkedAtCheckpoint": 1310,
+        "exactDatasheetsAtCheckpoint": 611,
+        "newProductsInsertedLive": 264,
+        "liveProbe": "php run.php probe-live-state.php + probe-transition.php (read-only, production Neon); live /builder/catalog matches",
+        "preserveExistingTasks": true
+      }
+    },
+    {
+      "id": "pc-builder-bands-unmeasured-2026-11-26",
+      "title": "FIX UNMEASURED PRICE BANDS: /builder/bands served measured:false because entryPriceFor() returned null for all three bands",
+      "project": "pc-builder",
+      "priority": "high",
+      "status": "completed",
+      "lastProgress": "2026-11-28T15:20:00Z",
+      "description": "RESOLVED 2026-11-28, NOT a code change. Root cause: the catalogue swap left the live DB's supplier_feed_snapshots 'active' row stale (imported 2026-11-16, 176 offers, as_of 2026-11-10 -> older than the 7-day freshness gate), so SupplierSourcingService::quote() rejected every supplier offer and entryPriceFor() could not assemble a complete build. Fix: ran prices:ingest-suppliers with --write --database against production Neon (fresh 24-Nov feeds), storing 165 trusted in-stock offers (fivetech 77, caseking 24, westcoast 94) with as_of 2026-11-24. Verified on the live DB: supplier_feed_snapshots name=active now imported_at 2026-11-28 15:19:15, 165 offers. Verified on the live site: https://pctechguy.app/builder/bands now returns measured:true for all three bands with real CPU+GPU pairs - 1080p Ryzen 5 5500 + Arc B570 10GB raw 1351.10 -> floor 1360; 1440p Ryzen 5 5500 + RTX 5060 Ti 8GB raw 1537.77 -> floor 1540; 4K Core Ultra 5 225F + RX 9070 GRE 12GB raw 2005.34 -> floor 2010. All complete:true; no fail-open and no hand-flip of measured. NOTE: plain --write (without --database) saves only to storage/app/private/supplier-offers.json, which the runtime IGNORES because config('supplier_feeds.snapshot_path') is unset outside tests and storedOffers() therefore reads the DB. Hosting pricing requires --database.",
+      "nextStep": "No further action. Watch the 7-day offer freshness gate: these offers expire ~2026-12-01, so re-run the ingest with --write --database against fresh feeds before then or the bands will silently regress to measured:false again.",
+      "context": {
+        "proofScript": "C:\\Users\\simon\\WebstormProjects\\pc-builder\\storage\\app\\private\\supplier-import\\probe-bands.php",
+        "liveEndpoint": "https://pctechguy.app/builder/bands",
+        "offerProbe": "C:\\Users\\simon\\WebstormProjects\\pc-builder\\storage\\app\\private\\supplier-import\\probe-offers.php",
+        "ingestCommand": "php artisan --env=production.neon prices:ingest-suppliers \"--directory=$stage\" --no-interaction --write --database"
+      }
+    },
     {
       "priority": "high",
       "project": "aigen",
@@ -35,6 +135,12 @@
   ],
   "queuedTasks": [
     {
+      "priority": "HIGH",
+      "title": "OWNER DECISIONS BEFORE PUBLISHING WORDPRESS DRAFTS 451-456",
+      "detail": "Resolve the warranty source-of-truth conflict (llms.txt forbids a fixed multi-year term while WordPress/Shopify say 2-year), Windows included vs not included, £150/£30/£50 fee treatment, Shopify vs WooCommerce catalogue, review-count disclosure, 7-10 vs 3-5 day lead time, FPS evidence, Pay in 3 availability, PcPitStop event date/entity wording, Sample Page removal, and image alt/H1 fixes. Full evidence in docs/wordpress-page-audit-2026-11-30.md. Drafts stay unpublished until the owner decides.",
+      "ownerGated": true
+    },
+    {
       "title": "REJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree)",
       "priority": "high",
       "detail": "Measured 2026-10-29: C:/Users/simon/WebstormProjects/crimsoncore-os-advert holds 4 files only - index.html (15,246 B), styles.css (10,149 B), app.js (147 B) and assets/README.txt (253 B) - with no package.json, no build step and no OS code. Every approved Crimson finding (mobile companion, Linux container support, compliance dashboard, legacy-to-cloud migration, Proton OS, layout simplification, security features, free trial) therefore has no product to land in. Reject them with this measurement recorded rather than re-approving them next scout run, and stop the scout from proposing runtime features for a marketing page."
@@ -55,7 +161,7 @@
     }
   ],
   "blockers": [
-    "NEON QUOTA EXHAUSTED (2026-10-17 ~18:45 UTC) - pctechguy.app/builder/bands and /business return HTTP 500, homepage 200. Every Neon connection now fails with: \"Your account or project has exceeded the quota. Upgrade your plan to increase limits.\" CAUSE IS MINE: the premium-catalogue sweep ran 27 budgets x 12 cells against production and exhausted the free-tier quota. Needs a Neon upgrade or a quota reset. NOT code-fixable.",
+    "RESOLVED 2026-11-28: direct Neon SSL query and live Vercel catalogue both returned 264 components. Historical quota outage: NEON QUOTA EXHAUSTED (2026-10-17 ~18:45 UTC) - pctechguy.app/builder/bands and /business return HTTP 500, homepage 200. Every Neon connection now fails with: \"Your account or project has exceeded the quota. Upgrade your plan to increase limits.\" CAUSE IS MINE: the premium-catalogue sweep ran 27 budgets x 12 cells against production and exhausted the free-tier quota. Needs a Neon upgrade or a quota reset. NOT code-fixable.",
     "SUPERSEDED - this was the state on 2026-10-09, when connectivity was fine (TCP 5432 open, genie-prod-verify-readonly.php: 2708 active components, all three bands measured=YES). It is NO LONGER TRUE: since 2026-10-17 ~18:45 UTC the Neon free-tier quota is exhausted (see the blocker above). Kept only as the reference for what the data looked like before the outage.",
     "The pc-builder PSU efficiency backfill is DONE and verified live: 271/287 active PSUs carry specs.efficiency_rating (94.43%); the 16 without are genuinely absent from the scrape. Backup + rollback exist (scripts/backups/psu-efficiency-backfill-20261009-204918.json).",
     "The /business server demo is now PRICEABLE - the W680M-ACE SE Xeon blocker is resolved via the EC266D4U (C266) route (~GBP 1,249 with E-2436 + 64GB ECC) or the W680 + i5-13500 route (~GBP 1,176). Remaining: NAS (DS-1522) boot SSD and workstation case+cooler unsourced; 64GB UDIMM prices swing by vendor (225-347 per 32GB stick, cleared such). Re-confirm E-2436 and RAM stock before quoting."
@@ -68,9 +174,29 @@
     "studio": "Container healthy, 0 restarts, BUILD_ID stable over 90s, guards present in the deployed code, 0 broken assets, GPU live via host bridge (RTX 5060 Ti), busy false, tickCount 2627 and climbing. Tunnel hardened 2026-10-10 after the 16:23Z heartbeat 530: protocol: http2 + dns-resolver-addrs 1.1.1.1/1.0.0.1 in ~/.cloudflared/config.yml, cloudflared restarted 17:17Z PID 13656, edge protocol=http2, 0 errors, 5/5 health 200. Heartbeat workflow (Sfitz79/Aigen 906ed52f, dispatch PASSED) now retries 3x on 5xx/530. comfyui/ollama public hosts LIVE via fail-closed token proxies (8189/11435, tokens regenerated 2026-10-10, arms 5e405f1bb488 / e6e6f1601387 stored in %TEMP% + stable ~/.aigen/tokens); 401 without token, 200 through, real upstream bodies verified. Autostart shipped 2026-10-10: scheduled task aigen-tunnel-services (logon, 20s delay) runs scripts/start-tunnel-services.ps1 - starts cloudflared + both proxies at logon, idempotent, verified no double-launch. R&D findings store updated 2026-10-10: 4 S-effort optimizer findings marked implemented with engineer evidence (assignee 'Genie (direct, host-side)'), pre-write backup rd-scout-20261010T195750Z.json. RETRACTED 2026-10-11: the product-code visibility blocker was resolved by the mount below. RECREATED 2026-10-11 to pick up the product-tree mounts: `docker compose build aigen` then `docker compose up -d aigen` (aigen_app only, other services untouched). Healthy, /api/health 200 {ollama:true,comfy:true}, public host 200, .local preserved 41/41, 5 implemented findings of 59. The four host product trees are now mounted at /products and PCTG_PRODUCTS_ROOT=/products is set. The long-standing 'docker compose build blocked by a Docker Desktop build-context permission' blocker did NOT recur. MASTER VIDEO MAKER STORYBOARD MODE: 4 H3 workflows added (h3-t2v, h3-i2v, h3-t2v-turbo, h3-i2v-turbo), storyboard.js parser + validator, advertJobs multi-scene pipeline with per-scene queueing, normalizeSceneClip, burnTextOverlays, uploadImageToComfy, route gating on serverless, AdvertPanel UI (mode toggle, storyboard textarea, per-scene image attach, fixed upload field bug + removed duplicate steps slider), Dockerfile ffmpeg + font-dejavu. Verified end-to-end: 2-scene turbo/8-step rendered through real API -> 6.000s 1344x768 h264+aac MP4 with burned captions, real motion (no freezes), exact duration. Turbo 8-step FAILS keyframe lock (11.3 dB vs 31.7 dB at 20 steps) - default is 20 steps, turbo opt-in with warning. NEXT.JS 16.4.2 LIVE (2026-10-22): package.json next ^16.4.2, lockfile + all swc binaries consistent, image self-hosted-aigen confirmed 16.4.2 inside, aigen_app healthy on 3000/3443, npm run check ALL PASS, build clean (Next.js 16.4.2 (webpack), Compiled successfully). Build uses --webpack deliberately (build:turbopack is the opt-in script). AGENTS.md managed block byte-exact with the 16.4.2 generator (h2 heading). npm audit 10 -> 6: ip-address 10.7.4 + source-map-js 1.2.2 patched by npm audit fix; 2 moderates cleared by a package.json OVERRIDE pinning postcss-nested ^7.0.2 + postcss-selector-parser ^7.1.7 (proven harmless - generated CSS byte-identical, same SHA256 784401F6..., same 60020 bytes); 5 highs remain with NO upstream patch (braces <=3.0.3 and fast-glob have no fixed release at all - only a Tailwind 4 major removes them; node-forge 1.4.0 fixAvailable false, used only in server.js:19 to self-sign a localhost cert, never to verify an attacker-controlled RSA signature). Vercel forwarder redeployed dpl_4ZoKDWGqodDhtEPnvEfuhyAWMX7R and aliased to aigen.pctechguy.app + social.pctechguy.app + studio.pctechguyonline.com. ARCHITECTURE CORRECTION (2026-10-22): all three public names are the SAME live self-hosted studio - src/proxy.js:205-252 REMOTE-MODE PROXY forwards the Vercel deployment to the local studio via LOCAL_STUDIO_PROXY_URL, so there is one truth, not two; storyboard mode is enabled on the public host (MEASURED via a safe empty-storyboard probe). AUTOMATION PANEL: local-rank disclaimer reduced to a short summary on the tile note + Local SEO footnote + advisor note, the false \"local rank needs GA4\" claim removed from the financials note, 0 rendered surfaces now repeat the long justification, and the fail-closed \"no local position\" stance is KEPT (no GBP/rank tracker exists, so no number is invented).",
     "storyboard": "ANCHORS ARE PREPARED, NOT RAW (2026-10-22). /app/public/uploads/anchors/*.jpg are now 1344x768 exports produced by scripts/prepare-storyboard-anchors.cjs from the untouched originals in /app/public/uploads/anchors/originals/. This is REQUIRED because H3 stretches the first frame to the canvas (common_upscale crop=\"disabled\"); hand it anything that is not already the canvas size and the product renders distorted. Geometry is recorded in /app/.local/anchors-manifest.json. Measured: 8/8 at 1344x768, proportion drift 0.03-0.43%, no seam. Pre-flight job 2a7c204c80e4: PSNR 36.25 dB, aHash 0/64, proportion drift 0.14%. Full reel job c86a60fd2d49 launched 2026-10-22 after the fix. Verifier and frame checker are container-side: docker exec aigen_app node /app/scripts/verify-storyboard-render.cjs <jobId> and /app/scripts/check-anchor-frame.cjs <jobId> <scene> <anchorKey>.",
     "rdScout": "RETENTION IS STATUS-AWARE SINCE 2026-10-29. A decided finding (approved/revise/implemented, or any ceoSignedOffAt stamp) is never evicted; only suggested/rejected rows are, oldest first, and only after they are archived to .local/rd-scout-archive.json - if that archive write fails, NOTHING is evicted. The store may therefore sit above the 150 cap (reported as heldAboveCap) rather than delete a decision. Recovery/repair entry points, all durable (cache -> file -> Neon): restoreFindings() [additive, idempotent, never overwrites a newer decision], markFindingImplemented() [refuses without on-disk evidence], resubmitFinding() [revise -> suggested]. CLIs: scripts/restore-rd-findings.mjs, scripts/mark-finding-implemented.mjs, scripts/verify-rd-retention.mjs; run them inside the container with `node --experimental-loader ./scripts/ext-loader.mjs --no-warnings`. GOTCHA: makeDurable.prime() caches per process, so an out-of-band script write is invisible to the running app until `docker restart aigen_app` - measured, and the API served a stale snapshot until the restart.",
-    "rebuild": "The sanctioned deploy path is `docker compose build aigen` then `docker compose up -d aigen` from deployment/self-hosted (project self-hosted); .local is the named volume aigen_local, so state survives. NEVER run `next build` inside the running container - the app-engineer refuses it for good reason (it rewrites /app/.next and takes the studio down). After a rebuild, verify: /api/health 200, then the changed strings inside the built client chunk, then the live API behaviour. PowerShell 5.1 reports a native command's stderr as an error - a `docker`/`node` invocation that prints to stderr can show \"Exited with code 1\" while $LASTEXITCODE is 0, so check $LASTEXITCODE before believing a failure."
+    "rebuild": "The sanctioned deploy path is `docker compose build aigen` then `docker compose up -d aigen` from deployment/self-hosted (project self-hosted); .local is the named volume aigen_local, so state survives. NEVER run `next build` inside the running container - the app-engineer refuses it for good reason (it rewrites /app/.next and takes the studio down). After a rebuild, verify: /api/health 200, then the changed strings inside the built client chunk, then the live API behaviour. PowerShell 5.1 reports a native command's stderr as an error - a `docker`/`node` invocation that prints to stderr can show \"Exited with code 1\" while $LASTEXITCODE is 0, so check $LASTEXITCODE before believing a failure.",
+    "websitePlatform": {
+      "url": "https://www.pctechguyonline.com",
+      "platform": "WordPress",
+      "commerce": "WooCommerce",
+      "verifiedAt": "2026-11-28T17:49:13.250740+00:00",
+      "evidence": "Local client, Docker client and Genie tools authenticated successfully; 12 pages read. No page changes published.",
+      "authenticatedConnection": "WordPress application password; administrator account explicitly approved by owner",
+      "tools": [
+        "wordpress_status",
+        "wordpress_pages",
+        "wordpress_draft_page"
+      ],
+      "deployment": "Verified native Genie tools in running aigen_app; status and 12-page read passed."
+    }
   },
   "completed": [
+    "WORDPRESS PAGE AUDIT + SIX SAFE REVIEW DRAFTS PREPARED (2026-11-30). Authenticated WordPress reads covered all 13 live pages and 21 WooCommerce products; WooCommerce products are all draft/out of stock and the WordPress Shop links to Shopify. Live Shopify collections sorted by price measured 1080p from £1,160, 1440p from £1,810 and 4K from £2,410, exposing a stale £2,450 4K floor on the live pricing page. Created drafts 451 (Home), 452 (About), 453 (Contact), 454 (Software), 455 (Pricing) and 456 (Shop) through the Genie wordpress_draft_page tool. Read-back proof confirmed every draft stayed status=draft, ten banned claim patterns were absent, and the published page ID set was unchanged. Full report and owner decision list: docs/wordpress-page-audit-2026-11-30.md. Customer Experience and Legal/Risk reviews both vetoed the existing unqualified 2-year warranty and Windows-included claims, so publication remains owner-gated. No live page or product was changed.",
+    "OWNER DECISION: KEEP ONEDRIVE SYNCING EVERYTHING (2026-11-30). Simon chose to keep the full ~25 GB under OneDrive sync, including .git, node_modules, vendor, .next and the plaintext secret files. No exclusion rules were applied and no files were moved or deleted. The sync-exclusion item is closed, not deferred.",
+    "GENIE CHAT HANG CLOSED - BOUNDED LOCAL TIMEOUT + LIVE TOOL CALL (2026-11-30). Measured root cause: /api/tags returned HTTP 200 in 310 ms while a direct Ollama chat generation hung beyond 90 s; the router's 900000 ms budget meant a slow or queued local model held the request and the cloud fallback never ran. The oversized prompt was already bounded in the working tree (boundedGenieContext/boundedTranscript proof: 11,031 system chars, 1,230 transcript chars). Change: callOllama()/generateText() now accept optional timeoutMs (default unchanged at 15 min for heavy jobs), and the three interactive calls in src/app/api/genie/chat/route.js pass 45,000 ms. Proof script scripts/verify-chat-timeout-fallback.mjs stubs a hanging Ollama and asserts cloud fallback, bounded abort signals and <2 s total (measured 63 ms, ollamaCalls=2, cloudCalls=1); wired into scripts/check.mjs section 22, npm run check CHECK PASSED. Sanctioned rebuild (docker compose build aigen then docker compose up -d aigen from deployment/self-hosted) completed with BUILD_EXIT=0/UP_EXIT=0; /api/health 200 {ollama:true,comfy:true,comfyAlive:true} after 5 s. Authenticated read-only POST /api/genie/chat returned HTTP 200 in 8.5 s with usedTools:[\"wordpress_status\"] and a factual WordPress connection answer - the end-to-end chat tool lane is live again.",
+    "ONEDRIVE PATH RETARGET CLOSED AND VERIFIED (2026-11-30). Live runtime and script path defaults were already rewritten to C:/Users/simon/OneDrive/PCTECHGUY in the working tree on 29 Nov; this session measured the result rather than assuming it. Evidence: grep of src/ for WebstormProjects = 0 hits (the only remaining script hits are a historical backup XML and a stop-all-services pattern that deliberately matches BOTH roots); deployment/self-hosted/docker-compose.yml uses relative mounts and docker inspect aigen_app confirms /products/{pc-builder,pctg-system optimizer,crimsoncore-os-advert,pcpitstop-system optimizer} and /app/.host-bridge all resolve under OneDrive\\PCTECHGUY, with PCTG_PRODUCTS_ROOT=/products; all four trees are readable inside the container; node scripts/verify-product-root-mapping.mjs = 6/6 PASS; host-bridge loop.ps1 (PID 13644) and the gemini-enterprise MCP server (PID 3420) both already run from the new path; aigen_app is Up (healthy) and http://localhost:3000/api/health returned {ollama:true,comfy:true,comfyAlive:true}; https://pctechguy.app/builder/bands returned HTTP 200 with measured:true for 1080p/1440p/4K. Historical docs evidence was left as legacy text where it was evidence. Remaining owner-only decision: exclude generated/vendor trees and plaintext secret files from OneDrive sync.",
+    "PROJECTS MOVED TO ONEDRIVE (owner request, 2026-11-29). aigen and pc-builder relocated from C:\\Users\\simon\\WebstormProjects to C:\\Users\\simon\\OneDrive\\PCTECHGUY\\{aigen,pc-builder} using robocopy /MOVE /COPY:DAT. Verified file counts and sizes at destination: aigen 61,986 files / 7.19 GB, HEAD f01b2ca; pc-builder 40,022 files / 17.78 GB, HEAD 1c37258. The retailer price feed export was already finished before the move (no PHP processes remained; log showed 'scrape chunk completed' 2026-11-29T08:59:46Z). Five source leftovers (.idea/workspace.xml x2, .local/codex-service logs, .local/host-bridge/gpu.json) were recreated AFTER the copy by still-running processes; the destination already holds valid copies. The opencode session was retargeted to the new aigen path. Follow-up path retargeting is recorded as a new high-priority active task - the move itself did not rewrite any source paths.",
+    "PC-BUILDER MEASURED BANDS RESTORED WITHOUT A CODE CHANGE (2026-11-28). The measured:false regression was stale data, not broken logic: supplier_feed_snapshots name=active held a 2026-11-16 snapshot whose as_of 2026-11-10 was outside SupplierSourcingService::quote()'s 7-day freshness gate, so every offer was rejected and entryPriceFor() returned null. Ran prices:ingest-suppliers with --write --database against production Neon using fresh 24-Nov feeds: 165 trusted in-stock offers persisted (fivetech 77, caseking 24, westcoast 94), imported_at 2026-11-28 15:19:15. Live /builder/bands is now measured:true with real pairs and floors 1080p 1360 (Ryzen 5 5500 + Arc B570 10GB), 1440p 1540 (Ryzen 5 5500 + RTX 5060 Ti 8GB), 4K 2010 (Core Ultra 5 225F + RX 9070 GRE 12GB); all complete:true. Important trap recorded: plain --write saves only to storage/app/private/supplier-offers.json, which the runtime ignores because config('supplier_feeds.snapshot_path') is unset outside tests. Hosted pricing needs --database. Offers expire ~2026-12-01 under the 7-day gate - re-ingest before then.",
     "CITATION MONITOR NOW RUNS FREE ON GROQ (2026-10-29). The chatgpt lane required OPENAI_API_KEY with credits (HTTP 429). Rewired probeOpenAICompat to a free-first fallback chain: Groq (CLOUD_API_KEY, free tier) -> Gemini -> OpenAI (paid). Also removed the codex lane from LANE_ORDER (its host bridge calls OpenAI internally, so it also needed credits) and removed the codex gate from the chatgpt lane. Verified live: POST /api/citations {engines:[\"chatgpt\"]} -> 200, probes=1, model=openai/gpt-oss-120b, no error. No OpenAI credits needed for citation probing. OPENAI_API_KEY can stay as-is (unused) or be removed.",
     "SOCIAL PIPELINE DAILY DIGEST SHIPPED (finding 4e7013119c, 2026-10-29). A 3-sentence daily digest of the day's social interactions, produced by the configured local LLM, citing only stored interactions; empty store -> an explicit \"No social interactions recorded today; nothing to summarise.\" with NO LLM call (so it cannot invent). src/lib/socialDigest.js (normaliseInteraction, buildDigestPrompt, emptyDigest, validateDigest, generateSocialDigest, storage by date); src/app/api/social/digest/route.js (GET/POST, LLM wired via generateText); SocialPanel daily digest card. Proof: scripts/verify-social-digest.mjs (16 assertions) in check.mjs section 20; npm run check CHECK PASSED. Live route verified: empty -> 200 \"No social interactions recorded today...\"; with 2 interactions -> 200 with a 3-sentence digest citing Sam and Jo. No new platform API, no auto-reply. Recorded implemented via markFindingImplemented() with four on-disk evidence paths (persisted true); API reports implemented=7 and 4e7013119c \"implemented\".",
     "CLIENT HANDOVER REPORT SHIPPED (finding 70266f4313, 2026-10-29). Owner portal gains a one-click print/PDF report of the month's leads, posts and workforce stats with no paid PDF dependency (browser print dialog). src/lib/clientHandover.js pure summariseMonth()+buildHandoverHtml() (A4 print CSS, Print/Save-as-PDF button, HTML-escaped, month filter); src/app/api/owner-portal/handover/route.js serves it as text/html; OwnerPortalPanel has a Client handover (print/PDF) link. Proof: scripts/verify-client-handover.mjs (16 assertions) in check.mjs section 19; npm run check CHECK PASSED. Live route returned 200, text/html, A4 declared, window.print() present. Recorded implemented via markFindingImplemented() with four on-disk evidence paths (persisted true); API reports implemented=6 and 70266f4313 \"implemented\".",
@@ -173,16 +299,16 @@
     "PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET wired into pc-builder local .env from the Boss-supplied plaintext file, closing the long-standing preflight warning. Verified via OAuth2 client-credentials grant that these are LIVE credentials (app APP-9G756958): api-m.paypal.com returns 200 with merchant scopes, api-m.sandbox.paypal.com returns 401 invalid_client. Found and defused a landmine: Vercel production had PAYPAL_MODE set to an EMPTY STRING, and Laravel env() returns \"\" not the default, so isSandbox() was false and baseUrl() resolved to the LIVE endpoint - PayPal was inert only because no client id was present. Adding the credentials would have pointed the live site at untested real payments, so production credentials were removed and PAYPAL_MODE set explicitly to sandbox. genie-preflight.php now separates credentials-unset, credentials-without-mode (warns loudly) and explicit-mode, and fails on an unrecognised mode. pp details.txt added to .gitignore; verified no credential fragment appears in any tracked file. Commit 8bd93ee, pushed.",
     "[object Object]"
   ],
-  "nextStep": "Reject the 8 Crimson OS feature findings with measured evidence (crimsoncore-os-advert is 4 static files, no runtime), then implement the next S-effort aigen finding 5db29cbee0 (Social Pipeline CSV export) with a proof script, rebuild the image and re-verify live.",
+  "nextStep": "Read docs/pc-builder-supplier-import-handoff.md, check the resumable datasource cache, then finish the dry-run/apply product-and-image importer. Do not blindly publish preliminary candidates.",
   "session": {
     "id": "050-next-16-4-2-upgrade",
     "status": "active",
     "startedAt": "2026-10-19T14:00:00.000Z",
-    "updatedAt": "2026-10-23T00:04:28.174Z",
-    "lastActivity": "2026-10-29T21:32:48.606Z",
+    "updatedAt": "2026-11-30T17:32:12Z",
+    "lastActivity": "2026-11-30T17:32:12Z",
     "summary": "R&D TRIAGE COMPLETED AND ACCEPTANCE REEL RE-LAUNCHED (2026-10-22 19:22Z). The 110 stalled findings were closed out in the live Docker-volume state: 18 approved with an owner + build guidance, 92 rejected with defensible reasons (already implemented, duplicate, unverified legal/technical claim, or Crimson OS feature with no runtime). A process restart was required because primeScout is cached once per process; /api/ops now reports 18 open / 0 revise, all ready-to-build. The restart killed the previous in-process reel job c86a60fd2d49 (3/11 scenes saved), so job a82d442e4f49 was launched afterwards and is confirmed scene 1/11 running. The OpenAI citation lane is now wired (config.js keys + OPENAI_API_KEY in .env.local, key validated against the live models endpoint) but activation waits for the reel, because a rebuild/recreate would kill the in-process render. Correction: the OpenAI key authenticates but has zero credits (HTTP 429 credit_balance_exhausted), so the wired citation lane is blocked on an owner credit purchase, not merely on the deferred restart."
   },
-  "lastUpdated": "2026-10-29T21:32:48.606Z",
+  "lastUpdated": "2026-11-30T17:32:12Z",
   "proofs": [
     "OPENAI KEY AND CITATION CONFIG MEASURED (2026-10-23T00:02Z). (1) Key: GET https://api.openai.com/v1/models with Bearer auth returned HTTP 200 and 127 model ids; gpt-4o-mini, gpt-4.1-mini and gpt-5.6-luna are all present. (2) Config: after adding openaiApiKey/openaiBaseUrl/openaiModel to src/lib/config.js and OPENAI_API_KEY to .env.local, importing the real src/lib/config.js with the .env.local values resolved to openaiApiKey set (length 164), base https://api.openai.com/v1, model gpt-4o-mini. (3) Lane: importing the real src/lib/citationMonitor.js and calling citationSummary() returned configuredLanes = google-search, gemini-web, gemini-flash, chatgpt (chatgptConfigured true). This is host-side proof only; the container is still running the previous bundle. MEASURED 2026-10-23T00:04Z: the key authenticates (GET /v1/models 200, 127 models) but a real chat completion returns HTTP 429 insufficient_quota, code credit_balance_exhausted, message \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.\" So the citation lane is wired but cannot answer probes until the Boss adds credits. Owner action: real money.",
     "R&D TRIAGE APPLIED TO LIVE STATE AND VERIFIED THROUGH THE RUNNING APP (2026-10-22T19:21:50Z). Live file: self-hosted_aigen_local/_data/rd-scout.json (150 findings). Wrote 18 approvals + 92 rejections via a Node script after copying the file to rd-scout.json.pre-genie-triage-20261022T192150Z.bak; backfilled rejectionReason on all 132 rejected findings so none is reasonless. The running process was SIGKILLed (PID 1613, then 27038) because primeScout is cached once per process; health returned 200 in 2s. Authenticated measurements: /api/rd-scout 200, top 30 = 28 rejected + 2 approved; /api/ops 200, approvalQueue {total:150, open:18, stale:15, byLane:{ready-to-build:18}}. Approved items all have assignedAgent + managerGuidance (0 missing).",
@@ -326,6 +452,17 @@
     "2) With the Boss's approval run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a real machine. This is the only untested link in the money path.",
     "3) Work the untouched money: 39 leads, 6 ready-to-send outreach replies, 26 historical publish failures.",
     "4) Crimson OS monetisation audit - it has had no payment-path review at all.",
-    "5) Commit the AIGen CEO-mode + R&D approval queue source changes and refresh the state brief."
+    "5) Commit the AIGen CEO-mode + R&D approval queue source changes and refresh the state brief.",
+    {
+      "recordedAt": "2026-10-30T22:02:02.693143Z",
+      "previousFocus": {
+        "task": "CONTINUE THE APPROVED R&D QUEUE: 7 findings now implemented (28f9a9a1cb, 5db29cbee0, 2f4f91ea0d, e802c7da32, cc1ee00faf, 70266f4313, 4e7013119c); 80 approved remain (8 Crimson rejected). Next S-effort aigen finding: 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR) or 06445687f5 (Publish clear pricing tiers and free trial details).",
+        "project": "aigen",
+        "priority": "high",
+        "notes": "Measured 2026-10-29: retention fix live; revise-lane exit fixed; lead handoff + social CSV export + process insights + client handover + social daily digest shipped and verified live; citation monitor now runs free on Groq (no OpenAI credits needed). State durable; container restarted after every script write. API and file agree (total=150, implemented=7).",
+        "nextStep": "Implement 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR Compliance) by hand with a proof script, rebuild, verify live, mark implemented."
+      },
+      "reason": "User prioritised new PC Builder supplier product/image import; preserve earlier work."
+    }
   ]
 }

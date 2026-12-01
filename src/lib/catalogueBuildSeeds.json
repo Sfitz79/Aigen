@@ -1,0 +1,1249 @@
+{
+  "pctg-gaming-1080p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877789598087",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 1
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-1080p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877798773127",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 167
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-1080p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877799756167",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-gaming-1080p-4": {
+    "variantId": "gid://shopify/ProductVariant/67877804441991",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-gaming-1440p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877814010247",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-1440p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877820891527",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-1440p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877827707271",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-1440p-4": {
+    "variantId": "gid://shopify/ProductVariant/67877838324103",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-gaming-4k-1": {
+    "variantId": "gid://shopify/ProductVariant/67877846548871",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 82
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-4k-2": {
+    "variantId": "gid://shopify/ProductVariant/67877860966791",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-gaming-4k-3": {
+    "variantId": "gid://shopify/ProductVariant/67877873123719",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-egaming-1080p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877797298567",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 1
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-1080p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877799428487",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 167
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-1080p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877800214919",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-egaming-1080p-4": {
+    "variantId": "gid://shopify/ProductVariant/67877806113159",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-egaming-1440p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877814370695",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-1440p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877822431623",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-1440p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877830721927",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-4k-1": {
+    "variantId": "gid://shopify/ProductVariant/67877849858439",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 82
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-4k-2": {
+    "variantId": "gid://shopify/ProductVariant/67877863948679",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-egaming-4k-3": {
+    "variantId": "gid://shopify/ProductVariant/67877874598279",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-streaming-1080p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877797921159",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 1
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-1080p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877799461255",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 167
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-1080p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877800247687",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-streaming-1080p-4": {
+    "variantId": "gid://shopify/ProductVariant/67877807227271",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-streaming-1440p-1": {
+    "variantId": "gid://shopify/ProductVariant/67877816074631",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-1440p-2": {
+    "variantId": "gid://shopify/ProductVariant/67877823906183",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-1440p-3": {
+    "variantId": "gid://shopify/ProductVariant/67877833310599",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-1440p-4": {
+    "variantId": "gid://shopify/ProductVariant/67877839602055",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-streaming-4k-1": {
+    "variantId": "gid://shopify/ProductVariant/67877854675335",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 82
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-4k-2": {
+    "variantId": "gid://shopify/ProductVariant/67877868339591",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-streaming-4k-3": {
+    "variantId": "gid://shopify/ProductVariant/67877879251335",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-creation-1080p-1": {
+    "variantId": "gid://shopify/ProductVariant/68119085056391",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 1
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-1080p-2": {
+    "variantId": "gid://shopify/ProductVariant/68119085089159",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 167
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-1080p-3": {
+    "variantId": "gid://shopify/ProductVariant/68119085187463",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-creation-1080p-4": {
+    "variantId": "gid://shopify/ProductVariant/68119085252999",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 140
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 138
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-creation-1440p-1": {
+    "variantId": "gid://shopify/ProductVariant/68119085318535",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-1440p-2": {
+    "variantId": "gid://shopify/ProductVariant/68119085384071",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 180
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-1440p-3": {
+    "variantId": "gid://shopify/ProductVariant/68119085449607",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 143
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-1440p-4": {
+    "variantId": "gid://shopify/ProductVariant/68119085482375",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 137
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  },
+  "pctg-creation-4k-1": {
+    "variantId": "gid://shopify/ProductVariant/68119085810055",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 82
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-4k-2": {
+    "variantId": "gid://shopify/ProductVariant/68119085875591",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 34
+      },
+      "storage": {
+        "id": 181
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 123
+      },
+      "cooler": {
+        "id": 100
+      }
+    }
+  },
+  "pctg-creation-4k-3": {
+    "variantId": "gid://shopify/ProductVariant/68119085941127",
+    "selection": {
+      "cpu": {
+        "id": 198
+      },
+      "gpu": {
+        "id": 146
+      },
+      "ram": {
+        "id": 35
+      },
+      "storage": {
+        "id": 185
+      },
+      "psu": {
+        "id": 17
+      },
+      "case": {
+        "id": 38
+      },
+      "motherboard": {
+        "id": 68
+      },
+      "cooler": {
+        "id": 8
+      }
+    }
+  }
+}

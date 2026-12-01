@@ -22,23 +22,22 @@ function ShellContent({ children }) {
     copiedId, copyText, setSettingsVersion,
   } = useStudio();
 
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('aigen-onboarding-complete') !== 'true';
-  });
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
-  // Server-backed owner mode. Seeded from the cached local value so the first paint
-  // matches, then confirmed against /api/owner-mode on mount - localStorage is a cache
-  // and must never be treated as the source of truth, which is the bug this replaces.
-  const [ownerMode, setOwnerMode] = useState(() => {
-    if (typeof window === 'undefined') return 'ai-ceo';
-    return localStorage.getItem('aigen-owner-mode') === 'owner' ? 'owner' : 'ai-ceo';
-  });
+  // Hydrate with the server default, then load the browser cache and confirm it
+  // against /api/owner-mode. Local storage is not the source of truth.
+  const [ownerMode, setOwnerMode] = useState('ai-ceo');
   const [ownerModeSaving, setOwnerModeSaving] = useState(false);
   const [ownerModeError, setOwnerModeError] = useState('');
 
   useEffect(() => {
     let active = true;
+    try {
+      setShowOnboarding(localStorage.getItem('aigen-onboarding-complete') !== 'true');
+      setOwnerMode(localStorage.getItem('aigen-owner-mode') === 'owner' ? 'owner' : 'ai-ceo');
+    } catch {
+      setShowOnboarding(true);
+    }
     fetch('/api/owner-mode')
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
@@ -459,7 +458,7 @@ function ShellContent({ children }) {
               </div>
               <button onClick={async () => {
                 const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
-                const cfg = await (await fetch('/api/config')).json();
+                const cfg = await (await fetch('/api/config')).json().catch(() => ({}));
                 setBackend(cfg);
                 setSettingsVersion((v) => v + 1);
                 if (res.ok) setSettingsOpen(false);
@@ -492,3 +491,4 @@ export default function StudioShell({ children }) {
     </StudioProvider>
   );
 }
+

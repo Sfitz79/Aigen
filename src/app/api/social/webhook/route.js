@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { CONFIG } from '@/lib/config';
 import { appendLead } from '@/lib/leads';
 import { autoReplyWhatsApp, primeOutreach, flushOutreach } from '@/lib/outreach';
+import { primeComplaints, captureComplaints, flushComplaints } from '@/lib/complaintAlerts';
 
 export const dynamic = 'force-dynamic';
 
@@ -127,6 +128,17 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Malformed payload.' }, { status: 400 });
   }
 
+  if (!['whatsapp_business_account', 'page', 'instagram'].includes(body?.object)) {
+    return NextResponse.json({ error: 'Unsupported Meta webhook payload.' }, { status: 404 });
+  }
+  await primeComplaints();
+  const alertsAdded = captureComplaints(body);
+  const alertsSaved = await flushComplaints();
+  if (!alertsSaved.ok) return NextResponse.json({ error: 'Complaint alerts could not be saved.' }, { status: 503 });
+  if (body.object !== 'whatsapp_business_account') {
+    return NextResponse.json({ ok: true, alertsAdded, persisted: true });
+  }
+
   // autoReplyWhatsApp stages into the durable outbox, so prime it BEFORE the
   // read-modify-write. Unprimed it would extend the per-instance copy and the
   // reply would vanish on the next cold start - while Meta still counts the
@@ -169,5 +181,5 @@ export async function POST(request) {
   // fire-and-forget flush dies with the response - which here means WhatsApp
   // customers get no reply and nothing says so.
   const persisted = await flushOutreach();
-  return NextResponse.json({ ok: true, received: messages.length, stored, replies, persisted });
+  return NextResponse.json({ ok: true, received: messages.length, stored, replies, persisted, alertsAdded });
 }

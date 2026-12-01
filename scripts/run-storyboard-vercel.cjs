@@ -1,7 +1,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 
-const envPath = 'C:\\Users\\simon\\WebstormProjects\\aigen\\.env.local';
+const envPath = 'C:\\Users\\simon\\OneDrive\\PCTECHGUY\\aigen\\.env.local';
 const raw = fs.readFileSync(envPath, 'utf8');
 const env = {};
 for (const line of raw.split(/\r?\n/)) {
@@ -98,7 +98,7 @@ Brand Line: pctechguyonline.com`;
   try {
     const j = JSON.parse(runText);
     if (j.jobId) {
-      fs.writeFileSync('C:\\Users\\simon\\WebstormProjects\\aigen\\.local\\storyboard-job.json',
+      fs.writeFileSync('C:\\Users\\simon\\OneDrive\\PCTECHGUY\\aigen\\.local\\storyboard-job.json',
         JSON.stringify({ jobId: j.jobId, cookie, started: new Date().toISOString() }, null, 2));
       console.log('\nJOB ID SAVED:', j.jobId);
     }

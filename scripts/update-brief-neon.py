@@ -1,4 +1,4 @@
-brief_path = r'C:\Users\simon\WebstormProjects\aigen\docs\genie-state-brief.md'
+brief_path = r'C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\genie-state-brief.md'
 with open(brief_path, 'r', encoding='utf8') as f:
     content = f.read()
 

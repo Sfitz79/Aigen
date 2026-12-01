@@ -103,7 +103,7 @@ const HOST_GPU_BRIDGE_PATHS = process.env.HOST_GPU_BRIDGE_PATH
   ? [process.env.HOST_GPU_BRIDGE_PATH]
   : [
       '/app/.host-bridge/gpu.json',
-      'C:/Users/simon/WebstormProjects/aigen/.local/host-bridge/gpu.json',
+      'C:/Users/simon/OneDrive/PCTECHGUY/aigen/.local/host-bridge/gpu.json',
     ];
 
 /**

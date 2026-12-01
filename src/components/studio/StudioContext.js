@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import {takeCatalogueHandoff} from '@/lib/catalogueHandoff';
 import {
   Megaphone, FileText, Cpu, Image as ImageIcon, Video, Music, Braces, Boxes,
   Wand2, Share2, Rss, TrendingUp, BarChart3, Truck, LayoutDashboard, Activity,
@@ -56,7 +57,7 @@ export function StudioProvider({ children }) {
     const load = async () => {
       try {
         const res = await fetch('/api/owner-portal');
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         if (!mounted) return;
         setManualCount(Array.isArray(json?.manualActions) ? json.manualActions.length : 0);
       } catch {}
@@ -150,13 +151,24 @@ export function StudioProvider({ children }) {
 
   // hub
   const [hub, setHub] = useState({ status: 'idle', data: null, error: '' });
-  const loadHub = useCallback(async () => {
+  const hubRequest = useRef({ id: 0, refreshing: false });
+  const loadHub = useCallback(async (force = false) => {
+    if (hubRequest.current.refreshing) return;
+    const id = ++hubRequest.current.id;
+    hubRequest.current.refreshing = force === true;
     setHub((s) => ({ ...s, status: 'running', error: '' }));
     try {
-      const d = await (await fetch('/api/dashboard')).json();
-      setHub((s) => ({ ...s, status: 'done', data: d }));
+      const response = await fetch(force === true ? '/api/dashboard?refresh=1' : '/api/dashboard');
+      if (!response.ok) throw new Error('Dashboard returned HTTP ' + response.status);
+      const data = await response.json();
+      if (hubRequest.current.id !== id) return;
+      setHub({ status: 'done', data, error: '' });
       setLastRefreshed(Date.now());
-    } catch (err) { setHub((s) => ({ ...s, status: 'error', error: String(err?.message || err) })); }
+    } catch (err) {
+      if (hubRequest.current.id === id) setHub((s) => ({ ...s, status: 'error', error: String(err?.message || err) }));
+    } finally {
+      if (hubRequest.current.id === id) hubRequest.current.refreshing = false;
+    }
   }, []);
   useEffect(() => { if (activeTab === 'hub' || activeTab === 'home') loadHub(); }, [activeTab, loadHub]);
 
@@ -214,7 +226,7 @@ export function StudioProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: f.filename, subfolder: f.subfolder || '', type: f.type || 'output', fps: fin.fps, length: fin.length, prompt: fin.prompt }),
       });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (d.error) { updateRun(runId, { status: 'done' }); toastRef.current?.('Video finalize failed: ' + d.error, 'error'); return; }
       updateRun(runId, { status: 'done', files: [{ url: d.url, filename: d.filename, name: d.filename, kind: 'video', size: d.size }] });
     } catch (err) {
@@ -233,7 +245,7 @@ export function StudioProvider({ children }) {
   const pollOnce = useCallback(async (pid, runId) => {
     try {
       const res = await fetch(`/api/media-result?prompt_id=${encodeURIComponent(pid)}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!mountedRef.current) return;
       if (data.transient) {
         attemptsRef.current[pid] = (attemptsRef.current[pid] || 0) + 1;
@@ -321,7 +333,7 @@ export function StudioProvider({ children }) {
     //
     // One request instead of two, no CORS, no console noise.
     try {
-      const d = await (await fetch('/api/health', { cache: 'no-store' })).json();
+      const d = await (await fetch('/api/health', { cache: 'no-store' })).json().catch(() => ({}));
       setHealth({ ollama: !!d.ollama, comfy: !!d.comfy });
     } catch {
       setHealth({ ollama: false, comfy: false });
@@ -329,7 +341,7 @@ export function StudioProvider({ children }) {
   }, []);
 
   const checkSocialStatus = useCallback(async () => {
-    try { const d = await (await fetch('/api/social/status')).json(); setSocialStatus(d); }
+    try { const d = await (await fetch('/api/social/status')).json().catch(() => ({})); setSocialStatus(d); }
     catch { setSocialStatus(null); }
   }, []);
 
@@ -338,7 +350,7 @@ export function StudioProvider({ children }) {
     mountedRef.current = true;
     (async () => {
       try {
-        const cfg = await (await fetch('/api/config')).json();
+        const cfg = await (await fetch('/api/config')).json().catch(() => ({}));
         setBackend(cfg);
         setAuthEnabled(!!cfg.authEnabled);
         setLanUrl(cfg.lanUrl || '');
@@ -453,7 +465,7 @@ export function StudioProvider({ children }) {
       const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
       toastRef.current(res.ok ? 'Default voice applied' : 'Failed to save default voice', res.ok ? 'success' : 'error');
       if (res.ok) {
-        const cfg = await (await fetch('/api/config')).json();
+        const cfg = await (await fetch('/api/config')).json().catch(() => ({}));
         setBackend(cfg);
       }
     } catch {
@@ -522,7 +534,7 @@ export function StudioProvider({ children }) {
       const fd = new FormData();
       fd.append('files', file);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.files?.[0]?.url) setStudioRefImage({ url: data.files[0].url, name: data.files[0].name, type: data.files[0].type });
     } catch {} finally { setStudioRefUploading(false); }
   };
@@ -535,7 +547,7 @@ export function StudioProvider({ children }) {
       const fd = new FormData();
       fd.append('files', file);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.files?.[0]?.url) setEditorImage({ url: data.files[0].url, name: data.files[0].name });
     } catch { setEditorError('Upload failed'); } finally { setEditorUploading(false); }
   };
@@ -549,7 +561,7 @@ export function StudioProvider({ children }) {
       const body = { op: editorMode, imageUrl: editorImage.url };
       if (editorMode !== 'remove-bg' && editorPrompt.trim()) body.prompt = editorPrompt.trim();
       const res = await fetch('/api/image-editor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.error) { setEditorError(data.error); return; }
       setEditorResult(data);
       toastRef.current('Image processed successfully', 'success');
@@ -565,7 +577,7 @@ export function StudioProvider({ children }) {
     }
     try {
       const res = await fetch('/api/generate-media', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.body) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.error) { delete runFinalizeRef.current[run.id]; updateRun(run.id, { status: 'error', error: data.error }); return run; }
       run.promptId = data.prompt_id;
       updateRun(run.id, { promptId: data.prompt_id, status: 'running' });
@@ -618,7 +630,7 @@ export function StudioProvider({ children }) {
       if (provider === 'kokoro') body.voice = audioOpts.voice || settings.kokoroVoice || 'bm_daniel';
       else if (provider === 'fish') body.voice = settings.fishVoice || '';
       const res = await fetch('/api/generate-tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.error) { updateRun(run.id, { status: 'error', error: data.error }); return; }
       updateRun(run.id, { status: 'done', files: [{ url: data.url }] });
     } catch (err) { updateRun(run.id, { status: 'error', error: String(err?.message || err) }); }
@@ -629,7 +641,7 @@ export function StudioProvider({ children }) {
     clearInterval(advertPollRef.current);
     const tick = async () => {
       try {
-        const d = await (await fetch(`/api/advert/status?jobId=${jobId}`)).json();
+        const d = await (await fetch(`/api/advert/status?jobId=${jobId}`)).json().catch(() => ({}));
         if (!mountedRef.current) return;
         setAdvert((prev) => ({ ...prev, job: d }));
         if (d.stageStatus === 'done' || d.stageStatus === 'error' || d.stageStatus === 'cancelled') clearInterval(advertPollRef.current);
@@ -655,7 +667,7 @@ export function StudioProvider({ children }) {
     setAdvert((prev) => ({ ...prev, job: { stageStatus: 'queued', stages: {}, error: '', result: null, script: '', warnings: [] } }));
     try {
       const res = await fetch('/api/advert/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (d.error) { setAdvert((prev) => ({ ...prev, job: { ...prev.job, stageStatus: 'error', error: d.error } })); return; }
       advertPoll(d.jobId);
     } catch (err) { setAdvert((prev) => ({ ...prev, job: { ...prev.job, stageStatus: 'error', error: String(err?.message || err) } })); }
@@ -672,12 +684,12 @@ export function StudioProvider({ children }) {
       let data;
       if (kind === 'seo') {
         const res = await fetch('/api/generate-seo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText, model: settings.ollamaModel, platform: opts.platform, adFormat: opts.adFormat }) });
-        data = await res.json();
+        data = await res.json().catch(() => ({}));
         if (data.error) { setMarket({ ...market, status: 'error', error: data.error }); return; }
         setMarket({ ...market, status: 'done', seo: data, text: '' });
       } else {
         const res = await fetch('/api/generate-text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText, type: kind, model: settings.ollamaModel, platform: opts.platform, adFormat: opts.adFormat }) });
-        data = await res.json();
+        data = await res.json().catch(() => ({}));
         if (data.error) { setMarket({ ...market, status: 'error', error: data.error }); return; }
         setMarket({ ...market, status: 'done', text: data.result, seo: null });
       }
@@ -685,7 +697,7 @@ export function StudioProvider({ children }) {
   };
 
   const jumpToAdvert = (script, videoPrompt) => {
-    setAdvert((prev) => ({ ...prev, form: { ...prev.form, prompt: videoPrompt || '', script: script || '' } }));
+    setAdvert((prev) => ({ ...prev, product:null,productCaption:'', form: { ...prev.form, prompt: videoPrompt || '', script: script || '' } }));
     setActiveTab('advert');
   };
 
@@ -794,7 +806,7 @@ export function StudioProvider({ children }) {
     setBuildMarket({ status: 'running', text: '', error: '' });
     try {
       const res = await fetch('/api/generate-text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildSummaryPrompt(b), type: kind, model: settings.ollamaModel }) });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       setBuildMarket(d.error ? { status: 'error', text: '', error: d.error } : { status: 'done', text: d.result, error: '' });
     } catch (err) { setBuildMarket({ status: 'error', text: '', error: String(err?.message || err) }); }
   };
@@ -802,7 +814,7 @@ export function StudioProvider({ children }) {
   const publishBuild = async (b) => {
     try {
       const res = await fetch('/api/build/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ build: b }) });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (d.error) return { error: d.error };
       const identity = { productName: d.name, sku: d.sku, headline: d.headline, description: d.description, catalogUrl: d.csvUrl };
       setBuilds((prev) => prev.map((x) => (x.id === b.id ? { ...x, ...identity, publishedAt: Date.now() } : x)));
@@ -813,8 +825,8 @@ export function StudioProvider({ children }) {
 
   // ---------- Models ----------
   const refreshModels = useCallback(async () => {
-    try { setModels(await (await fetch('/api/models')).json()); } catch {}
-    try { const d = await (await fetch('/api/models/install')).json(); setInstalls(d.installs || []); } catch {}
+    try { setModels(await (await fetch('/api/models')).json().catch(() => ({}))); } catch {}
+    try { const d = await (await fetch('/api/models/install')).json().catch(() => ({})); setInstalls(d.installs || []); } catch {}
   }, []);
 
   useEffect(() => { if (activeTab === 'models') refreshModels(); }, [activeTab, refreshModels]);
@@ -822,7 +834,7 @@ export function StudioProvider({ children }) {
   const installModel = async (source, name, url) => {
     try {
       const res = await fetch('/api/models/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source, name, url }) });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (d.installId) setTimeout(() => refreshModels(), 1000);
     } catch {}
   };
@@ -832,6 +844,23 @@ export function StudioProvider({ children }) {
     const t = setInterval(refreshModels, 5000);
     return () => clearInterval(t);
   }, [activeTab, refreshModels]);
+
+  // The route owns a fresh provider; retain explicit catalogue transfers across navigation.
+  useEffect(() => {
+    let handoff;
+    try { handoff=takeCatalogueHandoff(activeTab); }
+    catch(error) { console.warn('[catalogue] Product hand-off could not be read:',error.message);return; }
+    if(!handoff)return;
+    if(activeTab==='marketing'){
+      setMarket(prev=>({...prev,prompt:handoff.prompt||'',status:'idle',error:''}));
+      setMarketKind('social');
+    }else if(activeTab==='advert'){
+      setAdvert(prev=>({...prev,product:handoff.product||null,productCaption:handoff.caption||'',form:{...prev.form,prompt:handoff.prompt||'',referenceImage:handoff.image||null}}));
+    }else if(activeTab==='editImage'){
+      if(handoff.image)setEditorImage({url:handoff.image,name:handoff.title||'Catalogue product'});
+      setEditorPrompt(handoff.prompt||'');
+    }
+  }, [activeTab]);
 
   // ---------- Derived values ----------
   const activeTabMeta = TABS.find((t) => t.id === activeTab);
@@ -920,3 +949,5 @@ export function useStudio() {
   if (!ctx) throw new Error('useStudio must be used within a StudioProvider');
   return ctx;
 }
+
+

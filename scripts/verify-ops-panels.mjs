@@ -184,6 +184,17 @@ if (/revenueReason/.test(opsCode) && /financials:\s*'not_connected'/.test(opsCod
 // render them. Keep the API-to-panel wiring covered so they cannot disappear
 // silently again.
 const opsPanel = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'studio', 'panels', 'OpsPanel.js'), 'utf8');
+if (/function MiniStat\(\{\s*icon:\s*Icon\s*=\s*BarChart3\b/.test(opsPanel)) {
+  ok('OpsPanel MiniStat uses a valid default icon when callers omit one');
+} else {
+  bad('OpsPanel MiniStat can render an undefined icon component');
+}
+const panelRegistry = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'studio', 'panels', 'PanelRegistry.js'), 'utf8');
+if (/import OpsPanel from '\.\/OpsPanel';/.test(panelRegistry) && /automation:\s*OpsPanel/.test(panelRegistry) && /ops:\s*OpsPanel/.test(panelRegistry)) {
+  ok('OpsPanel routes use a direct component import instead of a lazy chunk');
+} else {
+  bad('OpsPanel routes must resolve to the directly imported component');
+}
 for (const key of ['dataStatus', 'backlog', 'approvalQueue', 'pipelineActivity', 'competitorIntel', 'supplierIntel']) {
   if (opsPanel.includes(`data?.${key}`) || opsPanel.includes(`data.${key}`)) ok(`OpsPanel renders ${key}`);
   else bad(`OpsPanel does not render ${key} from /api/ops`);

@@ -1,6 +1,9 @@
+import { getBusinessSales } from './businessSales.js';
+import {runDailyProductAdvert} from './catalogueCampaignJob.js';
+import { deliveryOutcome } from './workforceDelivery.js';
 ﻿import fs from 'node:fs';
 import path from 'node:path';
-import { readLeads, parseLeadRow, updateLead } from './leads.js';
+import { readLeads, parseLeadRow, updateLead, leadsSummary } from './leads.js';
 import { runKeywordSearch } from './leadSearch.js';
 import { fetchMarketItems, writeMarket } from './market.js';
 import { runAutoCampaign, scheduleCreatorReposts } from './autoPilot.js';
@@ -8,7 +11,7 @@ import { sendStaged, stageLeadFromCsv, readOutreachState, autoReplyPublicPosts, 
 import { generateDueBriefs } from './ownerPortal.js';
 import { runIdeation } from './ideation.js';
 import { autoMaintain } from './genieSelf.js';
-import { runRdScout, ceoReviewFindings } from './rdScout.js';
+import { runRdScout, ceoReviewFindings, readRdScout } from './rdScout.js';
 import { runAllProductQc, runAppEngineer, productOverview } from './productControl.js';
 import { runPcbHardwareScout } from './pcbHardwareScout.js';
 import { runPcbGamerScout } from './pcbGamerScout.js';
@@ -17,13 +20,14 @@ import { runPcbPartsIntelScout } from './pcbPartsIntelScout.js';
 import { isPcLead, isUkLead } from './pcIntent.js';
 import { runCitationMonitor } from './citationMonitor.js';
 import { runEmailScan } from './emailScan.js';
+import { runPriceFeedPass, runRetailerRefresh } from './priceFeedAutomation.js';
 import { runIgSweep } from './igSweep.js';
 import { flushOutreach } from './outreach.js';
 import { logLedger, readGoals } from './workers.js';
 import { orgChart, readOrg } from './orgHierarchy.js';
 import { resourceGovernorTick } from './resourceGovernor.js';
 import { gateSelfTest } from './gateSelfTest.js';
-import { dataFile } from './config.js';
+import { CONFIG, dataFile } from './config.js';
 import { makeDurable } from './durable.js';
 import { recordEvent } from './store.js';
 import { readGenieState } from './genieState.js';
@@ -194,15 +198,18 @@ export function decideMode(probe, prevMode, streak, now = new Date()) {
 async function runLeadsSweep() {
   const res = await runKeywordSearch();
   const parts = [];
+  const blockers = Object.entries(res.bySource || {}).filter(([, source]) => source.enabled && (source.configured === false || source.error)).map(([name, source]) => name + ': ' + (source.error || source.note || 'Connection unavailable.'));
+  if (!Object.values(res.bySource || {}).some((source) => source.enabled)) blockers.push('No lead sources are enabled.');
   for (const [name, b] of Object.entries(res.bySource || {})) {
     if (!b.enabled) continue;
     parts.push(`${name}: ${b.candidates} match(es) / ${b.scanned} scanned`);
+    if (b.note) parts.push(name + ": " + b.note);
     if (b.error) parts.push(`${name} error: ${b.error}`);
   }
   const note = parts.length
     ? `Keyword sweep: scanned ${res.scanned} post(s)  ${res.filed} new lead(s) filed. [${parts.join('  ')}]`
     : 'Keyword sweep: nothing scanned (no sources enabled).';
-  return { status: res.filed ? 'ok' : 'done', scanned: res.scanned, saved: res.filed, note };
+  return { status: blockers.length ? (res.scanned > 0 ? 'partial' : 'blocked') : res.filed ? 'ok' : 'done', scanned: res.scanned, saved: res.filed, blockers, error: blockers.join(' | ') || undefined, note };
 }
 
 async function runMarketPulse() {
@@ -218,7 +225,20 @@ async function runMarketPulse() {
 }
 
 async function runSelfPlan() {
-  let plan = [];
+  await primeOutreach();
+  const plan = [];
+  const leads = leadsSummary();
+  const outreach = readOutreachState().items || [];
+  const due = Array.isArray(leads.dueFollowups) ? leads.dueFollowups.length : 0;
+  const sent = outreach.filter((item) => item.status === 'sent').length;
+  const sales = await getBusinessSales();
+  plan.push(...sales.targets.map(({ label, target, cadence, current, reason }) => label + ': ' + target + ' per ' + cadence + '. ' + (current == null ? 'Progress unmeasured. ' + reason : current + ' confirmed.')));
+  for (const [source, result] of Object.entries(sales.sources)) {
+    if (result.status !== 'verified') plan.push('Sales source ' + source + ': ' + result.status + '. ' + result.reason);
+  }
+  plan.push('Sales follow-up: ' + due + ' due; ' + sent + ' outreach deliveries recorded.');
+  if (due > 0 && !sent) plan.push('Priority for Sales: work the eligible queue, record actual delivery, and escalate unavailable or restricted channels.');
+
   const genieState = readGenieState();
   const focus = genieState.currentFocus || {};
   const queued = genieState.queuedTasks || [];
@@ -250,7 +270,10 @@ async function runSelfPlan() {
   ].join('\n');
   fs.mkdirSync(path.dirname(PLAN_FILE()), { recursive: true });
   fs.writeFileSync(PLAN_FILE(), md, 'utf8');
-  return { status: 'ok', note: 'Refreshed the workforce planning note (.local/workforce-plan.md).' };
+  return {
+    status: sales.complete ? 'ok' : 'partial', targets: sales.targets, salesSources: sales.sources, followupsDue: due, outreachRecorded: sent,
+    note: 'Reviewed three sales targets against source availability. ' + sales.targets.filter(t => t.current != null).length + ' target(s) measured. ' + due + ' follow-ups due; ' + sent + ' outreach deliveries recorded.',
+  };
 }
 
 async function runAutoCampaignJob({ force = false } = {}) {
@@ -258,6 +281,7 @@ async function runAutoCampaignJob({ force = false } = {}) {
   if (result.ran === false) {
     return { status: 'skipped', note: result.reason || 'Not due yet.' };
   }
+  if (result.status === 'error') return { status: 'error', note: result.reason, errors: result.batchErrors };
   const publishedOk = (result.published || []).filter((p) => p.ok).length;
   return {
     status: 'ok',
@@ -292,6 +316,7 @@ async function runCreatorRepostJob() {
   let staged = 0;
   let skippedNoise = 0;
   let skippedNonUk = 0;
+  let replyBlocker = '';
   const STAGE_LIMIT = 5; // max per tick to avoid LLM spam
 
   for (let i = 0; i < rows.length && staged < STAGE_LIMIT; i++) {
@@ -310,10 +335,13 @@ async function runCreatorRepostJob() {
     try {
       const result = await stageLeadFromCsv(lead);
       if (result.ok) {
+        if (result.duplicate && result.item?.status !== 'ready') continue;
         existingKeys.add(dedupKey);
         staged++;
         // Mark as staged in the CSV so we don't re-process it.
         updateLead(i, { status: 'staged', followup: new Date().toISOString() });
+      } else if (lead.platform === 'reddit') {
+        replyBlocker = result.error || 'A Reddit reply could not be prepared.';
       }
     } catch {
       // Skip  don't let one bad lead block the rest.
@@ -324,8 +352,9 @@ async function runCreatorRepostJob() {
   if (staged) noteParts.push(`staged ${staged} high-score UK PC lead(s)`);
   if (skippedNoise) noteParts.push(`skipped ${skippedNoise} non-PC noise`);
   if (skippedNonUk) noteParts.push(`skipped ${skippedNonUk} non-UK lead(s)`);
+  if (replyBlocker) noteParts.push('Reddit draft blocked: ' + replyBlocker);
   return {
-    status: 'ok',
+    status: replyBlocker && !staged ? 'blocked' : 'ok',
     staged,
     skippedNoise,
     note: noteParts.length
@@ -341,7 +370,7 @@ async function runOutreachSend() {
   if (result.attempted) parts.push(`auto-sent ${result.sent}/${result.attempted} staged DM/email(s)`);
   if (comments.posted) parts.push(`auto-posted ${comments.posted} intro comment(s)`);
   if (comments.notConnected) parts.push(`${comments.notConnected} intro comment(s) staged, Reddit not connected`);
-  if (comments.parked) parts.push(`${comments.parked} Reddit comment(s) parked for manual paste (auto-reply standing down)`);
+  if (comments.parked) parts.push(`${comments.parked} Reddit reply draft(s) awaiting review`);
   if (comments.errored) parts.push(`${comments.errored} comment(s) failed`);
   return {
     status: 'ok',
@@ -464,6 +493,7 @@ export function deptStandup() {
 const JOB_DEFS = [
   {
     id: 'leads-sweep',
+    alwaysWhenOpen: true,
     name: 'Keyword lead sweep',
     desc: 'Run the keyword search engine across RSS deal feeds, Reddit, X and Facebook group feeds; score + file UK/Eire PC leads.',
     icon: 'Users',
@@ -474,6 +504,7 @@ const JOB_DEFS = [
   },
   {
     id: 'stage-leads',
+    alwaysWhenOpen: true,
     name: 'Stage scored leads',
     desc: 'Turn high-score CSV leads (score >= 60, status=new) into outreach pitches for manual follow-up.',
     icon: 'Inbox',
@@ -491,6 +522,32 @@ const JOB_DEFS = [
     allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 30, active: 45, gaming: 20 },
     run: runEmailScan,
+  },
+  {
+    id: 'price-feed-import',
+    name: 'Supplier price-feed import',
+    desc: 'Check the configured supplier senders daily for price-feed attachments or file links, atomically replace the matching feed files, run the PcBuilder importer, then refresh Aigen catalogue knowledge. Deny by default on sender AND filename.',
+    icon: 'Paperclip',
+    dept: 'Operations',
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
+    intervals: { idle: 1440, active: 1440, gaming: 1440, unattended: 1440 },
+    startHour: 7,
+    endHour: 12,
+    timezone: 'Europe/London',
+    run: runPriceFeedPass,
+  },
+  {
+    id: 'retailer-price-refresh',
+    name: 'Evening retailer / Byparr refresh',
+    desc: 'Every evening at 21:00 UK, refresh retailer and PCPartPicker live prices through Byparr, then refresh the Aigen catalogue knowledge snapshot.',
+    icon: 'Truck',
+    dept: 'Operations',
+    allowedModes: ['idle', 'active', 'gaming', 'unattended'],
+    intervals: { idle: 1440, active: 1440, gaming: 1440, unattended: 1440 },
+    startHour: Number(CONFIG.retailerRefreshHour) || 21,
+    endHour: Math.min(23, (Number(CONFIG.retailerRefreshHour) || 21) + 2),
+    timezone: String(CONFIG.retailerRefreshTimezone || 'Europe/London'),
+    run: runRetailerRefresh,
   },
   {
     id: 'ig-comment-sweep',
@@ -610,21 +667,29 @@ const JOB_DEFS = [
   },
   {
     id: 'self-plan',
-    name: 'Self-improvement plan',
-    desc: 'Read Genie state + campaign history and refresh the planning note.',
+    name: 'CEO sales and operations review',
+    desc: 'Review sales targets, follow-up delivery and current work around the clock.',
     icon: 'Brain',
-    dept: 'Training & Onboarding',
+    dept: 'Genie office',
+    ceoOnly: true,
     allowedModes: ['idle', 'active', 'gaming', 'unattended'],
     intervals: { idle: 45, active: 60, gaming: 30 },
     run: runSelfPlan,
   },
   {
+    id:'catalogue-product-advert',
+    name:'Daily product advert',
+    desc:'Create one real product image advert, current caption and exact purchase link each London day, using existing imagery and CPU rendering. Save it in Marketing Drafts for review; no GPU window or automatic publication.',
+    dept:'Marketing',alwaysWhenOpen:true,allowedModes:['idle','active','unattended'],intervals:{idle:60,active:90,unattended:60},
+    run:runDailyProductAdvert,
+  },
+  {
     id: 'auto-campaign',
     name: 'Auto-campaign',
-    desc: 'Generate + schedule image/video posts (heavy: ComfyUI). Runs in idle + active modes, gated to the 00:00-06:00 content window.',
+    desc: 'Create marketing copy drafts during the content window. Owner supplies and approves images later; draft creation does not need owner presence.',
     icon: 'Megaphone',
     dept: 'Marketing',
-    needsBoss: true,
+    needsBoss: false,
     allowedModes: ['idle', 'active', 'unattended'],
     intervals: { idle: 360, active: 480 },
     run: runAutoCampaignJob,
@@ -707,6 +772,15 @@ const JOB_DEFS = [
     },
   },
   {
+    id:'learning-refresh',name:'Knowledge and improvement reports',dept:'Training & Onboarding',
+    desc:'Refresh model knowledge, research and app-improvement reports without applying source-code changes. The original source-writing self-improvement job remains manual-only.',
+    ceoOnly:true,alwaysWhenOpen:true,allowedModes:['idle','active','unattended'],intervals:{idle:360,active:480,unattended:360},
+    run:async(opts={})=>{
+      const result=await autoMaintain({force:opts.force===true,applyChanges:false});
+      return {status:'ok',...result,reportOnly:true,sourceChanges:0,note:'Report-only learning: '+(result.modelIntel.ran?String(result.modelIntel.fetched||0)+' model source(s) fetched':'models '+result.modelIntel.skipped)+'; '+(result.research.ran?String(result.research.learned||0)+' research item(s) learned':'research '+result.research.skipped)+'; '+(result.review.ran?String(result.review.suggested||0)+' improvement suggestion(s)':'review '+result.review.skipped)+'. No source-code changes were applied.'};
+    },
+  },
+  {
     id: 'self-improve',
     name: 'Self-improvement / learning',
     desc: 'Runs the AI + web learning loop: model intel, rotating web research (docs/), and automatic app review with auto-applied fixes. Drives continuous app improvement.',
@@ -771,6 +845,30 @@ export function intervalFor(job, mode) {
     return Math.max(5, Number.isFinite(fastest) ? fastest : 15);
   }
   return Math.max(5, Number(table[mode] || table.idle || 60));
+}
+
+/**
+ * Optional per-job clock window. Used by the price-feed jobs so they run once
+ * in the morning and once in the evening, in UK time, even when the workforce
+ * ticks every couple of minutes. A missed window is caught on the next tick
+ * inside it; a forced run ignores the gate.
+ */
+function hourWindowAllows(job, now = new Date()) {
+  if (job.startHour == null && job.endHour == null) return true;
+  let hour;
+  try {
+    hour = Number(new Intl.DateTimeFormat('en-GB', {
+      timeZone: job.timezone || 'Europe/London',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }).format(now));
+  } catch {
+    return true;
+  }
+  if (!Number.isFinite(hour)) return true;
+  const start = Number(job.startHour ?? 0);
+  const end = Number(job.endHour ?? 23);
+  return start <= end ? (hour >= start && hour <= end) : (hour >= start || hour <= end);
 }
 
 // The machine's visible plan: when each job last ran and when it will next run,
@@ -884,6 +982,9 @@ export function workforceJobsWithMeta(st = readState()) {
       rec.desc = job.desc;
       rec.dept = job.dept || null;
       rec.allowedModes = job.allowedModes;
+      rec.requiresManualStart=!!job.bossTriggeredOnly;
+      const finding = job.id === 'app-engineer' ? readRdScout().findings?.find((item) => item.id === rec.lastResult?.findingId) : null;
+      rec.delivery=deliveryOutcome(job.id,rec.lastResult,finding);
     }
   }
   return records;
@@ -971,8 +1072,7 @@ function releaseBusy() {
 /* Tick                                                                */
 /* ------------------------------------------------------------------ */
 
-export async function runWorkforceTick({ force = false, budgetMs = 0 } = {}) {
-  const options = { force, budgetMs };
+export async function runWorkforceTick({ force = false, budgetMs: requestedBudgetMs = 0 } = {}) {
   // isWorkforceBusy() rather than the raw flag, so an EXPIRED lease from a tick that
   // was frozen mid-flight cannot lock out every future tick on this warm instance.
   if (isWorkforceBusy()) return { busy: true, ok: false };
@@ -1027,7 +1127,7 @@ const jobs = st.jobs || {};
    */
   const budgetMs = Math.max(
     5000,
-    Number(options?.budgetMs || process.env.WORKFORCE_TICK_BUDGET_MS || 200000)
+    Number(requestedBudgetMs || process.env.WORKFORCE_TICK_BUDGET_MS || 200000)
   );
   const tickStart = Date.now();
   const deferred = [];
@@ -1064,6 +1164,8 @@ const jobs = st.jobs || {};
       rec.name = job.name;
       rec.desc = job.desc;
       rec.allowedModes = job.allowedModes;
+      rec.requiresManualStart=!!job.bossTriggeredOnly;
+      rec.delivery=deliveryOutcome(job.id,rec.lastResult);
       // A forced tick runs EVERY job regardless of mode  the Boss's "run the
       // whole business now" button. Normal ticks still respect mode gating.
       const isWindow = mode === 'unattended';
@@ -1096,6 +1198,14 @@ const jobs = st.jobs || {};
       // there are two independent barriers rather than one schedule flag.
       if (!force && job.bossTriggeredOnly) {
         deferred.push({ id: job.id, name: job.name, why: 'Boss-triggered only - run it from the panel when you want it' });
+        continue;
+      }
+      if (!force && !hourWindowAllows(job)) {
+        deferred.push({
+          id: job.id,
+          name: job.name,
+          why: `outside scheduled hour window ${job.startHour}:00-${job.endHour}:00 ${job.timezone || 'Europe/London'}`,
+        });
         continue;
       }
       if (!force && !(modeAllows && windowAllows)) {
@@ -1246,7 +1356,8 @@ function deferredSummary(deferred, budgetCount, ranCount, budgetMs) {
 }
 
 export function readWorkforceState() {
-  return readState();
+  const state=readState();
+  return {...state,jobs:workforceJobsWithMeta(state)};
 }
 
 export async function runSingleJob(jobId) {

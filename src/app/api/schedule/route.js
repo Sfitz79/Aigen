@@ -51,6 +51,8 @@ export async function POST(request) {
     message,
     imageUrl: String(body.imageUrl || ''),
     videoUrl: String(body.videoUrl || ''),
+    catalogueProduct:body.catalogueProduct||null,
+    productTagMode:['auto','required','off'].includes(body.productTagMode)?body.productTagMode:'auto',
     mediaError: '',
     platforms,
     scheduledFor,

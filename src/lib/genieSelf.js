@@ -42,7 +42,14 @@ function due(st, key, hours) {
  * flag the review is still RUN, in report mode, so the Boss gets the findings and
  * the self-improvement still learns; it just does not touch the repo.
  */
-export async function autoMaintain({ force = false, applyChanges = false } = {}) {
+let readOnlyMaintenance=null;
+export async function autoMaintain(options = {}) {
+  if(options.applyChanges===true)return maintainOnce(options);
+  if(readOnlyMaintenance)return readOnlyMaintenance;
+  readOnlyMaintenance=maintainOnce({...options,applyChanges:false});
+  try{return await readOnlyMaintenance;}finally{readOnlyMaintenance=null;}
+}
+async function maintainOnce({ force = false, applyChanges = false } = {}) {
   const st = readState();
   const modelIntelHours = Number(CONFIG.modelIntelRefreshHours || 12);
   const appReviewHours = Number(CONFIG.appReviewHours || 24);
@@ -53,7 +60,8 @@ export async function autoMaintain({ force = false, applyChanges = false } = {})
     if (force || due(st, 'modelIntelAt', modelIntelHours)) {
       const r = await refreshModelIntel({ online: true, distill: true });
       out.modelIntel = { ran: true, fetched: r.fetched, failed: r.failed, modelCount: r.modelCount, distill: r.distill };
-      st.modelIntelAt = new Date().toISOString();
+      st.modelIntelAttemptAt = new Date().toISOString();
+      if(Number(r.fetched)>0&&!r.distill?.error)st.modelIntelAt=st.modelIntelAttemptAt;
     } else {
       out.modelIntel.skipped = 'not due';
     }
@@ -88,7 +96,8 @@ export async function autoMaintain({ force = false, applyChanges = false } = {})
         reportOnly: !applyChanges,
         error: r.reviewError || '',
       };
-      st.reviewAt = new Date().toISOString();
+      st.reviewAttemptAt = new Date().toISOString();
+      if(!r.reviewError)st.reviewAt=st.reviewAttemptAt;
     } else {
       out.review.skipped = 'not due';
     }

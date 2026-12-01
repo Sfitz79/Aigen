@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = 'C:\\Users\\simon\\WebstormProjects\\aigen';
+const root = 'C:\\Users\\simon\\OneDrive\\PCTECHGUY\\aigen';
 const targets = [
   'src\\app\\api\\genie\\chat\\route.js',
   'src\\app\\api\\studio\\publish\\route.js',

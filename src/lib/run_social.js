@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {webIntelContext} from './webIntel.js';
 
 /**
  * Multi-Platform Social Orchestrator
@@ -69,14 +70,12 @@ function loadAgentKnowledge() {
   try {
     const brief = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'brand-knowledge.json'), 'utf8').replace(/^\uFEFF/, ''));
     if (brief) {
-      parts.push(`=== BRAND KNOWLEDGE ===\nBrand: pctechguyonline.com (UK custom gaming PC builder)\nVoice: ${brief.voice || 'Enthusiast, knowledgeable, authentic'}\nAudience: ${brief.audience || 'UK gamers and PC buyers'}\nKey USPs: 2-year warranty, hand-built in the UK, thermal tested, free build & testing.`);
+      parts.push(`=== BRAND KNOWLEDGE ===\nBrand: pctechguyonline.com (UK custom gaming PC builder)\nVoice: ${brief.voice || 'Enthusiast, knowledgeable, authentic'}\nAudience: ${brief.audience || 'UK gamers and PC buyers'}\nPCTG-built PC differentiators only: hand-built in the UK and PCTG 2-year warranty. These do not apply to manufacturer laptops, third-party systems, components or accessories. Quote their own verified terms only.`);
     }
   } catch {}
   try {
-    const webIntel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'content', 'web-intelligence.json'), 'utf8').replace(/^\uFEFF/, ''));
-    if (webIntel && Array.isArray(webIntel.findings) && webIntel.findings.length) {
-      parts.push(`=== LIVE WEB & MARKET INTELLIGENCE ===\n${webIntel.findings.slice(0, 5).map((f) => `- ${f.topic || f.title}: ${f.insight || f.summary || ''}`).join('\n')}`);
-    }
+    const context=webIntelContext();
+    if(context)parts.push(context);
   } catch {}
   try {
     // readModelIntel(), not a direct bundle read: it prefers the value this

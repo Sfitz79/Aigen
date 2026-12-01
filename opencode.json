@@ -24,7 +24,7 @@
       "type": "local",
       "command": [
         "node",
-        "C:\\Users\\simon\\WebstormProjects\\aigen\\mcp\\gemini-enterprise\\server.mjs"
+        "C:\\Users\\simon\\OneDrive\\PCTECHGUY\\aigen\\mcp\\gemini-enterprise\\server.mjs"
       ],
       "enabled": true,
       "environment": {
@@ -175,6 +175,62 @@
         "webfetch": "allow",
         "websearch": "allow"
       }
+    },
+    "security-reviewer": {
+      "description": "Security Reviewer - threat modelling and vulnerability review for pctechguyonline.com, aigen-studio, pctechguy.app and Crimson OS. Reviewer-class, read-only. Draws data flows and trust boundaries, runs STRIDE, catches client-vs-server enforcement gaps, replay/race/double-submit, secret leakage and fail-open auth. UK GDPR/ICO context. Adopted from cbrock84/headcount security:threat-modeling (MIT), adapted to UK English.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "deny",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
+    },
+    "finance-analyst": {
+      "description": "Finance Analyst - unit economics, pricing and packaging, ad-spend ROI and per-build/per-licence profitability. Contribution margin first, then payback, then lifetime value, by segment and cohort. UK GAAP/HMRC/VAT context. Adopted from cbrock84/headcount finance:unit-economics + revenue:pricing-and-packaging (MIT), adapted to UK English.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
+    },
+    "customer-experience": {
+      "description": "Customer Experience - voice of the customer, support operations, escalation, onboarding and reputation protection for the 100% 5-star record. Veto on marketing claims. UK consumer law / CMA / UK GDPR context. Adopted from cbrock84/headcount customer-experience (MIT), adapted to UK English.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
+    },
+    "legal-risk": {
+      "description": "Legal & Risk - UK GDPR / DPA 2018 (ICO), Consumer Rights Act 2015, Consumer Contracts Regulations 2013, DMCC Act 2024 (CMA), HMRC VAT, Companies Act. Reviews copy, contracts, data flows and policies; flags risk, drafts language, recommends a solicitor for anything that binds. Veto on legal claims alongside CX. Adopted from cbrock84/headcount legal-risk (MIT), adapted to UK law.",
+      "mode": "subagent",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "external_directory": "allow"
+      }
     }
   },
   "references": {
@@ -188,7 +244,7 @@
     },
     "projects": {
       "path": "../",
-      "description": "All of Simon's WebStorm projects/apps under C:\\Users\\simon\\WebstormProjects. Use to review the whole project portfolio (aigen, Byparr, pc-builder, crimsoncore-os-advert, pctg-price-service, system optimizers, img-gen-vercel, etc.) and suggest product, business, and code improvements across every project — not just aigen."
+      "description": "All of Simon's WebStorm projects/apps under C:\\Users\\simon\\OneDrive\\PCTECHGUY. Use to review the whole project portfolio (aigen, Byparr, pc-builder, crimsoncore-os-advert, pctg-price-service, system optimizers, img-gen-vercel, etc.) and suggest product, business, and code improvements across every project — not just aigen."
     },
     "pc-builder": {
       "path": "../pc-builder",

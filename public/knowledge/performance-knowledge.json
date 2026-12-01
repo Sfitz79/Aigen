@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-29T19:48:56.711226+00:00",
+  "selection": {
+    "mostPlayed": "Steam current-player chart snapshot, 29 October 2026; PC platforms outside Steam are not ranked here.",
+    "chartSource": "https://store.steampowered.com/charts/mostplayed",
+    "aaa": "Ten demanding AAA benchmark-priority titles selected by PCTG; not a sales ranking."
+  },
+  "games": [
+    {
+      "id": "730",
+      "name": "Counter-Strike 2",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/730/",
+      "requirements": {
+        "minimum": "Minimum:\nOS: Windows® 10\n\nProcessor: 4 hardware CPU threads - Intel® Core™ i5 750 or higher\n\nMemory: 8 GB RAM\n\nGraphics: Video card must be 1 GB or more and should be a DirectX 11-compatible with support for Shader Model 5.0\n\nDirectX: Version 11\n\nStorage: 85 GB available space",
+        "recommended": ""
+      },
+      "status": "available"
+    },
+    {
+      "id": "570",
+      "name": "Dota 2",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/570/",
+      "requirements": {
+        "minimum": "Minimum:\nOS *: Windows 7 or newer\n\nProcessor: Dual core from Intel or AMD at 2.8 GHz\n\nMemory: 4 GB RAM\n\nGraphics: NVIDIA GeForce 8600/9600GT, ATI/AMD Radeon HD2600/3600\n\nDirectX: Version 11\n\nNetwork: Broadband Internet connection\n\nStorage: 60 GB available space\n\nSound Card: DirectX Compatible",
+        "recommended": ""
+      },
+      "status": "available"
+    },
+    {
+      "id": "578080",
+      "name": "PUBG: BATTLEGROUNDS",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/578080/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Intel Core i5-4430 / AMD FX-6300\n\nMemory: 8 GB RAM\n\nGraphics: NVIDIA GeForce GTX 960 2GB / AMD Radeon R7 370 2GB\n\nDirectX: Version 11\n\nNetwork: Broadband Internet connection\n\nStorage: 40 GB available space",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Intel Core i5-6600K / AMD Ryzen 5 1600\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce GTX 1060 3GB / AMD Radeon RX 580 4GB\n\nDirectX: Version 11\n\nNetwork: Broadband Internet connection\n\nStorage: 50 GB available space"
+      },
+      "status": "available"
+    },
+    {
+      "id": "3393110",
+      "name": "AION 2",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/3393110/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10/11 (64-bit)\n\nProcessor: AMD Ryzen™ 5 2600 / Intel® Core™ i5-10500\n\nMemory: 8 GB RAM\n\nGraphics: NVIDIA GTX 1050 Ti (4GB)\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Recommended. When using FHD resolution in-game, set the graphics preset to Very Low to ensure compatibility.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10/11 (64-bit)\n\nProcessor: AMD Ryzen™ 7 3700X / Intel® Core™ i7-11700\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA RTX 2070 (8GB)\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Recommended. When using FHD resolution in-game, set the graphics preset to Low to ensure compatibility."
+      },
+      "status": "available"
+    },
+    {
+      "id": "1422450",
+      "name": "Deadlock",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/1422450/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: TBD\n\nProcessor: TBD\n\nGraphics: TBD\n\nSound Card: TBD",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system"
+      },
+      "status": "available"
+    },
+    {
+      "id": "2676230",
+      "name": "FiveM",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/2676230/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system"
+      },
+      "status": "available"
+    },
+    {
+      "id": "4115450",
+      "name": "Phantom Blade Zero",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/4115450/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10/11 (64bit required)\n\nProcessor: Intel Core i7-8700K / AMD Ryzen 5 3600\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce GTX 1660 6GB / AMD Radeon RX 5500 XT 8GB\n\nDirectX: Version 12\n\nStorage: 145 GB available space\n\nAdditional Notes: 1080p / 30 FPS with upscaling enabled. SSD installation required.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10/11 (64bit required)\n\nProcessor: Intel Core i5-10600K / AMD Ryzen 5 5600X\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce RTX 3060 Ti 8GB / AMD Radeon RX 6700 XT 12GB\n\nDirectX: Version 12\n\nStorage: 145 GB available space\n\nAdditional Notes: 1440p / 60 FPS with upscaling enabled. SSD installation required."
+      },
+      "status": "available"
+    },
+    {
+      "id": "1938090",
+      "name": "Call of Duty",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/1938090/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows® 10 64 Bit (latest update)*\n\nProcessor: AMD Ryzen™ 5 1400 or Intel® Core™ i5-6600\n\nMemory: 8 GB RAM\n\nGraphics: AMD Radeon™ RX 470, NVIDIA® GeForce® GTX 970 / 1060 or Intel® Arc™ A580\n\nNetwork: Broadband Internet connection\n\nStorage: 115 GB available space\n\nSound Card: DirectX compatible\n\nAdditional Notes: *Trial, Beta or Insider versions of compatible Windows® operating systems may not be supported. SSD with 115 GB available space at launch.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows® 11 64 Bit (latest update)*\n\nProcessor: AMD Ryzen™ 5 3600 or Intel® Core™ i7-8700K\n\nMemory: 16 GB RAM\n\nGraphics: AMD Radeon™ RX 6600XT, NVIDIA® GeForce® RTX 3060 or Intel® Arc™ B580\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 115 GB available space\n\nSound Card: DirectX compatible\n\nAdditional Notes: *Trial, Beta or Insider versions of compatible Windows® operating systems may not be supported. SSD with 115 GB available space at launch."
+      },
+      "status": "available"
+    },
+    {
+      "id": "1091500",
+      "name": "Cyberpunk 2077",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/1091500/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Core i7-6700 or Ryzen 5 1600\n\nMemory: 12 GB RAM\n\nGraphics: GeForce GTX 1060 6GB or Radeon RX 580 8GB or Arc A380\n\nDirectX: Version 12\n\nStorage: 70 GB available space\n\nAdditional Notes: SSD required. Attention: In this game you will encounter a variety of visual effects that may provide seizures or loss of consciousness in a minority of people. If you or someone you know experiences any of the above symptoms while playing, stop and seek medical attention immediately.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Core i7-12700 or Ryzen 7 7800X3D\n\nMemory: 16 GB RAM\n\nGraphics: GeForce RTX 2060 SUPER or Radeon RX 5700 XT or Arc A770\n\nDirectX: Version 12\n\nStorage: 70 GB available space\n\nAdditional Notes: SSD required."
+      },
+      "status": "available"
+    },
+    {
+      "id": "3419430",
+      "name": "Bongo Cat",
+      "category": "Steam most played",
+      "sourceUrl": "https://store.steampowered.com/app/3419430/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 / 11\n\nProcessor: Intel i5 5200 or AMD Ryzen 5 5600X\n\nMemory: 1 GB RAM\n\nGraphics: Any\n\nNetwork: Broadband Internet connection\n\nStorage: 100 MB available space",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 / 11\n\nProcessor: Intel i5 10500 or AMD Ryzen 7\n\nMemory: 2 GB RAM\n\nGraphics: Any\n\nNetwork: Broadband Internet connection\n\nStorage: 100 MB available space"
+      },
+      "status": "available"
+    },
+    {
+      "id": "1774580",
+      "name": "Star Wars Jedi: Survivor",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1774580/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: 4 core / 8 threads  | Intel Core i7-7700  | Ryzen 5 1400\n\nMemory: 8 GB RAM\n\nGraphics: 8GB VRAM |  GTX 1070  |  Radeon RX 580\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 155 GB available space\n\nAdditional Notes: Internet required for non-optional patching, no online play.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: 4 core / 8 threads  |  Intel Core i5 11600K  |  Ryzen 5 5600X\n\nMemory: 16 GB RAM\n\nGraphics: 8GB VRAM |  RTX2070  |  RX 6700 XT\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 155 GB available space\n\nAdditional Notes: Internet required for non-optional patching, no online play."
+      },
+      "status": "available"
+    },
+    {
+      "id": "1182900",
+      "name": "A Plague Tale: Requiem",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1182900/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (20H1 64 bits)\n\nProcessor: Intel Core i5-4690K (3.5 GHz)/AMD FX-8300 (3.3 GHz)\n\nMemory: 16 GB RAM\n\nGraphics: 4 GB, GeForce GTX 970/Radeon RX 590\n\nDirectX: Version 12\n\nStorage: 55 GB available space\n\nAdditional Notes: 30 FPS, 1920x1080 in low. DirectX 12 Feature Level 12 and Shader Model 6.0 are needed.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (20H1 64 bits)\n\nProcessor: Intel Core i7-8700K (3.7 GHz) / AMD Ryzen 5 3600 (3.6 GHz)\n\nMemory: 16 GB RAM\n\nGraphics: 8 GB, GeForce RTX 3070/Radeon RX 6800 XT\n\nDirectX: Version 12\n\nStorage: 55 GB available space\n\nAdditional Notes: 60 FPS, 1920x1080 in ultra. SSD storage is recommended."
+      },
+      "status": "available"
+    },
+    {
+      "id": "2358720",
+      "name": "Black Myth: Wukong",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/2358720/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: Intel Core i5-8400 / AMD Ryzen 5 1600\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce GTX 1060 6GB / AMD Radeon RX 580 8GB\n\nDirectX: Version 11\n\nStorage: 130 GB available space\n\nSound Card: Windows Compatible Audio Device\n\nAdditional Notes: HDD Supported, SSD Recommended. The above specifications were tested with DLSS/FSR/XeSS enabled.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: Intel Core i7-9700 / AMD Ryzen 5 5500\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce RTX 2060 / AMD Radeon RX 5700 XT / INTEL Arc A750\n\nDirectX: Version 12\n\nStorage: 130 GB available space\n\nSound Card: Windows Compatible Audio Device\n\nAdditional Notes: SSD Required. The above specifications were tested with DLSS/FSR/XeSS enabled."
+      },
+      "status": "available"
+    },
+    {
+      "id": "990080",
+      "name": "Hogwarts Legacy",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/990080/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Intel Core i5-6600 (3.3Ghz) or AMD Ryzen 5 1400 (3.2Ghz)\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce GTX 960 4GB or AMD Radeon RX 470 4GB\n\nDirectX: Version 12\n\nStorage: 85 GB available space\n\nAdditional Notes: SSD (Preferred), HDD (Supported), 720p/30 fps, Low Quality Settings",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: 64-bit Windows 10\n\nProcessor: Intel Core i7-8700 (3.2Ghz) or AMD Ryzen 5 3600 (3.6 Ghz)\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce 1080 Ti or AMD Radeon RX 5700 XT or INTEL Arc A770\n\nDirectX: Version 12\n\nStorage: 85 GB available space\n\nAdditional Notes: SSD, 1080p/60 fps, High Quality Settings"
+      },
+      "status": "available"
+    },
+    {
+      "id": "1716740",
+      "name": "Starfield",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1716740/",
+      "requirements": {
+        "minimum": "Minimum:\nOS: Windows 10 version 21H1 (10.0.19043)\n\nProcessor: AMD Ryzen 5 2600X, Intel Core i7-6800K\n\nMemory: 16 GB RAM\n\nGraphics: AMD Radeon RX 5700, NVIDIA GeForce 1070 Ti\n\nDirectX: Version 12\n\nStorage: 125 GB available space\n\nAdditional Notes: SSD Required",
+        "recommended": "Recommended:\nOS: Windows 10/11 with updates\n\nProcessor: AMD Ryzen 5 3600X, Intel i5-10600K\n\nMemory: 16 GB RAM\n\nGraphics: AMD Radeon RX 6800 XT, NVIDIA GeForce RTX 2080\n\nDirectX: Version 12\n\nNetwork: Broadband Internet connection\n\nStorage: 125 GB available space\n\nAdditional Notes: SSD Required"
+      },
+      "status": "available"
+    },
+    {
+      "id": "2183900",
+      "name": "Warhammer 40,000: Space Marine 2",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/2183900/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (1903 min)/11 64-bit\n\nProcessor: AMD Ryzen 5 2600X / Intel Core i5-8600K\n\nMemory: 8 GB RAM\n\nGraphics: 6 GB VRAM, AMD Radeon RX 580 / Nvidia GeForce GTX 1060\n\nDirectX: Version 12\n\nStorage: 75 GB available space\n\nAdditional Notes: SSD required. 30 FPS in 1920x1080 with \"Low\" preset.",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (1903 min)/11 64-bit\n\nProcessor: AMD Ryzen 7 5800X / Intel Core i7-12700\n\nMemory: 16 GB RAM\n\nGraphics: 8 GB VRAM, AMD Radeon RX 6800 XT / Nvidia GeForce RTX 3070\n\nDirectX: Version 12\n\nStorage: 75 GB available space\n\nAdditional Notes: SSD required. 60 FPS in 1920x1080 with the \"Ultra\" preset."
+      },
+      "status": "available"
+    },
+    {
+      "id": "1888930",
+      "name": "The Last of Us Part I",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1888930/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (Version 1909 or Newer)\n\nProcessor: AMD Ryzen 5 1500X, Intel Core i7-4770K\n\nMemory: 16 GB RAM\n\nGraphics: AMD Radeon RX 470 (4 GB), AMD Radeon RX 6500 XT (4 GB), NVIDIA GeForce GTX 970 (4 GB), NVIDIA GeForce GTX 1050 Ti (4 GB)\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Recommended",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 (Version 1909 or Newer)\n\nProcessor: AMD Ryzen 5 3600X, Intel Core i7-8700\n\nMemory: 16 GB RAM\n\nGraphics: AMD Radeon RX 5700 XT (8 GB), AMD Radeon RX 6600 XT (8 GB), NVIDIA GeForce RTX 2070 SUPER (8 GB), NVIDIA GeForce RTX 3060 (8 GB)\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Recommended"
+      },
+      "status": "available"
+    },
+    {
+      "id": "1845910",
+      "name": "Dragon Age: The Veilguard",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1845910/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: 64 bit Windows 10/11\n\nProcessor: Intel Core i5-8400 / AMD Ryzen 3 3300X* (see notes)\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GTX 970/1650 / AMD Radeon R9 290X\n\nDirectX: Version 12\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Preferred, HDD Supported; AMD AM4 CPUs on Windows 11 require AGESA V2 1.2.0.7 or newer",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: 64 bit Windows 10/11\n\nProcessor: Intel Core i9-9900K / AMD Ryzen 7 3700X* (see notes)\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA RTX 2070 / AMD Radeon RX 5700XT\n\nDirectX: Version 12\n\nStorage: 100 GB available space\n\nAdditional Notes: SSD Required; AMD AM4 CPUs on Windows 11 require AGESA V2 1.2.0.7 or newer"
+      },
+      "status": "available"
+    },
+    {
+      "id": "2842040",
+      "name": "Star Wars Outlaws",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/2842040/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10, Windows 11 (64-bit versions)\n\nProcessor: AMD Ryzen 5 3600 @ 3.6 GHz, Intel Core i7-8700K @ 3.70 GHz, or better\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce GTX 1660 (6 GB), AMD RX 5600XT (6 GB), Intel Arc A750 (8 GB, with ReBAR on) or better\n\nDirectX: Version 12\n\nStorage: 65 GB available space\n\nAdditional Notes: SSD Required. Visual settings: 1080p at 30 frames per second, Low graphics preset, Upscaler set to Quality",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10, Windows 11 (64-bit versions)\n\nProcessor: AMD Ryzen 5 5600X @ 3.7 GHz, Intel Core i5-10400 @ 2.9 GHz, or better\n\nMemory: 16 GB RAM\n\nGraphics: NVIDIA GeForce RTX 3060 Ti (8 GB), AMD Radeon RX 6700 XT (12 GB) or better\n\nDirectX: Version 12\n\nStorage: 65 GB available space\n\nAdditional Notes: SSD Required. Visual settings: 1080p at 60 frames per second, High graphics preset, Upscaler set to Quality"
+      },
+      "status": "available"
+    },
+    {
+      "id": "1086940",
+      "name": "Baldur's Gate 3",
+      "category": "AAA priority",
+      "sourceUrl": "https://store.steampowered.com/app/1086940/",
+      "requirements": {
+        "minimum": "Minimum:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: Intel I5 4690 / AMD FX 8350 / Snapdragon X Elite\n\nMemory: 8 GB RAM\n\nGraphics: Nvidia GTX 970 / RX 480 / Intel Arc A380 / Qualcomm Adreno X1 (4GB+ of VRAM)\n\nDirectX: Version 11\n\nStorage: 150 GB available space\n\nAdditional Notes: SSD required",
+        "recommended": "Recommended:\nRequires a 64-bit processor and operating system\n\nOS: Windows 10 64-bit\n\nProcessor: Intel i7 8700K / AMD r5 3600\n\nMemory: 16 GB RAM\n\nGraphics: Nvidia 2060 Super / RX 5700 XT / Intel Arc A580 (8GB+ of VRAM)\n\nDirectX: Version 11\n\nStorage: 150 GB available space\n\nAdditional Notes: SSD required"
+      },
+      "status": "available"
+    }
+  ],
+  "benchmarks": [
+    {
+      "gameId": "1091500",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 7 9800X3D",
+      "resolution": "1080P",
+      "preset": "High",
+      "rayTracing": false,
+      "upscaling": "Off",
+      "frameGeneration": "Off",
+      "averageFps": 90,
+      "kind": "measured-reference",
+      "sourceUrl": "https://www.techspot.com/review/2935-intel-arc-b580/",
+      "publishedAt": "2024-12-12",
+      "driver": "Intel 32.0.101.6319",
+      "notes": "Reference test system differs from other selected CPUs. Historical driver; do not present as current-driver or exact-pair performance."
+    },
+    {
+      "gameId": "1091500",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 7 9800X3D",
+      "resolution": "1440P",
+      "preset": "High",
+      "rayTracing": false,
+      "upscaling": "Off",
+      "frameGeneration": "Off",
+      "averageFps": 63,
+      "kind": "measured-reference",
+      "sourceUrl": "https://www.techspot.com/review/2935-intel-arc-b580/",
+      "publishedAt": "2024-12-12",
+      "driver": "Intel 32.0.101.6319",
+      "notes": "Reference test system differs from other selected CPUs. Historical driver; do not present as current-driver or exact-pair performance."
+    },
+    {
+      "gameId": "1774580",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 7 9800X3D",
+      "resolution": "1440P",
+      "preset": "Maximum",
+      "rayTracing": false,
+      "upscaling": "Off",
+      "frameGeneration": "Off",
+      "averageFps": 51,
+      "kind": "measured-reference",
+      "sourceUrl": "https://www.techspot.com/review/2935-intel-arc-b580/",
+      "publishedAt": "2024-12-12",
+      "driver": "Intel 32.0.101.6319",
+      "notes": "Reference test system differs from other selected CPUs. Historical driver; do not present as current-driver or exact-pair performance."
+    },
+    {
+      "gameId": "1182900",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 7 9800X3D",
+      "resolution": "1080P",
+      "preset": "Highest",
+      "rayTracing": false,
+      "upscaling": "Off",
+      "frameGeneration": "Off",
+      "averageFps": 77,
+      "kind": "measured-reference",
+      "sourceUrl": "https://www.techspot.com/review/2935-intel-arc-b580/",
+      "publishedAt": "2024-12-12",
+      "driver": "Intel 32.0.101.6319",
+      "notes": "Reference test system differs from other selected CPUs. Historical driver; do not present as current-driver or exact-pair performance."
+    },
+    {
+      "gameId": "1182900",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 7 9800X3D",
+      "resolution": "1440P",
+      "preset": "Highest",
+      "rayTracing": false,
+      "upscaling": "Off",
+      "frameGeneration": "Off",
+      "averageFps": 56,
+      "kind": "measured-reference",
+      "sourceUrl": "https://www.techspot.com/review/2935-intel-arc-b580/",
+      "publishedAt": "2024-12-12",
+      "driver": "Intel 32.0.101.6319",
+      "notes": "Reference test system differs from other selected CPUs. Historical driver; do not present as current-driver or exact-pair performance."
+    },
+    {
+      "gameId": "1091500",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 5 7500F",
+      "resolution": "1080P",
+      "preset": "Ultra",
+      "rayTracing": null,
+      "upscaling": "Not reported",
+      "frameGeneration": "Not reported",
+      "averageFps": 95.9,
+      "kind": "measured-reference",
+      "sourceUrl": "https://tweakers.net/reviews/13642/instap-gpus-op-een-budgetprocessor-rtx-5060-ti-vs-rx-9060-xt-8gb-vs-16gb.html",
+      "publishedAt": "2025-08-30",
+      "driver": "Intel 101.6987",
+      "notes": "Matching CPU/GPU family; source used stock CPU, PCIe 4.0 and 32GB DDR5-6000 CL28. Exact board, RAM and newer drivers may differ. Historical measured reference, not a guarantee."
+    },
+    {
+      "gameId": "2358720",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 5 7500F",
+      "resolution": "1080P",
+      "preset": "Very High",
+      "rayTracing": false,
+      "upscaling": "Off (TSR 100%)",
+      "frameGeneration": "Not reported",
+      "averageFps": 28.7,
+      "kind": "measured-reference",
+      "sourceUrl": "https://tweakers.net/reviews/13642/instap-gpus-op-een-budgetprocessor-rtx-5060-ti-vs-rx-9060-xt-8gb-vs-16gb.html",
+      "publishedAt": "2025-08-30",
+      "driver": "Intel 101.6987",
+      "notes": "Matching CPU/GPU family; source used stock CPU, PCIe 4.0 and 32GB DDR5-6000 CL28. Exact board, RAM and newer drivers may differ. Historical measured reference, not a guarantee."
+    },
+    {
+      "gameId": "2358720",
+      "gpu": "Intel Arc B580",
+      "cpu": "AMD Ryzen 5 7500F",
+      "resolution": "1080P",
+      "preset": "Medium",
+      "rayTracing": false,
+      "upscaling": "Off (TSR 100%)",
+      "frameGeneration": "Not reported",
+      "averageFps": 55.7,
+      "kind": "measured-reference",
+      "sourceUrl": "https://tweakers.net/reviews/13642/instap-gpus-op-een-budgetprocessor-rtx-5060-ti-vs-rx-9060-xt-8gb-vs-16gb.html",
+      "publishedAt": "2025-08-30",
+      "driver": "Intel 101.6987",
+      "notes": "Matching CPU/GPU family; source used stock CPU, PCIe 4.0 and 32GB DDR5-6000 CL28. Exact board, RAM and newer drivers may differ. Historical measured reference, not a guarantee."
+    }
+  ]
+}

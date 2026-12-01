@@ -230,7 +230,8 @@ services:
     restart: always
     ports:
       - "3000:3000"
-      - "3443:3443"
+      # Windows reserves host ports 3270-3569; expose optional container HTTPS on 4443.
+      - "4443:3443"
     env_file:
       - ../../.env.local
     environment:
@@ -293,6 +294,12 @@ services:
       # which is why the env_file above is ../../.env.local. voices/ sits at the
       # project root, beside .env.local.
       - ../../voices:/app/voices:ro
+      - type: bind
+        source: ${USERPROFILE}/.agents/skills
+        target: /opt/aigen-skills
+        read_only: true
+        bind:
+          create_host_path: false
       # HOST GPU TELEMETRY. Read-only, and it carries no GPU compute access.
       #
       # MEASURED 2026-10-08: the Workforce panel showed "No nvidia-smi detected" and

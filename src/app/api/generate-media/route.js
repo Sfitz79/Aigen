@@ -58,7 +58,7 @@ export async function POST(request) {
     if (!await isAuthorizedMediaRequest(request)) {
       return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     }
-    const parsed = await request.json();
+    const parsed = await request.json().catch(() => ({}));
     let { prompt, mode = 'image', provider = 'auto', clientId, ckpt, preset: rawPreset, steps, width, height, length, duration, workflow, inject, text, font_size, color, position, align, parts, traits, caseName = '', part = '', categoryHint = '', reference = null, denoise, scene = '', noRef = false, ipWeight = null } =
       parsed;
     provider = resolveImageProvider(provider, mode);

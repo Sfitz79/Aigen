@@ -255,31 +255,50 @@ export default function VividDashboard() {
     try {
       const r = live ? await fetch('/api/dashboard/social?live=1') : await fetch('/api/dashboard/social');
       const j = await r.json();
-      setSocial((s) => ({ ...s, status: 'done', data: j, error: j.error || '' }));
+      if (!r.ok) throw new Error(j.error || 'Social metrics could not be loaded.');
+      setSocial({ status: 'done', data: j, error: '' });
     } catch (err) { setSocial((s) => ({ ...s, status: 'error', error: String(err?.message || err) })); }
   }, []);
 
   const loadCitations = useCallback(async () => {
     setCitations((c) => ({ ...c, status: 'running', error: '' }));
     try {
-      const r = await fetch('/api/citations');
-      const j = await r.json();
-      setCitations((c) => ({ ...c, status: 'done', data: j, error: j.error || '' }));
-    } catch (err) { setCitations((c) => ({ ...c, status: 'error', error: String(err?.message || err) })); }
+      const response = await fetch('/api/citations');
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result) throw new Error(result?.error || 'Could not load AI visibility (' + response.status + ').');
+      setCitations((c) => ({ ...c, status: 'done', data: result, error: '' }));
+    } catch (error) {
+      setCitations((c) => ({ ...c, status: c.data ? 'done' : 'error', error: error.message }));
+    }
   }, []);
 
-  const probeNow = useCallback(async () => {
-    setCitations((c) => ({ ...c, probing: true, error: '' }));
+  const probeNow = useCallback(async (engine) => {
+    setCitations((c) => ({ ...c, probing: true, error: '', note: '' }));
     try {
-      const r = await fetch('/api/citations?force=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: true }) });
-      const j = await r.json();
-      setCitations({ status: 'done', data: j.summary, error: j.error || '', probing: false });
-    } catch (err) { setCitations((c) => ({ ...c, probing: false, error: String(err?.message || err) })); }
+      const response = await fetch('/api/citations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(engine === 'codex' ? { engines: ['codex'] } : {}),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.summary) {
+        throw new Error(result?.error || 'The probe did not return a result (' + response.status + ').');
+      }
+      setCitations({
+        status: 'done',
+        data: result.summary,
+        error: result.status === 'ok' ? '' : result.note,
+        note: result.status === 'ok' ? result.note : '',
+        probing: false,
+      });
+    } catch (error) {
+      setCitations((c) => ({ ...c, probing: false, error: error.message }));
+    }
   }, []);
 
   useEffect(() => { loadSocial(true); loadCitations(); }, [loadSocial, loadCitations]);
 
-  const refreshAll = () => { loadHub(); loadSocial(true); loadCitations(); };
+  const refreshAll = () => { loadHub(true); loadSocial(true); loadCitations(); };
 
   const gscTotals = d?.gsc || null;
   const ga4Totals = d?.ga4 || null;
@@ -294,26 +313,11 @@ export default function VividDashboard() {
 
   const liveSummary = social.data?.live?.summary || null;
   const livePlatforms = liveSummary?.platforms || [];
-  const liveGa4 = liveSummary?.ga4 || null;
-  const liveGa4Channels = liveGa4?.channels || [];
-  const liveGa4Sources = liveGa4?.sources || [];
-  const socialGa4Sources = liveGa4Sources.length ? liveGa4Sources : (socialConnect?.ga4Sources?.length ? socialConnect.ga4Sources : ga4Sources);
-  const socialGa4Channels = liveGa4Channels.length ? liveGa4Channels : (socialConnect?.ga4Channels?.length ? socialConnect.ga4Channels : ga4Channels);
-
-  const allSources = liveSummary?.sources?.length ? liveSummary.sources : [];
-  const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString());
-  const fmtN = (v) => Number(v || 0);
-
-  const totals = allSources.reduce((a, s) => ({
-    visits: a.visits + fmtN(s.visits),
-    impressions: a.impressions + fmtN(s.impressions),
-    clicks: a.clicks + fmtN(s.clicks),
-  }), { visits: 0, impressions: 0, clicks: 0 });
-
-  const hasSourceStats = totals.visits + totals.impressions + totals.clicks > 0;
+  const fmt = (value) => value == null ? '\u2014' : Number(value).toLocaleString();
+  const socialGa4Sources = ga4Sources;
+  const socialGa4Channels = ga4Channels;
 
   const totalFollowers = liveSummary?.totalFollowers ?? 0;
-  const totalSocialViews = liveSummary?.totalViews ?? 0;
   const totalReactions = platformStats.reduce((a, p) => a + (p.reactions || 0), 0);
   const totalPublished = platformStats.reduce((a, p) => a + (p.posts || 0), 0);
 
@@ -335,16 +339,11 @@ export default function VividDashboard() {
   const maxRevenue = Math.max(5, ...impressionsSeries, ...clicksSeries) * 1.15;
 
   const statCards = [
-    ...(hasSourceStats ? [
-      { label: 'Visits (all sources)', value: fmt(totals.visits), trend: 'last 30 days', gradient: 'linear-gradient(135deg, #6c60f3, #9086fa)', data: [] },
-      { label: 'Impressions (all sources)', value: fmt(totals.impressions), trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
-      { label: 'Clicks (all sources)', value: fmt(totals.clicks), trend: 'google + social engagement', gradient: 'linear-gradient(135deg, #ee658e, #ffa6b5)', data: clicksSeries },
-    ] : []),
     { label: 'Clicks (GSC)', value: gscTotals ? gscTotals.clicks?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #ee658e, #ffa6b5)', data: clicksSeries },
-    { label: 'Impressions', value: gscTotals ? gscTotals.impressions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
+    { label: 'Impressions (GSC)', value: gscTotals ? gscTotals.impressions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #d4b3ff, #a075eb)', data: impressionsSeries },
     { label: 'Views (GA4)', value: ga4Totals ? ga4Totals.views?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #a2f8b1, #2abc9c)', data: [] },
     { label: 'Sessions (GA4)', value: ga4Totals ? ga4Totals.sessions?.toLocaleString() : '—', trend: 'last 30 days', gradient: 'linear-gradient(135deg, #e7b84c, #fce086)', data: [] },
-    { label: 'Social followers', value: totalFollowers ? totalFollowers.toLocaleString() : '—', trend: 'all connected platforms', gradient: 'linear-gradient(135deg, #6c60f3, #9086fa)', data: [] },
+    { label: 'Social followers', value: totalFollowers ? totalFollowers.toLocaleString() : '—', trend: 'from readable accounts', gradient: 'linear-gradient(135deg, #6c60f3, #9086fa)', data: [] },
     { label: 'Reactions (posts)', value: totalReactions ? totalReactions.toLocaleString() : '—', trend: `${totalPublished} published`, gradient: 'linear-gradient(135deg, #37c39e, #a2f8b1)', data: [] },
   ];
 
@@ -377,7 +376,7 @@ export default function VividDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-[var(--pctg-muted)]">Live performance across every PCTechGuy asset — Google Search Console, GA4, and all connected social platforms (Facebook, Instagram, Threads, X, YouTube, TikTok) over the last 30 days.</p>
+        <p className="text-sm text-[var(--pctg-muted)]">Google Analytics, Search Console, SEO, AEO and social account performance. Account totals and date ranges are labelled separately.</p>
         <button
           onClick={refreshAll}
           disabled={busy || social.status === 'running'}
@@ -399,18 +398,19 @@ export default function VividDashboard() {
         <div className={`text-xs rounded-lg border px-3 py-2 flex items-center gap-2 ${freshness.stale ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-[var(--pctg-border)] text-[var(--pctg-muted)]'}`}>
           <span className="font-medium">{freshness.stale ? 'Stale data.' : 'Data as of'}</span>
           <span>{new Date(freshness.asOf).toLocaleString()}</span>
-          {freshness.period && <span className="opacity-70">· window {freshness.period.startDate} ? {freshness.period.endDate}</span>}
+          {freshness.period && <span className="opacity-70">· window {freshness.period.startDate} to {freshness.period.endDate}</span>}
           {!freshness.googleConfigured && <span className="opacity-80">· Google not connected</span>}
         </div>
       )}
       {freshness.stale && freshness.staleReason && (
         <div className="text-xs text-amber-400">{freshness.staleReason}</div>
       )}
-      {!freshness.asOf && (
-        <div className="text-xs text-[var(--pctg-muted)]">
-          No analytics timestamp available — these figures are from a stored snapshot, not a live Google read.
-        </div>
+      {d && !freshness.asOf && (
+        <div className="text-xs text-[var(--pctg-muted)]">No verified Google refresh timestamp is available.</div>
       )}
+      {hub.error && <div role="status" className="text-xs text-amber-400">{hub.error}</div>}
+      {freshness.errors?.gsc && <div className="text-xs text-amber-400">Search Console: {freshness.errors.gsc}</div>}
+      {freshness.errors?.ga4 && <div className="text-xs text-amber-400">Google Analytics: {freshness.errors.ga4}</div>}
 
       {social.error && <div className="text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 break-all">{social.error}</div>}
 
@@ -578,77 +578,63 @@ export default function VividDashboard() {
             </div>
           </div>
 
-          {/* All Sources — Visits / Impressions / Clicks */}
-          {allSources.length > 0 && (
-            <div className="vivid-card">
-              <div className="vivid-card-header">
-                <div>
-                  <h3 className="text-lg font-medium text-[var(--pctg-text)]">Performance by source</h3>
-                  <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Visits, impressions and clicks from website, Google search and every connected social platform over the last 30 days.</div>
-                </div>
-                <div className="flex items-center gap-4 text-xs text-[var(--pctg-muted)]">
-                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#6c60f3]"></span>Visits</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#d4b3ff]"></span>Impressions</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#ee658e]"></span>Clicks</span>
-                </div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="vivid-table">
-                  <thead>
-                    <tr>
-                      <th>Source</th>
-                      <th>Visits</th>
-                      <th>Impressions</th>
-                      <th>Clicks</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {allSources.map((s) => {
-                      const brand = PLATFORM_BRANDS[s.source] || { label: s.label, color: CHANNEL_COLORS[0] };
-                      return (
-                        <tr key={s.source}>
-                          <td>
-                            <div className="flex items-center gap-2.5">
-                              <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${brand.color}22` }}>
-                                <span className="text-[11px] font-semibold" style={{ color: brand.color }}>{brand.label[0]}</span>
-                              </span>
-                              <span className="font-medium">{brand.label}</span>
-                            </div>
-                          </td>
-                          <td className="font-medium">{fmt(s.visits)}</td>
-                          <td>{fmt(s.impressions)}</td>
-                          <td>{fmt(s.clicks)}</td>
-                        </tr>
-                      );
-                    })}
-                    {hasSourceStats && (
-                      <tr className="bg-[var(--pctg-surface-strong)]/40">
-                        <td className="font-semibold text-[var(--pctg-text)]">All sources</td>
-                        <td className="font-bold">{fmt(totals.visits)}</td>
-                        <td className="font-bold">{fmt(totals.impressions)}</td>
-                        <td className="font-bold">{fmt(totals.clicks)}</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+          <div className="vivid-card">
+            <div className="vivid-card-header">
+              <div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">SEO performance</h3>
+                <div className="text-xs text-[var(--pctg-muted)]">Search Console queries and PageSpeed audit scores</div>
               </div>
             </div>
-          )}
+            <div className="vivid-card-body space-y-3">
+              {d.pagespeed?.error && (
+                <p className="text-xs text-amber-400">
+                  PageSpeed: {d.pagespeed.error}
+                  {d.pagespeed.nextAttemptAt && ' Next eligible check: ' + new Date(d.pagespeed.nextAttemptAt).toLocaleString() + '.'}
+                </p>
+              )}
+              {['mobile', 'desktop'].map((device) => {
+                const audit = d.pagespeed?.[device];
+                if (audit?.error && audit.error !== d.pagespeed.error) return <p key={device} className="text-xs text-amber-400">PageSpeed {device}: {audit.error}</p>;
+                if (!audit?.scores) return null;
+                return <p key={device} className="text-xs text-[var(--pctg-muted)]">PageSpeed {device}: performance {fmt(audit.scores.performance)} / 100 · SEO {fmt(audit.scores.seo)} / 100 · Audited {new Date(audit.timestamp).toLocaleString()}</p>;
+              })}
+              {d.queries?.length ? (
+                <div className="overflow-x-auto">
+                  <table className="vivid-table">
+                    <thead><tr><th>Top reported queries</th><th>Clicks</th><th>Impressions</th><th>Average position</th></tr></thead>
+                    <tbody>
+                      {d.queries.map((query) => (
+                        <tr key={query.key}><td>{query.key}</td><td>{fmt(query.clicks)}</td><td>{fmt(query.impressions)}</td><td>{fmt(query.position)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="text-xs text-[var(--pctg-muted)]">No Search Console query rows available.</p>}
+            </div>
+          </div>
 
           {/* AI Citation Monitor — how often AI engines recommend us */}
           <div className="vivid-card">
             <div className="vivid-card-header">
               <div>
-                <h3 className="text-lg font-medium text-[var(--pctg-text)]">AI visibility — does the AI recommend you?</h3>
-                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">We probe ChatGPT/Google AI with real UK buyer-intent queries and count every citation of PCTechGuy. Google gives NO AI Overviews API, so this probe is the only real measure.</div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">AEO · AI visibility</h3>
+                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Sample UK buyer questions across the configured AI engines and check answers for PCTechGuy mentions. Codex uses model knowledge without web search. These samples do not measure real user impressions.</div>
               </div>
               <div className="flex items-center gap-2">
                 {citations.data?.lastRunAt && (
-                  <div className="text-[11px] text-[var(--pctg-muted)] text-right">last probe {new Date(citations.data.lastRunAt).toLocaleTimeString()}</div>
+                  <div className="text-[11px] text-[var(--pctg-muted)] text-right">Last probe {new Date(citations.data.lastRunAt).toLocaleString()}</div>
+                )}
+                {citations.data?.configuredLanes?.some(l => l.engine === 'codex') && (
+                  <button type="button" onClick={() => probeNow('codex')} disabled={citations.probing || citations.status === 'running'}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--pctg-border)] text-[var(--pctg-text)] disabled:opacity-50"
+                    title="Check one buyer question using your connected ChatGPT/Codex account">
+                    Check Codex
+                  </button>
                 )}
                 <button
-                  onClick={probeNow}
-                  disabled={citations.probing}
+                  type="button"
+                  onClick={() => probeNow()}
+                  disabled={citations.probing || citations.status === 'running'}
                   className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--pctg-primary)]/15 text-[var(--pctg-primary)] hover:bg-[var(--pctg-primary)]/25 disabled:opacity-50 transition-colors"
                 >
                   {citations.probing ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : <RefreshCw className="w-3.5 h-3.5 inline mr-1" />}
@@ -656,46 +642,50 @@ export default function VividDashboard() {
                 </button>
               </div>
             </div>
-            {citations.error && <div className="p-4 text-xs text-amber-400">{citations.error}</div>}
+            {citations.error && <div role="status" className="p-4 text-xs text-amber-400">{citations.error}</div>}
+            {citations.note && <div role="status" className="p-4 text-xs text-[var(--pctg-muted)]">{citations.note}</div>}
             {citations.status === 'running' && (
-              <div className="p-4 flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Probing AI engines…</div>
+              <div className="p-4 flex items-center gap-3 text-sm text-[var(--pctg-muted)]"><Loader2 className="w-4 h-4 animate-spin text-[var(--pctg-primary)]" /> Loading AI visibility history.</div>
             )}
             {citations.status === 'done' && citations.data && (
               <div className="vivid-card-body space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="rounded-lg border border-[var(--pctg-border)] p-3">
-                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Cites found</div>
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Brand mentions</div>
                     <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.totalCited ?? 0}</div>
                   </div>
                   <div className="rounded-lg border border-[var(--pctg-border)] p-3">
-                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Probes run</div>
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">AI samples</div>
                     <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.totalProbes ?? 0}</div>
                   </div>
                   <div className="rounded-lg border border-[var(--pctg-border)] p-3">
-                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Citation rate</div>
-                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.overallRate ?? 0}%</div>
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Mention rate</div>
+                    <div className="text-2xl font-semibold text-[var(--pctg-text)]">{citations.data.overallRate == null ? 'No samples' : citations.data.overallRate + '%'}</div>
                   </div>
                   <div className="rounded-lg border border-[var(--pctg-border)] p-3">
-                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Engines probed</div>
+                    <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">AI providers configured</div>
                     <div className="text-2xl font-semibold text-[var(--pctg-text)]">{(citations.data.configuredLanes || []).length}</div>
                     <div className="text-[10px] text-[var(--pctg-muted)]">{(citations.data.configuredLanes || []).map((l) => l.engine).join(', ') || 'none configured'}</div>
                   </div>
                 </div>
                 {(citations.data.configuredLanes || []).length === 0 && (
-                  <p className="text-xs text-amber-400">No AI probe lanes configured. Add GEMINI_API_KEY (and optionally OPENAI_API_KEY) in Settings ? AI Models to start tracking citations.</p>
+                  <p className="text-xs text-amber-400">Connect an AI provider in Settings or start the local Codex bridge to sample AI answers.</p>
                 )}
+                {citations.data.geminiCooldownUntil && <p className="text-xs text-amber-400">Gemini quota cooling down until {new Date(citations.data.geminiCooldownUntil).toLocaleTimeString()}.</p>}
                 {(citations.data.recent || []).length > 0 && (
                   <div className="pt-2 border-t border-[var(--pctg-border)]">
                     <div className="text-[11px] text-[var(--pctg-muted)] uppercase tracking-wider mb-2">Latest probes ({citations.data.recent.length})</div>
                     <div className="space-y-1.5">
                       {citations.data.recent.slice(0, 8).map((r, i) => (
                         <div key={i} className="flex items-center gap-2 text-xs">
-                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${r.cited ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
-                            {r.cited ? 'CITED' : r.error ? 'ERR' : 'no'}
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${r.cited && !['google-search', 'google-serp'].includes(r.engine) ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
+                            {r.error ? 'ERR' : ['google-search', 'google-serp'].includes(r.engine) ? 'SEARCH' : r.cited ? 'MENTION' : 'none'}
                           </span>
                           <span className="w-20 truncate text-slate-400 font-medium">{r.engine}</span>
+                          {r.model && <span className="text-[10px] text-slate-400" title={r.webSearch === false ? "Model knowledge; no web search" : r.model}>{r.model}</span>}
                           <span className="flex-1 truncate text-slate-300" title={r.query}>{r.query}</span>
-                          {r.cited && <span className="text-emerald-400 text-[11px]">matched “{r.token}”</span>}
+                          {r.cited && !['google-search', 'google-serp'].includes(r.engine) && <span className="text-emerald-400 text-[11px]">matched “{r.token}”</span>}
+                          {r.impressions != null && <span className="text-slate-400">{r.impressions} impressions</span>}
                           {r.error && <span className="text-amber-400 text-[11px] truncate max-w-[120px]" title={r.error}>{r.error}</span>}
                         </div>
                       ))}
@@ -750,34 +740,31 @@ export default function VividDashboard() {
           <div className="vivid-card">
             <div className="vivid-card-header">
               <div>
-                <h3 className="text-lg font-medium text-[var(--pctg-text)]">All connected social assets</h3>
-                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Followers, views and engagement across every connected platform.</div>
+                <h3 className="text-lg font-medium text-[var(--pctg-text)]">Social account analytics</h3>
+                <div className="text-xs text-[var(--pctg-muted)] mt-0.5">Organic account and post metrics from Meta (Facebook, Instagram and Threads), TikTok and other connected accounts.</div>
               </div>
-              {social.data?.fetchedAt && (
-                <div className="text-right">
-                  <div className="text-[11px] text-[var(--pctg-muted)]">updated {new Date(social.data.fetchedAt).toLocaleString()}</div>
+              {social.data?.live?.fetchedAt && (
+                <div className="text-right text-[11px] text-[var(--pctg-muted)]">
+                  Checked {new Date(social.data.live.fetchedAt).toLocaleString()}
                 </div>
               )}
             </div>
             <div className="vivid-card-body space-y-4">
+              {social.error && <p className="text-xs text-amber-400">{social.error}</p>}
               {livePlatforms.length > 0 ? (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {livePlatforms.map((p) => renderAssetCard(p))}
+                    {livePlatforms.map((p) => renderAssetCard(p, social.data.live.days))}
                   </div>
-                  {totalFollowers + totalSocialViews > 0 && (
+                  {totalFollowers > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--pctg-border)]">
                       <div>
-                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Total followers</div>
+                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Reported followers and subscribers</div>
                         <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalFollowers.toLocaleString()}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Total lifetime views</div>
-                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{totalSocialViews.toLocaleString()}</div>
-                      </div>
-                      <div>
                         <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">Connected platforms</div>
-                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{livePlatforms.length}</div>
+                        <div className="text-lg font-semibold text-[var(--pctg-text)]">{livePlatforms.filter((platform) => platform.configured).length}</div>
                       </div>
                     </div>
                   )}
@@ -788,6 +775,7 @@ export default function VividDashboard() {
                 <p className="text-xs text-[var(--pctg-muted)]">No connected social accounts detected. Connect Facebook, Instagram, X, YouTube or TikTok in Settings → Social to see their metrics here.</p>
               )}
 
+              <p className="text-xs text-[var(--pctg-muted)]">Meta Ads reporting requires a separate ad account connection.</p>
               {platformStats.length > 0 && (
                 <div className="pt-3 border-t border-[var(--pctg-border)]">
                   <div className="text-[11px] text-[var(--pctg-muted)] uppercase tracking-wider mb-2">Published posts — reactions &amp; reach (Facebook insights)</div>
@@ -851,109 +839,58 @@ export default function VividDashboard() {
   );
 }
 
-function renderAssetCard(p) {
-  const brand = PLATFORM_BRANDS[p.platform] || { label: p.label || p.platform, color: CHANNEL_COLORS[0] };
-  const metrics = p.platform === 'facebook' ? p.page
-    : p.platform === 'instagram' ? p.account
-    : p.platform === 'x' ? p.account
-    : p.platform === 'youtube' ? p.channel
-    : p.platform === 'tiktok' ? p.account
-    : null;
-
-  let first = null;
-  let second = null;
-  let name = '';
-  if (p.platform === 'facebook') { name = p.page?.name || brand.label; first = ['Followers', p.page?.followers]; second = ['Views (30d)', p.page?.totalViews]; }
-  else if (p.platform === 'instagram') { name = p.account?.username || brand.label; first = ['Followers', p.account?.followers]; second = ['Media', p.account?.mediaCount]; }
-  else if (p.platform === 'x') { name = p.account?.username || brand.label; first = ['Followers', p.account?.followers]; second = ['Tweets', p.account?.tweets]; }
-  else if (p.platform === 'youtube') { name = p.channel?.title || brand.label; first = ['Subscribers', p.channel?.subscribers]; second = ['Views', p.channel?.views]; }
-  else if (p.platform === 'tiktok') { name = p.account?.displayName || brand.label; first = ['Followers', p.account?.followers]; second = ['Likes', p.account?.likes]; }
-  else if (p.platform === 'threads') {
-    name = p.account?.username ? `@${p.account.username}` : brand.label;
-    first = ['Threads', p.account?.mediaCount];
-    second = ['Profile', p.account?.displayName];
-  }
-
-  // Threads cannot report followers at all - its API does not publish them. Say
-  // that plainly rather than showing a dash that reads as a broken card.
-  const note = p.platform === 'threads' && p.account ? p.account.metricsNote : null;
-
-  /*
-   * "Connected — metrics pending permissions" was a GUESS, and a wrong one.
-   *
-   * MEASURED 2026-10-06: Instagram, TikTok and X all showed it. The actual causes
-   * were three different things:
-   *   - Instagram: the account read WORKS (118 followers, 152 posts) but one
-   *     over-stuffed request was rejected, discarding real data.
-   *   - TikTok:   the endpoint was called with the wrong HTTP method, and the
-   *     token genuinely lacks the user.info scope.
-   *   - X:        profile metrics are impossible with an app-only token at all.
-   *
-   * A card that says "pending permissions" when the truth is "broken request",
-   * "wrong scope" or "impossible with this credential" sends the Boss to debug the
-   * wrong thing. So the real, platform-specific reason is shown instead, and a
-   * blocked platform says what actually unblocks it.
-   */
-  const reason = p.error
-    ? (p.fix ? `${p.error} — ${p.fix}` : p.error)
-    : (p.account?.reachNote || null);
-
-  /*
-   * Render a metric value without inventing one and without printing NaN.
-   *
-   * REGRESSION FOUND 2026-10-06 in my own Threads work: `Number(value)` on a
-   * non-numeric value yields NaN, and Threads' media count is the string "25+"
-   * (a full page means "at least 25", so I deliberately do not claim a total).
-   * That rendered "NaN" on the live card. The rule below is the general fix, so a
-   * future non-numeric metric cannot produce NaN either:
-   *   - a real number  -> formatted with separators
-   *   - a numeric string -> parsed and formatted
-   *   - anything else  -> shown verbatim as text, never coerced
-   */
-  const renderValue = (v) => {
-    if (v == null) return null;
-    if (typeof v === 'number') return Number.isFinite(v) ? v.toLocaleString() : '—';
-    if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) {
-      return Number(v).toLocaleString();
-    }
-    return String(v);
+function renderAssetCard(platform, days) {
+  const brand = PLATFORM_BRANDS[platform.platform] || { label: platform.label || platform.platform, color: CHANNEL_COLORS[0] };
+  const { page, account, channel } = platform;
+  const reports = {
+    facebook: [page?.name, [
+      ['Followers', page?.followers], [`Page views (${days}d)`, page?.totalViews],
+    ]],
+    instagram: [account?.username, [
+      ['Followers', account?.followers], ['Media', account?.mediaCount],
+      [`Reach (${account?.insightDays}d)`, account?.totalReach],
+      [`Views (${account?.insightDays}d)`, account?.totalViews],
+      [`Interactions (${account?.insightDays}d)`, account?.totalInteractions],
+      ['Recent likes', account?.totalLikes], ['Recent comments', account?.totalComments],
+    ]],
+    threads: [account?.username, [
+      ['Followers', account?.followers], ['Threads returned', account?.mediaCount],
+      [`Profile views (${days}d)`, account?.views], [`Likes (${days}d)`, account?.likes],
+      [`Replies (${days}d)`, account?.replies], [`Reposts (${days}d)`, account?.reposts],
+      [`Quotes (${days}d)`, account?.quotes],
+    ]],
+    tiktok: [account?.displayName, [
+      ['Followers', account?.followers], ['Following', account?.following],
+      ['Lifetime likes', account?.likes], ['Public videos', account?.videos],
+    ]],
+    x: [account?.username, [['Followers', account?.followers], ['Posts', account?.tweets]]],
+    youtube: [channel?.title, [['Subscribers', channel?.subscribers], ['Lifetime views', channel?.views], ['Videos', channel?.videos]]],
   };
-
+  const [name, values] = reports[platform.platform] || [];
+  const metrics = (values || []).filter(([, value]) => value != null);
+  const warnings = [platform.error, platform.fix, account?.insightsNote].filter(Boolean);
   return (
-    <div key={p.platform} className="rounded-lg border border-[var(--pctg-border)] p-4">
+    <div key={platform.platform} className="rounded-lg border border-[var(--pctg-border)] p-4">
       <div className="flex items-center gap-2">
-        <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }}></span>
+        <span className="w-2.5 h-2.5 rounded-full" style={{ background: brand.color }} />
         <span className="text-sm font-medium text-[var(--pctg-text)]">{brand.label}</span>
       </div>
-      <div className="text-[13px] text-slate-300 truncate mt-1" title={name || undefined}>{name || '—'}</div>
-      <div className="flex gap-6 mt-3">
-        {first && first[1] != null && (
-          <div>
-            <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{first[0]}</div>
-            <div className="text-xl font-semibold text-[var(--pctg-text)]">{renderValue(first[1])}</div>
-          </div>
-        )}
-        {second && second[1] != null && (
-          <div>
-            <div className="text-[10px] text-[var(--pctg-muted)] uppercase tracking-wider">{second[0]}</div>
-            <div className="text-xl font-semibold text-[var(--pctg-text)] break-words">{renderValue(second[1])}</div>
-          </div>
-        )}
-        {note && (
-          <div className="text-[11px] text-[var(--pctg-muted)] mt-2 leading-relaxed">{note}</div>
-        )}
-        {reason && (
-          <div
-            className={`text-[11px] mt-2 leading-relaxed break-words ${p.blocked ? 'text-amber-400' : 'text-[var(--pctg-muted)]'}`}
-            title={reason}
-          >
-            {reason}
-          </div>
-        )}
-        {!(first && first[1] != null) && !(second && second[1] != null) && !note && !reason && (
-          <div className="text-xs text-[var(--pctg-muted)]">Connected, but this platform returned no readable metrics.</div>
-        )}
-      </div>
+      {name && <div className="mt-1 truncate text-[13px] text-slate-300">{name}</div>}
+      {metrics.length > 0 && (
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          {metrics.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--pctg-muted)]">{label}</dt>
+              <dd className="text-xl font-semibold text-[var(--pctg-text)]">{value.toLocaleString()}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {warnings.length > 0 && <p className="mt-2 break-words text-xs text-amber-400">{warnings.join(' ')}</p>}
+      {account?.reachNote && <p className="mt-2 text-xs text-[var(--pctg-muted)]">{account.reachNote}</p>}
+      {metrics.length === 0 && warnings.length === 0 && (
+        <p className="mt-2 text-xs text-[var(--pctg-muted)]">{platform.configured ? 'No readable metrics returned.' : 'Account connection required.'}</p>
+      )}
     </div>
   );
 }

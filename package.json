@@ -34,7 +34,9 @@
     "verify:integrity-outage": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-integrity-outage.mjs",
     "verify:repost-lane": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-repost-lane.mjs",
     "verify:image-model": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-image-model-pick.mjs",
-    "verify:gaming-mode": "node scripts/verify-optimizer-gaming-mode.mjs"
+    "verify:gaming-mode": "node scripts/verify-optimizer-gaming-mode.mjs",
+    "sync:catalogue": "node --env-file=.env.local scripts/sync-catalogue-knowledge.mjs",
+    "verify:ai-ceo": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-ai-ceo.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
@@ -43,14 +45,15 @@
     "framer-motion": "^13.2.0",
     "imapflow": "^2.0.3",
     "lucide-react": "0.400.0",
-    "next": "^16.4.2",
+    "next": "16.4.6",
     "node-forge": "1.4.0",
     "nodemailer": "^10.0.9",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "3.10.1",
     "styled-components": "6.5.1",
-    "usehooks-ts": "^3.1.1"
+    "usehooks-ts": "^3.1.1",
+    "yaml": "^2.8.1"
   },
   "devDependencies": {
     "autoprefixer": "10.5.4",

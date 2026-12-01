@@ -2,7 +2,7 @@
  * REGRESSION GUARD - product roots must resolve inside the container.
  *
  * MEASURED 2026-10-11: every product except `aigen` is listed by its Windows HOST
- * path (C:/Users/simon/WebstormProjects/...) while the studio runs in a Linux
+ * path (C:/Users/simon/OneDrive/PCTECHGUY/...) while the studio runs in a Linux
  * container. That made product-qc report four of five products unhealthy because it
  * could not SEE them, and the R&D app-engineer refuse every optimizer finding with
  * "area ... is not one of the 0 offered areas ()" - an empty file list reported as a
@@ -32,7 +32,7 @@ Object.defineProperty(process, 'platform', { value: 'linux', configurable: true 
 const moduleUrl = pathToFileURL(path.join(process.cwd(), 'src', 'lib', 'productControl.js')).href;
 const { productRoot } = await import(moduleUrl);
 
-const HOST = 'C:/Users/simon/WebstormProjects/';
+const HOST = 'C:/Users/simon/OneDrive/PCTECHGUY/';
 const results = [];
 const check = (name, pass) => results.push([name, pass]);
 

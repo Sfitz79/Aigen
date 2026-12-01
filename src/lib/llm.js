@@ -302,22 +302,39 @@ async function callOpenAICompatible(endpoint, key, model, { system, prompt, json
     ...(json ? { response_format: { type: 'json_object' } } : {}),
     max_tokens: maxTokens,
   };
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(120000),
-  });
-  if (!res.ok) {
+  let res;
+  for (let attempt=0; attempt<3; attempt++) {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (res.ok) break;
     let detail = '';
-    try {
-      const err = await res.json();
-      detail = err?.error?.message || err?.message || '';
-    } catch {}
+    try { const err=await res.json();detail=err?.error?.message||err?.message||''; } catch {}
+    if (res.status===429 && attempt<2) {
+      const header=Number(res.headers.get('retry-after'));
+      const named=String(detail).match(/try again in\s*([\d.]+)\s*(ms|s|m)/i);
+      const namedMs=named?Number(named[1])*(named[2].toLowerCase()==='ms'?1:named[2].toLowerCase()==='m'?60000:1000):0;
+      const waitMs=Math.max(1000,Math.min(60000,(Number.isFinite(header)&&header>0?header*1000:namedMs)||60000));
+      console.warn(`[llm] cloud rate limit; retrying in ${Math.ceil(waitMs/1000)} seconds (${attempt+1}/2).`);
+      await new Promise(resolve=>setTimeout(resolve,waitMs+250));
+      continue;
+    }
     throw new Error(`Cloud API ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   const data = await res.json();
   return data?.choices?.[0]?.message?.content ?? '';
+}
+
+/** Explicit cloud-only text path for Muse; never changes Genie's provider chain. */
+export async function generateCloudApiText({ system, prompt, temperature = 0.4, maxTokens = 600 }) {
+  const reason = providerReason('cloud');
+  if (reason) throw new Error('Muse cloud API is unavailable: ' + reason);
+  return callOpenAICompatible(CONFIG.cloudUrl, CONFIG.cloudApiKey, CONFIG.cloudModel, {
+    system, prompt, temperature, maxTokens, json: false,
+  });
 }
 
 async function callGemini(endpoint, key, model, { system, prompt, json, noThinking, temperature, maxTokens, signal }) {
@@ -393,7 +410,7 @@ async function callGemini(endpoint, key, model, { system, prompt, json, noThinki
   return text || '';
 }
 
-async function callOllama({ system, prompt, model, json, jsonSchema, temperature, maxTokens, signal, task }) {
+async function callOllama({ system, prompt, model, json, jsonSchema, temperature, maxTokens, signal, task, timeoutMs }) {
   // Task routing. An explicit `model` still wins; a task profile supplies the
   // sampling for the JOB. This is the single choke point every local
   // generation passes through, so routing here covers all callers.
@@ -409,7 +426,13 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
   if (system) messages.push({ role: 'system', content: system });
   if (prompt) messages.push({ role: 'user', content: prompt });
 
-  const timeout = AbortSignal.timeout(900000);
+  // MEASURED 2026-11-30: an interactive Genie chat call sat on a queued/slow
+  // local Ollama generation for >150s while /api/tags stayed healthy. The old
+  // blanket 15-minute timeout meant the cloud fallback never got a chance.
+  // Interactive callers now pass a bounded timeout; everything else keeps the
+  // long budget for legitimate heavy local jobs.
+  const budget = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 900000;
+  const timeout = AbortSignal.timeout(budget);
   const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
   // FIXED 2026-10-10: `think` is a TOP-LEVEL Ollama parameter, not an option.
@@ -491,11 +514,15 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
     prompt: system ? `${system}\n\nRequest:\n${prompt}` : prompt,
     stream: !!signal,
     ...(think === false ? { think: false } : {}),
+    // FIXED 2026-12-01: `format` is a TOP-LEVEL Ollama /api/generate field, not
+    // an option. It was inside `options`, where Ollama ignores it, so the
+    // fallback silently returned unconstrained prose and broke strict-JSON
+    // callers. The /api/chat path already sends it at top level.
+    ...(jsonSchema ? { format: jsonSchema } : json ? { format: 'json' } : {}),
     options: {
       temperature,
       num_predict: maxTokens,
       num_ctx: profile.ctx || 32768,
-      ...(json ? { format: 'json' } : {}),
     },
   };
     const res = await fetch(`${CONFIG.ollamaUrl}/api/generate`, {
@@ -504,7 +531,7 @@ async function callOllama({ system, prompt, model, json, jsonSchema, temperature
       body: JSON.stringify(payload),
       signal: sig,
   });
-  if (!res.ok) throw new Error(`Ollama returned HTTP ${res.status}.`);
+  if (!res.ok) { const detail = await res.json().catch(() => ({})); throw new Error(`Ollama returned HTTP ${res.status}: ${String(detail.error || 'request rejected').slice(0, 500)}`); }
   if (!signal) {
     const data = await res.json();
     return data.response ?? '';
@@ -825,7 +852,7 @@ function announceProviderSwap(preferred, winner, failures) {
   console.warn(`[llm] DOWNGRADED: provider '${p}' unusable (${why}) -> this answer came from '${winner}'. Different model, different quality - do not treat it as a ${p} result.`);
 }
 
-export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal, task, jsonSchema }) {
+export async function generateText({ system, prompt, model, json = false, noThinking = false, temperature = 0.8, maxTokens = 16000, signal, task, jsonSchema, timeoutMs }) {
   const provider = (CONFIG.llmProvider || 'ollama').toLowerCase();
   const entries = buildChain(provider, {
     gemini: () => {
@@ -846,7 +873,7 @@ export async function generateText({ system, prompt, model, json = false, noThin
     // Now only a model the CALLER asked for counts as explicit; otherwise the task
     // profile + measured VRAM decide. Inside Docker nvidia-smi is absent, so free VRAM
     // is unknown and it fails closed to qwen3.5:9b WITH a logged reason (rule 6).
-    ollama: () => callOllama({ system, prompt, model, json, temperature, maxTokens, signal , task, jsonSchema}),
+    ollama: () => callOllama({ system, prompt, model, json, temperature, maxTokens, signal, task, jsonSchema, timeoutMs }),
   });
 
   const failures = [];
@@ -862,5 +889,21 @@ export async function generateText({ system, prompt, model, json = false, noThin
     }
   }
   throw new Error(`All LLM providers failed -> ${failures.join(' | ')}`);
+}
+
+/**
+ * LOCAL-ONLY, GRAMMAR-CONSTRAINED JSON LANE.
+ *
+ * The structured CEO pipeline deliberately bypasses the provider chain: its
+ * contract requires Ollama's `format: "json"` sampling guarantee, so a cloud
+ * fallback with a different JSON implementation would quietly break that
+ * promise. No fallbacks, no provider swaps. If Ollama is structurally
+ * unreachable (e.g. loopback from a Vercel Function) this fails closed with the
+ * reason instead of pretending another provider is equivalent.
+ */
+export async function generateOllamaJson({ system, prompt, model = null, temperature = 0.3, maxTokens = 3000, task = 'json', signal, timeoutMs = 300000 }) {
+  const reason = ollamaStructuralBlock();
+  if (reason) throw new Error(reason);
+  return callOllama({ system, prompt, model, json: true, temperature, maxTokens, signal, task, timeoutMs });
 }
 

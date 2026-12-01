@@ -1,6 +1,7 @@
 ﻿import fs from 'node:fs';
+import {validateProductPost,instagramProductTag} from './catalogueCampaign.js';
 import path from 'node:path';
-import { fbPublishPage, fbPublishVideo, fbPublishGroup, igPublish, xPublish, redditSubmit, tiktokPublish, threadsPublishText } from './social.js';
+import { fbPublishPage, fbPublishVideo, fbPublishGroup, igPublish, xPublish, redditSubmit, tiktokPublish, threadsPublishText, linkedinPublish } from './social.js';
 import { getSocialToken } from './socialAuth.js';
 import { CONFIG, dataFile } from './config.js';
 import { readPublishedPosts, writePublishedPosts, publishedFilePath } from './publishedStore.js';
@@ -62,7 +63,12 @@ function duplicatePlatforms(message, platforms) {
   return dups;
 }
 
-export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '', bossOverride = null }) {
+export async function publishPost({ message, imageUrl = '', videoUrl = '', platforms = [], gate = true, topic = '', kind = '', bossOverride = null, catalogueProduct = null, productTagMode = 'auto' }) {
+  let productPost=null;
+  if(catalogueProduct){
+    try{productPost=await validateProductPost(catalogueProduct,message);message=productPost.message;}
+    catch(error){return platforms.map(p=>({platform:typeof p==='string'?p:p.id,ok:false,error:error.message}));}
+  }
   const normalised = platforms.map((p) => (typeof p === 'string' && p === 'facebook') ? 'facebook-page' : (typeof p === 'string' ? p : p?.id));
   // Per-platform dedupe: a partial retry (e.g. X leg failed) must NOT be
   // blocked wholesale because the Facebook leg already took this post â€” only
@@ -190,7 +196,11 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
       }
     }
     try {
-      let res = null;
+      let res = null;let nativeProductTag=null;let productTagNotice='Product link included. Native shopping tags are not supported by this publishing channel.';
+      if(productPost&&label==='instagram'&&productTagMode!=='off'){
+        try{if(videoUrl)throw new Error('Native product tagging for video needs the platform shopping workflow. The product link is included.');nativeProductTag=await instagramProductTag(productPost.product);productTagNotice='Native Instagram product tag submitted.';}
+        catch(error){if(productTagMode==='required')throw error;productTagNotice=error.message;}
+      }else if(productPost&&productTagMode==='required'){throw new Error('This channel does not support native product tags through this publishing path. Choose link-only posting or the platform shopping workflow.');}
       if (label === 'facebook-page') {
         const t = await getSocialToken('facebook');
         // A Page takes ONE media item per post. When both are supplied the VIDEO wins,
@@ -204,7 +214,7 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
         res = await fbPublishGroup(target.groupId, message, t.userToken || t.token);
       } else if (label === 'instagram') {
         const t = await getSocialToken('instagram');
-        res = await igPublish(t.accountId, message, imageUrl, t.token, videoUrl);
+        res = await igPublish(t.accountId, message, imageUrl, t.token, videoUrl, nativeProductTag?[nativeProductTag]:[]);
       } else if (label === 'x') {
         const t = await getSocialToken('x');
         res = await xPublish(message, t.token);
@@ -230,9 +240,16 @@ export async function publishPost({ message, imageUrl = '', videoUrl = '', platf
       } else if (label === 'threads') {
         // Threads is text-first: no image required. If an absolute https image
         // URL is available it is attached (Threads fetches media from public URLs).
-        res = await threadsPublishText(message, { imageUrl });
+        res = await threadsPublishText(productPost?(message.replaceAll(productPost.product.url,'').trim().slice(0,Math.max(0,480-productPost.product.url.length))+'\n'+productPost.product.url):message, { imageUrl, videoUrl });
+      } else if (label === 'linkedin') {
+        // LinkedIn (back per Boss 2026-10-27) is text-first like Threads.
+        // Media requires a separate asset-upload dance; text posts ship now.
+        if (imageUrl || videoUrl) {
+          throw new Error('LinkedIn text posts are wired; image/video posts need the asset-upload lane, which is not built yet. Post text-only or attach nothing.');
+        }
+        res = await linkedinPublish(message, { authorUrn: target.authorUrn });
       } else throw new Error(`Unknown platform "${label}".`);
-      results.push({ platform: label, ok: true, id: res?.id || res?.post_id || res?.publishId || res?.id?.toString?.() || null });
+      results.push({ platform: label, ok: true, ...(productPost?{catalogueProduct:productPost.product,productTag:{nativeSubmitted:!!nativeProductTag,notice:productTagNotice}}:{}), id: res?.id || res?.post_id || res?.publishId || res?.id?.toString?.() || null });
     } catch (err) {
       results.push({ platform: label, ok: false, error: err.message });
     }
@@ -259,7 +276,7 @@ function recordPublished(results, message) {
   for (const r of results) {
     if (!r.ok || !r.id) continue;
     if (!posts.some((p) => p.platform === r.platform && p.id === r.id)) {
-      posts.push({ date: now, platform: r.platform, id: r.id, message: message.slice(0, 500), url: '', insights: null });
+      posts.push({ date: now, platform: r.platform, id: r.id, message: message.slice(0, 500), url: '', insights: null, ...(r.catalogueProduct?{catalogueProduct:r.catalogueProduct,productTag:r.productTag}:{}) });
     }
   }
   writePublishedPosts(posts);

@@ -14,10 +14,8 @@
  *   rss      — the user's configured lead feeds (deal boards, forums).
  *   reddit   — official OAuth API: /r/<sub>/search?q=...&restrict_sr=1.
  *   x        — official API v2 recent search (app-only bearer token read).
- *   facebook — group feed reads via the user's own token (/me/groups → feed).
- *              Group keyword "search" was killed by FB in 2018, so this mines
- *              the feeds of groups the account is in — the READ path that's
- *              still allowed and doesn't scrape hidden data.
+ *   facebook ? unavailable: Meta removed Groups API access. No Graph group
+ *              discovery or group-feed requests are attempted.
  *   webhook  — OSS/SERPTide-style browser-based monitor tools post detected
  *              posts here (the compliant FB-Groups route). See /api/leads/webhook.
  *
@@ -30,7 +28,8 @@ import { appendLead } from './leads.js';
 import { isPcLead, isUkLead } from './pcIntent.js';
 import { matchesJunkRule } from './junkRules.js';
 import { getSocialToken } from './socialAuth.js';
-import { fbMyGroups, fbGroupFeed } from './social.js';
+import { CONFIG } from './config.js';
+import { isRedditPcRequest, redditThread } from './redditLeadReview.js';
 
 const REDDIT_API = 'https://oauth.reddit.com';
 const X_API = 'https://api.x.com';
@@ -151,7 +150,7 @@ function DEFAULT_CONFIG_SAFE() {
     keywords: LEAD_KEYWORD_CATALOG,
     sources: {
       rss: { enabled: true, minHits: 1, requireTitlePc: true },
-      reddit: { enabled: true, subreddits: ['buildapc', 'buildapcforme', 'buildapcsalesuk', 'GamingPCBuildHelp', 'PC_Builders', 'pcmasterrace', 'techsupport', 'chelp', 'SystemTech', 'smallbusiness', 'msp', 'sysadmin'], limit: 25, timeWindow: 'week' },
+      reddit: { enabled: false, subreddits: [], limit: 15, timeWindow: 'day' },
       x: { enabled: false, maxResults: 10, queries: ['(gaming pc OR pc build) (uk OR london OR gbp OR pounds) -is:retweet lang:en'] },
       facebook: { enabled: true, groups: [], postLimit: 20 },
     },
@@ -264,40 +263,21 @@ async function runRssSource(config, opts) {
   const feeds = readJson('lead-feeds.json', []);
   if (!config.sources.rss?.enabled) return { source: 'rss', enabled: false, scanned: 0, candidates: [] };
   if (!Array.isArray(feeds) || feeds.length === 0) {
-    return { source: 'rss', enabled: true, scanned: 0, candidates: [], note: 'No RSS lead feeds (Social > Leads).' };
+    return { source: 'rss', enabled: true, configured: false, scanned: 0, candidates: [], note: 'No RSS lead feeds (Social > Leads).' };
   }
 
-  // Reddit rate-limits aggressively (~1 request/~60s per IP for bursty clients),
-  // so reddit.com feeds are fetched SEQUENTIALLY with pacing + one 429 retry.
-  // Non-Reddit feeds keep the parallel path (they don't share this limiter).
-  const redditFeeds = feeds.filter((f) => /reddit\.com/i.test(String(f.url || '')));
-  const otherFeeds = feeds.filter((f) => !/reddit\.com/i.test(String(f.url || '')));
-
-  const fetchOne = async (f) => {
-    const tryFetch = async () => fetchFeed(f.url).then((xml) => parseRss(xml, f.name));
-    try {
-      return await tryFetch();
-    } catch (e) {
-      if (String(e?.message || '').includes('429')) {
-        await new Promise((r) => setTimeout(r, 8000)); // brief backoff, then retry once
-        try {
-          return await tryFetch();
-        } catch {
-          return [];
-        }
-      }
-      return [];
-    }
-  };
-
+  // Reddit lead monitoring uses the approved OAuth search lane.
+  const allowedFeeds = feeds.filter((feed) => !/(?:reddit\.com|redd\.it)(?:[/:?#]|$)/i.test(String(feed.url || '')));
+  if (!allowedFeeds.length) return { source: 'rss', enabled: true, configured: false, scanned: 0, candidates: [], note: 'All configured RSS feeds are Reddit feeds. Reddit monitoring is manual; add a non-Reddit RSS lead feed to use this source.' };
   const parsedByUrl = new Map();
-  for (const f of redditFeeds) {
-    parsedByUrl.set(f.url, await fetchOne(f));
-    await new Promise((r) => setTimeout(r, 2500)); // pace reddit probes apart
-  }
-  const otherResults = await Promise.allSettled(otherFeeds.map(async (f) => ({ url: f.url, items: await fetchOne(f) })));
-  for (const r of otherResults) {
-    if (r.status === 'fulfilled') parsedByUrl.set(r.value.url, r.value.items);
+  const results = await Promise.allSettled(allowedFeeds.map(async (feed) => {
+    const xml = await fetchFeed(feed.url);
+    return { url: feed.url, items: parseRss(xml, feed.name) };
+  }));
+  const failures = [];
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'fulfilled') parsedByUrl.set(result.value.url, result.value.items);
+    else failures.push(`${allowedFeeds[index].name || allowedFeeds[index].url}: ${String(result.reason?.message || result.reason).slice(0, 150)}`);
   }
 
   const candidates = [];
@@ -326,7 +306,9 @@ async function runRssSource(config, opts) {
       if (evalRes.pass) candidates.push({ ...evalRes, title: item.title, link: item.link, feedName: feed.name });
     }
   }
-  return { source: 'rss', enabled: true, scanned, candidates, feeds: feeds.length, titleRejected };
+  return { source: 'rss', enabled: true, scanned, candidates, feeds: allowedFeeds.length, titleRejected,
+    ...(failures.length ? { error: `${failures.length}/${allowedFeeds.length} RSS feeds failed: ${failures.join('; ')}` } : {}),
+  };
 }
 
 async function redditToken() {
@@ -337,42 +319,53 @@ async function redditToken() {
 async function runRedditSource(config, opts) {
   const s = config.sources.reddit;
   if (!s?.enabled) return { source: 'reddit', enabled: false, scanned: 0, candidates: [] };
+  if (process.env.REDDIT_COMMERCIAL_SEARCH_APPROVED !== '1') {
+    return { source: 'reddit', enabled: true, configured: false, scanned: 0, candidates: [], note: 'Reddit search needs written approval for this commercial use.' };
+  }
+  const subs = [...new Set((s.subreddits || []).map((sub) => String(sub).replace(/^r\//i, '').trim().toLowerCase())
+    .filter((sub) => /^[a-z0-9_]{2,21}$/.test(sub)))].slice(0, 5);
+  if (!subs.length) return { source: 'reddit', enabled: true, configured: false, scanned: 0, candidates: [], note: 'Add subreddits covered by the approved use case.' };
   const token = await redditToken();
-  if (!token) return { source: 'reddit', enabled: true, scanned: 0, candidates: [], configured: false, note: 'Reddit not connected (Settings → Social).' };
-
-  const subs = (s.subreddits || ['buildapc', 'buildapcforme']).map((x) => String(x).replace(/^r\//, '').trim()).filter(Boolean).slice(0, 10);
-  const limit = Number(s.limit || 25);
-  const time = s.timeWindow || 'week';
+  if (!token) return { source: 'reddit', enabled: true, configured: false, scanned: 0, candidates: [], note: 'Reddit OAuth connection is unavailable.' };
 
   const candidates = [];
+  const seen = new Set();
+  const failures = [];
   let scanned = 0;
-  await Promise.allSettled(subs.map(async (sub) => {
-    // One combined boolean query per subreddit keeps requests low and results fresh.
-    const q = '(gaming pc OR pc build OR custom pc OR budget pc OR prebuilt pc OR upgrade my pc)';
-    const url = `${REDDIT_API}/r/${sub}/search?restrict_sr=1&q=${encodeURIComponent(q)}&sort=new&t=${time}&limit=${limit}`;
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'aigen-studio/1.0' },
-      signal: AbortSignal.timeout(20000),
-    });
-    if (!res.ok) return;
-    const data = await res.json().catch(() => ({}));
-    for (const child of data?.data?.children || []) {
-      const p = child?.data;
-      if (!p) continue;
-      scanned++;
-      const evalRes = evaluateCandidate({
-        text: `${p.title} ${p.selftext || ''}`,
-        platform: 'reddit',
-        source: 'keyword-search',
-        url: `https://www.reddit.com${p.permalink || ''}`,
-        leadName: p.author || '',
-        groupId: `t3_${p.id || ''}`,
-        groupName: `r/${sub}`,
-      }, config, opts);
-      if (evalRes.pass) candidates.push({ ...evalRes, title: p.title, link: `https://www.reddit.com${p.permalink || ''}` });
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const query = '(gaming pc OR custom pc OR budget pc OR prebuilt pc OR workstation)';
+  for (const sub of subs) {
+    try {
+      const params = new URLSearchParams({ restrict_sr: '1', q: query, sort: 'new', t: 'day', limit: '15' });
+      const res = await fetch(REDDIT_API + '/r/' + sub + '/search?' + params, {
+        headers: { Authorization: 'Bearer ' + token, 'User-Agent': CONFIG.redditUserAgent },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) {
+        failures.push('r/' + sub + ' HTTP ' + res.status);
+        if ([401, 403, 429].includes(res.status)) break;
+        continue;
+      }
+      const data = await res.json();
+      for (const child of data?.data?.children || []) {
+        const p = child?.data;
+        if (!p) continue;
+        scanned++;
+        if (!p.is_self || !p.created_utc || p.created_utc * 1000 < cutoff || p.archived || p.locked || p.stickied || p.over_18 || p.crosspost_parent || p.removed_by_category || p.author === '[deleted]' || ['[deleted]', '[removed]'].includes(p.selftext)) continue;
+        const thread = redditThread('https://www.reddit.com' + (p.permalink || ''));
+        const text = [p.title, p.selftext].filter(Boolean).join(' ');
+        if (!thread || thread.subreddit !== sub || seen.has(thread.id) || !isRedditPcRequest(text)) continue;
+        seen.add(thread.id);
+        const match = evaluateCandidate({
+          text, platform: 'reddit', source: 'keyword-search', url: thread.url, groupId: 't3_' + thread.id, groupName: 'r/' + sub,
+        }, config, opts);
+        if (match.pass) candidates.push({ ...match, title: p.title, link: thread.url });
+      }
+    } catch (err) {
+      failures.push('r/' + sub + ' ' + (err.name === 'TimeoutError' ? 'timed out' : 'search failed'));
     }
-  }));
-  return { source: 'reddit', enabled: true, scanned, candidates, subreddits: subs.length };
+  }
+  return { source: 'reddit', enabled: true, configured: true, scanned, candidates, error: failures.join(', ') || undefined };
 }
 
 async function runXSource(config, opts) {
@@ -413,51 +406,13 @@ async function runXSource(config, opts) {
   return { source: 'x', enabled: true, scanned, candidates, queries: queries.length };
 }
 
-async function runFacebookSource(config, opts) {
-  const s = config.sources.facebook;
-  if (!s?.enabled) return { source: 'facebook', enabled: false, scanned: 0, candidates: [] };
-  const social = await getSocialToken('facebook');
-  const token = social.token || social.userToken || '';
-  if (!token) return { source: 'facebook', enabled: true, scanned: 0, candidates: [], configured: false, note: 'Facebook not connected.' };
-
-  let groups = Array.isArray(s.groups) ? s.groups : [];
-  try {
-    if (!groups.length) {
-      const mine = await fbMyGroups(token, 300);
-      groups = (Array.isArray(mine) ? mine : []).filter((g) => String(g.privacy) === 'OPEN' || String(g.privacy) === 'CLOSED').map((g) => ({ id: g.id, name: g.name }));
-    } else {
-      groups = groups.map((g) => (typeof g === 'string' ? { id: g, name: g } : g));
-    }
-  } catch (e) {
-    return { source: 'facebook', enabled: true, scanned: 0, candidates: [], configured: true, error: String(e?.message || e).slice(0, 200), note: 'Facebook group feed unavailable (token scope or rate limit).' };
-  }
-
-  const postLimit = Number(s.postLimit || 20);
-  const candidates = [];
-  let scanned = 0;
-  await Promise.allSettled(groups.slice(0, 15).map(async (g) => {
-    let feed;
-    try {
-      feed = await fbGroupFeed(g.id, token, postLimit);
-    } catch {
-      return;
-    }
-    for (const p of feed || []) {
-      if (!p?.message) continue;
-      scanned++;
-      const evalRes = evaluateCandidate({
-        text: p.message,
-        platform: 'facebook',
-        source: 'group-feed-search',
-        url: p.permalink_url || `https://www.facebook.com/groups/${g.id}/`,
-        leadName: p.from?.name || '',
-        groupId: g.id,
-        groupName: g.name || g.id,
-      }, config, opts);
-      if (evalRes.pass) candidates.push({ ...evalRes, title: String(p.message || '').slice(0, 140), link: p.permalink_url || '' });
-    }
-  }));
-  return { source: 'facebook', enabled: true, scanned, candidates, groups: groups.length };
+async function runFacebookSource(config) {
+  if (!config.sources.facebook?.enabled) return { source: 'facebook', enabled: false, scanned: 0, candidates: [] };
+  return {
+    source: 'facebook', enabled: true, configured: false, scanned: 0, candidates: [],
+    error: 'Facebook Groups API is unavailable; automatic group discovery and feed reads are not supported.',
+    note: 'Use reviewed lead imports or the authenticated lead webhook. Reconnecting Facebook does not restore Groups API access.',
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -494,7 +449,7 @@ export async function runKeywordSearch({ sources = ['rss', 'reddit', 'x', 'faceb
     const r = results[i];
     const name = sources[i];
     const out = r.status === 'fulfilled' ? r.value : { source: name, error: String(r.reason?.message || r.reason || 'failed').slice(0, 200), candidates: [], scanned: 0 };
-    bySource[name] = { enabled: !out.disabled, scanned: out.scanned || 0, candidates: (out.candidates || []).length, configured: out.configured, note: out.note, error: out.error, titleRejected: out.titleRejected || 0 };
+    bySource[name] = { enabled: out.enabled ?? !out.disabled, scanned: out.scanned || 0, candidates: (out.candidates || []).length, configured: out.configured, note: out.note, error: out.error, titleRejected: out.titleRejected || 0 };
     scanned += Number(out.scanned || 0);
     for (const c of out.candidates || []) {
       all.push(c);

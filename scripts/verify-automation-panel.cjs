@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const ROOT = 'C:/Users/simon/WebstormProjects/aigen';
+const ROOT = 'C:/Users/simon/OneDrive/PCTECHGUY/aigen';
 
 // Log in the same way the studio expects: a signed `aigen_session` cookie.
 const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');

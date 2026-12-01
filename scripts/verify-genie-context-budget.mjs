@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {boundedGenieContext,boundedTranscript} from '../src/lib/genieContextBudget.js';
+import {GENIE_TOOLS} from '../src/lib/genieTools.js';
+const context=boundedGenieContext({role:'ceo',mode:'owner',date:'2026-11-28',tools:GENIE_TOOLS,request:'Call wordpress_status now',brand:'b'.repeat(100000),manual:'WordPress '+ 'm'.repeat(100000),state:'s'.repeat(100000),facts:'f'.repeat(100000)});
+assert.ok(context.length<14000,context.length);
+assert.ok(context.includes('wordpress_status {}: Verify authenticated'));
+assert.ok(context.includes('Never claim success without tool evidence'));
+assert.ok(context.includes('Marketing is draft-first'));
+const transcript=boundedTranscript([{role:'user',content:'old task'},{role:'tool',toolName:'wordpress_pages',content:'x'.repeat(200000)},{role:'user',content:'Call wordpress_status now'}]);
+assert.ok(transcript.length<3300);assert.ok(transcript.endsWith('User: Call wordpress_status now'));assert.ok(transcript.includes('Tool (wordpress_pages)'));
+console.log(JSON.stringify({pass:true,systemChars:context.length,transcriptChars:transcript.length}));

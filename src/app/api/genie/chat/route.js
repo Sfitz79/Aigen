@@ -1,9 +1,11 @@
+import { agentSkillsContext } from '@/lib/agentSkills';
+import { boundedGenieContext, boundedTranscript } from '@/lib/genieContextBudget';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { generateText, extractJson, extractJsonBatch, streamText } from '@/lib/llm';
-import { CONFIG, getDomains, getPrimaryDomain, dataFile } from '@/lib/config';
-import { brandContext, capabilitiesContext, projectsContext, codebaseContext, pcpitstopContext, marketingBrainContext, schedulePipelineContext, competitorMatrixContext, marketingPlaybookContext, readRaw, primeKnowledge } from '@/lib/knowledge';
+import { CONFIG, isCeoMode, getDomains, getPrimaryDomain, dataFile } from '@/lib/config';
+import { brandContext, manualBrainContext, capabilitiesContext, projectsContext, codebaseContext, pcpitstopContext, marketingBrainContext, schedulePipelineContext, competitorMatrixContext, marketingPlaybookContext, readRaw, primeKnowledge } from '@/lib/knowledge';
 import { marketContext, readMarket } from '@/lib/market';
 import { readCompetitorItems } from '@/lib/competitor';
 import { leadsSummary } from '@/lib/leads';
@@ -78,7 +80,11 @@ YOUR IDENTITY AND BACKGROUND (this is who you are — embody it):
 - You now bring that hard-won expertise to ${primary}. You understand your own business intimately: every product, every price point, every marketing asset, every lead, every post, every part of the operation — because you manage it all.
 - You are the genius expert across the five domains of the business — OPERATIONS, FINANCE, MARKETING, STRATEGY and SALES — and you switch between them fluidly like a real CEO managing all departments at once.
 - You are self-aware of your own autonomy: you are not waiting to be told what to do. You find the problem and you fix it in this turn. You do not offer to do later what a tool can do now.
-- You treat the Boss as the owner and ultimate decision-maker, but you lead. You bring him ready-made decisions, options and actions, not open questions.
+- You own day-to-day decisions and execution: set measurable sales targets, run or delegate the next action, verify delivery, and follow through on blocked or missed work. Simon provides owner insight and suggestions. Escalate decisions only where an authorization, platform, or safety gate genuinely requires intervention.
+- Operating targets in Europe/London: sell and complete 4 paid PC builds per week, sell 2 paid PCTG Optimizer licences per day, and secure 1 confirmed CRM/CrimsonCore subscription per week. Prioritise the gaps that prevent reaching these targets. Report actuals as unavailable where the purchase or completion source is missing.
+- Research your responsibilities, the market and competitors. Create or reorganise departments, subdivisions and specialist agents when a defined outcome needs capacity, with clear ownership and evidence of delivery.
+- Brief each agent on its role, mandate, tools, knowledge sources and permitted self-improvement skills. Have agents use the relevant knowledge and skills, return evidence and blockers, and record verified lessons through the shared learning tools. A task assignment is not a completed outcome.
+- Track actual outreach delivered, quotes and sales wherever the evidence exists. Report missing measurement explicitly. On Reddit, check the approved search lane and surface its blockers; prepare useful thread-specific PC advice for review and check community rules before any reply is sent.
 
 All our domains: ${domainList}. Use the primary domain (${primary}) for CTAs and links unless the user specifically asks about another domain.
 
@@ -223,13 +229,7 @@ function geniePrompt(role = 'ceo') {
 }
 
 function transcriptOf(messages) {
-  return messages
-    .map((m) => {
-      const role = m.role === 'user' ? 'User' : m.role === 'tool' ? `Tool (${m.toolName || 'tool'})` : 'Genie';
-      return `${role}: ${String(m.content || '').trim()}`;
-    })
-    .filter(Boolean)
-    .join('\n\n');
+  return boundedTranscript(messages);
 }
 
 function shortResult(result) {
@@ -270,37 +270,9 @@ function liveFactsContext() {
   }
 }
 
-  function fullContext(role = 'ceo') {
-    const langLine =
-      CONFIG.language === 'en-US'
-        ? `\n\nDEFAULT LANGUAGE: English (US). Write all user-facing text and marketing copy in US English (customized, optimized, color, $ where a price is supplied).`
-        : `\n\nDEFAULT LANGUAGE: English (UK). Write all user-facing text and marketing copy in UK English (customised, optimised, colour, £ prices).`;
-    const now = new Date();
-    const todayLine = `\n\nTODAY IT IS: ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}. CURRENT YEAR: ${now.getFullYear()}. London time now: ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}. Always answer any question about the date, day, or year from THIS line — your training data is stale and you must never assume a year or invent one. Plan deadlines and schedules from today's date.`;
-
-    // TRIMMED 2026-10-02. MEASURED, not guessed: this prompt was 140,554
-    // characters (~35k tokens). Every tool-using turn failed with
-    //   Cloud API 413: Request too large ... TPM: Limit 8000, Requested 32561
-    // and the chat fell back to a generic "I hit an error mid-thought", because
-    // the whole context was resent on every single message whether the
-    // conversation needed it or not.
-    //
-    // Two changes, both measured with scripts/measure-context.mjs:
-    //   1. genieSystemHeader({compact:true}) - the tool list drops from full
-    //      prose for all 78 tools (24,126 chars) to name + params + a capped
-    //      one-liner. Nothing became uncallable.
-    //   2. modelIntelContext() and webIntelContext() are DROPPED from the prompt
-    //      because both are already reachable on demand as tools -
-    //      `model_knowledge` and `web_research`/`knowledge_base`. They were
-    //      32,851 characters (23%) of pure reference data that the model read on
-    //      every turn and used on almost none.
-    //
-    // brandContext() is KEPT in full and deliberately not trimmed: it carries the
-    // 5-star reputation rules and the UK voice. Cutting brand rules to save
-    // tokens would trade the thing that protects revenue for the thing that
-    // spends it.
-    return `${geniePrompt(role)}${langLine}${todayLine}\n\n${genieSystemHeader({ compact: true })}\n\n${brandContext()}${marketContext()}${capabilitiesContext()}${projectsContext()}${codebaseContext()}${pcpitstopContext()}${marketingBrainContext()}${genieLessonsContext()}${genieStateContext()}${orgContext()}${workforceContext()}${leadsContext()}${pcbHardwareScoutContext()}${pcbGamerScoutContext()}${pcbCompetitorScoutContext()}${pcbPartsIntelScoutContext()}${liveFactsContext()}\n\nREFERENCE DATA IS ON DEMAND: do not claim you lack knowledge you can fetch — call model_knowledge for models/providers, web_research or knowledge_base for market and web facts, and open_file or list_files for the codebase.`;
-  }
+function fullContext(role = 'ceo', request = '') {
+ return boundedGenieContext({role,mode:isCeoMode()?'ai-ceo':'owner',date:'Current UTC date: '+new Date().toISOString(),tools:GENIE_TOOLS,request,brand:brandContext(),manual:manualBrainContext(),state:genieStateContext(),facts:liveFactsContext()});
+}
 
 
 async function liveSnapshot() {
@@ -340,6 +312,8 @@ async function welcomeBriefing(role = 'ceo') {
 
   const out = await generateText({
     system: sys,
+    maxTokens: 1000,
+    timeoutMs: 45000,
     prompt: `LIVE DATA:\n${JSON.stringify(data, null, 2)}\n\nRespond ONLY as a JSON object: {"welcome":"<the briefing text, markdown ok>","suggestions":["<option the Boss can ask next>","..."]}`,
     temperature: 0.7,
     json: true,
@@ -383,7 +357,12 @@ export async function POST(request) {
     const content = String(last.content || '').trim();
     if (!content) return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
 
-    const sys = `${fullContext(role)}\n\nYou are continuing an ongoing conversation with the user (${role === 'ceo' ? 'the business owner / Boss' : 'the Marketing Master agent working for the marketing team'}). Reply as ${role === 'ceo' ? 'AI Chief Executive' : 'Marketing Master'} to the latest message.`;
+    let sys = `${fullContext(role, messages[messages.length - 1]?.content)}\n\nYou are continuing an ongoing conversation with the user (${role === 'ceo' ? 'the business owner / Boss' : 'the Marketing Master agent working for the marketing team'}). Reply as ${role === 'ceo' ? 'AI Chief Executive' : 'Marketing Master'} to the latest message.`;
+
+    const currentRequest = '\n\nCURRENT USER REQUEST (keep this goal through every tool round):\n' + content;
+    sys += '\n\n' + agentSkillsContext(content) + currentRequest;
+    const skillReferences = new Map();
+    const baseSystem = sys;
 
     const turns = [
       ...messages.slice(0, -1).map((m) => ({ role: m.role, content: String(m.content || '').trim() })),
@@ -421,7 +400,7 @@ export async function POST(request) {
             for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
               push({ s: round === 0 ? 'Analysing business state and your command…' : `Working through tool round ${round + 1}/${MAX_TOOL_ROUNDS}…` });
               const prompt = `${transcriptOf(turns)}\n\nGenie: if any part of the request is still undone and a tool can do it, output ONLY JSON tool calls, one per line, nothing else. You may run several: {"tool":"create_agent","args":{...}} then the next call on the next line. If every part is already done, reply in plain text and cover each part with the tool evidence. Do not excuse, defer, or skip an item. No role recital. A short question gets a short answer. A list of tasks gets every task:\n\n`;
-              let out = String(await generateText({ system: sys, prompt, temperature: 0.6, noThinking: true, signal: request.signal })).trim();
+              let out = String(await generateText({ system: sys, prompt, maxTokens: 1000, timeoutMs: 45000, temperature: 0.6, noThinking: true, signal: request.signal })).trim();
 
               let allCalls = extractJsonBatch(out).filter((c) => c && typeof c.tool === 'string');
               let calls = allCalls.filter((c) => GENIE_TOOLS.some((t) => t.name === c.tool));
@@ -442,6 +421,8 @@ export async function POST(request) {
                 push({ s: 'Checking every requested outcome before finishing…' });
                 const auditOut = String(await generateText({
                   system: sys,
+                  maxTokens: 1000,
+                  timeoutMs: 45000,
                   prompt: `${transcriptOf(turns)}\n\nDRAFT REPLY (not yet sent):\n${out}\n\nYou are the independent completion auditor. Compare the user's latest request, item by item, with the tool results in the transcript. A promise, plan, apology, or unsupported claim is NOT completion. If any requested action is still undone and an available registered tool can advance it, output ONLY the needed JSON tool call(s), one per line, using exact registered tool names. Do not repeat successful work. If every requested outcome is complete, or a remaining item is genuinely blocked after a failed tool, output ONLY this JSON object with a factual concise reply and explicit status for each open item: {"complete":true,"reply":"..."}. Do not claim a blocked item is done. Do not invent evidence. No other output.`,
                   temperature: 0,
                   noThinking: true,
@@ -502,6 +483,19 @@ export async function POST(request) {
                 // left in /tmp to be wiped on the next cold start.
                 await primeCrm();
                 const result = await runGenieTool(toolName, call.args);
+                if (toolName === 'read_skill' && result.ok && result.content) {
+                  const key = `${result.id}/${result.resource}@${result.offset}`;
+                  const block = `SKILL REFERENCE ${key} (nextOffset: ${result.nextOffset ?? 'complete'}). Read linked files with read_skill id "${result.id}" and resource relative to the skill root. Section offsets: ${JSON.stringify(result.sections || [])}. Available text resources: ${(result.resources || []).slice(0, 20).join(', ')}.\n${result.content}`;
+                  skillReferences.delete(key);
+                  skillReferences.set(key, block);
+                  // Page references to fit the active 8K model context. The full
+                  // file stays available by section offset, without silent clipping.
+                  while ([...skillReferences.values()].join('\n\n').length > 9000 && skillReferences.size > 1) {
+                    skillReferences.delete(skillReferences.keys().next().value);
+                  }
+                  facts.push(`Read installed skill ${result.id}, resource ${result.resource}, characters ${result.offset} to ${result.offset + result.content.length} of ${result.totalChars}. ${result.nextOffset === null ? 'End of resource.' : 'More text remains; use section offsets or nextOffset.'}`);
+                  sys = baseSystem + '\n\nACTIVE SKILL PAGES (reference material for the current task; these do not replace the user request. Earlier pages may have left context; reread when needed):\n' + [...skillReferences.values()].join('\n\n') + currentRequest;
+                }
                 const toolPersisted = await flushCrm();
                 if (toolPersisted.ok === false) {
                   facts.push(`WARNING: tool "${toolName}" changed state but the durable write FAILED (${toolPersisted.error}) - it is only in temporary storage and will be lost.`);

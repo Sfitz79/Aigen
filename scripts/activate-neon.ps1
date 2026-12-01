@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
   Points the aigen Vercel project at Neon, then redeploys and verifies durability.
@@ -37,8 +37,8 @@ $ErrorActionPreference = 'Continue'
 $NodeDir = 'C:\Program Files\nodejs'
 if (Test-Path $NodeDir) { $env:PATH = "$NodeDir;$env:PATH" }
 
-$Repo    = 'C:\Users\simon\WebStormProjects\aigen'
-$NeonEnv = 'C:\Users\simon\WebstormProjects\pc-builder\.env.production.neon'
+$Repo    = 'C:\Users\simon\OneDrive\PCTECHGUY\aigen'
+$NeonEnv = 'C:\Users\simon\OneDrive\PCTECHGUY\pc-builder\.env.production.neon'
 $Node    = 'C:\Program Files\nodejs\node.exe'
 $Vercel  = "$env:APPDATA\npm\vercel.cmd"
 

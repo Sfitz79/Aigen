@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import OpsPanel from './OpsPanel';
 
 export const PANEL_REGISTRY = {
   genie: dynamic(() => import('./GeniePanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
@@ -11,7 +12,7 @@ export const PANEL_REGISTRY = {
   advert: dynamic(() => import('./AdvertPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   marketing: dynamic(() => import('./MarketingPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   build: dynamic(() => import('./BuildPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
-  shopify: dynamic(() => import('./ShopifyPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
+  shopify: dynamic(() => import('./CataloguePanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   poster: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   image: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   video: dynamic(() => import('./StudioPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
@@ -32,7 +33,7 @@ export const PANEL_REGISTRY = {
   mail: dynamic(() => import('./MailPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   crm: dynamic(() => import('./CRMPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   business: dynamic(() => import('./BusinessPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
-  ops: dynamic(() => import('./OpsPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
+  ops: OpsPanel,
   agents: dynamic(() => import('./AgentsPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   models: dynamic(() => import('./ModelsPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   workforce: dynamic(() => import('./WorkforcePanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
@@ -46,5 +47,5 @@ export const PANEL_REGISTRY = {
   strategy: dynamic(() => import('./GeniePanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   finance: dynamic(() => import('./BusinessPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
   development: dynamic(() => import('./OrgPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
-  automation: dynamic(() => import('./OpsPanel'), { ssr: false, loading: () => <div className="h-40 animate-pulse bg-slate-900/40 rounded-xl" /> }),
+  automation: OpsPanel,
 };

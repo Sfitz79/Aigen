@@ -21,7 +21,7 @@ export default function TopBar() {
 
   const load = async () => {
     try {
-      const w = await (await fetch('/api/workforce')).json();
+      const w = await (await fetch('/api/workforce')).json().catch(() => ({}));
       if (!mounted.current) return;
       setWorkforce(w);
     } catch {}

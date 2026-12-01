@@ -106,7 +106,7 @@ export function PreviousCreations({ kind, match = '', limit = 12, refreshKey = 0
   const load = useCallback(async () => {
     try {
       const res = await fetch('/api/generated');
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       setItems(data.items || []);
     } catch {}
   }, []);
@@ -221,3 +221,4 @@ export function RunCard({ run, assetUrl, copiedId, onCopy, onCancel }) {
     </div>
   );
 }
+

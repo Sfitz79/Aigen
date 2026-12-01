@@ -21,7 +21,7 @@
 //
 // php price-evidence.php [--apply]
 
-$root = 'C:\\Users\\simon\\WebstormProjects\\pc-builder';
+$root = 'C:\\Users\\simon\\OneDrive\\PCTECHGUY\\pc-builder';
 require $root . '/vendor/autoload.php';
 $app = require $root . '/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();

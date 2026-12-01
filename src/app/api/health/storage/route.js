@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { storageDiagnostics, writeState, readState, deleteState, recordEvent, deleteEventsByKind } from '@/lib/store.js';
+import { requireAuth } from '@/lib/apiUtils.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,7 +18,9 @@ export async function GET() {
   return NextResponse.json({ ok: true, ...diag });
 }
 
-export async function POST() {
+export async function POST(request) {
+  const authError = await requireAuth(request);
+  if (authError) return authError;
   const before = await storageDiagnostics();
   if (!before.durable) {
     return NextResponse.json(
@@ -102,8 +105,9 @@ export async function POST() {
       ...(await storageDiagnostics()),
     });
   } catch (err) {
+    console.error('[health/storage] probe failed:', err);
     return NextResponse.json(
-      { ok: false, wrote: false, error: String(err?.message || err).slice(0, 300), ...before },
+      { ok: false, wrote: false, error: 'Storage probe failed. See server logs for details.', ...before },
       { status: 500 }
     );
   }

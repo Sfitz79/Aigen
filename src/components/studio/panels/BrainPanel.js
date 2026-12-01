@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { readKnowledgeResponse, uploadKnowledgeFiles } from '@/lib/knowledgeUploadClient';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Loader2, RefreshCw, Brain, Upload, Link2, FileText, Trash2, ChevronDown, ChevronRight, FolderOpen, Image as ImageIcon, Video, File, Plus } from 'lucide-react';
 import { PanelLabel, CopyBtn } from '../StudioUi.js';
@@ -124,12 +126,8 @@ export default function BrainPanel() {
     if (!files || files.length === 0) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      for (const f of files) fd.append('files', f);
-      const res = await fetch('/api/knowledge/manual', { method: 'POST', body: fd });
-      const d = await res.json();
-      if (d.error) { setMsg(d.error); return; }
-      setMsg(`Added ${d.entries?.length || 0} file(s) to the brand brain`);
+      const result = await uploadKnowledgeFiles('/api/knowledge/manual', files, {}, setMsg);
+      setMsg(`Added ${result.entries.length} file(s) to the brand brain${result.errors.length ? '. ' + result.errors.join('; ') : ''}`);
       loadManual();
     } catch (err) { setMsg(String(err?.message || err)); }
     finally { setUploading(false); }
@@ -160,7 +158,7 @@ export default function BrainPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'url', url: urlInput.trim(), title: urlTitle.trim() || undefined }),
       });
-      const d = await res.json();
+      const d = await readKnowledgeResponse(res);
       if (d.error) { setMsg(d.error); return; }
       setMsg('URL added to brand brain');
       setUrlInput('');
@@ -178,7 +176,7 @@ export default function BrainPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'text', content: textInput.trim(), title: textTitle.trim() || undefined }),
       });
-      const d = await res.json();
+      const d = await readKnowledgeResponse(res);
       if (d.error) { setMsg(d.error); return; }
       setMsg('Note added to brand brain');
       setTextInput('');
@@ -195,7 +193,7 @@ export default function BrainPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'folder', content: folderInput.trim(), title: folderTitle.trim() || 'Folder notes' }),
       });
-      const d = await res.json();
+      const d = await readKnowledgeResponse(res);
       if (d.error) { setMsg(d.error); return; }
       setMsg('Folder notes added to brand brain');
       setFolderInput('');

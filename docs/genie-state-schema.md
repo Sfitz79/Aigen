@@ -1,4 +1,4 @@
-# Genie State Persistence Schema
+﻿# Genie State Persistence Schema
 
 ## Overview
 
@@ -16,7 +16,7 @@ with `scripts/update-genie-state-brief.ps1`.
 ## File Location
 
 ```
-C:\Users\simon\WebstormProjects\aigen\docs\genie-state.json
+C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\genie-state.json
 ```
 
 ## Schema Structure

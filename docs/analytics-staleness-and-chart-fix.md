@@ -189,9 +189,9 @@ unconfigured rather than hidden.
 
 ### The deploy reality, measured 2026-10-05 (this cost me two wrong turns)
 
-The Boss's running app is **not** a Vercel deployment and **not** a Windows process.
-It is the Docker container **`aigen_app`**, published on `:3000` / `:3443` from
-`deployment/self-hosted/docker-compose.yml`.
+The Boss's running app is the Docker container **`aigen_app`**. HTTP is published
+on `:3000`; optional container HTTPS is mapped to host port `:4443` because
+Windows reserves host ports `3270-3569`.
 
 ```
 docker ps -> aigen_app  self-hosted-aigen  0.0.0.0:3000->3000/tcp

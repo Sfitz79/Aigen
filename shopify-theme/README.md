@@ -6,6 +6,10 @@ This custom Shopify Online Store 2.0 theme carries the **PCTECHGUYONLINE | THE G
 
 The theme was uploaded to `pctechguyonline.myshopify.com` as the unpublished theme **PCTG | The Gamers Edge Preview** (theme ID `211738329479`). The live Horizon theme was not changed. Shopify storefront password protection redirects the public preview URL to `/password`; preview it from the Shopify admin theme editor while signed in. Do not publish this theme until the owner has reviewed the preview and completed the catalogue and store setup.
 
+## Catalogue filters and categories
+
+The collection template renders Shopify Search & Discovery filters (including price, stock and any merchant-configured product filters), sort order, and active-filter reset links. Configure additional filters in Shopify Search & Discovery; the theme renders the filter groups Shopify exposes. Category links use published Shopify collections and product types. Business PCs, monitors, peripherals and streaming devices are labelled as coming soon when there is no published collection inventory. Non-PCTechGuyOnline products identified as PC systems are excluded from collection cards; other supplier hardware remains eligible.
+
 ## Complete the catalogue before launch
 
 1. Create and review each Shopify product with its exact title, SKU, full component configuration, approved GBP price, current availability and original product photographs. The draft CRIMSON NOVA 5070 Ti copy included placeholder CPU, memory, storage and price; do not turn those placeholders into a purchasable listing.

@@ -904,6 +904,28 @@ export async function ceoReviewFindings({ limit = 24, findingIds = null } = {}) 
  * and answered 500, which is why 8 findings had been sitting in `revise` with no way
  * back. The logic belongs here, beside the state it mutates.
  */
+export async function rejectFinding(findingId, { reason = '' } = {}) {
+  await primeScout();
+  const st = readState();
+  const findings = Array.isArray(st.findings) ? st.findings : [];
+  const idx = findings.findIndex((f) => String(f.id) === String(findingId));
+  if (idx === -1) return { ok: false, error: 'Finding not found', status: 404 };
+  const now = new Date().toISOString();
+  const evidence = String(reason || '').trim().slice(0, 800);
+  findings[idx] = {
+    ...findings[idx],
+    status: 'rejected',
+    ceoGuidance: evidence || findings[idx].ceoGuidance || 'Rejected 2026-10-29: no runnable product exists for this feature.',
+    rejectedAt: now,
+    statusUpdatedAt: now,
+    rejectedBy: 'genie-ceo-direct',
+  };
+  writeState({ ...st, findings });
+  writeMarkdown({ ...st, findings });
+  const durable = await flushScout();
+  return { ok: durable.ok, finding: findings[idx], persisted: durable.ok, ...(durable.ok ? {} : { error: durable.error || 'not saved durably' }) };
+}
+
 export async function resubmitFinding(findingId) {
   await primeScout();
   const st = readState();

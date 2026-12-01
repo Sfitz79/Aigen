@@ -99,7 +99,7 @@ function JobCard({ job, expanded, onToggle, onRunJob, runningJobId }) {
   const status = job.status || 'idle';
   const isJobRunning = runningJobId === job.id || status === 'running';
   const last = job.lastResult;
-  const detail = last ? (last.note || last.error || '') : job.lastNote || '';
+  const detail = job.delivery?.summary||(last ? (last.note || last.error || '') : job.lastNote || '');
 
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-950/60 transition-colors hover:border-slate-700">
@@ -111,8 +111,10 @@ function JobCard({ job, expanded, onToggle, onRunJob, runningJobId }) {
               <span className="text-sm font-semibold text-white">{job.name}</span>
               <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${JOB_STATUS_STYLES[status] || JOB_STATUS_STYLES.idle}`}>
                 {status === 'running' && <RefreshCw className="h-3 w-3 animate-spin" />}
-                {status}
+                {'run: '+status}
               </span>
+              {job.delivery&&<span className="rounded-full border border-slate-600 px-2 py-0.5 text-[10px] uppercase text-slate-200">{job.delivery.state}</span>}
+              {job.requiresManualStart&&<span className="text-[10px] uppercase text-amber-200">Manual start required</span>}
               <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-400">last {relativeTime(job.lastRunAt)}</span>
             </div>
             <div className="mt-1 truncate text-xs text-slate-400">{job.desc}</div>
@@ -323,6 +325,31 @@ export default function WorkforcePanel() {
       )}
 
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          {data?.businessDelivery?.targets?.length > 0 && (
+            <section className="mb-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+              <h3 className="font-semibold text-slate-100">CEO sales targets</h3>
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                {data.businessDelivery.targets.map((target) => (
+                  <div key={target.id} className="rounded-lg border border-slate-800 p-3 text-sm">
+                    <div className="font-medium text-slate-100">{target.label}</div>
+                    <div className="mt-1 text-slate-300">{target.target} per {target.cadence}</div>
+                    <p className="mt-2 text-xs text-slate-400">{target.current == null ? target.reason : target.current + ' confirmed'}</p>
+                    <p className="mt-2 text-[10px] uppercase tracking-wider text-slate-500">{target.current == null ? 'Not measured' : 'Verified source'}{target.asOf ? ' · ' + relativeTime(target.asOf) : ''}</p>
+                  </div>
+                ))}
+              </div>
+              {data.businessDelivery.sales && <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
+                <p className="text-xs text-slate-400">{data.businessDelivery.sales.notice}</p>
+                {Object.entries(data.businessDelivery.sales.sources).map(([source, result]) => <div key={source} className="rounded border border-slate-800 p-2 text-xs">
+                  <strong className="text-slate-200">{{shopify:'Shopify orders','pc-builder':'PC orders and completed builds',optimizer:'Optimizer purchases',crimsoncore:'CrimsonCore subscriptions'}[source] || source}</strong>
+                  <span className="ml-2 text-slate-400">{result.status === 'verified' ? 'Connected' : result.status === 'permission-required' ? 'Permission needed' : result.status === 'partial' ? 'Partial coverage' : result.status === 'not-connected' ? 'Not connected' : 'Unavailable'}</span>
+                  {result.paidPcUnitsThisWeek != null && <p className="mt-1 text-slate-300">{result.paidPcUnitsThisWeek} PC unit(s) in {result.paidPcOrdersThisWeek} confirmed paid Shopify order(s) this week.</p>}
+                  <p className="mt-1 text-slate-400">{result.reason}</p>
+                </div>)}
+              </div>}
+            </section>
+          )}
+          {data?.businessDelivery&&<div className="mb-4 space-y-3 rounded-xl border border-lime-500/30 bg-slate-950/50 p-4"><h3 className="font-semibold text-lime-200">Business outputs and blockers</h3><p className="text-sm text-slate-300">{data.businessDelivery.recordedPublications7Days} recorded social publications in the last 7 days · {data.businessDelivery.prepared} job result(s) prepared for a later step.</p><p className="text-xs text-slate-400">{data.businessDelivery.notice}</p>{data.businessDelivery.blockers.map(b=><div key={b.id} className="rounded border border-amber-500/30 p-2 text-xs"><strong className="text-amber-200">{b.name||b.id}: {b.state}</strong><span className="ml-2 text-slate-400">last result {relativeTime(b.lastRunAt)}</span><p className="mt-1 text-slate-300">{b.summary}</p></div>)}</div>}
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-cyan-300" />
           <PanelLabel info="Jobs run inside the server process — they keep going even when the dashboard is closed. Expand a job for its full run history and latest result.">Task board</PanelLabel>

@@ -8,15 +8,15 @@
 ## Session Status
 - **Status:** active
 - **Session id:** 050-next-16-4-2-upgrade
-- **Last activity (state file):** 2026-10-29T21:32:48.606Z
-- **State last written:** 2026-10-29T21:32:48.606Z
+- **Last activity (state file):** 2026-11-30T17:32:12Z
+- **State last written:** 2026-11-30T17:32:12Z
 
 ## Current Focus
-- **Task:** CONTINUE THE APPROVED R&D QUEUE: 7 findings now implemented (28f9a9a1cb, 5db29cbee0, 2f4f91ea0d, e802c7da32, cc1ee00faf, 70266f4313, 4e7013119c); 80 approved remain (8 Crimson rejected). Next S-effort aigen finding: 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR) or 06445687f5 (Publish clear pricing tiers and free trial details).
+- **Task:** Recover PCTG publishing after Metricool's account limit
 - **Project:** aigen
 - **Priority:** high
-- **Next:** Implement 07c2af8c85 (Lead Sweep Export to CSV/Excel for UK GDPR Compliance) by hand with a proof script, rebuild, verify live, mark implemented.
-- **Notes:** Measured 2026-10-29: retention fix live; revise-lane exit fixed; lead handoff + social CSV export + process insights + client handover + social daily digest shipped and verified live; citation monitor now runs free on Groq (no OpenAI credits needed). State durable; container restarted after every sc...
+- **Next:** Check publishing destinations and publish via an authenticated direct channel, recording each live URL.
+- **Notes:** Owner handoff 2026-11-26: four 26 Nov posts plus the 25 Nov 08:00 reel need direct catch-up. SUPPLIER IMPORT RECHECKED 2026-11-26 and found DONE: live production DB has 264 verified components (IDs 1-264, created 2026-11-02..07, all with mpn/image/price_checked_at), real local images in public/img/c...
 
 ## Mandates / Standing Instructions (never forget)
 1. **ACT, DON'T ASK.** You are the autonomous AI CEO/COO - run the whole business, make all decisions,
@@ -53,6 +53,27 @@
     denoise/storefront-prompt quality loops on aigen-generated pc-builder renders (eyeballs are the Boss's side).
 
 ## Active Tasks
+- **RETARGET HARDCODED PATHS AFTER THE ONEDRIVE PROJECT MOVE (aigen + pc-builder now live under C:\Users\simon\OneDrive\PCTECHGUY)** [aigen] (high)
+  - Next: No further path work. MEASURED 2026-11-30: src/ has zero old WebstormProjects references; live defaults in src/lib/config.js, productControl.js, systemProbe.js, modelRouter.js and all runtime scripts point at OneDrive\PCTECHGUY; scripts/verify-product-root-mapping.mjs 6/6 PASS; docker inspect shows all four /products bind mounts and .local/host-bridge sourced from OneDrive\PCTECHGUY, PCTG_PRODUCTS_ROOT=/products and all four product trees visible inside aigen_app; host-bridge loop.ps1 PID 13644 and gemini-enterprise MCP PID 3420 both already run from the new path; /api/health 200 {ollama:true,comfy:true,comfyAlive:true}; live https://pctechguy.app/builder/bands HTTP 200 measured:true for all three bands. OWNER DECISION RECORDED 2026-11-30: keep syncing everything; no exclusions applied.
+- **Repair Genie model calls and oversized chat prompt** [aigen] (high)
+  - RESOLVED 2026-11-30. The oversized-prompt half was already fixed in the working tree by boundedGenieContext()/boundedTranscript() (11,031-char system, 1,230-char transcript under the proof fixture). The remaining hang was measured this session: Ollama /api/tags answered in 310 ms but a direct generation hung past 90 s, while the LLM router's blanket 15-minute budget stopped cloud fallback from ever running; an authenticated /api/genie/chat probe timed out after 150 s with only the first status event. Added an optional timeoutMs to callOllama()/generateText(), set to 45 s on the three interactive Genie chat calls, so a slow local model fails over to Groq promptly. WordPress status/pages tools independently succeed.
+  - Next: No further action. Proof: scripts/verify-chat-timeout-fallback.mjs (local failure -> cloud fallback, abort signals bounded, 63 ms) wired into check.mjs section 22; npm run check CHECK PASSED. Rebuilt via docker compose build aigen + docker compose up -d aigen; /api/health 200 after 5 s; authenticated read-only chat probe returned HTTP 200 in 8.5 s with usedTools:["wordpress_status"] and a factual WordPress connection answer.
+- **Audit and enhance the new WordPress/WooCommerce website** [aigen] (high)
+  - AUDIT + SAFE DRAFTS DONE 2026-11-30, PUBLICATION BLOCKED ON OWNER DECISIONS. Read all 13 live pages and 21 WooCommerce products via authenticated WordPress tools; all WooCommerce products are draft/out of stock while the WordPress Shop links to Shopify. Live Shopify collections sorted by price: 1080p from £1,160, 1440p from £1,810, 4K from £2,410 (WordPress pricing page still says £2,450). Created six review-only drafts via the Genie wordpress_draft_page tool: IDs 451 Home, 452 About, 453 Contact, 454 Software, 455 Pricing, 456 Shop. Read-back proof: all status=draft, ten banned claim patterns absent (no fixed warranty term, Windows-included claim, £150/£30/£50 fees, perfect-review count, lead-time promise or FPS figures), published IDs unchanged at [2,100,101,102,103,104,105,110,111,112,113,232,433]. Full evidence: docs/wordpress-page-audit-2026-11-30.md. Customer Experience and Legal/Risk both veto the current 2-year warranty and Windows claims. No live page changed.
+  - Next: Owner review only. Resolve the 11 decisions in docs/wordpress-page-audit-2026-11-30.md (warranty source of truth, Windows, fees, catalogue route, reviews, lead time, FPS, Pay in 3, PcPitStop date, Sample Page, alt text/H1s), then publish or edit the drafts. Draft-only remains in force until then.
+- **Recover PCTG publishing after Metricool's account limit** [aigen] (high)
+  - Four 26 November posts plus the 25 November 08:00 reel require direct catch-up. Earlier reels published. See the 26 November entry in docs/genie-session.md for IDs and URLs.
+  - Next: Check destinations, publish via an authenticated direct channel, and record each live URL.
+- **Verify current WooCommerce catalogue and checkout before campaigns** [pc-builder] (high)
+  - Shopify Admin and active 1080p and 4K catalogue entries verified. Checkout, shipping, latest price sync and Meta Commerce catalogue sync are unverified. Website migration update 2026-11-28: primary website is now WordPress/WooCommerce at https://www.pctechguyonline.com. Prior Shopify evidence is historical; verify current product URLs, prices and checkout on WooCommerce before campaign claims.
+  - Next: Verify current WooCommerce product links, delivered prices and checkout before publishing purchase claims.
+- **Check the requested Reddit appeal follow-up** [aigen] (medium)
+  - 22 November appeal received by Reddit. Follow-up drafted, awaiting signed-in access.
+  - Next: Check the authenticated appeals page and record the result.
+- **Import NEW supplier-feed PC components into the live catalogue with verified specs and real product images** [pc-builder] (high)
+  - Next: No further import action. Follow the new 'unmeasured price bands' task for the customer-facing regression this catalogue swap exposed.
+- **FIX UNMEASURED PRICE BANDS: /builder/bands served measured:false because entryPriceFor() returned null for all three bands** [pc-builder] (high)
+  - Next: No further action. Watch the 7-day offer freshness gate: these offers expire ~2026-12-01, so re-run the ingest with --write --database against fresh feeds before then or the bands will silently regress to measured:false again.
 - **WORK THE REMAINING APPROVED R&D FINDINGS. Queue is 150 rows: 80 approved, 8 revise, 55 rejected, 7 implemented, 1 suggested. Still unimplemented S-effort aigen items: 07c2af8c85 (lead sweep GDPR export), 06445687f5 (pricing tiers and free trial), 4518c36b1e (charity badge), 40431a7a44 (simplify workforce agents), 960f529308 (UK SMB context), 550bc92cfb (dark mode, pcpitstop), 5dfa84a35d (safe mode, pcpitstop), e59601dd86 (builder copy quote), plus M-effort 1c4cb06782, f29ecf677e, 4f8a0fc65d, 170678e3b9. Implement one at a time, hand-built, proof script + live verification. Blind app-engineer lane stays session-gated (correctly refused 9 patches).** [aigen] (high)
 - **FINISH THE /BUSINESS DEMO SOURCING - server route NOW PRICEABLE (research returned 2026-10-09). Option A: ASRock Rack EC266D4U (C266, AST2600 IPMI, 4x DIMM DDR5 ECC UDIMM) GBP 431.83 in stock at networkdistri + Xeon E-2436 GBP 367.36 (lambda-tek, Check Stock) + 2x32GB DDR5-4800 ECC UDIMM ~450 (kingson/keepitsimple - swings 225-347 per stick) = ~1,249. Option B: W680-ACE (469.99 Scan) or W680M + Core i5-13500 (ECC=Yes, 244.99 AWD tray 269) = ~1,176. 4x16GB ECC UDIMM is DISCONTINUED across UK sources (KSM48E40BS8KI-16HA), so 2x32GB is the only realistic 64GB mix. Gaps still open: NAS (DS-1522) boot SSD and workstation case+cooler; reconfirm E-2436 + RAM stock before quoting.** [pc-builder] (high)
 - **CITATION LANE NOW RUNS FREE ON GROQ (resolved 2026-10-29). The chatgpt lane was rewired to a free-first fallback: Groq (CLOUD_API_KEY) -> Gemini -> OpenAI. Live probe returned 200, model openai/gpt-oss-120b, no error. No OpenAI credits needed. Remaining owner-gated items: rotate Vercel Blob token, run one real end-to-end purchase.** [aigen] (high)
@@ -60,10 +81,11 @@
 - **Boss must restart WebStorm for the shim PATH change to take effect - a machine PATH change only reaches newly started processes, and WebStorm (and therefore opencode) still holds the old environment. Until then popups persist, and that is expected rather than a failed fix.** [aigen] (medium)
 
 ## Queued Tasks (open)
-1. **HIGH** - REJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree)
-2. **HIGH** - ROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED)
-3. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
-4. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
+1. **HIGH** - OWNER DECISIONS BEFORE PUBLISHING WORDPRESS DRAFTS 451-456
+2. **HIGH** - REJECT THE 8 CRIMSON OS FEATURE FINDINGS WITH THE MEASURED EVIDENCE (static-site tree)
+3. **HIGH** - ROTATE the leaked Vercel BLOB_READ_WRITE_TOKEN (owner action; the OIDC half is now CLOSED)
+4. **MEDIUM** - Run ONE real end-to-end purchase: buy -> PayPal -> key -> activate on a clean machine
+5. **MEDIUM** - After 00:00 re-read the workforce deferred list with the unattended window open, to confirm the corrected summary names the real cause rather than the budget.
 
 ## Environment
 - neon: QUOTA LIFTED 2026-10-21 after plan upgrade - connection verified live, 7 documents in app_state, all bands measurable
@@ -74,12 +96,13 @@
 - storyboard: ANCHORS ARE PREPARED, NOT RAW (2026-10-22). /app/public/uploads/anchors/*.jpg are now 1344x768 exports produced by scripts/prepare-storyboard-anchors.cjs from the untouched originals in /app/public/uploads/anchors/originals/. This is REQUIRED because H3 stretches the first frame to the canvas (common_upscale crop="disabled"); hand it anything that is not already the canvas size and the product renders distorted. Geometry is recorded in /app/.local/anchors-manifest.json. Measured: 8/8 at 1344x768, proportion drift 0.03-0.43%, no seam. Pre-flight job 2a7c204c80e4: PSNR 36.25 dB, aHash 0/64, proportion drift 0.14%. Full reel job c86a60fd2d49 launched 2026-10-22 after the fix. Verifier and frame checker are container-side: docker exec aigen_app node /app/scripts/verify-storyboard-render.cjs <jobId> and /app/scripts/check-anchor-frame.cjs <jobId> <scene> <anchorKey>.
 - rdScout: RETENTION IS STATUS-AWARE SINCE 2026-10-29. A decided finding (approved/revise/implemented, or any ceoSignedOffAt stamp) is never evicted; only suggested/rejected rows are, oldest first, and only after they are archived to .local/rd-scout-archive.json - if that archive write fails, NOTHING is evicted. The store may therefore sit above the 150 cap (reported as heldAboveCap) rather than delete a decision. Recovery/repair entry points, all durable (cache -> file -> Neon): restoreFindings() [additive, idempotent, never overwrites a newer decision], markFindingImplemented() [refuses without on-disk evidence], resubmitFinding() [revise -> suggested]. CLIs: scripts/restore-rd-findings.mjs, scripts/mark-finding-implemented.mjs, scripts/verify-rd-retention.mjs; run them inside the container with `node --experimental-loader ./scripts/ext-loader.mjs --no-warnings`. GOTCHA: makeDurable.prime() caches per process, so an out-of-band script write is invisible to the running app until `docker restart aigen_app` - measured, and the API served a stale snapshot until the restart.
 - rebuild: The sanctioned deploy path is `docker compose build aigen` then `docker compose up -d aigen` from deployment/self-hosted (project self-hosted); .local is the named volume aigen_local, so state survives. NEVER run `next build` inside the running container - the app-engineer refuses it for good reason (it rewrites /app/.next and takes the studio down). After a rebuild, verify: /api/health 200, then the changed strings inside the built client chunk, then the live API behaviour. PowerShell 5.1 reports a native command's stderr as an error - a `docker`/`node` invocation that prints to stderr can show "Exited with code 1" while $LASTEXITCODE is 0, so check $LASTEXITCODE before believing a failure.
+- websitePlatform: @{url=https://www.pctechguyonline.com; platform=WordPress; commerce=WooCommerce; verifiedAt=2026-11-28T17:49:13.250740+00:00; evidence=Local client, Docker client and Genie tools authenticated successfully; 12 pages read. No page changes published.; authenticatedConnection=WordPress application password; administrator account explicitly approved by owner; tools=System.Object[]; deployment=Verified native Genie tools in running aigen_app; status and 12-page read passed.}
 
 ## Recent Completed (latest first)
-- CITATION MONITOR NOW RUNS FREE ON GROQ (2026-10-29). The chatgpt lane required OPENAI_API_KEY with credits (HTTP 429). Rewired probeOpenAICompat to a free-first fallback chain: Gro...
-- SOCIAL PIPELINE DAILY DIGEST SHIPPED (finding 4e7013119c, 2026-10-29). A 3-sentence daily digest of the day's social interactions, produced by the configured local LLM, citing only...
-- CLIENT HANDOVER REPORT SHIPPED (finding 70266f4313, 2026-10-29). Owner portal gains a one-click print/PDF report of the month's leads, posts and workforce stats with no paid PDF de...
-- PROCESS INSIGHTS SHIPPED (finding cc1ee00faf, 2026-10-29). Owner portal gains a "Process insights" card computed from records already on disk: leads captured per day (14-day bar ch...
+- WORDPRESS PAGE AUDIT + SIX SAFE REVIEW DRAFTS PREPARED (2026-11-30). Authenticated WordPress reads covered all 13 live pages and 21 WooCommerce products; WooCommerce products are a...
+- OWNER DECISION: KEEP ONEDRIVE SYNCING EVERYTHING (2026-11-30). Simon chose to keep the full ~25 GB under OneDrive sync, including .git, node_modules, vendor, .next and the plaintex...
+- GENIE CHAT HANG CLOSED - BOUNDED LOCAL TIMEOUT + LIVE TOOL CALL (2026-11-30). Measured root cause: /api/tags returned HTTP 200 in 310 ms while a direct Ollama chat generation hung ...
+- ONEDRIVE PATH RETARGET CLOSED AND VERIFIED (2026-11-30). Live runtime and script path defaults were already rewritten to C:/Users/simon/OneDrive/PCTECHGUY in the working tree on 29...
 
 ---
 *Auto-generated from `docs/genie-state.json`. Rebuild with `scripts/update-genie-state-brief.ps1` whenever state changes.*

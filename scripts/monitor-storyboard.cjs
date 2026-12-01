@@ -8,8 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const JOB_FILE = 'C:/Users/simon/WebstormProjects/aigen/.local/storyboard-job.json';
-const LOG_FILE = 'C:/Users/simon/WebstormProjects/aigen/.local/storyboard-monitor.log';
+const JOB_FILE = 'C:/Users/simon/OneDrive/PCTECHGUY/aigen/.local/storyboard-job.json';
+const LOG_FILE = 'C:/Users/simon/OneDrive/PCTECHGUY/aigen/.local/storyboard-monitor.log';
 const MAX_MS = Number(process.argv[2] || 8 * 60 * 60 * 1000);
 
 function log(line) {

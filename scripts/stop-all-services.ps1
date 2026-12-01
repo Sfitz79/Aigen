@@ -13,7 +13,7 @@
 param([switch]$DryRun)
 
 $ErrorActionPreference = 'SilentlyContinue'
-$LogFile = 'C:\Users\simon\WebstormProjects\aigen\.local\service-control.log'
+$LogFile = 'C:\Users\simon\OneDrive\PCTECHGUY\aigen\.local\service-control.log'
 New-Item -ItemType Directory -Force -Path (Split-Path $LogFile) | Out-Null
 
 function Log([string]$msg) {
@@ -43,24 +43,60 @@ function Kill-Named([string[]]$names, [string]$label) {
   }
 }
 
+function Kill-Tree([string]$filter, [string]$label) {
+  $procs = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match $filter }
+  foreach ($p in $procs) {
+    Log ("STOP TREE {0} (PID {1}) - {2}" -f $label, $p.ProcessId, $p.Name)
+    if (-not $DryRun) { & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-Null }
+  }
+  if (-not $procs) { Log ("STOP TREE {0} - nothing running" -f $label) }
+}
+
+$ManagedTasks = @(
+  'aigen-comfy-window-gate',
+  'aigen-tunnel-services',
+  'aigen-tunnel-services-user',
+  'PCTG Byparr Price Proxy',
+  'PCTG aigen workforce heartbeat',
+  'PCTG aigen host GPU heartbeat'
+)
+
 Log '==== STOP ALL SERVICES ===='
 if ($DryRun) { Log 'DRY RUN - preview only, nothing was stopped.' }
 
+# Pause scheduled launchers first so they cannot race the process cleanup.
+foreach ($taskName in $ManagedTasks) {
+  $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+  if ($task) {
+    Log ("TASK  stop and disable: {0}" -f $taskName)
+    if (-not $DryRun) {
+      Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+      Disable-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue | Out-Null
+    }
+  }
+}
+
 # 1. Aigen Studio node server + Next.js children (port 3000 / 3443)
-Kill-Cmd 'node.exe' 'server\.js|WebstormProjects\\aigen'
+Kill-Cmd 'node.exe' 'server\.js|(WebstormProjects|PCTECHGUY)\\aigen'
 
 # 2. WebStorm IDE (main + stdioMcpServer child)
 Kill-Named @('webstorm64') 'WebStorm IDE'
 
 # 3. ComfyUI (F:\ComfyUI_windows_portable python)
 Kill-Cmd 'python.exe' 'ComfyUI'
+Kill-Tree 'ComfyUI\\main.py' 'ComfyUI process tree'
 
 # 4. Cloudflare tunnel (aigen-studio) then ngrok tunnel (publicBaseUrl fallback)
 Kill-Cmd 'cloudflared.exe' 'aigen-studio'
 Kill-Named @('ngrok') 'ngrok tunnel'
+Kill-Tree 'comfy-tunnel-proxy\\.cjs|ollama-tunnel-proxy\\.cjs|host-tts-service\\.cjs|host-bridge\\loop\\.ps1' 'Aigen host services'
 
 # 5. Ollama (tray app + serve)
 Kill-Named @('ollama app', 'ollama') 'Ollama'
+Kill-Tree 'ollama(\\.exe)?\s+serve' 'Ollama server'
+
+# Byparr runs outside the Aigen repository and is launched by its own task.
+Kill-Tree 'C:\\Program Files\\Python311\\Scripts\\uv\.exe.*main\.py|Byparr.*playwright' 'Byparr'
 
 # 6. pc-builder local PHP dev server (127.0.0.1:8124)
 Kill-Cmd 'php.exe' '8124'
@@ -68,7 +104,7 @@ Kill-Cmd 'php.exe' '8124'
 # 7. Docker self-hosted stack (compose project 'aigen', excludes the
 #    'aigen' service - host Studio owns port 3000)
 if (-not $DryRun) {
-  Push-Location 'C:\Users\simon\WebstormProjects\aigen\deployment\self-hosted'
+  Push-Location 'C:\Users\simon\OneDrive\PCTECHGUY\aigen\deployment\self-hosted'
   Log 'DOCKER compose down (self-hosted stack)'
   & docker compose down --remove-orphans 2>&1 | ForEach-Object { Log ("  " + $_) }
   Pop-Location

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { dataFile, CONFIG } from './config.js';
 import path from 'node:path';
+import os from 'node:os';
+import * as babelParser from 'next/dist/compiled/babel/parser.js';
 import { execFile } from 'node:child_process';
 import { builtinModules } from 'node:module';
 import { promisify } from 'node:util';
@@ -30,7 +32,7 @@ const PRODUCTS = {
   },
   builder: {
     label: 'AI Builder (pctechguy.app)',
-    root: 'C:/Users/simon/WebstormProjects/pc-builder',
+    root: 'C:/Users/simon/OneDrive/PCTECHGUY/pc-builder',
     stack: 'laravel',
     entries: ['composer.json', 'artisan', 'routes/web.php'],
     srcRoots: ['app', 'routes', 'resources/views', 'config'],
@@ -39,16 +41,16 @@ const PRODUCTS = {
   },
   optimizer: {
     label: 'PCTG System Optimizer Pro / Crimson Core',
-    root: 'C:/Users/simon/WebstormProjects/pctg-system optimizer',
+    root: 'C:/Users/simon/OneDrive/PCTECHGUY/pctg-system optimizer',
     stack: 'electron-react',
-    entries: ['package.json', 'index.html', 'pctg-optimizer/app/index.html'],
+    entries: ['package.json', 'landing/index.html', 'web/index.html', 'pctg-optimizer/app/index.html'],
     srcRoots: ['pctg-optimizer/app', 'src', 'server', 'tools'],
     safeRoots: ['pctg-optimizer/app', 'src', 'server', 'tools'],
     blurb: 'React+Vite+Express desktop/web optimisation suite: Optimizer, gaming presets, diagnostics, InsightSphere, OEM build wizard, MSP fleet management, Crimson Core shell.',
   },
   crimson: {
     label: 'Crimson OS (landing/advert)',
-    root: 'C:/Users/simon/WebstormProjects/crimsoncore-os-advert',
+    root: 'C:/Users/simon/OneDrive/PCTECHGUY/crimsoncore-os-advert',
     stack: 'static',
     entries: ['public/index.html'],
     srcRoots: ['public'],
@@ -57,7 +59,7 @@ const PRODUCTS = {
   },
 pcpitstop: {
     label: 'PCTG Optimizer (charity)',
-    root: 'C:/Users/simon/WebstormProjects/pcpitstop-system optimizer',
+    root: 'C:/Users/simon/OneDrive/PCTECHGUY/pcpitstop-system optimizer',
     stack: 'node-stub',
     entries: ['package.json', 'index.js'],
     srcRoots: ['.'],
@@ -120,7 +122,7 @@ function jsonFiles(root, srcRoots, sample = 250) {
     if (scanned >= sample) break;
     scanned += 1;
     try {
-      JSON.parse(fs.readFileSync(f, 'utf8'));
+      JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
     } catch {
       bad.push(path.relative(root, f).replace(/\\/g, '/'));
       if (bad.length >= 8) break;
@@ -242,7 +244,7 @@ function featureInventory(product, root) {
  * Are sibling product trees reachable from HERE?
  *
  * MEASURED 2026-10-06. The PRODUCTS table above lists sibling projects by
- * their Windows HOST paths (C:/Users/simon/WebstormProjects/...). The studio runs
+ * their Windows HOST paths (C:/Users/simon/OneDrive/PCTECHGUY/...). The studio runs
  * inside the aigen_app Linux container, where that path does not exist - and
  * neither does git itself (`which git` -> missing).
  *
@@ -277,7 +279,7 @@ const REACHABILITY = productTreeReachability();
  * Resolve a product root to a path THIS process can actually open.
  *
  * MEASURED 2026-10-11: every product above except `aigen` is listed by its Windows
- * HOST path (C:/Users/simon/WebstormProjects/...). The studio runs in the aigen_app
+ * HOST path (C:/Users/simon/OneDrive/PCTECHGUY/...). The studio runs in the aigen_app
  * Linux container, where that path does not exist. The damage was not subtle and not
  * new: product-qc reported four of five products unhealthy because it could not see
  * them, and the app-engineer refused every optimizer finding with
@@ -286,7 +288,7 @@ const REACHABILITY = productTreeReachability();
  *
  * A mount alone does NOT fix this. Docker Desktop cannot bind-mount a Windows host
  * path to the same string inside a Linux container, so even once the trees are
- * mounted, "C:/Users/simon/WebstormProjects/pc-builder" still is not a path that
+ * mounted, "C:/Users/simon/OneDrive/PCTECHGUY/pc-builder" still is not a path that
  * exists in here. The mapping below is the missing half.
  *
  * How it maps: each host product tree is bind-mounted under PCTG_PRODUCTS_ROOT using
@@ -578,6 +580,14 @@ async function verifyTouchedFile(product, file) {
       return { ok: false, via: 'php -l', error: String(e?.stderr || e?.message || '').split('\n')[0].slice(0, 200) };
     }
   }
+  if (product.stack === 'nextjs' && ['.js', '.mjs', '.jsx'].includes(ext)) {
+    try {
+      babelParser.parse(fs.readFileSync(file, 'utf8'), { sourceType: 'unambiguous', plugins: ['jsx'] });
+      return { ok: true, via: 'JSX syntax' };
+    } catch (error) {
+      return { ok: false, via: 'JSX syntax', error: String(error.message).slice(0, 200) };
+    }
+  }
   if (ext === '.js' || ext === '.mjs') {
     try {
       await execFileAsync('node', ['--check', file], { timeout: 30000, windowsHide: true });
@@ -742,6 +752,40 @@ function checkImportSpecifiers(specs, product, targetFile) {
   return { ok: true };
 }
 
+function withoutJsxMarkup(fileContent, patch, block) {
+  const prefix = patch.action === 'append'
+    ? fileContent + '\n'
+    : fileContent.slice(0, fileContent.indexOf(patch.find));
+  const suffix = patch.action === 'append'
+    ? '\n'
+    : fileContent.slice(prefix.length + patch.find.length);
+  const ast = babelParser.parse(prefix + block + suffix, { sourceType: 'unambiguous', plugins: ['jsx'] });
+  const ranges = [];
+  function visit(node) {
+    if (!node?.type || node.end <= prefix.length || node.start >= prefix.length + block.length) return;
+    if (node.type === 'JSXText') ranges.push(node);
+    if (node.type === 'JSXAttribute') ranges.push(node.name);
+    if (node.type === 'JSXOpeningElement' || node.type === 'JSXClosingElement') {
+      const name = node.name;
+      if (name.type === 'JSXNamespacedName' || (name.type === 'JSXIdentifier' && /^[a-z]/.test(name.name))) {
+        ranges.push(name);
+      }
+    }
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else visit(value);
+    }
+  }
+  visit(ast);
+  let code = block;
+  for (const range of ranges) {
+    const start = Math.max(0, range.start - prefix.length);
+    const end = Math.min(block.length, range.end - prefix.length);
+    code = code.slice(0, start) + code.slice(start, end).replace(/[^\r\n]/g, ' ') + code.slice(end);
+  }
+  return code;
+}
+
 function patchSanityCheck(product, patch, fileContent) {
   const block = patch.action === 'append' ? String(patch.text || '') : String(patch.replace || '');
   if (block.length > 2500) {
@@ -787,7 +831,15 @@ function patchSanityCheck(product, patch, fileContent) {
     );
     // Strip string literals and template literals so their content can't
     // masquerade as identifiers ("Junk" inside 'Junk File Cleaning').
-    const codeText = block
+    let codeBlock = block;
+    if (product.stack === 'nextjs' && block.includes('<')) {
+      try {
+        codeBlock = withoutJsxMarkup(fileContent, patch, block);
+      } catch (error) {
+        return { ok: false, reason: `invalid JavaScript or JSX: ${error.message}` };
+      }
+    }
+    const codeText = codeBlock
       .replace(/'[^'\n]*'/g, '')
       .replace(/"[^"\n]*"/g, '')
       .replace(/`[^`]*`/g, '');
@@ -845,36 +897,48 @@ function patchSanityCheck(product, patch, fileContent) {
 }
 
 async function verifyAigenBuild() {
-  // A `next build` IN THE PRODUCTION CONTAINER TAKES THE STUDIO DOWN. See the full
-  // measurement in lib/pcpitstop.js verifyBuild() - on 2026-10-09 a scheduled job ran
-  // exactly this class of command at 00:00 against /app, deleting /app/.next's BUILD_ID
-  // and manifests, and the app restart-looped 17 times on "Could not find a production
-  // build in the '.next' directory".
-  //
-  // This is the SECOND path to that behaviour, found by the new check.mjs guard. The
-  // first one being fixed is no guarantee there is not a third, which is precisely why
-  // the check asserts the property across src/lib rather than trusting a list.
-  //
-  // So it refuses on a production runtime, loudly, instead of building.
-  if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
-    const error =
-      'REFUSED: production runtime. `next build` rewrites /app/.next and would delete the ' +
-      'live BUILD_ID and manifests, taking the studio down. Verify on a dev machine or a ' +
-      'disposable build container instead.';
-    console.error(`[productControl] ${error}`);
-    return { ok: false, refused: true, fatal: true, error };
+  const source = process.cwd();
+  const production = process.env.NODE_ENV === 'production';
+  if (production && process.env.VERCEL) {
+    return { ok: false, refused: true, error: 'Isolated build verification requires the self-hosted runner.' };
   }
 
-  const nextBin = path.join(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
-  const args = ['build'];
-  return new Promise((resolve) => {
-    execFileAsync(process.execPath, [nextBin, ...args], { cwd: process.cwd(), timeout: 240000, windowsHide: true, maxBuffer: 1024 * 1024 })
-      .then(() => resolve({ ok: true }))
-      .catch((e) => resolve({ ok: false, error: String(e?.stdout || e?.stderr || e?.message || 'build failed').slice(-1200) }));
-  });
+  let staging;
+  try {
+    // Next owns the output directory and may delete it. Give the verifier a
+    // private project root so it never sees the server's live .next directory.
+    staging = fs.mkdtempSync(path.join(os.tmpdir(), 'aigen-engineer-build-'));
+    for (const entry of ['src', 'public', 'package.json', 'package-lock.json', 'next.config.mjs', 'jsconfig.json', 'tsconfig.json', 'postcss.config.mjs']) {
+      const from = path.join(source, entry);
+      if (!fs.existsSync(from)) continue;
+      fs.cpSync(from, path.join(staging, entry), {
+        recursive: true,
+        filter: file => {
+          const relative = path.relative(source, file).split(path.sep).join('/');
+          return relative !== 'public/generated' && relative !== 'public/uploads';
+        },
+      });
+    }
+    fs.symlinkSync(path.join(source, 'node_modules'), path.join(staging, 'node_modules'), 'junction');
+    const nextBin = path.join(staging, 'node_modules', 'next', 'dist', 'bin', 'next');
+    await execFileAsync(process.execPath, [nextBin, 'build', '--webpack'], {
+      cwd: staging, timeout: 240000, windowsHide: true, maxBuffer: 4 * 1024 * 1024,
+    });
+    if (!fs.existsSync(path.join(staging, '.next', 'BUILD_ID'))) {
+      return { ok: false, error: 'Isolated Next.js build did not emit a BUILD_ID.' };
+    }
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: String(error?.stderr || error?.stdout || error?.message || 'Isolated build failed').slice(-1200) };
+  } finally {
+    if (staging) {
+      try { fs.rmSync(staging, { recursive: true, force: true }); }
+      catch (error) { console.warn('[productControl] Could not remove the isolated build workspace:', error.message); }
+    }
+  }
 }
 
-function stampRefusal(finding) {
+function stampRefusal(finding, feedback = 'No safe patch was produced.') {
   try {
     const rdsPath = dataFile('rd-scout.json');
     const rds = readJson(rdsPath, { findings: [] });
@@ -882,11 +946,18 @@ function stampRefusal(finding) {
     if (idx === -1) return;
     rds.findings[idx].engineerRefusedAt = new Date().toISOString();
     rds.findings[idx].engineerRefusedAtMs = Date.now();
+    rds.findings[idx].implementationFeedback = String(feedback).slice(0, 600);
     writeJson(rdsPath, rds);
   } catch {}
 }
 
 async function buildImplementation(product, finding) {
+  if (!finding.implementationFeedback) {
+    const previous = readJson(ENGINEER_STATE(), { history: [] }).history?.find(
+      (entry) => entry.findingId === finding.id && entry.applied === false && entry.detail,
+    );
+    if (previous) finding = { ...finding, implementationFeedback: String(previous.detail).slice(0, 600) };
+  }
   const files = safeFilesFor(product);
 
   // FIXED 2026-10-03. This was `files.slice(0, 60)` - a flat alphabetical
@@ -1003,7 +1074,7 @@ async function buildImplementation(product, finding) {
     `You are the Aigen App Engineer â€” an autonomous senior full-stack developer implementing a CEO-APPROVED R&D improvement for ${product.label} (${product.blurb}).\n` +
     `Rules:\n` +
     `1. Edit a REAL existing file by choosing from the supplied file list ONLY. Never invent paths.\n` +
-    `2. PREFER 'append' â€” appending a small self-contained block at the end of a real file is the SAFEST and always possible. Only use 'replace' when you can copy the find verbatim from the REAL CURRENT FILE CONTENT below.\n` +
+    `2. Prefer replacing existing behaviour using an exact excerpt. Append only a necessary self-contained export with an existing caller; never append unused helpers or handlers outside their component.\n` +
     `3. For replace, 'find' MUST be copied character-for-character from the REAL CURRENT FILE CONTENT below; keep it short but unique. Never guess find text, never invent placeholder comments like "// Add ...".\n` +
     `4. Never touch config files, secrets, lockfiles, package.json, .env* or next.config. Never delete data.\n` +
     `5. The added block MUST NOT contain comments (no // or /* */). No require() or module.exports in files. No new 'import' lines unless an identical import already exists in that file. Keep code self-contained.\n` +
@@ -1012,7 +1083,7 @@ async function buildImplementation(product, finding) {
     `8. Respond ONLY with JSON: {"title":"<short>","file":"<relative path from this list>","action":"append|replace","text":"<append text>","find":"<replace find>","replace":"<replace text>","verification":"<how you verified it is safe>"}.\n` +
     `9. If you cannot safely produce a complete, valid JSON patch, respond with {"skipReason":"exactly why"}. NEVER emit partial JSON.\n` +
     `Available files (relative to product root, first ${sample.length} of ${files.length}):\n${sample.join('\n')}${excerptBlock}`;
-  const prompt = `R&D improvement (CEO-approved) to implement:\n- Title: ${finding.title}\n- Category: ${finding.category}\n- Why: ${finding.why}\n- Action requested: ${finding.action}\n- CEO EXECUTIVE GUIDANCE: ${finding.ceoGuidance || 'Implement exactly as described; keep it shippable, verified and on-brand.'}\n\nEmit the implementation patch now.`;
+  const prompt = `R&D improvement (CEO-approved) to implement:\n- Title: ${finding.title}\n- Category: ${finding.category}\n- Why: ${finding.why}\n- Action requested: ${finding.action}\n- CEO EXECUTIVE GUIDANCE: ${finding.ceoGuidance || 'Implement exactly as described; keep it shippable, verified and on-brand.'}\n- Validation feedback from a rejected patch: ${finding.implementationFeedback || 'None. All validation guards still apply.'}\n\nEmit the implementation patch now.`;
   let raw = String(await generateText({ system: sys, prompt, json: true, temperature: 0.2, maxTokens: 2200 }));
   let parsed = extractJson(raw);
   // One automatic retry: the long system prompt occasionally makes the local
@@ -1056,19 +1127,20 @@ const patchLooksBad = (p) =>
 raw = String(
       await generateText({
         system:
-          `You implement ONE small CEO-approved code change in ${product.label}. You MUST use action "append" ONLY - never replace. ` +
+          `You implement ONE small CEO-approved code change in ${product.label}. Use replace for an existing behaviour, copying find exactly from the current excerpt. Append only a necessary self-contained export used by an existing consumer. ` +
           `Reply with ONLY JSON: ` +
-          `{"area":"<pick one EXACT area from the list below>","action":"append","text":"<exact self-contained block to append at file end>","verification":"<check performed>"}. ` +
+          `{"area":"<pick one EXACT area from the list below>","action":"append|replace","text":"<append block>","find":"<exact existing text>","replace":"<replacement>","verification":"<check performed>"}. ` +
           `CRITICAL: you may NOT write a "file" path. You pick an AREA from the list and the system resolves the real file for you. ` +
           `Attempting to name a file path is what caused previous failures. ` +
           `Rules: NO COMMENTS ANYWHERE in text (no // lines, no /* */ lines, no <!-- --> lines, no commented-out code - plain code/markup only), ` +
           `keep under 2500 chars, ` +
           `${badFile}do NOT include the file CONTENTS in your reply, only the JSON. If the change cannot be done safely, reply {"skipReason":"..."}.\n` +
           `The change to implement is: ${finding.title} - ${finding.action}\n` +
-          `Available areas - the "area" value MUST be one of these ${areaNames.length} strings, copied EXACTLY:\n${areaList}\n` +
+          `Previous validation feedback: ${finding.implementationFeedback || 'None'}. Do not repeat the refused code. Use only identifiers declared in the target file or declared in your block.\n` +
+          `Available areas - the "area" value MUST be one of these ${areaNames.length} strings, copied EXACTLY:\n${areaList}\n${excerptBlock}\n` +
           `For example a valid "area" value is "${areaNames[0] || ''}". ` +
           `NEVER put the finding title, the change description or any sentence in "area" - putting prose there is what caused the previous refusal.`,
-        prompt: 'Emit the append-only JSON patch now.',
+        prompt: 'Emit a valid JSON patch using the current source excerpt and all validation rules.',
         json: true,
         temperature: 0.2,
         maxTokens: 1600,
@@ -1289,15 +1361,22 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   }
 
   if (!patch) {
-    stampRefusal(finding);
+    stampRefusal(finding, skipReason);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: skipReason || 'no patch' });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped â€” ${skipReason || 'no safe patch (already satisfied?)'}.` };
   }
 
-  const applied = applyVerifiedPatch(product, patch);
+  let applied = applyVerifiedPatch(product, patch);
+  if(!applied.ok){
+    if(applied.backupPath)rollback(applied.backupPath,path.join(productRoot(product),applied.rel||patch.file));
+    try{
+      const repaired=await buildImplementation(product,{...finding,implementationFeedback:String(applied.error||'Validation failed').slice(0,600)});
+      if(repaired?.file&&!repaired.skipReason){patch=repaired;applied=applyVerifiedPatch(product,patch);}
+    }catch(error){console.warn('[app-engineer] Bounded repair failed:',String(error?.message||error).slice(0,160));}
+  }
   if (!applied.ok) {
     if (applied.backupPath) rollback(applied.backupPath, path.join(productRoot(product), applied.rel ? applied.rel : patch.file));
-    stampRefusal(finding);
+    stampRefusal(finding, applied.error);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: applied.error });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `Patch refused for ${product.label}: ${applied.error}` };
   }
@@ -1306,7 +1385,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   const proof = await verifyTouchedFile(product, filePath);
   if (!proof.ok) {
     rollback(applied.backupPath, filePath);
-    stampRefusal(finding);
+    stampRefusal(finding, proof.error || proof.note || 'Touched-file verification failed.');
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: ${proof.error}` });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (${proof.via} failed: ${proof.error}).` };
   }
@@ -1316,7 +1395,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     buildProof = await verifyAigenBuild();
     if (!buildProof.ok) {
       rollback(applied.backupPath, filePath);
-      stampRefusal(finding);
+      stampRefusal(finding, buildProof.error);
       log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed â€” ${buildProof.error.slice(0, 160)}` });
       return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (next build failed: ${buildProof.error.slice(0, 200)}).` };
     }

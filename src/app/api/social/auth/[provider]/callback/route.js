@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { facebookExchange, xExchange, tiktokExchange, threadsExchange, redditExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
+import { facebookExchange, xExchange, tiktokExchange, threadsExchange, redditExchange, linkedinExchange, consumeLoginRequest, isSocialLoginAllowed } from '@/lib/socialAuth';
 import { makeToken, SESSION_COOKIE, SESSION_TTL_MS } from '@/lib/auth';
 import { CONFIG, dataDir } from '@/lib/config';
 import { TIKTOK_HANDSHAKE_COOKIE } from '../route.js';
@@ -14,6 +14,7 @@ const EXCHANGERS = {
   tiktok: tiktokExchange,
   threads: threadsExchange,
   reddit: redditExchange,
+  linkedin: linkedinExchange,
 };
 
 function resolveBase(request, fallbackUrl) {

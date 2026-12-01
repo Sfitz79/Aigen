@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+const headers={};
+if(process.env.AUTH_PASSWORD){const exp=String(Date.now()+120000);headers.Cookie='aigen_session='+exp+'.'+crypto.createHmac('sha256',process.env.AUTH_PASSWORD).update(exp).digest('hex');}
+const base='http://127.0.0.1:3000';
+const response=await fetch(base+'/api/owner-portal',{headers,signal:AbortSignal.timeout(45000)});
+assert.equal(response.status,200);const portal=await response.json();
+const findings=portal.rdScout.recent;
+assert.equal(findings.length,portal.rdScout.total);
+assert.ok(findings.every(f=>!f.workflow.readyToImplement||(f.status==='approved'&&(f.ceoGuidance||f.ceoSignedOffAt))));
+assert.ok(findings.filter(f=>f.status==='rejected').every(f=>!f.workflow.readyToImplement&&!f.workflow.needsCeoReview));
+const recovered=new Set(['draft-1792831265441-b2a4af','draft-1792831265442-3f5dfb','draft-1792831303792-3316f5']);
+const drafts=portal.marketingDrafts.drafts.filter(d=>recovered.has(d.id));
+assert.equal(drafts.length,3);assert.ok(drafts.every(d=>d.status==='awaiting-image'&&d.specs&&d.message));
+assert.ok(drafts.every(d=>!/ready to ship/i.test(d.message)));
+for(const route of ['/ops','/automation'])assert.equal((await fetch(base+route,{headers})).status,200);
+assert.equal((await fetch(base+'/definitely-not-a-real-studio-tab',{headers})).status,404);
+// Rejected implementation must stop before invoking engineering, never grant approval.
+const rejected=findings.find(f=>f.status==='rejected');
+assert.ok(rejected);
+const denied=await fetch(base+'/api/owner-portal',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'rd-implement',id:rejected.id})});
+assert.equal(denied.status,400);assert.match((await denied.json()).error,/reject/i);
+const queue=JSON.parse(fs.readFileSync('/app/.local/outreach.json','utf8'));
+const {classifyJunk}=await import('../src/lib/outreachQuality.js');
+assert.equal(queue.items.filter(i=>i.status==='ready'&&classifyJunk(i).junk).length,0);
+for(const id of ['f9160f49139e','3ce2dad54d7e'])assert.equal(queue.items.find(i=>i.id===id)?.status,'skipped');
+const chunks='/app/.next/static/chunks';
+assert.ok(fs.readdirSync(chunks,{recursive:true}).filter(f=>f.endsWith('.js')).some(f=>fs.readFileSync(path.join(chunks,f),'utf8').includes('CEO workflow')));
+console.log(JSON.stringify({passed:true,rdLanes:findings.reduce((a,f)=>(a[f.workflow.lane]=(a[f.workflow.lane]||0)+1,a),{}),recoveryDrafts:drafts.length,draftStates:drafts.map(d=>d.status),opsAndAutomation:200,unknownTab:404,rejectedImplementation:400,readyJunk:0}));

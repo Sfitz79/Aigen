@@ -1,0 +1,78 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - complementary [ref=f9e3]:
+      - generic [ref=f9e4]:
+        - img "PCTG brand icon" [ref=f9e5]
+        - generic [ref=f9e6]:
+          - generic [ref=f9e7]: PCTG.AIGEN
+          - generic [ref=f9e8]: Command Center
+      - generic [ref=f9e9]:
+        - generic [ref=f9e10]: Command
+        - generic [ref=f9e11]:
+          - button "Dashboard" [ref=f9e12] [cursor=pointer]
+          - button "Leads" [ref=f9e17] [cursor=pointer]
+          - button "Workflows" [ref=f9e24] [cursor=pointer]
+          - button "Bots" [ref=f9e30] [cursor=pointer]
+          - button "Logs" [ref=f9e35] [cursor=pointer]
+          - button "Settings" [ref=f9e40] [cursor=pointer]
+        - generic [ref=f9e45]: Executive
+        - generic [ref=f9e46]:
+          - generic [ref=f9e47]:
+            - button "AiGen Strategy" [ref=f9e48] [cursor=pointer]
+            - generic [ref=f9e60]: CEO
+          - generic [ref=f9e61]:
+            - button "Finance" [ref=f9e62] [cursor=pointer]
+            - generic [ref=f9e66]: CFO
+          - generic [ref=f9e67]:
+            - button "Competitors" [ref=f9e68] [cursor=pointer]
+            - generic [ref=f9e75]: CMO
+          - generic [ref=f9e76]:
+            - button "SEO & Analytics" [ref=f9e77] [cursor=pointer]
+            - generic [ref=f9e81]: CMO
+          - generic [ref=f9e82]:
+            - button "Development" [ref=f9e83] [cursor=pointer]
+            - generic [ref=f9e88]: CTO
+          - generic [ref=f9e89]:
+            - button "Automation" [ref=f9e90] [cursor=pointer]
+            - generic [ref=f9e95]: COO
+        - generic [ref=f9e96]: All tools
+        - button "Toolbox" [ref=f9e97] [cursor=pointer]
+      - generic [ref=f9e106]:
+        - button "Ask the Genie" [ref=f9e107] [cursor=pointer]
+        - button "Owner Portal" [ref=f9e110] [cursor=pointer]
+    - generic [ref=f9e113]:
+      - banner [ref=f9e114]:
+        - generic [ref=f9e115]:
+          - generic [ref=f9e117]:
+            - generic [ref=f9e118]:
+              - 'generic "Ollama: Warning" [ref=f9e119]':
+                - generic [ref=f9e126]: Ollama
+                - generic [ref=f9e127]: Warning
+              - 'generic "ComfyUI: Warning" [ref=f9e128]':
+                - generic [ref=f9e135]: ComfyUI
+                - generic [ref=f9e136]: Warning
+            - 'generic "Social media — 0/8 networks linked (Warning) Facebook: Checking Instagram: Checking Messenger: Checking WhatsApp: Checking X: Checking YouTube: Checking TikTok: Checking LinkedIn: Checking" [ref=f9e138]':
+              - generic [ref=f9e148]: Social
+              - generic [ref=f9e149]: 0/8
+            - generic [ref=f9e151]:
+              - generic [ref=f9e155]: Live
+              - generic [ref=f9e156]: ·
+              - generic [ref=f9e157]: checked …
+            - button "Refresh" [ref=f9e158] [cursor=pointer]
+          - generic [ref=f9e164]:
+            - 'generic "Autopilot mode: idle (0 ticks)" [ref=f9e165]':
+              - generic [ref=f9e169]: idle
+              - generic [ref=f9e170]: · 0 ticks
+            - button "Open Owner Portal" [ref=f9e171] [cursor=pointer]
+            - generic [ref=f9e175]: 01:00:00
+            - button "Settings" [ref=f9e180] [cursor=pointer]
+        - generic [ref=f9e184]:
+          - generic [ref=f9e185]:
+            - heading "Owner Portal" [level=1] [ref=f9e187]
+            - paragraph [ref=f9e188]: Daily briefs, adverts created + launched, leads + responses, app health, AI Builder systems + CSV, counters, B2B and finance at a glance.
+          - generic [ref=f9e189]:
+            - button "New task" [ref=f9e190] [cursor=pointer]
+            - button "Owner Portal" [ref=f9e193] [cursor=pointer]
+      - main [ref=f9e196]:
+        - main "Owner Portal workspace" [ref=f9e198]
+  - alert [ref=f9e200]

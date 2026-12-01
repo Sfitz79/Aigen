@@ -98,10 +98,15 @@ export function productionContext({} = {}) {
  * the character budget below is ~7,000 tokens of headroom under the 16384 ctx
  * the json/review profiles now use (see modelRouter.js).
  */
-const PRODUCTION_CONTEXT_MAX_CHARS = 24000;
+// Leave room for both review rubrics, verified facts, the complete post and
+// the verdict within the cloud fallback's 8K-token request allowance.
+// Only historical brand/sample context is capped; neither rubric nor the
+// separately injected verified facts, thresholds or fail-closed logic changes.
+const PRODUCTION_CONTEXT_MAX_CHARS = 8000;
 
 export function productionContextForBudget() {
-  return clampContext(productionContext({}));
+  const identity = "Reviewed business: PCTECHGUYONLINE / PCTG. Owner-approved brand copy includes 'THE GAMERS EDGE', 'GET YOUR GAMERS EDGE' and the possessive spelling 'YOUR GAMER'S EDGE'. These are supplied PCTG brand phrases, not an external creator's quotation. Assess genuine attribution/IP issues on evidence; do not invent an ownership dispute.\n";
+  return identity + clampContext(productionContext({}));
 }
 
 function clampContext(text, max = PRODUCTION_CONTEXT_MAX_CHARS) {
@@ -240,6 +245,8 @@ async function workerIntegrityCheck({ content, media, platforms, topic, kind }) 
   const isRepost = kind === 'creator-repost';
   const system = `${productionContextForBudget()}
 ${verifiedMarketFacts()}
+OWNER PRODUCT-CLAIM RULE: Hand-built in the UK and the PCTG 2-year warranty apply ONLY to PCs built by PCTG. Never apply these claims to manufacturer-built laptops, third-party systems, components, peripherals, accessories or software. For other products, quote only their individually verified manufacturer/seller warranty terms. If build provenance or warranty is unknown, omit the claim; do not infer it from the shop or brand. This rule overrides generic brand examples and previous marketing samples.
+${kind === 'product-advert' ? 'PRODUCT ADVERT ACCURACY: This may be a manufacturer-built laptop or accessory, not a PCTG-built desktop. Generic brand differentiators are NOT mandatory product facts. Never require or add hand-built-in-UK, free build/testing, warranty duration, stock urgency or delivery promises unless explicitly verified for this exact product. A clear product-view/purchase CTA and restrained factual copy are acceptable. Still reject invented specs/prices, misleading claims, placeholders and genuinely missing media.' : ''}
 
 You are the PCTechGuy WORKER AGENT tasked with an INTEGRITY TEST on a draft social/media production BEFORE it can be published. You are tough, sceptical and detail-obsessed. Your job: catch anything that would embarrass the 100% 5-star brand — invented claims, fake specs, wrong prices, missing media, placeholder text, off-brand voice, unrealistic or non-professional production quality.
 
@@ -306,6 +313,8 @@ async function genieQualityReview({ content, media, platforms, topic, integrity,
   const isRepost = kind === 'creator-repost';
   const system = `${productionContextForBudget()}
 ${verifiedMarketFacts()}
+OWNER PRODUCT-CLAIM RULE: Hand-built in the UK and the PCTG 2-year warranty apply ONLY to PCs built by PCTG. Never apply these claims to manufacturer-built laptops, third-party systems, components, peripherals, accessories or software. For other products, quote only their individually verified manufacturer/seller warranty terms. If build provenance or warranty is unknown, omit the claim; do not infer it from the shop or brand. This rule overrides generic brand examples and previous marketing samples.
+${kind === 'product-advert' ? 'PRODUCT ADVERT ACCURACY: This may be a manufacturer-built laptop or accessory, not a PCTG-built desktop. Generic brand differentiators are NOT mandatory product facts. Never require or add hand-built-in-UK, free build/testing, warranty duration, stock urgency or delivery promises unless explicitly verified for this exact product. A clear product-view/purchase CTA and restrained factual copy are acceptable. Still reject invented specs/prices, misleading claims, placeholders and genuinely missing media.' : ''}
 
 You are THE GENIE — the final and ONLY authority responsible for quality, integrity, accuracy and brand representation across all platforms. The worker agent has run its integrity test (score below). You now perform the FINAL QUALITY CHECK on the complete production (caption + media + platforms). You are the last gate before the world sees it. Be fair and precise: you APPROVE genuinely studio-grade posts and REJECT real problems. IMPORTANT: use the VERIFIED MARKET FACTS block as ground truth — a claim that matches those facts is accurate and must NOT be rejected for 'invented price/spec'; only reject claims that CONTRADICT the verified facts or appear nowhere and cannot be verified.
 

@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
-import { facebookConsentUrl, xConsentUrl, tiktokConsentUrl, tiktokPendingHandshake, threadsConsentUrl, redditConsentUrl, socialAuthStatus } from '@/lib/socialAuth';
+import { facebookConsentUrl, xConsentUrl, tiktokConsentUrl, tiktokPendingHandshake, threadsConsentUrl, redditConsentUrl, linkedinConsentUrl, socialAuthStatus } from '@/lib/socialAuth';
 
 export const dynamic = 'force-dynamic';
 
 export const TIKTOK_HANDSHAKE_COOKIE = 'tt_handshake';
 
 const PROVIDERS = {
-  facebook: () => {
+  facebook: (request) => {
     const { appConfigured, redirectUris } = socialAuthStatus();
     if (!appConfigured.facebook) throw new Error('Facebook app credentials not configured (Settings → Social).');
     const redirectUri = redirectUris.facebook;
-    return { url: facebookConsentUrl({ redirectUri }), redirectUri };
+    return { url: facebookConsentUrl({ redirectUri,shopping:new URL(request.url).searchParams.get('shopping')==='1',complaints:new URL(request.url).searchParams.get('complaints')==='1' }), redirectUri };
   },
   x: () => {
     const { appConfigured, redirectUris } = socialAuthStatus();
@@ -34,6 +34,12 @@ const PROVIDERS = {
     if (!appConfigured.reddit) throw new Error('Reddit app credentials not configured — create a "web app" at reddit.com/prefs/apps and set REDDIT_CLIENT_ID/REDDIT_CLIENT_SECRET (Settings → Social).');
     const redirectUri = redirectUris.reddit;
     return { url: redditConsentUrl({ redirectUri }), redirectUri };
+  },
+  linkedin: () => {
+    const { appConfigured, redirectUris } = socialAuthStatus();
+    if (!appConfigured.linkedin) throw new Error('LinkedIn app credentials not configured — set LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET (Settings → Social).');
+    const redirectUri = redirectUris.linkedin;
+    return { url: linkedinConsentUrl({ redirectUri }), redirectUri };
   },
 };
 

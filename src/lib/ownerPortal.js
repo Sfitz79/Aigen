@@ -37,6 +37,7 @@ import { LEAD_CATEGORIES, categorizeLead } from './leadCategories.js';
 import { buildAgentInsights } from './agentInsights.js';
 import { readGenieState } from './genieState.js';
 import { openDrafts, allDrafts } from './bossInbox.js';
+import { readComplaints } from './complaintAlerts.js';
 
 const stateFile = path.join(dataDir(), 'owner-portal.json');
 
@@ -507,6 +508,9 @@ function priorityRank(priority) {
  */
 export function computeManualActions() {
   const out = [];
+  for (const alert of readComplaints().filter((item) => item.status === 'open')) {
+    out.push({ id: alert.id, kind: 'complaint', priority: 'HIGH', title: `Complaint review: ${alert.platform} — ${alert.author}`, detail: alert.text, at: alert.at, action: 'Review the customer message and resolve the complaint.' });
+  }
   const genieState = readGenieState();
   const outreach = readOutreachState();
   const partnerships = readPartnerships();
@@ -522,9 +526,9 @@ export function computeManualActions() {
       kind: 'outreach',
       priority: (it.score || 0) >= 70 ? 'HIGH' : (it.score || 0) >= 55 ? 'MEDIUM' : 'LOW',
       title: `${isComment ? 'Intro comment on' : 'Reply to'} ${String(it.to || 'lead').slice(0, 50)} (${it.platform || 'forum'}, score ${it.score || 0})`,
-      detail: `${isComment ? 'Public intro comment — auto-posts on the thread when Reddit is connected' : `Channel: ${it.channel}`}${it.postUrl ? `\nPost: ${it.postUrl}` : ''}${it.emailSubject ? `\nSubject: ${it.emailSubject}` : ''}\nSnippet: ${String(it.leadSnippet || '').slice(0, 160)}\n\nMessage:\n${String(it.message || '').slice(0, 240)}`,
+      detail: `${isComment ? 'Reddit reply draft — check community rules and the thread before posting' : `Channel: ${it.channel}`}${it.postUrl ? `\nPost: ${it.postUrl}` : ''}${it.emailSubject ? `\nSubject: ${it.emailSubject}` : ''}\nSnippet: ${String(it.leadSnippet || '').slice(0, 160)}\n\nMessage:\n${String(it.message || '').slice(0, 240)}`,
       at: it.createdAt || null,
-      action: isComment ? 'Auto-posts via the pipeline (no action needed)' : 'Send the staged DM/reply manually',
+      action: isComment ? 'Review on Reddit, then mark done after posting' : 'Send the staged DM/reply manually',
       postUrl: it.postUrl && /^https?:\/\//i.test(String(it.postUrl)) ? it.postUrl : (it.to && /^https?:\/\//i.test(String(it.to)) ? it.to : ''),
     });
   }

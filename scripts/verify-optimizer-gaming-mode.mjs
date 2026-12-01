@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
-const ROOT = 'C:/Users/simon/WebstormProjects/pctg-system optimizer/pctg-optimizer';
+const ROOT = 'C:/Users/simon/OneDrive/PCTECHGUY/pctg-system optimizer/pctg-optimizer';
 const main = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
 const preload = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
 const renderer = fs.readFileSync(path.join(ROOT, 'app/renderer.js'), 'utf8');

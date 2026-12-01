@@ -1,4 +1,4 @@
-# Tools Improvement Plan — All Projects
+﻿# Tools Improvement Plan — All Projects
 
 Generated: 2026-09-04 | Source: RepoDir, GitHub, community research
 
@@ -231,7 +231,7 @@ composer require spatie/laravel-sitemap
 
 ### Aigen Studio
 ```bash
-cd C:\Users\simon\WebstormProjects\aigen
+cd C:\Users\simon\OneDrive\PCTECHGUY\aigen
 npm install @usehooks-ts
 npm install @tanstack/react-query  # optional — refactor data flows
 npm install framer-motion  # optional — add animations

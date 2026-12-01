@@ -1,4 +1,4 @@
-# Aigen Studio - Auto-Start Configuration (Vercel-first)
+﻿# Aigen Studio - Auto-Start Configuration (Vercel-first)
 
 ## What Was Set Up
 
@@ -71,7 +71,7 @@ The wrapper calls `start-all.ps1 -NoBrowser` (so no browser pops at boot unless 
 The old local node server (`server.js` on :3000), cloudflared tunnel and ngrok are **dev-only** and **no longer started automatically**. To work locally:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File C:\Users\simon\WebstormProjects\aigen\start-all.ps1 -Dev
+powershell -ExecutionPolicy Bypass -File C:\Users\simon\OneDrive\PCTECHGUY\aigen\start-all.ps1 -Dev
 ```
 
 This boots the local node server and opens `http://localhost:3000` (no ngrok/cloudflared — the public lane is Vercel).
@@ -95,7 +95,7 @@ Get-NetTCPConnection -State Listen -LocalPort 11434 -EA SilentlyContinue | ForEa
 Get-NetTCPConnection -State Listen -LocalPort 8188 -EA SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 
 # Stop the compose stack + Docker Desktop + WSL (full local stop)
-powershell -ExecutionPolicy Bypass -File C:\Users\simon\WebstormProjects\aigen\scripts\stop-all-services.ps1
+powershell -ExecutionPolicy Bypass -File C:\Users\simon\OneDrive\PCTECHGUY\aigen\scripts\stop-all-services.ps1
 ```
 
 ## Quick Access

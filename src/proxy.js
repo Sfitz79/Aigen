@@ -158,7 +158,15 @@ const ASSET_PATH = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp|woff2?|ttf|eot|css|
 
 function isPublic(pathname) {
   if (PUBLIC_EXACT.has(pathname)) return true;
-  if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))) return true;
+  // Boundary-aware: a prefix only matches itself or a child path, never a
+  // sibling that merely shares the prefix string (e.g. /api/health must not
+  // also match /api/healthfoo or /api/healthbar). Closes the latent
+  // auto-exposure hole flagged in the security review (2026-10-28).
+  if (PUBLIC_PREFIXES.some((p) => {
+    if (pathname === p) return true;
+    const boundary = p.endsWith('/') ? p : p + '/';
+    return pathname.startsWith(boundary);
+  })) return true;
   if (PUBLIC_PATTERNS.some((re) => re.test(pathname))) return true;
   return false;
 }

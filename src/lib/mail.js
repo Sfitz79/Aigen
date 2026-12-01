@@ -230,6 +230,91 @@ export async function readInbox({ max = 80, sinceDays = null } = {}) {
   }
 }
 
+/** Walk a BODYSTRUCTURE tree and return downloadable file parts. */
+function findAttachments(struct, prefix = '', out = []) {
+  if (!struct) return out;
+  const filename = String(struct.filename || struct.name || '').trim();
+  const disposition = String(struct.disposition || '').toLowerCase();
+  if (filename && (disposition === 'attachment' || disposition === 'inline' || struct.type !== 'text')) {
+    out.push({
+      part: prefix || '1',
+      filename,
+      contentType: `${String(struct.type || 'application').toLowerCase()}/${String(struct.subtype || 'octet-stream').toLowerCase()}`,
+      size: Number(struct.size) || 0,
+    });
+    return out;
+  }
+  if (Array.isArray(struct.parts)) {
+    for (let i = 0; i < struct.parts.length; i++) {
+      findAttachments(struct.parts[i], prefix ? `${prefix}.${i + 1}` : `${i + 1}`, out);
+    }
+  }
+  return out;
+}
+
+async function downloadAttachment(client, uid, attachment, maxBytes) {
+  if (attachment.size > maxBytes) return { ...attachment, data: null, tooLarge: true };
+  const dl = await client.download(uid, { part: attachment.part }, { uid: true });
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of dl.content) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.length;
+    if (total > maxBytes) return { ...attachment, data: null, tooLarge: true };
+    chunks.push(buf);
+  }
+  return { ...attachment, data: Buffer.concat(chunks), tooLarge: false };
+}
+
+/**
+ * Read recent inbox messages INCLUDING attachment bytes. Used only by the
+ * supplier price-feed importer; the lead scanner keeps using readInbox() so
+ * it never pulls megabytes of trade spreadsheets during a sales scan.
+ * Messages are not marked read.
+ */
+export async function readInboxWithFiles({ max = 80, sinceDays = null, maxBytes = null } = {}) {
+  const cfg = mailConfig();
+  if (!cfg.configured) throw new Error('Mailbox is not configured. Add an IMAP account on the Mail tab first.');
+  const limitBytes = Math.max(1, Number(maxBytes) || Number(CONFIG.priceFeedMaxBytes) || 104857600);
+  const client = imapClient(cfg);
+  const cutoff = new Date(Date.now() - (sinceDays || cfg.scanSinceDays) * 86400000);
+  const out = [];
+  try {
+    await client.connect();
+    await client.mailboxOpen('INBOX');
+    const uids = await client.search({ seen: false, since: cutoff }, { uid: true });
+    const list = Array.isArray(uids) ? uids : [];
+    const take = list.slice(-Math.max(1, Math.min(max, list.length)));
+    for await (const msg of client.fetch(take, { uid: true, envelope: true, bodyStructure: true, source: true }, { uid: true, maxBytes: 600000 })) {
+      const env = msg.envelope || {};
+      const from = (Array.isArray(env.from) && env.from[0]) || {};
+      const text = await fetchMailText(client, msg);
+      const parts = findAttachments(msg.bodyStructure);
+      const attachments = [];
+      for (const part of parts) {
+        try {
+          attachments.push(await downloadAttachment(client, msg.uid, part, limitBytes));
+        } catch (error) {
+          attachments.push({ ...part, data: null, error: String(error?.message || error).slice(0, 200) });
+        }
+      }
+      out.push({
+        uid: msg.uid,
+        messageId: String(env.messageId || '').trim(),
+        subject: String(env.subject || '').trim() || '(no subject)',
+        fromEmail: String(from.address || '').trim().toLowerCase(),
+        fromName: String(from.name || from.address || '').trim(),
+        date: env.date ? new Date(env.date).toISOString() : null,
+        text,
+        attachments,
+      });
+    }
+    return out;
+  } finally {
+    await client.logout().catch(() => {});
+  }
+}
+
 /* -------------------------------- sending -------------------------------- */
 
 /**

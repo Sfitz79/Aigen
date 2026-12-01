@@ -1,7 +1,7 @@
-# PCTG AI Builder — Competitor Scout (builders · pricing · services)
-Updated: 29 September at 13:41 · Run #19 · 17 record(s) on file (see C:\Users\simon\WebstormProjects\aigen\docs\pcb-competitor-scout.md for full state)
+﻿# PCTG AI Builder — Competitor Scout (builders · pricing · services)
+Updated: 23 October at 18:51 · Run #20 · 17 record(s) on file (see C:\Users\simon\OneDrive\PCTECHGUY\aigen\docs\pcb-competitor-scout.md for full state)
 
-Latest research: "UK custom PC builder configurator pricing warranty delivery 2026"
+Latest research: "PC Specialist vs CyberPower PC custom build prices fees 2026"
 
 ## Competitor Profiles
 ### PCSpecialist (via Currys) [builder] — https://www.currys.co.uk/custom-gaming-pc-builder.html

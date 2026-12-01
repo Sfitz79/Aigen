@@ -1,49 +1,19 @@
 ﻿import fs from 'node:fs';
+import PROBE_QUERIES from './citationQueries.cjs';
 import { CONFIG, dataFile } from './config.js';
 import path from 'node:path';
 import { gscQuery } from './google.js';
 import { codexCitationAvailable, probeCodexCitation } from './codexCitation.js';
 
-/**
- * AI citation monitor â€” the missing "how often do AI engines recommend my
- * business?" answer. Google Search Console fans out Google classic results, but
- * there is NO public API for "times ChatGPT / Google AI / Perplexity mentioned
- * you" â€” Google launched the generative-AI report in the GSC UI (June 2026)
- * with no API surface, and every other engine gives you zero programmatic
- * feedback. So we measure it the only real way: PROBE the engines with the
- * buyer-intent questions our SEO targets, and record every time PCTechGuy is
- * actually cited in the answer.
- *
- * Engine lanes:
- *   - gemini-web  : Gemini + google_search grounding (live Google web results).
- *                   Answers the query exactly like a user searching Google AI,
- *                   and exposes grounding chunk titles (real candidate sources).
- *   - gemini-flash: Gemini WITHOUT grounding â€” the model's own knowledge. Shows
- *                   whether we're "known" to the model before it searches.
- *   - perplexity  : only if PERPLEXITY_API_KEY is configured (free tier exists).
- *   - chatgpt     : only if OPENAI_API_KEY is configured (model gpt-4o-mini).
- *
- * Every probe is a normal consumer question. Detection is string-based (no LLM
- * judge needed, fully scriptable): any of our brand tokens appearing in the
- * model answer or a grounded source title counts as a citation.
- */
-
+// Sample responses to neutral UK buyer questions. Search Console reports
+// classic search activity alongside those samples and has its own counts.
 const STATE_FILE = () => dataFile('citations.json');
-const HARD_RUN_LIMIT = 12;
+const MAX_QUERIES = 3;
+const GEMINI_FLASH = 'gemini-2.5-flash';
+const RUN_TIMEOUT_MS = 85000;
+const SEARCH_LANES = new Set(['google-search', 'google-serp']);
 
-// Buyer-intent queries our SEO/AEO targets â€” UK market, GBP, build-to-purpose.
-export const PROBE_QUERIES = [
-  'Best UK custom gaming PC builder',
-  'Where to buy a custom gaming PC in the UK under Â£1000',
-  'recommend a prebuilt gaming PC UK for under Â£800',
-  'who sells custom built gaming PCs in the UK',
-  'custom gaming PC builders UK reviews Â£1200',
-  'best value gaming PC builder UK 2026',
-  'UK gaming PC shop that lets you configure and buy',
-  'best Â£900 gaming PC spec for 1440p build 2026',
-  'who is the best PC builder in the UK reddit',
-  'custom built gaming PC UK with warranty and support',
-];
+export { PROBE_QUERIES };
 
 const BRAND_TOKENS = [
   'pctechguyonline',
@@ -54,7 +24,7 @@ const BRAND_TOKENS = [
 ];
 
 function brandPattern() {
-  return new RegExp(BRAND_TOKENS.map((t) => t.replace(/[.\\+*?[^\]$(){}=!<>|:\-#]/g, '\\$&')).join('|'), 'i');
+  return new RegExp(`(?<![a-z0-9])(?:${[...BRAND_TOKENS].sort((a, b) => b.length - a.length).map(t => t.replaceAll('.', '\\.')).join('|')})(?![a-z0-9-])`, 'i');
 }
 
 export function detectCitation(text) {
@@ -72,16 +42,18 @@ export function detectCitation(text) {
 function readState() {
   try {
     return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8').replace(/^\uFEFF/, ''));
-  } catch {
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw new Error('Could not read saved AI visibility history.', { cause: error });
     return { version: 1, queries: PROBE_QUERIES, runs: [], totals: {}, cursor: 0, geminiCooldownUntil: 0, lastRunAt: null };
   }
 }
 
 function writeState(st) {
-  try {
-    fs.mkdirSync(path.dirname(STATE_FILE()), { recursive: true });
-    fs.writeFileSync(STATE_FILE(), JSON.stringify(st, null, 2), 'utf8');
-  } catch {}
+  const file = STATE_FILE();
+  const temp = file + '.tmp';
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(temp, JSON.stringify(st, null, 2), 'utf8');
+  fs.renameSync(temp, file);
 }
 
 function totalsFor(st, engine) {
@@ -107,17 +79,18 @@ function recordRun(st, run, { countTotals = true } = {}) {
 async function probeGeminiWeb(query) {
   const key = CONFIG.geminiApiKey;
   if (!key) throw new Error('Gemini API key not configured (Settings).');
-  const model = CONFIG.geminiModel || 'gemini-2.5-flash';
+  const model = CONFIG.geminiModel || GEMINI_FLASH;
   const body = {
     contents: [{ role: 'user', parts: [{ text: query }] }],
     tools: [{ google_search: {} }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 512 },
+    generationConfig: { temperature: 0.2, maxOutputTokens: 1024,
+      ...(model === GEMINI_FLASH ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
   };
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(60000),
     },
@@ -129,9 +102,9 @@ async function probeGeminiWeb(query) {
   }
   const d = await res.json();
   const cand = d.candidates?.[0];
-  const text = (cand?.content?.parts || []).map((p) => p.text || '').filter(Boolean).join('\n');
+  const text = (cand?.content?.parts || []).map((p) => p.thought ? '' : (p.text || '')).filter(Boolean).join('\n');
   const titles = (cand?.groundingMetadata?.groundingChunks || [])
-    .map((c) => c?.web?.title || '')
+    .map((c) => c?.web?.title || c?.web?.uri || '')
     .filter(Boolean)
     .slice(0, 8);
   return { name: 'gemini-web', model, text, titles };
@@ -140,16 +113,17 @@ async function probeGeminiWeb(query) {
 async function probeGeminiFlash(query) {
   const key = CONFIG.geminiApiKey;
   if (!key) throw new Error('Gemini API key not configured (Settings).');
-  const model = CONFIG.geminiModel || 'gemini-2.5-flash';
+  const model = CONFIG.geminiModel || GEMINI_FLASH;
   const body = {
     contents: [{ role: 'user', parts: [{ text: query + ' â€” list every business you would recommend, one per line.' }] }],
-    generationConfig: { temperature: 0.1, maxOutputTokens: 256 },
+    generationConfig: { temperature: 0.1, maxOutputTokens: 1024,
+      ...(model === GEMINI_FLASH ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
   };
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
     },
@@ -160,7 +134,7 @@ async function probeGeminiFlash(query) {
     throw new Error(`gemini-flash HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   const d = await res.json();
-  const text = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').filter(Boolean).join('\n');
+  const text = (d.candidates?.[0]?.content?.parts || []).map((p) => p.thought ? '' : (p.text || '')).filter(Boolean).join('\n');
   return { name: 'gemini-flash', model, text, titles: [] };
 }
 
@@ -215,8 +189,7 @@ async function probeOpenAICompat(query) {
 // results (real SERP, top 10). Requires GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID.
 // Only fires when configured â€” otherwise the lane reports inactive.
 async function probeGoogleSerp(query) {
-  const apiKey = CONFIG.googleCseApiKey;
-  const cx = CONFIG.googleCseId;
+  const { GOOGLE_CSE_API_KEY: apiKey, GOOGLE_CSE_ID: cx } = process.env;
   if (!apiKey || !cx) throw new Error('Google CSE not configured (GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID) â€” lane inactive.');
   const url = `https://www.googleapis.com/customsearch/v1?key=${encodeURIComponent(apiKey)}&cx=${encodeURIComponent(cx)}&q=${encodeURIComponent(query)}&num=10`;
   const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
@@ -259,136 +232,167 @@ function round1(v) {
   return Math.round((Number(v) || 0) * 10) / 10;
 }
 
-function laneAvailable(lane) {
-  if (lane === 'gemini-web' || lane === 'gemini-flash') {
-    if (!CONFIG.geminiApiKey) return false;
-    // Circuit breaker: a 429 (quota/RPM exhausted) trips a short cooldown so we
-    // stop hammering the dead quota and keep the lane fresh for the next run.
-    const st = readState();
-    return !(Number(st.geminiCooldownUntil || 0) > Date.now());
-  }
+function laneConfigured(lane) {
+  if (lane === 'gemini-web' || lane === 'gemini-flash') return Boolean(CONFIG.geminiApiKey);
   if (lane === 'codex') return codexCitationAvailable();
   if (lane === 'chatgpt') return !!(CONFIG.cloudApiKey || CONFIG.geminiApiKey || CONFIG.openaiApiKey);
-  if (lane === 'google-serp') return !!(CONFIG.googleCseApiKey && CONFIG.googleCseId);
+  if (lane === 'google-serp') return Boolean(process.env.GOOGLE_CSE_API_KEY && process.env.GOOGLE_CSE_ID);
   if (lane === 'google-search') return !!CONFIG.gscProperty;
   return false;
 }
 
-const LANE_ORDER = ['google-search', 'gemini-web', 'gemini-flash', 'google-serp', 'chatgpt'];
+const LANE_ORDER = ['google-search', 'gemini-web', 'gemini-flash', 'google-serp', 'codex', 'chatgpt'];
 
-/* ------------------------------------------------------------------ */
-/* Run n0                                                                 */
-/* ------------------------------------------------------------------ */
+function selectedLanes(engines) {
+  const hasCodex = codexCitationAvailable();
+  return LANE_ORDER.filter(lane =>
+    (engines ? engines.includes(lane) : lane !== 'chatgpt' || !hasCodex) && laneConfigured(lane)
+  );
+}
 
-/**
- * Probe the configured AI lanes with a rotated slice of the buyer-intent query
- * set. `limit` caps probes per run (Gemini free-tier quota); when undefined it
- * defaults to 4 for scheduled runs (rotates via `cursor`) and ALL queries for a
- * forced run. Writes one run record per probe into .local/citations.json.
- */
-export async function runCitationMonitor({ force = false, limit, engines } = {}) {
+const PROBES = {
+  'gemini-web': probeGeminiWeb,
+  'gemini-flash': probeGeminiFlash,
+  'google-serp': probeGoogleSerp,
+  'google-search': probeGscQueries,
+  codex: probeCodexCitation,
+  chatgpt: probeOpenAICompat,
+};
+
+function providerLane(lane, provider) {
+  return provider === 'groq' ? 'groq' : provider === 'gemini' ? 'gemini-compat' : lane;
+}
+
+function track(deadline, operation) {
+  deadline.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const onTimeout = () => reject(new Error('The AI visibility probe reached its time limit.'));
+    deadline.addEventListener('abort', onTimeout, { once: true });
+    operation.then(resolve, reject).finally(() => deadline.removeEventListener('abort', onTimeout));
+  });
+}
+
+let inFlight = false;
+
+export async function runCitationMonitor({ limit, engines } = {}) {
+  if (inFlight) return { status: 'busy', note: 'An AI visibility probe is already running.', probes: 0, cited: 0 };
+  inFlight = true;
+  try {
+    return await runBatch({ limit, engines });
+  } finally {
+    inFlight = false;
+  }
+}
+
+async function runBatch({ limit, engines }) {
   const st = readState();
-  st.queries = PROBE_QUERIES;
-  const lanes = LANE_ORDER.filter(lane => (!engines || engines.includes(lane)) && laneAvailable(lane));
-  if (!lanes.length) {
-    return { status: 'skipped', note: 'No AI probe lanes configured (need GEMINI_API_KEY or OPENAI_API_KEY).', probes: 0, cited: 0 };
+  const lanes = selectedLanes(engines);
+  const cooldownFor = lane => lane === 'gemini-web' ? st.geminiCooldownUntil
+    : lane === 'gemini-flash' || (lane === 'chatgpt' && !CONFIG.cloudApiKey && CONFIG.geminiApiKey)
+      ? st.geminiTextCooldownUntil : 0;
+  const isCooling = lane => Date.now() < (cooldownFor(lane) || 0);
+  const available = lanes.filter(lane => !isCooling(lane));
+  if (!available.length) {
+    const note = lanes.length
+      ? 'Gemini quota is cooling down. Try again after ' + new Date(Math.min(...lanes.map(cooldownFor))).toLocaleTimeString('en-GB', { timeZone: 'Europe/London' }) + ' UK time.'
+      : 'No selected probe providers are configured. Check the AI Models or Google settings, or the local Codex bridge.';
+    return { status: 'skipped', note, probes: 0, cited: 0 };
   }
 
-  let indices = PROBE_QUERIES.map((_, i) => i);
-  if (!force) {
-    const per = Math.max(1, Math.min(HARD_RUN_LIMIT, Number(limit) || 4));
-    const cursor = Number(st.cursor || 0) % PROBE_QUERIES.length;
-    indices = Array.from({ length: per }, (_, k) => (cursor + k) % PROBE_QUERIES.length);
-    st.cursor = (cursor + per) % PROBE_QUERIES.length;
-  } else if (limit) {
-    indices = indices.slice(0, Math.max(1, Math.min(HARD_RUN_LIMIT, Number(limit))));
-  }
+  const per = Math.max(1, Math.min(MAX_QUERIES, Math.trunc(Number(limit)) || 1));
+  const codexOnly = engines?.length === 1 && engines[0] === 'codex';
+  const cursorKey = codexOnly ? 'codexCursor' : 'cursor';
+  const cursor = Number(st[cursorKey] || 0) % PROBE_QUERIES.length;
+  const count = codexOnly ? 1 : per;
+  const queries = Array.from({ length: count }, (_, offset) => PROBE_QUERIES[(cursor + offset) % PROBE_QUERIES.length]);
+  const deadline = AbortSignal.timeout(RUN_TIMEOUT_MS);
 
-  let probes = 0;
-  let cited = 0;
-  const results = [];
-  // Short pacing â€” free-tier Gemini is RPM-limited even though grounded calls
-  // run on the same endpoint as normal generation.
-  for (const idx of indices) {
-    const query = PROBE_QUERIES[idx];
-    for (const lane of lanes) {
-      // Circuit breaker check BEFORE each probe: once Gemini trips, the remaining
-      // Gemini probes (any query) are skipped instead of hammering a dead quota.
-      if ((lane === 'gemini-web' || lane === 'gemini-flash') && Number(st.geminiCooldownUntil || 0) > Date.now()) {
-        recordRun(st, {
-          engine: lane,
-          query,
-          cited: false,
-          error: `Gemini quota trip â€” cooldown ${Math.ceil((Number(st.geminiCooldownUntil || 0) - Date.now()) / 60000)}m (skipped)`,
-          at: new Date().toISOString(),
-        }, { countTotals: false });
-        results.push({ engine: lane, query, skip: true, error: `Gemini quota trip â€” cooldown` });
-        continue;
+  async function runLane(lane, query) {
+    try {
+      deadline.throwIfAborted();
+      const response = await track(deadline, PROBES[lane](query));
+      const text = String(response.text || '').trim();
+      const titles = response.titles || [];
+      const search = SEARCH_LANES.has(lane);
+      if (!search && (!text || (lane === 'gemini-web' && !titles.length))) {
+        throw new Error(lane === 'gemini-web' ? 'Gemini returned no usable grounded answer or sources.' : 'The provider returned an empty answer.');
       }
-      try {
-        const fn =
-          lane === 'gemini-web' ? probeGeminiWeb
-          : lane === 'gemini-flash' ? probeGeminiFlash
-          : lane === 'google-serp' ? probeGoogleSerp
-          : lane === 'google-search' ? probeGscQueries
-          : probeOpenAICompat;
-        const r = await fn(query);
-        const textDet = detectCitation(r.text);
-        const titleDet = detectCitation((r.titles || []).join('\n'));
-        const citedRun = textDet.cited || titleDet.cited || (r.zeroImpressions === false);
-        const run = {
-          engine: lane,
-          model: r.model || '',
-          query,
-          cited: citedRun,
-          token: citedRun ? (textDet.token || titleDet.token || query) : null,
-          snippet: citedRun
-            ? (r.zeroImpressions === false
-                ? (r.impressions ? `seen in Google: ${r.impressions} impressions, ${r.clicks} clicks, pos ${r.position}` : r.text)
-                : (textDet.snippet || titleDet.snippet || r.text || 'top-10 hit'))
-            : null,
-          impressions: r.impressions ?? undefined,
-          clicks: r.clicks ?? undefined,
-          position: r.position ?? undefined,
-          sourceTitles: r.titles || [],
-          at: new Date().toISOString(),
-        };
-        recordRun(st, run);
-        results.push(run);
-        probes += 1;
-        if (citedRun) cited += 1;
-      } catch (err) {
-        const msg = String(err?.message || err);
-        // Gemini quota circuit breaker â€” trip on 429/RESOURCE_EXHAUSTED. The
-        // pre-probe check above skips the rest of this run; we only need to set
-        // the cooldown here so the NEXT scheduled run also backs off.
-        if ((lane === 'gemini-web' || lane === 'gemini-flash') && /429|quota|RESOURCE_EXHAUSTED|rate limit|RATE_LIMIT/i.test(msg) && (msg.includes('429') || /quota/i.test(msg))) {
-          if (!(Number(st.geminiCooldownUntil || 0) > Date.now())) {
-            st.geminiCooldownUntil = Date.now() + 10 * 60 * 1000;
-          }
-        }
-        recordRun(st, {
-          engine: lane,
-          query,
-          cited: false,
-          error: String(err?.message || err).slice(0, 160),
-          at: new Date().toISOString(),
-        }, { countTotals: false });
-        results.push({ engine: lane, query, error: String(err?.message || err).slice(0, 160) });
+      const evidence = detectCitation(text);
+      const sourceEvidence = detectCitation(titles.join('\n'));
+      const cited = search ? false : evidence.cited || sourceEvidence.cited;
+      return {
+        engine: providerLane(lane, response.provider),
+        model: response.model || '',
+        webSearch: response.webSearch ?? (lane === 'gemini-web' || lane === 'google-serp'),
+        query,
+        cited,
+        token: cited ? (evidence.token || sourceEvidence.token) : null,
+        snippet: cited ? (evidence.snippet || sourceEvidence.snippet) : null,
+        impressions: response.impressions,
+        clicks: response.clicks,
+        position: response.position,
+        searchMatch: search ? response.zeroImpressions === false || evidence.cited : undefined,
+        sourceTitles: titles,
+        at: new Date().toISOString(),
+      };
+    } catch (error) {
+      const message = String(error?.message || error);
+      const provider = lane.startsWith('gemini-') || (lane === 'chatgpt' && !CONFIG.cloudApiKey && CONFIG.geminiApiKey);
+      if (provider && /HTTP (?:402|429)|RESOURCE_EXHAUSTED|quota|rate limit|billing|paid tier/i.test(message)) {
+        const key = lane === 'gemini-web' ? 'geminiCooldownUntil' : 'geminiTextCooldownUntil';
+        st[key] = Date.now() + (/HTTP 402|billing|paid tier/i.test(message) ? 86400000 : 600000);
       }
-      await new Promise((res) => setTimeout(res, 800));
+      return { engine: lane, query, cited: false, error: message.slice(0, 160), at: new Date().toISOString() };
     }
   }
 
-  st.lastRunAt = new Date().toISOString();
-  writeState(st);
+  const results = [];
+  const failed = new Set();
+  for (const [index, query] of queries.entries()) {
+    if (deadline.aborted) break;
+    const eligible = available.filter(lane =>
+      !failed.has(lane) && !isCooling(lane) && (lane !== 'codex' || index === 0)
+    );
+    if (!eligible.length) break;
+    const gemini = eligible.filter(lane => lane.startsWith('gemini-'));
+    const other = eligible.filter(lane => !gemini.includes(lane));
+    const groups = await Promise.all([
+      Promise.all(other.map(lane => runLane(lane, query))),
+      (async () => {
+        const runs = [];
+        for (const lane of gemini) {
+          if (!deadline.aborted && !isCooling(lane)) runs.push(await runLane(lane, query));
+        }
+        return runs;
+      })(),
+    ]);
+    for (const run of groups.flat()) {
+      if (run.error) failed.add(run.engine);
+      recordRun(st, run, { countTotals: !run.error });
+      results.push(run);
+    }
+    st[cursorKey] = (cursor + index + 1) % PROBE_QUERIES.length;
+  }
 
+  st.lastRunAt = new Date().toISOString();
+  st.queries = PROBE_QUERIES;
+  const successful = results.filter(run => !run.error);
+  const ai = successful.filter(run => !SEARCH_LANES.has(run.engine));
+  const cited = ai.filter(run => run.cited).length;
+  const firstError = results.find(run => run.error)?.error;
+  const attention = firstError || (deadline.aborted ? 'The probe reached its time limit.' : null);
+  const note = `AI mentions: ${cited}/${ai.length} completed AI samples. Search checks: ${successful.length - ai.length}.`;
+  try {
+    writeState(st);
+  } catch {
+    return { status: 'blocked', probes: ai.length, cited, note: 'Probe ran, but the AI visibility history could not be saved.', results };
+  }
   return {
-    status: 'ok',
-    probes,
+    status: attention ? (successful.length ? 'partial' : 'blocked') : 'ok',
+    probes: ai.length,
     cited,
-    note: `AI citation probe: ${cited}/${probes} cited across ${lanes.join(', ')}.`,
-    lanes,
+    note: attention ? note + ' ' + attention : note,
+    lanes: available,
     results,
   };
 }
@@ -399,19 +403,26 @@ export function citationState() {
 
 export function citationSummary() {
   const st = readState();
-  const lanes = LANE_ORDER.filter(laneAvailable).map((lane) => {
-    const t = totalsFor(st, lane);
-    return { engine: lane, probes: t.probes, cited: t.cited, rate: t.probes ? Math.round((t.cited / t.probes) * 100) : null, lastAt: t.lastAt };
+  const lanes = selectedLanes().map(lane => {
+    const engine = lane === 'chatgpt'
+      ? providerLane(lane, CONFIG.cloudApiKey ? 'groq' : CONFIG.geminiApiKey ? 'gemini' : 'openai')
+      : lane;
+    const t = totalsFor(st, engine);
+    return { engine, probes: t.probes, cited: t.cited, rate: t.probes ? Math.round(t.cited / t.probes * 100) : null, lastAt: t.lastAt };
   });
-  const all = st.runs.length;
-  const citedRuns = (st.runs || []).filter((r) => r.cited).length;
+  const successful = st.runs.filter(run => !run.error);
+  const ai = successful.filter(run => !SEARCH_LANES.has(run.engine));
+  const cited = ai.filter(run => run.cited).length;
   return {
-    configuredLanes: lanes,
-    totalProbes: all,
-    totalCited: citedRuns,
-    overallRate: all ? Math.round((citedRuns / all) * 100) : null,
+    configuredLanes: lanes.filter(lane => !SEARCH_LANES.has(lane.engine)),
+    searchLanes: lanes.filter(lane => SEARCH_LANES.has(lane.engine)),
+    totalProbes: ai.length,
+    totalCited: cited,
+    overallRate: ai.length ? Math.round(cited / ai.length * 100) : null,
     lastRunAt: st.lastRunAt,
-    recent: (st.runs || []).slice(0, 20),
+    geminiCooldownUntil: [st.geminiCooldownUntil, st.geminiTextCooldownUntil]
+      .filter(until => until > Date.now()).sort((a, b) => a - b)[0] || null,
+    recent: st.runs.slice(0, 20),
     queries: PROBE_QUERIES,
   };
 }

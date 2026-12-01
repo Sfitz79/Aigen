@@ -162,11 +162,11 @@ export async function ga4Report({ dimensions = ['sessionDefaultChannelGroup'], m
       signal: AbortSignal.timeout(30000),
     });
     data = await retry.json();
-    if (retry.ok) return (data.rows || []).map((r) => ({ dims: r.dimensionValues.map((d) => d.value), metrics: r.metricValues.map((m) => Number(m.value)) }));
+    if (retry.ok) return (data.rows || []).map((r) => ({ dims: (r.dimensionValues || []).map((d) => d.value), metrics: r.metricValues.map((m) => Number(m.value)) }));
     throw new Error(data?.error?.message || `GA4 HTTP ${retry.status}`);
   }
   if (!res.ok) throw new Error(data?.error?.message || `GA4 HTTP ${res.status}`);
-  return (data.rows || []).map((r) => ({ dims: r.dimensionValues.map((d) => d.value), metrics: r.metricValues.map((m) => Number(m.value)) }));
+  return (data.rows || []).map((r) => ({ dims: (r.dimensionValues || []).map((d) => d.value), metrics: r.metricValues.map((m) => Number(m.value)) }));
 }
 
 export function authConsentUrl() {

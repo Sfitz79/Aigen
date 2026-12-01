@@ -40,6 +40,17 @@ const THREADS_SCOPES = 'threads_basic,threads_content_publish';
 const REDDIT_API = 'https://oauth.reddit.com';
 const REDDIT_SCOPES = 'identity,submit,read,history';
 
+// LinkedIn OAuth 2.0 (2026-10-27). Member authorisation via www.linkedin.com,
+// API calls at api.linkedin.com. Scopes must be space-separated, URL-encoded.
+// w_member_social is what allows posting as the member (person URN).
+const LINKEDIN_AUTH = 'https://www.linkedin.com/oauth/v2/authorization';
+const LINKEDIN_TOKEN = 'https://www.linkedin.com/oauth/v2/accessToken';
+const LINKEDIN_API = 'https://api.linkedin.com';
+const LINKEDIN_SCOPES = 'openid profile w_member_social';
+// REST API version header. 202401 is LinkedIn's documented stable snapshot;
+// older versions stay served for a back-compat window.
+const LINKEDIN_VERSION = '202401';
+
 const fetchTimeout = (url, opts = {}) =>
   fetch(url, { ...opts, signal: AbortSignal.timeout(30000) });
 
@@ -193,7 +204,8 @@ export function facebookConsentUrl(opts = {}) {
     client_id: CONFIG.facebookAppId,
     redirect_uri: opts.redirectUri || CONFIG.facebookRedirectUri,
     state,
-    scope: FB_SCOPES,
+    scope: [FB_SCOPES, ...(opts.shopping ? ['instagram_shopping_tag_products'] : []), ...(opts.complaints ? ['pages_manage_metadata', 'pages_read_user_content', 'instagram_manage_comments', 'instagram_manage_messages'] : [])].join(','),
+    ...(opts.shopping || opts.complaints ? { auth_type: 'rerequest' } : {}),
   });
   return `https://www.facebook.com/v21.0/dialog/oauth?${params}`;
 }
@@ -750,6 +762,148 @@ async function redditAccessToken() {
   }
 }
 
+export function linkedinRedirectUri(requestHost) {
+  // LinkedIn requires https, so localhost falls back to the public base URL
+  // the same way Facebook does. Every URI used here must be registered in the
+  // LinkedIn developer app (Products -> OpenID Connect / Share on LinkedIn,
+  // Redirect URLs).
+  const host = String(requestHost || '').trim();
+  if (host && !host.startsWith('0.0.0.0')) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    if (!local) return `https://${host}/api/social/auth/linkedin/callback`;
+  }
+  const base = String(CONFIG.publicBaseUrl || '').trim().replace(/\/+$/, '');
+  if (base) return `${base}/api/social/auth/linkedin/callback`;
+  return CONFIG.linkedinRedirectUri;
+}
+
+export function linkedinConsentUrl(opts = {}) {
+  if (!CONFIG.linkedinClientId) throw new Error('LinkedIn app credentials not configured — set LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET (Settings → Social).');
+  const state = randState();
+  const store = readStore();
+  const loginRequests = opts.loginNext
+    ? { ...(store.loginRequests || {}), [state]: { provider: 'linkedin', next: opts.loginNext } }
+    : store.loginRequests;
+  writeStore({ ...store, linkedinState: state, loginRequests });
+  const params = new URLSearchParams({
+    client_id: CONFIG.linkedinClientId,
+    response_type: 'code',
+    state,
+    redirect_uri: opts.redirectUri || CONFIG.linkedinRedirectUri,
+    // LinkedIn rejects '+' unencoded in some clients; URLSearchParams handles it.
+    scope: LINKEDIN_SCOPES,
+  });
+  return `${LINKEDIN_AUTH}?${params}`;
+}
+
+export async function linkedinExchange(code, opts = {}) {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
+  if (!CONFIG.linkedinClientId || !CONFIG.linkedinClientSecret) throw new Error('LinkedIn app credentials not configured.');
+  const redirectUri = opts.redirectUri || CONFIG.linkedinRedirectUri;
+  const res = await fetchTimeout(LINKEDIN_TOKEN, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      accept: 'application/json',
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      client_id: CONFIG.linkedinClientId,
+      client_secret: CONFIG.linkedinClientSecret,
+      redirect_uri: redirectUri,
+    }).toString(),
+  });
+  const raw = await res.text().catch(() => '');
+  let data = {};
+  if (raw) { try { data = JSON.parse(raw); } catch { data = {}; } }
+  if (!res.ok || !data.access_token) {
+    const detail = data?.error_description || data?.error || data?.message || `HTTP ${res.status}${raw ? `: ${raw.slice(0, 200)}` : ''}`;
+    throw new Error(detail);
+  }
+  // The openid scope makes the token a signed JWT whose `sub` is the numeric
+  // member id; fetching /v2/userinfo confirms it and gives a display name.
+  // urn:li:person:{sub} is the AUTHOR required by every /rest/posts call.
+  let sub = '';
+  let name = '';
+  try {
+    const me = await fetchTimeout(`${LINKEDIN_API}/v2/userinfo`, {
+      headers: { Authorization: `Bearer ${data.access_token}`, accept: 'application/json' },
+    });
+    const md = await me.json().catch(() => ({}));
+    sub = md.sub || '';
+    name = [md.given_name, md.family_name].filter(Boolean).join(' ');
+  } catch {}
+  if (!sub) { try {
+    // Fallback: decode the id_token payload JWT claims (no signature rig needed,
+    // the token came from LinkedIn's own token endpoint over TLS).
+    const parts = String(data.id_token || '').split('.');
+    const claims = parts[1] ? JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) : {};
+    sub = claims.sub || '';
+    name = [claims.given_name, claims.family_name].filter(Boolean).join(' ') || name;
+  } catch {} }
+  if (!sub) throw new Error('LinkedIn exchange succeeded but no member id (sub) was returned — cannot compute the author URN.');
+
+  await writeStore({
+    ...readStore(),
+    linkedin: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+      expiresAt: Date.now() + (parseExpiry(data.expires_in) || 60 * 24 * 3600) * 1000,
+      sub,
+      name,
+      connectedAt: Date.now(),
+    },
+    linkedinState: null,
+  });
+
+  return { userId: sub, name, username: name };
+}
+
+async function linkedinAccessToken() {
+  await hydrateStore(); // durable: /tmp is per-instance on Vercel
+  const s = readStore();
+  const li = s.linkedin;
+  if (!li?.accessToken) return { token: '', sub: '' };
+  if (li.expiresAt && Date.now() < li.expiresAt - 60_000) {
+    return { token: li.accessToken, sub: li.sub || '' };
+  }
+  if (!li.refreshToken) return { token: '', sub: li.sub || '' };
+  // Refresh-token grant: available to member apps that were issued one. If the
+  // app's product set does not include it, LinkedIn answers 400 and we fail
+  // loud -> the store keeps the (expired) token, status flips to disconnected
+  // and the Boss reconnects, which is the honest path.
+  try {
+    const res = await fetchTimeout(LINKEDIN_TOKEN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: li.refreshToken,
+        client_id: CONFIG.linkedinClientId,
+        client_secret: CONFIG.linkedinClientSecret,
+      }).toString(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      const detail = data?.error_description || data?.error || `HTTP ${res.status}`;
+      throw new Error(detail);
+    }
+    await writeStore({ ...readStore(), linkedin: { ...li, accessToken: data.access_token, expiresAt: Date.now() + (parseExpiry(data.expires_in) || 60 * 24 * 3600) * 1000 } });
+    return { token: data.access_token, sub: li.sub || '' };
+  } catch (err) {
+    console.warn(`[socialAuth] LinkedIn token refresh failed: ${err?.message || err}`);
+    return { token: '', sub: li.sub || '' };
+  }
+}
+
+/** Person URN for posting, from CONFIG override or the stored member id. */
+export function linkedinAuthorUrn(subOverride = '') {
+  if (CONFIG.linkedinAuthorUrn) return CONFIG.linkedinAuthorUrn;
+  const sub = String(subOverride || '').trim();
+  return sub ? `urn:li:person:${sub}` : '';
+}
+
 export function disconnectSocial(provider) {
   const store = readStore();
   delete store[provider];
@@ -903,6 +1057,7 @@ export function socialAuthStatus() {
       tiktok: Boolean(CONFIG.tiktokClientKey && CONFIG.tiktokClientSecret),
       threads: Boolean(resolveThreadsCredentials().appId && resolveThreadsCredentials().appSecret),
       reddit: Boolean(CONFIG.redditClientId && CONFIG.redditClientSecret),
+      linkedin: Boolean(CONFIG.linkedinClientId && CONFIG.linkedinClientSecret),
     },
     redirectUris: {
       facebook: CONFIG.facebookRedirectUri,
@@ -910,6 +1065,7 @@ export function socialAuthStatus() {
       tiktok: CONFIG.tiktokRedirectUri,
       threads: CONFIG.threadsRedirectUri,
       reddit: CONFIG.redditRedirectUri,
+      linkedin: CONFIG.linkedinRedirectUri,
     },
     connected: {
       facebook: Boolean(s.facebook?.userToken || CONFIG.fbUserToken),
@@ -920,6 +1076,7 @@ export function socialAuthStatus() {
       reddit: Boolean(s.reddit?.refreshToken || (CONFIG.redditClientId && CONFIG.redditClientSecret && CONFIG.redditUsername)),
       tiktok: Boolean(CONFIG.tiktokAccessToken || s.tiktok?.accessToken),
       threads: Boolean(CONFIG.threadsAccessToken || s.threads?.accessToken),
+      linkedin: Boolean(s.linkedin?.accessToken),
     },
     accounts: {
       facebook: { pageId: s.facebook?.pageId || CONFIG.fbPageId || '', pageName: s.facebook?.pageName || CONFIG.fbPageName || '', connectedAt: s.facebook?.connectedAt || 0 },
@@ -931,6 +1088,7 @@ export function socialAuthStatus() {
       reddit: { username: s.reddit?.username || CONFIG.redditUsername || '' },
       tiktok: { connected: Boolean(CONFIG.tiktokAccessToken || s.tiktok?.accessToken), displayName: s.tiktok?.displayName || '' },
       threads: { connected: Boolean(CONFIG.threadsAccessToken || s.threads?.accessToken), username: s.threads?.username || '', displayName: s.threads?.username ? '@' + s.threads.username : '' },
+      linkedin: { name: s.linkedin?.name || '', authorUrn: s.linkedin?.sub ? `urn:li:person:${s.linkedin.sub}` : (CONFIG.linkedinAuthorUrn || '') },
     },
   };
 }
@@ -1007,6 +1165,9 @@ export async function getSocialToken(kind) {
   if (kind === 'threads') {
     if (CONFIG.threadsAccessToken) return { token: CONFIG.threadsAccessToken };
     return threadsAccessToken();
+  }
+  if (kind === 'linkedin') {
+    return linkedinAccessToken();
   }
   return { token: '' };
 }

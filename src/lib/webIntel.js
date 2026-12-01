@@ -1,10 +1,11 @@
+import {readRuntimeJson,writeRuntimeJson} from './runtimeStore.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { generateText, extractJson } from './llm.js';
 import { CONFIG, getPrimaryDomain } from './config.js';
 
-const INTEL_FILE = path.join(process.cwd(), 'public', 'content', 'web-intelligence.json');
+const INTEL_PARTS=['content','web-intelligence.json'];
 const MAX_ITEMS = 30;
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 aigen-studio/1.0';
@@ -53,16 +54,11 @@ function defaultIntel() {
 }
 
 export function readWebIntel() {
-  try {
-    const d = JSON.parse(fs.readFileSync(INTEL_FILE, 'utf8').replace(/^\uFEFF/, ''));
-    if (d && Array.isArray(d.items)) return d;
-  } catch {}
-  return defaultIntel();
+  const data=readRuntimeJson(INTEL_PARTS,null);
+  return data&&Array.isArray(data.items)?data:defaultIntel();
 }
-
 export function writeWebIntel(data) {
-  fs.mkdirSync(path.dirname(INTEL_FILE), { recursive: true });
-  fs.writeFileSync(INTEL_FILE, JSON.stringify(data, null, 2), 'utf8');
+  return writeRuntimeJson(INTEL_PARTS,data);
 }
 
 function realUrl(href) {

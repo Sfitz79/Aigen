@@ -1,4 +1,4 @@
-# Rebuild the self-hosted aigen image, detached, so a tool/session interruption
+﻿# Rebuild the self-hosted aigen image, detached, so a tool/session interruption
 # cannot kill a 15+ minute npm ci + next build halfway through.
 #
 # Usage (hidden, per the Boss's rule that no background shell shows a window):
@@ -24,7 +24,7 @@
 
 $ErrorActionPreference = 'Continue'
 
-$Repo    = 'C:\Users\simon\WebStormProjects\aigen'
+$Repo    = 'C:\Users\simon\OneDrive\PCTECHGUY\aigen'
 $Compose = Join-Path $Repo 'deployment\self-hosted'
 $Log     = 'C:\Users\simon\AppData\Local\Temp\opencode\aigen-rebuild.log'
 $Stamp   = 'C:\Users\simon\AppData\Local\Temp\opencode\aigen-rebuild.exit'

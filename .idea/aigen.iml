@@ -18,6 +18,9 @@
       <excludeFolder url="file://$MODULE_DIR$/installer/output" />
       <excludeFolder url="file://$MODULE_DIR$/release" />
       <excludeFolder url="file://$MODULE_DIR$/.local/frames" />
+      <excludeFolder url="file://$MODULE_DIR$/.local/runtime" />
+      <excludeFolder url="file://$MODULE_DIR$/.local/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/public/leads" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

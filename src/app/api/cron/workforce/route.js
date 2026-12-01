@@ -38,7 +38,15 @@ function authorised(request) {
   const header = request.headers.get('authorization') || '';
   const bearer = header.replace(/^Bearer\s+/i, '').trim();
   const supplied = bearer || String(request.headers.get('x-cron-secret') || '').trim();
-  if (supplied && supplied === secret) return { ok: true, via: 'secret' };
+  // Constant-time compare to avoid a timing side-channel on CRON_SECRET.
+  let cronDiff = 0;
+  const cronOk = supplied.length === secret.length && supplied.length > 0;
+  if (cronOk) {
+    for (let i = 0; i < secret.length; i++) {
+      cronDiff |= secret.charCodeAt(i) ^ supplied.charCodeAt(i);
+    }
+  }
+  if (cronOk && cronDiff === 0) return { ok: true, via: 'secret' };
   // Vercel Cron sets this itself; a client cannot spoof it through Vercel's edge.
   if (request.headers.get('x-vercel-cron')) return { ok: true, via: 'vercel-cron' };
   return { ok: false, reason: 'unauthorised' };

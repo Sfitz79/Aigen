@@ -11,8 +11,9 @@ const SOCIAL_PLATFORMS = [
   { id: 'whatsapp', label: 'WhatsApp' },
   { id: 'x', label: 'X' },
   { id: 'youtube', label: 'YouTube' },
-  { id: 'reddit', label: 'Reddit' },
   { id: 'tiktok', label: 'TikTok' },
+  { id: 'linkedin', label: 'LinkedIn' },
+  // Reddit dropped from the status bar (retired 2026-10-27, monitored manually).
 ];
 
 function dotColor(state) {

@@ -225,6 +225,7 @@ Write-Host "  Fallback: $FallbackUrl (Vercel)" -ForegroundColor DarkGray
 Write-Host ""
 
 Start-Docker
+& (Join-Path $AppDir 'scripts/start-codex-service.ps1')
 Start-ComposeStack
 Start-Tunnel
 Start-Ollama

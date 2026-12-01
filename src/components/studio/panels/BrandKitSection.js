@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { readKnowledgeResponse, uploadKnowledgeFiles } from '@/lib/knowledgeUploadClient';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Loader2, Palette, Image as ImageIcon, ImageOff, Stamp, Quote, Hash, Layers,
@@ -343,7 +345,7 @@ export default function BrandKitSection() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ vertical, kind, text, ...extra }),
     });
-    const d = await res.json();
+    const d = await readKnowledgeResponse(res);
     if (d.error) { setMsg(d.error); return false; }
     setMsg(label || `Added ${kind} to ${vertical}`);
     load();
@@ -359,23 +361,17 @@ export default function BrandKitSection() {
   };
 
   const upload = async (vertical, kind, files) => {
-    const fd = new FormData();
-    fd.append('vertical', vertical);
-    fd.append('kind', kind);
-    fd.append('name', '');
-    fd.append('note', '');
-    for (const f of files) fd.append('files', f);
-    const res = await fetch('/api/knowledge/brand-kit', { method: 'POST', body: fd });
-    const d = await res.json();
-    if (d.error) { setMsg(d.error); return false; }
-    setMsg(`Added ${d.entries?.length || 0} ${kind} to ${vertical}`);
-    load();
-    return true;
+    try {
+      const result = await uploadKnowledgeFiles('/api/knowledge/brand-kit', files, { vertical, kind, name: '', note: '' }, setMsg);
+      await load();
+      setMsg(`Added ${result.entries.length} ${kind} to ${vertical}${result.errors.length ? '. ' + result.errors.join('; ') : ''}`);
+      return result.errors.length === 0;
+    } catch (error) { setMsg(String(error?.message || error)); return false; }
   };
 
   const remove = async (vertical, kind, id) => {
     const res = await fetch(`/api/knowledge/brand-kit?vertical=${vertical}&kind=${kind}&id=${id}`, { method: 'DELETE' });
-    const d = await res.json();
+    const d = await readKnowledgeResponse(res);
     if (d.error) { setMsg(d.error); return; }
     setMsg('Asset removed');
     load();
@@ -387,7 +383,7 @@ export default function BrandKitSection() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ vertical, kind, id, ...patch }),
     });
-    const d = await res.json();
+    const d = await readKnowledgeResponse(res);
     if (d.error) { setMsg(d.error); return false; }
     setMsg('Comment / usage saved');
     load();
@@ -402,7 +398,7 @@ export default function BrandKitSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ vertical: activeVertical, name: nameDraft.trim() || undefined, description: descDraft.trim() }),
       });
-      const d = await res.json();
+      const d = await readKnowledgeResponse(res);
       if (d.error) { setMsg(d.error); return; }
       setMsg('Vertical updated');
       setEditingName(false);

@@ -33,22 +33,36 @@ async function fbGraph(path, token) {
   return res.json().catch(() => ({}));
 }
 
+function insightWindow(days) {
+  const until = Math.floor(Date.now() / 1000);
+  return { since: until - days * 86400, until };
+}
+
+function insightValue(data, name) {
+  const metric = data?.find((entry) => entry.name === name);
+  if (typeof metric?.total_value?.value === 'number') return metric.total_value.value;
+  const values = (metric?.values || []).map((entry) => entry.value).filter(Number.isFinite);
+  return values.length ? values.reduce((sum, value) => sum + value, 0) : null;
+}
+
 async function collectFacebook(days) {
   const fb = await getSocialToken('facebook');
   if (!fb.token || !fb.pageId) return { configured: false, platform: 'facebook' };
 
   const out = { configured: true, platform: 'facebook', label: 'Facebook', posts: [], page: null };
-  const insRes = fetch(`${FB}/${fb.pageId}/insights?metric=page_views_total&period=day&limit=${days}&access_token=${encodeURIComponent(fb.token)}`);
-  const metaRes = fetch(`${FB}/${fb.pageId}?fields=fan_count,followers_count,name,link&access_token=${encodeURIComponent(fb.token)}`);
-  const [insJson, metaJson] = await Promise.all([insRes.then((r) => r.json()), metaRes.then((r) => r.json())]);
-
-  if (!insJson.error) {
+  const { since, until } = insightWindow(days);
+  const [insJson, metaJson] = await Promise.all([
+    fbGraph(`/${fb.pageId}/insights?metric=page_views_total&period=day&since=${since}&until=${until}&limit=${days}`, fb.token),
+    fbGraph(`/${fb.pageId}?fields=fan_count,followers_count,name,link`, fb.token),
+  ]);
+  out.error = [metaJson.error?.message, insJson.error?.message].filter(Boolean).join(' ');
+  if (!metaJson.error || !insJson.error) {
     const series = (insJson.data?.[0]?.values || []).map((v) => ({ date: String(v.end_time || '').slice(0, 10), views: v.value || 0 }));
     out.page = {
       name: metaJson.name || CONFIG.fbPageName || '',
       followers: metaJson.followers_count ?? metaJson.fan_count ?? null,
       link: metaJson.link || '',
-      totalViews: series.reduce((a, s) => a + s.views, 0),
+      totalViews: series.length ? series.reduce((a, s) => a + s.views, 0) : null,
       series,
     };
   }
@@ -100,7 +114,7 @@ async function collectFacebook(days) {
  * cannot read them, the card still shows real followers and post counts and says
  * why the rest is missing.
  */
-async function collectInstagram() {
+async function collectInstagram(days) {
   const ig = await getSocialToken('instagram');
   if (!ig.token || !ig.accountId) return { configured: false, platform: 'instagram' };
   const out = { configured: true, platform: 'instagram', label: 'Instagram', account: null };
@@ -119,7 +133,7 @@ async function collectInstagram() {
         followers: acct.followers_count ?? null,
         mediaCount: acct.media_count ?? null,
         totalReach: null,
-        totalImpressions: null,
+        totalViews: null,
         totalLikes: null,
         totalComments: null,
       };
@@ -143,11 +157,29 @@ async function collectInstagram() {
         out.account.totalComments = items.reduce((a, m) => a + (m.comments_count || 0), 0);
         out.account.recentMediaCount = items.length;
         out.account.reachNote = items.length
-          ? `Likes/comments from the ${items.length} most recent posts (Instagram does not expose reach or impressions to this token).`
+          ? `Likes and comments cover the ${items.length} latest posts.`
           : 'No recent media returned.';
       }
     } catch (err) {
       out.account.reachNote = `Media metrics unavailable: ${String(err?.message || err)}`;
+    }
+  }
+
+  if (out.account) {
+    const windowDays = Math.min(days, 30);
+    const { since, until } = insightWindow(windowDays);
+    try {
+      const insights = await fbGraph(
+        `/${ig.accountId}/insights?metric=reach,views,total_interactions&period=day&metric_type=total_value&since=${since}&until=${until}`,
+        ig.token,
+      );
+      if (insights.error) throw new Error(insights.error.message || 'Account insights unavailable.');
+      out.account.insightDays = windowDays;
+      out.account.totalReach = insightValue(insights.data, 'reach');
+      out.account.totalViews = insightValue(insights.data, 'views');
+      out.account.totalInteractions = insightValue(insights.data, 'total_interactions');
+    } catch (err) {
+      out.account.insightsNote = String(err?.message || err);
     }
   }
 
@@ -261,31 +293,29 @@ async function collectTikTok() {
   const out = { configured: true, platform: 'tiktok', label: 'TikTok', account: null };
 
   try {
-    const fields = 'open_id,union_id,display_name,follower_count,like_count,video_count';
-    // GET, not POST. POST returns 404 "Unsupported path(Janus)" and hides the
-    // real scope error behind it.
-    const res = await fetch(`${TT_API}/user/info/?fields=${fields}`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${tt.token}` },
-      signal: AbortSignal.timeout(20000),
-    });
-    const d = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      const msg = d?.error?.message || `HTTP ${res.status}`;
-      out.error = msg;
-      if (d?.error?.code === 'scope_not_authorized' || res.status === 401) {
-        out.fix = 'Reconnect TikTok in Settings -> Social and accept the "User Info" permission. The current token can publish but cannot read profile stats.';
-      }
+    const profile = async (fields) => {
+      const response = await fetch(`${TT_API}/user/info/?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${tt.token}` },
+        signal: AbortSignal.timeout(20000),
+      });
+      return { ok: response.ok, status: response.status, data: await response.json() };
+    };
+    let result = await profile('display_name,follower_count,following_count,likes_count,video_count');
+    if (result.data.error?.code === 'scope_not_authorized') {
+      out.fix = 'TikTok must approve and authorise user.info.stats for follower, like and video counts.';
+      result = await profile('display_name');
+    }
+    if (!result.ok || (result.data.error?.code && result.data.error.code !== 'ok')) {
+      out.error = result.data.error?.message || `HTTP ${result.status}`;
       return out;
     }
-
-    const u = d.data?.user;
+    const u = result.data.data?.user;
     if (u) {
       out.account = {
         displayName: u.display_name || '',
         followers: u.follower_count ?? null,
-        likes: u.like_count ?? null,
+        following: u.following_count ?? null,
+        likes: u.likes_count ?? null,
         videos: u.video_count ?? null,
       };
     } else {
@@ -298,17 +328,12 @@ async function collectTikTok() {
   return out;
 }
 
-async function collectThreads() {
+async function collectThreads(days) {
   const th = await getSocialToken('threads');
   if (!th.token) return { configured: false, platform: 'threads' };
   const out = { configured: true, platform: 'threads', label: 'Threads', account: null };
 
   try {
-    // /me gives identity and bio. Threads does NOT publish follower counts or
-    // impressions on a public field the way Facebook/Instagram do, so we take
-    // what genuinely exists and let the UI say "not published" for the rest -
-    // inventing a follower number here would be exactly the kind of claim we
-    // cannot make.
     const meRes = await fetch(`${THREADS_GRAPH}/me?fields=id,username,name,threads_profile_picture_url&access_token=${encodeURIComponent(th.token)}`, {
       signal: AbortSignal.timeout(20000),
     });
@@ -335,8 +360,24 @@ async function collectThreads() {
         avatar: me.threads_profile_picture_url || '',
         mediaCount,
         followers: null,
-        metricsNote: 'Threads does not publish follower or impression counts through its API.',
+
       };
+      const { since, until } = insightWindow(days);
+      try {
+        const metrics = 'views,likes,replies,reposts,quotes,followers_count';
+        const response = await fetch(`${THREADS_GRAPH}/me/threads_insights?metric=${metrics}&since=${since}&until=${until}`, {
+          headers: { Authorization: `Bearer ${th.token}` },
+          signal: AbortSignal.timeout(20000),
+        });
+        const insights = await response.json();
+        if (!response.ok || insights.error) throw new Error(insights.error?.message || `HTTP ${response.status}`);
+        out.account.followers = insightValue(insights.data, 'followers_count');
+        for (const name of ['views', 'likes', 'replies', 'reposts', 'quotes']) {
+          out.account[name] = insightValue(insights.data, name);
+        }
+      } catch (err) {
+        out.account.insightsNote = `Threads insights require threads_manage_insights. ${err.message}`;
+      }
     } else if (me?.error) {
       out.error = me.error.message;
     }
@@ -384,21 +425,21 @@ function sourceRow({ id, label, visits = null, impressions = null, clicks = null
 export async function collectAllSocialAnalytics(days = 30) {
   const [facebook, instagram, x, youtube, tiktok, threads, ga4, gsc] = await Promise.all([
     collectFacebook(days).catch((e) => ({ configured: false, platform: 'facebook', error: e.message })),
-    collectInstagram().catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
+    collectInstagram(days).catch((e) => ({ configured: false, platform: 'instagram', error: e.message })),
     collectX().catch((e) => ({ configured: false, platform: 'x', error: e.message })),
     collectYouTube().catch((e) => ({ configured: false, platform: 'youtube', error: e.message })),
     collectTikTok().catch((e) => ({ configured: false, platform: 'tiktok', error: e.message })),
-    collectThreads().catch((e) => ({ configured: false, platform: 'threads', error: e.message })),
+    collectThreads(days).catch((e) => ({ configured: false, platform: 'threads', error: e.message })),
     collectGa4Channels(days),
     collectGsc(days),
   ]);
 
-  const platforms = [facebook, instagram, x, youtube, tiktok, threads].filter((p) => p?.configured);
+  const platforms = [facebook, instagram, x, youtube, tiktok, threads].filter((p) => p?.configured || p?.error || ['facebook', 'instagram', 'threads', 'tiktok'].includes(p?.platform));
 
   const summary = {
     platforms,
     totalFollowers: platforms.reduce((a, p) => {
-      const n = p.platform === 'facebook' ? p.page?.followers : p.platform === 'instagram' ? p.account?.followers : p.platform === 'x' ? p.account?.followers : p.platform === 'youtube' ? p.channel?.subscribers : p.platform === 'tiktok' ? p.account?.followers : null;
+      const n = p.platform === 'facebook' ? p.page?.followers : p.platform === 'instagram' ? p.account?.followers : p.platform === 'x' ? p.account?.followers : p.platform === 'youtube' ? p.channel?.subscribers : ['tiktok', 'threads'].includes(p.platform) ? p.account?.followers : null;
       return a + (Number(n) || 0);
     }, 0),
     totalViews: platforms.reduce((a, p) => {
@@ -441,9 +482,9 @@ function buildSources({ facebook, instagram, x, youtube, tiktok, ga4, gsc }) {
   if (instagram?.configured && instagram.account) {
     rows.push(sourceRow({
       id: 'instagram', label: 'Instagram',
-      visits: instagram.account.totalImpressions ?? null,
-      impressions: instagram.account.totalReach ?? instagram.account.totalImpressions ?? null,
-      clicks: (instagram.account.totalLikes || 0) + (instagram.account.totalComments || 0) || null,
+      visits: null,
+      impressions: null,
+      clicks: null,
     }));
   }
 

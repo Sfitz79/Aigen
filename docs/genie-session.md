@@ -1,4 +1,42 @@
-# Genie session - 2026-09-29
+﻿# Genie session - 2026-09-29
+
+## Owner handoff — 26 November 2026
+
+### Shopify and PC Builder
+
+- Shopify Admin confirmed PCTECHGUYONLINE on Basic in GBP. [Admin](https://admin.shopify.com/store/pctechguyonline/) · [Storefront](https://pctechguyonline.myshopify.com/). The [Ryzen 5 5500 / Arc B570 1080p PC](https://pctechguyonline.myshopify.com/products/pctg-1080p-am4-1) and [Ryzen 9 9900X / RX 9070 XT 4K PC](https://pctechguyonline.myshopify.com/products/pctg-4k-am5-9000-4) were active in Admin. Public storefront access, checkout, delivery coverage, payments and Meta Commerce catalogue sync were unverified in this handoff. Check exact variant availability and delivered price before advertising.
+- Sales channels include the [PC Builder](https://pctechguy.app/), Shopify and the [main site](https://pctechguyonline.com/). The main site's [services page](https://pctechguyonline.com/services) now presents Bristol PC repair and UK remote support booking copy. The 23 November supplier audit applied no live repricing. A later Builder, catalogue or Shopify price refresh was not verified. Use “Message us for latest price” on social unless the owner approves a fixed price.
+- Campaign requested for AM4, LGA1700, AM5 Ryzen 7000, AM5 Ryzen 9000 and AM5 X3D across 1080p, 1440p and 4K. Two Ryzen catalogue Facebook posts are in the failed queue. For performance claims, check the exact game, settings and encoder, including any simultaneous streaming.
+
+### Published reels and blocked posts
+
+Metricool PCTechGuyOnline brand 8224029 reported 43 successful placements on 21–26 November across Facebook (14), Instagram (12), TikTok (12), YouTube (3), Threads (1) and Google Business Profile (1). These are placements for posts and reels. Do not rely on Genie's internal publish counter to account for external Metricool receipts.
+
+- Christmas buying guide: [facebook](https://facebook.com/reel/1848770009489000), [instagram](https://www.instagram.com/reel/DgAHJwUgeky/), [tiktok](https://www.tiktok.com/@pctechguyonline/video/7710583670221933857), [youtube](https://www.youtube.com/shorts/JuGDjjtYEPA).
+- The Gamers Edge Christmas reel: [facebook](https://facebook.com/reel/1753534859043532), [instagram](https://www.instagram.com/reel/DgAPoEWgVKK/), [tiktok](https://www.tiktok.com/@pctechguyonline/video/7710602722113899808), [youtube](https://www.youtube.com/shorts/MpExJPie1ng).
+- Christmas dinner meme: [facebook](https://facebook.com/reel/3465679213731538), [instagram](https://www.instagram.com/reel/DgAVHZFE_Xm/), [tiktok](https://www.tiktok.com/@pctechguyonline/video/7710615120518352161), [youtube](https://www.youtube.com/shorts/2APxDlqzRfg).
+- Morning reels on 22–24 November published on Facebook, Instagram and TikTok. The owner requested direct posting of all missed 26 November posts plus missed 8am reels. The 26 November 19:00 reel also failed. The immediate catch-up is four 26 November posts (12 placements) plus the 25 November 08:00 reel (3 placements). Earlier quota failures are listed below for reference.
+- Metricool's account limit blocked 11 posts, 36 placements. No direct retries were published in this session. Use an authenticated native publisher or Aigen, check each destination for duplicates, reuse the owner's approved media and caption, and capture the resulting post URL. A separate 21 November TikTok PNG error has a successful TikTok placement with the same caption. Compare the published post before retrying.
+
+| UK time | Metricool ID | Post | Blocked networks |
+|---|---|---|---|
+| 2026-11-24 14:00 | 439232031 | Shader compilation has opened airport security. Please put your textures in the tray. | facebook, instagram, tiktok, youtube, threads |
+| 2026-11-24 16:58 | 440588896 | Which of these builds would you put on your desk? 🎮 | facebook, instagram, tiktok, threads |
+| 2026-11-24 19:00 | 437042244 | The real final boss is the update screen. What game always updates when you finally sit down? | facebook, instagram, tiktok |
+| 2026-11-25 08:00 | 437041316 | ‘For relaxation’ is a wild thing to say while death-gripping a mouse. 😅 Tag the chill one in your squad. | facebook, instagram, tiktok |
+| 2026-11-25 12:30 | 440080120 | Still gaming at 1080p? Build around the screen you actually use. | facebook |
+| 2026-11-25 14:00 | 439273724 | The RAM twins wanted XMP. The court granted supervised timings. | facebook, instagram, tiktok, youtube, threads |
+| 2026-11-25 19:00 | 437042312 | Front of the desk vs behind it. Be honest: cable ties or close the side panel? | facebook, instagram, tiktok |
+| 2026-11-26 08:00 | 437041374 | One ‘easy’ in chat and suddenly it’s a LAN final. 🪑 | facebook, instagram, tiktok |
+| 2026-11-26 12:30 | 440080001 | Ready for 1440p on Ryzen 7000? | facebook |
+| 2026-11-26 14:00 | 439274200 | My mouse lawyer has advised me to stop calling it a gaming chair defence. | facebook, instagram, tiktok, youtube, threads |
+| 2026-11-26 19:00 | 437042372 | ‘Only one tier up’ has done more damage to my budget than any boss fight. Which part tempts you most? | facebook, instagram, tiktok |
+
+### Branding, community service and Reddit
+
+- Use the [official PCTG logo and tagline](https://chatgpt.com/library?file_id=libfile_0cdaba9fa27c81918d658d8d890fa306&account_id=personal). Spell **The Gamers Edge**. Put the [official footer banner](https://chatgpt.com/library?file_id=libfile_a07130b7eac08191b6f0e9e66c523494&account_id=personal) at the bottom of posts and publications. For video use the closing-frame safe area. For text-only posts attach the banner where supported. Preserve artwork proportions and readability.
+- PC Pitstop CIC is Simon's Bristol community service, offering free labour in BS9, BS10 and BS11 per the [PCTG FAQ](https://pctechguy.app/faq). [Website](https://www.pcpitstop-cic.com/) and [Facebook](https://www.facebook.com/1259017663956511) match project records. Public availability of both links was unverified.
+- Reddit received the 22 November appeal for u/Intelligent-Duck2272. Simon reports no explanation, and a focused Gmail search found no appeal or suspension email. The requested follow-up was drafted and remains unsubmitted. Check signed-in [Reddit appeals](https://www.reddit.com/appeals) and confirm the result if a further appeal is accepted.
 
 ## FB MASTER TOKEN VALIDATED + STORED + FB LANE LIVE (2026-09-29, aigen)
 
@@ -854,7 +892,7 @@ pipe:////./pipe/dockerDesktopLinuxEngine, which
 Desktop auto-restarted, then it blocked again. Source is correct and committed
 (ee818d), and the RUNNING IMAGE has been corrected via commit, so production is safe
 from recreate. But a normal docker compose build still needs Docker Desktop file
-access to C:\Users\simon\WebStormProjects\aigen.
+access to C:\Users\simon\OneDrive\PCTECHGUY\aigen.
 
 **FINAL VERIFIED:** container healthy, restart count 0, HTTP 200, llm.js LOADS OK.
 
@@ -1348,3 +1386,11 @@ Crimson OS (mobile companion, Linux container support, compliance dashboard,
 legacy-to-cloud migration, Proton OS, layout simplification, security features,
 free trial) and cannot land in that tree. Next: reject them with this evidence
 recorded, and stop the scout proposing runtime features for a marketing page.
+
+
+## 2026-11-28 WordPress migration and state audit
+Primary website https://www.pctechguyonline.com is WordPress/WooCommerce, verified via /wp-json/ (wp/v2, wc/v3, wc/store/v1, yoast/v1). Owner requests Genie awareness and enhancements. AI Builder remains https://pctechguy.app/builder on Vercel/Neon. WordPress write credentials/access remain unverified. Historical Shopify campaign assumptions must be refreshed. Live container state was dated 30 October, while local state included 26-28 November updates; sync current state and live manual knowledge. Neon quota blocker superseded by successful current read-only connection and live 264-component catalogue. No social posts sent or website pages changed during this audit.
+
+
+## 2026-11-28 WordPress authenticated connection completed
+Owner approved administrator application password named Aigen Genie website enhancements. Credential saved only in gitignored local configuration and private Docker volume file. Verified WordPress user admin, edit_pages/publish_pages, and 12-page editable read locally and in running Docker. Implemented wordpress_status, wordpress_pages, wordpress_draft_page native tools; draft-only write capability, no live changes. Rebuilt app, verified candidate and deployed; prior image retained as aigen-before-wordpress-20261128. Running container healthy. Genie live knowledge updated via authenticated API and stale access note removed. Conversational probe blocked before tool execution by Ollama HTTP 400 and Groq 413 oversized prompt; tracked separately.

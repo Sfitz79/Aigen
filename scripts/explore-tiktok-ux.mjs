@@ -1,4 +1,4 @@
-﻿// Exploratory pass for the TikTok UX audit recording.
+// Exploratory pass for the TikTok UX audit recording.
 // Purpose: learn the REAL selectors and labels on the login page and the Social
 // panel, rather than assuming them. Nothing here publishes anything.
 //
@@ -10,7 +10,7 @@ import { readFileSync, mkdirSync } from 'fs';
 // Resolve Playwright out of pc-builder's node_modules rather than adding a second
 // copy of the browser driver to this project.
 const require = createRequire(
-  'C:/Users/simon/WebstormProjects/pc-builder/package.json'
+  'C:/Users/simon/OneDrive/PCTECHGUY/pc-builder/package.json'
 );
 const { chromium } = require('playwright');
 
@@ -19,7 +19,7 @@ const OUT = 'C:/Users/simon/AppData/Local/Temp/opencode/pctg-audit';
 mkdirSync(OUT, { recursive: true });
 
 // Password is read from the gitignored local env and never logged.
-const env = readFileSync('C:/Users/simon/WebStormProjects/aigen/.env.local', 'utf8');
+const env = readFileSync('C:/Users/simon/OneDrive/PCTECHGUY/aigen/.env.local', 'utf8');
 const m = env.match(/^AUTH_PASSWORD=(.+)$/m);
 if (!m) { console.error('AUTH_PASSWORD not found in .env.local'); process.exit(1); }
 const PASSWORD = m[1].trim();

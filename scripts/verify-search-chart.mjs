@@ -11,7 +11,7 @@ import { createRequire } from 'module';
 // Playwright is not a dependency of this app - it lives in the pc-builder
 // workspace. Same resolution path as scripts/record-tiktok-audit.mjs, so this
 // script runs without adding a dep to aigen's package.json.
-const require = createRequire('C:/Users/simon/WebstormProjects/pc-builder/package.json');
+const require = createRequire('C:/Users/simon/OneDrive/PCTECHGUY/pc-builder/package.json');
 const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://localhost:3111';

@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 
 const envFile =
-  process.argv[2] || 'C:/Users/simon/WebstormProjects/pc-builder/.env.production.neon';
+  process.argv[2] || 'C:/Users/simon/OneDrive/PCTECHGUY/pc-builder/.env.production.neon';
 
 if (!fs.existsSync(envFile)) {
   console.error(`Env file not found: ${envFile}`);

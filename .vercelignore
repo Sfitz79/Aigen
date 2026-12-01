@@ -25,6 +25,8 @@ public/generated
 public/uploads
 public/builder
 scripts/backups
+scripts/find-neon-key.py
+scripts/find-neon-key2.py
 # Keep static brand/content/image assets that the storefront needs
 !public/content/**
 !public/brand/**

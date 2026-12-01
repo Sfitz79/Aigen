@@ -36,6 +36,10 @@ RUN test -f /app/.next/BUILD_ID \
      echo "  .next contents:"; ls -la /app/.next 2>/dev/null || echo "  (no .next at all)"; \
      echo "  This image would crash-loop at runtime with an empty .next."; \
      exit 1)
+# A successful build can still emit CSS with unprocessed Tailwind directives.
+RUN grep -qF '.w-10{' /app/.next/static/css/*.css \
+ && ! grep -qE '@tailwind[[:space:]]' /app/.next/static/css/*.css \
+ || (echo "FATAL: next build did not compile Tailwind CSS."; exit 1)
 RUN echo "Build OK: $(ls -A /app/.next/static/chunks | wc -l) client chunk(s) emitted."
 
 # ---- Runtime stage ----
@@ -65,7 +69,12 @@ ENV HTTPS_PORT=3443
 # caption burn) failed inside the container while the panels looked healthy.
 # Alpine's ffmpeg package includes ffprobe; font-dejavu supplies the
 # DejaVuSans-Bold.ttf that drawtext needs for burned-on captions.
-RUN apk add --no-cache tzdata ffmpeg font-dejavu
+# PHP CLI and Laravel extensions let the product QC job lint and boot AI Builder.
+RUN apk add --no-cache tzdata ffmpeg font-dejavu \
+    php84 php84-ctype php84-dom php84-fileinfo php84-iconv php84-intl \
+    php84-mbstring php84-openssl php84-pdo php84-pdo_pgsql php84-pdo_sqlite \
+    php84-session php84-tokenizer php84-xmlreader php84-zip \
+ && ln -sf /usr/bin/php84 /usr/local/bin/php
 
 # The app uses a custom server (server.js) with self-signed certs and auto-pilot.
 # It launches Ollama/ComfyUI locally via .env.local backends; on a server those
@@ -76,6 +85,8 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/server.js ./
 COPY --from=builder /app/next.config.mjs ./
+# Runtime rebuilds need the same stylesheet configuration as the builder.
+COPY --from=builder /app/postcss.config.mjs /app/tailwind.config.js ./
 COPY --from=builder /app/jsconfig.json ./
 
 # MEASURED 2026-10-03: the runtime image had NO application source. `src/`,

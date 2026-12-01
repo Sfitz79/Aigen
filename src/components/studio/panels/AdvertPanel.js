@@ -55,7 +55,7 @@ Music Style: Confident cinematic tech, warm synths, steady build, no vocals
 Brand Line: pctechguyonline.com`;
 
 export default function AdvertPanel() {
-  const { advert, setAdvert, startAdvert, cancelAdvert, copiedId, copyText, jumpToPoster } = useStudio();
+  const { advert, setAdvert, startAdvert, cancelAdvert, copiedId, copyText, jumpToPoster, setSocialPrefill, setActiveTab } = useStudio();
   const f = advert.form;
   const setForm = (patch) => setAdvert((prev) => ({ ...prev, form: { ...prev.form, ...patch } }));
   const job = advert.job;
@@ -332,6 +332,7 @@ export default function AdvertPanel() {
           {advertResult && (
             <div className="space-y-3">
               <video controls className="max-h-[420px] mx-auto rounded-lg border border-slate-800 bg-black" src={advertResult.url} />
+              {advert.product&&<div className="space-y-2 rounded-lg border border-lime-500/40 p-3"><p className="text-sm text-lime-100">Product link and configuration: {advert.product.title}</p><button type="button" className="rounded border border-lime-400 px-4 py-2 text-sm text-lime-100" onClick={()=>{setSocialPrefill({text:advert.productCaption||'',videoUrl:new URL(advertResult.url,window.location.origin).href,imageUrl:'',product:advert.product,ts:Date.now()});setActiveTab('social');}}>Review and post product video</button></div>}
               <div className="flex items-center justify-center gap-4 text-xs text-slate-400">
                 <span className="font-mono">{(advertResult.duration || 0).toFixed(1)}s · {advertResult.frames} frames</span>
                 {advertResult.storyboard && <span className="font-mono">{advertResult.storyboard.scenes} scenes</span>}
