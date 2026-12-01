@@ -36,7 +36,8 @@
     "verify:image-model": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-image-model-pick.mjs",
     "verify:gaming-mode": "node scripts/verify-optimizer-gaming-mode.mjs",
     "sync:catalogue": "node --env-file=.env.local scripts/sync-catalogue-knowledge.mjs",
-    "verify:ai-ceo": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-ai-ceo.mjs"
+    "verify:ai-ceo": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-ai-ceo.mjs",
+    "verify:feed-plan": "node --experimental-loader ./scripts/ext-loader.mjs --no-warnings scripts/verify-feed-plan.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

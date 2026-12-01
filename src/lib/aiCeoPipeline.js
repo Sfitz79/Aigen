@@ -91,7 +91,7 @@ export const DEFAULT_AI_CEO_CONFIG = {
     comfyui_visual_task: {
       should_generate: false,
       asset_type: 'social_graphic | youtube_thumbnail | promo_banner | none',
-      aspect_ratio: '9:16 | 1:1 | 16:9',
+      aspect_ratio: '9:16 | 1:1 | 16:9 | none (none when should_generate is false)',
       positive_prompt: 'Clean, high-contrast studio lighting prompt for promotional PC hardware graphics with negative space for text overlay, no garbled text',
       negative_prompt: 'blurry, distorted fans, melted cables, fake customer watermark, misspelled text, low resolution',
     },
@@ -219,7 +219,6 @@ export function validateDecision(raw, { config = DEFAULT_AI_CEO_CONFIG, feed = '
     ['internal_simon_notes.estimated_margin_status', d.internal_simon_notes.estimated_margin_status],
     ['comfyui_visual_task.should_generate', d.comfyui_visual_task.should_generate],
     ['comfyui_visual_task.asset_type', d.comfyui_visual_task.asset_type],
-    ['comfyui_visual_task.aspect_ratio', d.comfyui_visual_task.aspect_ratio],
     ['audit_log_entry.decision_tier', d.audit_log_entry.decision_tier],
     ['audit_log_entry.reasoning', d.audit_log_entry.reasoning],
   ];
@@ -232,7 +231,20 @@ export function validateDecision(raw, { config = DEFAULT_AI_CEO_CONFIG, feed = '
   enumCheck(d.customer_facing_draft.channel, ENUMS.channel, 'customer_facing_draft.channel', errors);
   enumCheck(d.internal_simon_notes.estimated_margin_status, ENUMS.margin, 'internal_simon_notes.estimated_margin_status', errors);
   enumCheck(d.comfyui_visual_task.asset_type, ENUMS.asset_type, 'comfyui_visual_task.asset_type', errors);
-  enumCheck(d.comfyui_visual_task.aspect_ratio, ENUMS.aspect_ratio, 'comfyui_visual_task.aspect_ratio', errors);
+  // THE RATIO ONLY MATTERS WHEN AN IMAGE IS REQUESTED.
+  //
+  // Measured 2026-12-01 on the first live run: a correct lead-quote draft asked
+  // for no visual, so the model emitted `aspect_ratio: "none"` — the only honest
+  // value — and the gate rejected the whole decision for it. Validate the ratio
+  // only when should_generate is true; otherwise normalise it to "none".
+  if (d.comfyui_visual_task.should_generate === true) {
+    enumCheck(d.comfyui_visual_task.aspect_ratio, ENUMS.aspect_ratio, 'comfyui_visual_task.aspect_ratio', errors);
+  } else if (d.comfyui_visual_task.aspect_ratio !== 'none' && !ENUMS.aspect_ratio.includes(d.comfyui_visual_task.aspect_ratio)) {
+    if (d.comfyui_visual_task.aspect_ratio !== undefined && String(d.comfyui_visual_task.aspect_ratio).trim() !== '') {
+      corrections.push('aspect_ratio set to "none": no visual was requested.');
+    }
+    d.comfyui_visual_task.aspect_ratio = 'none';
+  }
   enumCheck(d.audit_log_entry.decision_tier, ENUMS.decision_tier, 'audit_log_entry.decision_tier', errors);
   if (typeof d.comfyui_visual_task.should_generate !== 'boolean') errors.push('comfyui_visual_task.should_generate must be a boolean');
 
@@ -294,7 +306,11 @@ export async function queueCeoVisual(decision, _cfg = DEFAULT_AI_CEO_CONFIG) {
   const dims = RATIO[ratio];
   // Promotional graphics only: the same image workflow for every asset type,
   // with the aspect ratio carrying the format. No fake build/reference images.
-  const wf = loadWorkflow('image', null, CONFIG.imageCkpt);
+  // Pass 'sd' explicitly: RealVisXL is an SDXL checkpoint and loadWorkflow warns
+  // (correctly) whenever the preset and checkpoint disagree. Passing null made
+  // every CEO visual log a mismatch warning even though it fell back to the right
+  // sampler settings.
+  const wf = loadWorkflow('image', 'sd', CONFIG.imageCkpt);
   injectWorkflow(wf, {
     prompt: String(vt.positive_prompt || ''),
     negative: String(vt.negative_prompt || ''),

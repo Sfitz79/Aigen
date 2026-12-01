@@ -113,13 +113,13 @@ function Invoke-Heartbeat {
   try {
     $r = Invoke-WebRequest -Uri $Url -Headers @{ Authorization = "Bearer $secret" } -TimeoutSec 280 -UseBasicParsing
     $j = $r.Content | ConvertFrom-Json
-    Write-HeartbeatLog ("ok=$($j.ok) via=$($j.triggeredBy) busy=$($j.busy) lastTick=$($j.lastTickAt) chain=$($j.chain.next) $($j.error)")
+    Write-HeartbeatLog ("ok=$($j.ok) url=$Url via=$($j.triggeredBy) busy=$($j.busy) lastTick=$($j.lastTickAt) chain=$($j.chain.next) $($j.error)")
   } catch {
     # A failed ping is logged, never silently swallowed: a heartbeat that has
     # quietly died is exactly the failure this whole mechanism exists to prevent.
     $code = ''
     try { $code = [int]$_.Exception.Response.StatusCode } catch { }
-    Write-HeartbeatLog "FAIL http=$code $($_.Exception.Message)"
+    Write-HeartbeatLog "FAIL url=$Url http=$code $($_.Exception.Message)"
   }
 }
 

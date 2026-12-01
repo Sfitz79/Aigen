@@ -70,10 +70,17 @@ ENV HTTPS_PORT=3443
 # Alpine's ffmpeg package includes ffprobe; font-dejavu supplies the
 # DejaVuSans-Bold.ttf that drawtext needs for burned-on captions.
 # PHP CLI and Laravel extensions let the product QC job lint and boot AI Builder.
+#
+# php84-simplexml added 2026-12-01: it is a SEPARATE Alpine package from
+# php84-xmlreader/php84-dom, and without it the PcBuilder supplier-feed importer
+# dies at the first XLSX with
+#   Call to undefined function App\Services\simplexml_load_string()
+# That file is what parses the FiveTech workbook, so the daily feed chain could
+# never have completed in this image even with the correct mount and paths.
 RUN apk add --no-cache tzdata ffmpeg font-dejavu \
     php84 php84-ctype php84-dom php84-fileinfo php84-iconv php84-intl \
     php84-mbstring php84-openssl php84-pdo php84-pdo_pgsql php84-pdo_sqlite \
-    php84-session php84-tokenizer php84-xmlreader php84-zip \
+    php84-session php84-simplexml php84-tokenizer php84-xmlreader php84-zip \
  && ln -sf /usr/bin/php84 /usr/local/bin/php
 
 # The app uses a custom server (server.js) with self-signed certs and auto-pilot.

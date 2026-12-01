@@ -56,6 +56,20 @@ const live = pipeline.validateDecision(structuredClone(sample), { feed: 'Is this
 assert.ok(live.corrections.some((c) => /VERIFY_WITH_SIMON/.test(c)));
 assert.ok(live.decision.internal_simon_notes.verification_flags.some((f) => /VERIFY_WITH_SIMON/.test(f)));
 
+// First live run (2026-12-01): no visual requested, so the model emitted
+// aspect_ratio "none" and the whole lead-quote draft was rejected for it.
+const noVisual = structuredClone(sample);
+noVisual.comfyui_visual_task = { should_generate: false, asset_type: 'none', aspect_ratio: 'none', positive_prompt: '', negative_prompt: '' };
+const noVisualOut = pipeline.validateDecision(noVisual, { feed: 'Laptop repair enquiry.' });
+assert.equal(noVisualOut.ok, true, JSON.stringify(noVisualOut.errors));
+assert.equal(noVisualOut.decision.comfyui_visual_task.aspect_ratio, 'none');
+
+// A bad ratio still fails when an image WAS requested.
+const badRatio = structuredClone(sample);
+badRatio.comfyui_visual_task = { should_generate: true, asset_type: 'promo_banner', aspect_ratio: '4:1', positive_prompt: 'clean promo banner of a gaming PC' };
+const badRatioOut = pipeline.validateDecision(badRatio, { feed: 'Social post.' });
+assert.ok(badRatioOut.errors.some((e) => /aspect_ratio/.test(e)), JSON.stringify(badRatioOut.errors));
+
 const fake = structuredClone(sample);
 fake.comfyui_visual_task = {
   ...fake.comfyui_visual_task,

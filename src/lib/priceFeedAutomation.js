@@ -37,21 +37,37 @@ const RULES = [
     senderTokens: ['fivetech'],
     fileRe: /new[ _-]*fivetech[ _-]*price[ _-]*list.*\.xlsx$/i,
     uniqueRe: /^New Fivetech Price List .*\.xlsx$/i,
-    canonical: () => `New Fivetech Price List ${new Date().toISOString().slice(0, 10)}.xlsx`,
+    // THE DATE IN THIS FILENAME IS LOAD-BEARING.
+    //
+    // PcBuilder's importer takes `as_of` from the dd-Mon-yyyy in the FiveTech
+    // filename and refuses anything older than seven days. Measured 2026-12-01:
+    // the old code reused the newest existing dated workbook as the write target,
+    // so every new feed OVERWROTE `… 24-Nov-2026.xlsx` and the filename kept
+    // saying 24-Nov. The next import would then reject the fresh file as stale,
+    // permanently. The target now carries the incoming feed's own date.
+    targetName: (candidate) => {
+      const m = /(\d{2}-[A-Za-z]{3}-\d{4})/.exec(safeFilename(candidate));
+      const date = m ? m[1] : new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London',
+      }).format(new Date()).replace(/ /g, '-');
+      return `New Fivetech Price List ${date}.xlsx`;
+    },
   },
   {
     supplier: 'caseking',
     senderTokens: ['caseking', 'b2b_ftp'],
     fileRe: /^b2b_ftp_price3_new\.csv$/i,
     uniqueRe: /^b2b_ftp_price3_new\.csv$/i,
-    canonical: () => 'b2b_ftp_price3_new.csv',
+    // Exact name, not the caller's casing: the importer glob is case-sensitive
+    // on Linux.
+    targetName: () => 'b2b_ftp_price3_new.csv',
   },
   {
     supplier: 'westcoast',
     senderTokens: ['westcoast', 'westcoat'],
     fileRe: /^pct700stock\.csv$/i,
     uniqueRe: /^PCT700STOCK\.csv$/i,
-    canonical: () => 'PCT700STOCK.csv',
+    targetName: () => 'PCT700STOCK.csv',
   },
 ];
 
@@ -151,29 +167,30 @@ function validateBytes(buf, filename) {
   return null;
 }
 
-function targetPathFor(rule, folder, candidateFilename) {
-  const matches = fs.readdirSync(folder).filter((f) => rule.uniqueRe.test(f));
-  if (!matches.length) return path.join(folder, rule.canonical(candidateFilename));
-  matches.sort((a, b) => fs.statSync(path.join(folder, b)).mtimeMs - fs.statSync(path.join(folder, a)).mtimeMs);
-  return path.join(folder, matches[0]);
-}
-
 /**
- * PcBuilder's importer requires EXACTLY ONE dated FiveTech workbook. Older
- * dated copies are moved aside with a suffix that no longer matches the glob,
- * so they remain recoverable instead of being silently deleted.
+ * Decide where an incoming feed lands and move every other copy of that feed
+ * aside. Exported so the replacement plan can be tested against a real folder
+ * without sending an email.
+ *
+ * PcBuilder requires EXACTLY ONE FiveTech workbook (`New Fivetech Price List
+ * *.xlsx`) and exactly one of each CSV, so duplicates are renamed with a suffix
+ * that no longer matches the glob. They stay recoverable, nothing is deleted.
  */
-function supersedeExtraFeeds(rule, folder, keepPath) {
-  const keepName = path.basename(keepPath);
-  const moved = [];
+export function planFeedTarget({ folder, supplier, candidateFilename }) {
+  const rule = RULES.find((r) => r.supplier === supplier);
+  if (!rule) throw new Error(`Unknown supplier: ${supplier}`);
+  if (!fs.existsSync(folder)) throw new Error(`Price Feed folder not found: ${folder}`);
+
+  const targetName = rule.targetName(candidateFilename);
+  const target = path.join(folder, targetName);
+  const superseded = [];
   for (const file of fs.readdirSync(folder)) {
-    if (!rule.uniqueRe.test(file) || file === keepName) continue;
-    const from = path.join(folder, file);
-    const to = path.join(folder, `${file}.superseded-${Date.now()}`);
-    fs.renameSync(from, to);
-    moved.push(path.basename(to));
+    if (!rule.uniqueRe.test(file) || file === targetName) continue;
+    const to = `${file}.superseded-${Date.now()}`;
+    fs.renameSync(path.join(folder, file), path.join(folder, to));
+    superseded.push(to);
   }
-  return moved;
+  return { target, targetName, superseded };
 }
 
 function replaceFeedFile(target, data) {
@@ -216,7 +233,27 @@ async function runBuilderImporter(folder) {
     });
     return { ok: true, command: `${php} artisan prices:ingest-suppliers --write --database`, stdout: String(stdout || '').slice(-4000), stderr: String(stderr || '').slice(-2000) };
   } catch (error) {
-    return { ok: false, command: `${php} artisan prices:ingest-suppliers --write --database`, error: String(error?.message || error).slice(0, 600), stdout: String(error?.stdout || '').slice(-2000), stderr: String(error?.stderr || '').slice(-2000) };
+    // SURFACE WHY IT FAILED. execFile's message is only "Command failed: php ..."
+    // when the command printed its reason on stdout, which is exactly what
+    // artisan does for the freshness guard: "fivetech feed is future-dated or
+    // more than seven days old." Dropping stdout left every daily failure looking
+    // identical and undiagnosable from /api/price-feeds.
+    const stdout = String(error?.stdout || '').trim();
+    const stderr = String(error?.stderr || '').trim();
+    const detail = (stderr || stdout)
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(-3)
+      .join(' ')
+      .slice(0, 400);
+    return {
+      ok: false,
+      command: `${php} artisan prices:ingest-suppliers --write --database`,
+      error: detail || String(error?.message || error).slice(0, 600),
+      stdout: stdout.slice(-2000),
+      stderr: stderr.slice(-2000),
+    };
   }
 }
 
@@ -288,10 +325,9 @@ export async function runPriceFeedPass({ force = false, dryRun = false } = {}) {
         continue;
       }
       try {
-        const target = targetPathFor(rule, folder, safeFilename(part.filename));
-        const superseded = supersedeExtraFeeds(rule, folder, target);
-        const saved = replaceFeedFile(target, part.data);
-        replaced.push({ supplier: rule.supplier, from: msg.fromEmail, subject: msg.subject, source: part.source, ...saved, superseded });
+        const plan = planFeedTarget({ folder, supplier: rule.supplier, candidateFilename: part.filename });
+        const saved = replaceFeedFile(plan.target, part.data);
+        replaced.push({ supplier: rule.supplier, from: msg.fromEmail, subject: msg.subject, source: part.source, ...saved, superseded: plan.superseded });
         seen.add(key);
       } catch (error) {
         errors.push(`${rule.supplier}: ${String(error?.message || error).slice(0, 250)}`);
@@ -314,21 +350,55 @@ export async function runPriceFeedPass({ force = false, dryRun = false } = {}) {
     };
   }
 
+  // THE IMPORT IS QUEUED, NOT FIRE-AND-FORGET.
+  //
+  // Measured 2026-12-01: the message ID was added to `seen` at replacement time,
+  // BEFORE the importer ran. A transient failure (Neon unreachable, php timeout,
+  // container restarted mid-import) therefore left the new workbook on disk, the
+  // expensive trade snapshot untouched, and the email permanently skipped, so the
+  // builder would quote last week's supplier costs until the NEXT feed arrived.
+  // The guard in the importer that rejects feeds more than seven days old makes
+  // that failure mode reachable on purpose, not just by accident.
+  //
+  // Now a failure leaves `pendingImport` in the state file and the next pass
+  // retries the importer without needing the original email. The queue is capped
+  // so a permanently stale workbook cannot retry forever.
   let importer = null;
   let catalogue = null;
+  let pendingImport = state.pendingImport || null;
   if (replaced.length) {
+    pendingImport = {
+      folder,
+      queuedAt: new Date().toISOString(),
+      attempts: Number(pendingImport?.attempts) || 0,
+    };
+  }
+
+  if (pendingImport) {
+    const attempt = (Number(pendingImport.attempts) || 0) + 1;
     try {
-      importer = await runBuilderImporter(folder);
-      if (!importer.ok) errors.push(`Builder importer: ${importer.error}`);
+      importer = await runBuilderImporter(pendingImport.folder || folder);
     } catch (error) {
-      errors.push(`Builder importer: ${String(error?.message || error).slice(0, 250)}`);
+      importer = { ok: false, error: String(error?.message || error).slice(0, 250) };
     }
-    try {
-      const r = await refreshCatalogueKnowledge();
-      catalogue = { ok: r.ok, summary: r.summary || null, error: r.error || null };
-      if (!r.ok) errors.push(`Catalogue sync: ${r.error}`);
-    } catch (error) {
-      errors.push(`Catalogue sync: ${String(error?.message || error).slice(0, 250)}`);
+    if (importer?.ok) {
+      pendingImport = null;
+      try {
+        const r = await refreshCatalogueKnowledge();
+        catalogue = { ok: r.ok, summary: r.summary || null, error: r.error || null };
+        if (!r.ok) errors.push(`Catalogue sync: ${r.error}`);
+      } catch (error) {
+        errors.push(`Catalogue sync: ${String(error?.message || error).slice(0, 250)}`);
+      }
+    } else {
+      const lastError = String(importer?.error || 'importer failed').slice(0, 250);
+      errors.push(`Builder importer: ${lastError}`);
+      pendingImport = attempt >= 5
+        ? null
+        : { ...pendingImport, attempts: attempt, lastError, lastAttemptAt: new Date().toISOString() };
+      if (!pendingImport) {
+        errors.push('Builder importer: gave up after 5 attempts. Replace the feed file or run prices:ingest-suppliers manually; prices are still on the previous snapshot.');
+      }
     }
   }
 
@@ -336,8 +406,9 @@ export async function runPriceFeedPass({ force = false, dryRun = false } = {}) {
     ...state,
     seen: [...seen].slice(-3000),
     files: { ...(state.files || {}) },
+    pendingImport,
     lastRunAt: new Date().toISOString(),
-    lastResult: { replaced: replaced.length, importerOk: !!importer?.ok, catalogueOk: !!catalogue?.ok },
+    lastResult: { replaced: replaced.length, importerOk: !!importer?.ok, catalogueOk: !!catalogue?.ok, importPending: !!pendingImport },
     errors,
   };
   for (const item of replaced) {
@@ -354,11 +425,14 @@ export async function runPriceFeedPass({ force = false, dryRun = false } = {}) {
     skipped: skipped.slice(0, 40),
     importer,
     catalogue,
+    pendingImport,
     persisted,
     errors,
     note: replaced.length
       ? `Replaced ${replaced.length} supplier feed file(s), ran the PcBuilder importer${catalogue ? ' and refreshed Aigen catalogue knowledge' : ''}.`
-      : `Scan complete (${messages.length} unread message(s)); no new supplier feed files.`,
+      : pendingImport
+        ? `No new feed files; retrying the queued PcBuilder import (attempt ${pendingImport.attempts}).`
+        : `Scan complete (${messages.length} unread message(s)); no new supplier feed files.`,
   };
 }
 
@@ -367,6 +441,34 @@ export async function runRetailerRefresh() {
   const errors = [];
   let prices = null;
   let catalogue = null;
+  let importRetry = null;
+
+  // The morning pass may have replaced a workbook but failed to import it (the
+  // seven-day freshness guard, a Neon hiccup, a restart mid-import). That failure
+  // is queued in the feed state; this job is the same day's second chance, and it
+  // runs before the catalogue snapshot so the evening sync sees fresh trade costs.
+  try {
+    const feedState = await readFeedState();
+    if (feedState.pendingImport) {
+      const attempt = (Number(feedState.pendingImport.attempts) || 0) + 1;
+      importRetry = await runBuilderImporter(feedState.pendingImport.folder || feedFolder());
+      const pendingImport = importRetry.ok || attempt >= 5
+        ? null
+        : {
+            ...feedState.pendingImport,
+            attempts: attempt,
+            lastError: String(importRetry.error || 'importer failed').slice(0, 250),
+            lastAttemptAt: new Date().toISOString(),
+          };
+      await writeFeedState({ ...feedState, pendingImport, lastRunAt: new Date().toISOString() });
+      if (!importRetry.ok) {
+        errors.push(`Builder importer retry: ${String(importRetry.error || 'failed').slice(0, 250)}`);
+      }
+    }
+  } catch (error) {
+    errors.push(`Builder importer retry: ${String(error?.message || error).slice(0, 250)}`);
+  }
+
   try {
     prices = await refreshAllPrices({ sources: ['retailers', 'pcpp-live'] });
   } catch (error) {
@@ -380,13 +482,15 @@ export async function runRetailerRefresh() {
     errors.push(`Catalogue sync: ${String(error?.message || error).slice(0, 250)}`);
   }
   const notes = [...(prices?.notes || []), ...errors];
+  const head = notes.slice(0, 2).join('; ').replace(/[.;\s]+$/, '');
   return {
     ok: errors.length === 0,
     products: Number(prices?.products) || 0,
     notes: notes.slice(0, 40),
     catalogue,
+    importRetry,
     errors,
-    note: `Evening retailer/Byparr refresh: ${Number(prices?.products) || 0} prices written; ${notes.length ? notes.slice(0, 2).join('; ') : 'no source warnings'}.`,
+    note: `Evening retailer/Byparr refresh: ${Number(prices?.products) || 0} prices written; ${head || 'no source warnings'}.`,
   };
 }
 
@@ -404,6 +508,7 @@ export async function priceFeedStatus() {
     byparrDefault: String(CONFIG.byparrUrl || ''),
     seen: (state.seen || []).length,
     files: state.files || {},
+    pendingImport: state.pendingImport || null,
     lastRunAt: state.lastRunAt || null,
     lastResult: state.lastResult || null,
     errors: state.errors || [],
