@@ -408,7 +408,7 @@ export function setDepartmentHead(deptId, memberId) {
 /* Tasks (delegation down the chain)                                   */
 /* ------------------------------------------------------------------ */
 
-export function assignTask({ title, deptId = null, assigneeId, assignedBy = 'genie', priority = 'medium', goalId = '', notes = '' } = {}) {
+export function assignTask({ title, deptId = null, assigneeId, assignedBy = 'genie', priority = 'medium', goalId = '', notes = '', taskType = '' } = {}) {
   if (!title) throw new Error('A task title is required.');
   if (!assigneeId) throw new Error('An assignee (member id) is required.');
   const org = readOrg();
@@ -428,6 +428,7 @@ export function assignTask({ title, deptId = null, assigneeId, assignedBy = 'gen
     status: 'assigned', // assigned | in_progress | done | blocked
     goalId: String(goalId || ''),
     notes: String(notes || '').trim(),
+    ...(taskType ? { taskType: String(taskType).trim() } : {}),
     result: '',
     completedAt: null,
   };
@@ -439,15 +440,23 @@ export function assignTask({ title, deptId = null, assigneeId, assignedBy = 'gen
   return task;
 }
 
-export function setTaskStatus(taskId, status, { result = '', notes = '' } = {}) {
+export function setTaskStatus(taskId, status, { result = '', notes = '', evidence = null } = {}) {
   const org = readOrg();
   const idx = org.tasks.findIndex((t) => t.id === taskId);
   if (idx === -1) throw new Error('Task not found.');
   const before = org.tasks[idx];
   const next = { ...before, status, notes: notes || before.notes, updatedAt: new Date().toISOString() };
   if (status === 'done') {
+    const summary = String(result || '').trim();
+    const kind = String(evidence?.kind || '').trim();
+    const reference = String(evidence?.reference || '').trim();
+    if (!summary || !kind || !reference) throw new Error('Closing a task requires a result and evidence with a kind and reference.');
+    if (before.rdStage === 'release_pending' && kind !== 'release') throw new Error('Closing a release-pending task requires release evidence.');
+    if (before.rdIntent === 'feasibility' && kind !== 'scope-decision') throw new Error('Closing a feasibility task requires a recorded scope decision.');
+    if (before.taskType === 'social_draft' && kind !== 'draft') throw new Error('A social draft task requires draft evidence.');
     next.completedAt = new Date().toISOString();
-    next.result = result || before.result;
+    next.result = summary;
+    next.completionEvidence = { kind, reference, recordedAt: next.completedAt };
   }
   org.tasks[idx] = next;
 
@@ -562,6 +571,7 @@ export function orgChart() {
     unassigned,
     tasks,
     reviews: org.reviews || [],
+    accountability: org.accountability || null,
     totals: {
       departments: deps.length,
       members: members.length,
@@ -590,6 +600,10 @@ export function orgContext() {
 
   parts.push(`ORGANISATION (${chart.totals.members} members, ${chart.totals.departments} depts)`);
   parts.push(`Owner: ${chart.owner?.name || 'Simon'} (oversight) → You (The Genie, CEO/COO) run the business, set targets, deliver results.`);
+  if (chart.accountability) {
+    const current = chart.accountability;
+    parts.push(`Last CEO review ${current.reviewedAt}: you own ${current.executiveOpen} open item(s), including ${current.staffingDecisions} staffing decision(s). ${current.overdue} work item(s) are overdue for follow-up. Use org_status to inspect evidence and resolve your own decisions first.`);
+  }
   if (chains.length) parts.push(`Department heads reporting to you:\n${chains.map((c) => `  ${c}`).join('\n')}`);
 
   for (const d of chart.departments) {

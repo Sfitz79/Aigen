@@ -103,6 +103,7 @@ export async function POST(request) {
             priority: String(body?.priority || 'medium'),
             goalId: String(body?.goalId || ''),
             notes: String(body?.notes || ''),
+            taskType: String(body?.taskType || ''),
           }),
         };
         break;
@@ -112,7 +113,7 @@ export async function POST(request) {
         const task = org.tasks.find((t) => t.id === String(body?.task || '') || t.title.toLowerCase() === String(body?.task || '').toLowerCase());
         if (!task) throw new Error(`Task "${body?.task}" not found.`);
         result = {
-          task: setTaskStatus(task.id, 'done', { result: String(body?.result || ''), notes: String(body?.notes || '') }),
+          task: setTaskStatus(task.id, 'done', { result: String(body?.result || ''), notes: String(body?.notes || ''), evidence: body?.evidence }),
         };
         break;
       }

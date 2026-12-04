@@ -866,16 +866,28 @@ function workforceSummaryTool({ detailed = false } = {}) {
   return { text: lines.join('\n'), workers: w, goals: g, ledger };
 }
 
-async function setGoalTool({ goal, metric = '', target, deadline = '', priority = 'medium', worker = '' } = {}) {
+async function setGoalTool({ goal, metric = '', target, deadline = '', priority = 'medium', worker = '', department = '' } = {}) {
   if (!goal) throw new Error('A goal is required.');
-  const g = createGoal({ goal, metric, target, deadline, priority });
+  let owner = 'genie';
+  let dept = '';
+  if (department) {
+    await primeOrg();
+    const org = readOrg();
+    const candidate = org.departments.find(item => item.id === department || item.name.toLowerCase() === String(department).trim().toLowerCase());
+    if (!candidate) throw new Error(`Department "${department}" not found.`);
+    const head = org.members.find(member => member.id === candidate.headId && (!member.status || member.status === 'active'));
+    if (!head) throw new Error(`Department "${department}" has no active head to own this goal.`);
+    owner = head.name;
+    dept = candidate.id;
+  }
+  const g = createGoal({ goal, metric, target, deadline, priority, owner, dept });
   if (worker) {
     const wf = readWorkers().find((x) => x.name && worker.toLowerCase().includes(x.name.toLowerCase()));
     if (wf) updateWorker(wf.id, { goalId: g.id });
   }
   return {
     ok: true,
-    text: `Goal set and YOU own it: "${g.goal}" (${g.metric ? `${g.current}/${g.target ?? 'n/a'} ${g.metric}` : 'no metric'}, priority ${g.priority}, ${g.deadline ? `deadline ${g.deadline}` : 'open-ended'}). You are accountable for meeting it. Log progress with update_goal and review with goal_review.`,
+    text: `Goal set: "${g.goal}" (${g.metric ? `${g.current}/${g.target ?? 'n/a'} ${g.metric}` : 'no metric'}, priority ${g.priority}, ${g.deadline ? `deadline ${g.deadline}` : 'open-ended'}). Owner: ${dept ? owner : 'The Genie (CEO)'}. Log progress with update_goal and review with goal_review.`,
     goal: g,
   };
 }
@@ -981,7 +993,7 @@ function promoteTool({ member, level = 'manager' }) {
   return { ok: true, text: `${res.text}${note} Their chain: ${reportChain(res.member)}`, member: res.member };
 }
 
-function delegateTool({ task, to, department = '', priority = 'medium', goalId = '', notes = '' } = {}) {
+function delegateTool({ task, to, department = '', priority = 'medium', goalId = '', notes = '', taskType = '' } = {}) {
   if (!task) throw new Error('A task is required.');
   if (!to) throw new Error('An assignee (member name) is required.');
   const org = readOrg();
@@ -993,7 +1005,7 @@ function delegateTool({ task, to, department = '', priority = 'medium', goalId =
     if (!d) throw new Error(`Department "${department}" not found.`);
     deptId = d.id;
   }
-  const t = assignTask({ title: task, deptId, assigneeId: assignee.id, assignedBy: 'genie', priority, goalId, notes });
+  const t = assignTask({ title: task, deptId, assigneeId: assignee.id, assignedBy: 'genie', priority, goalId, notes, taskType });
   return {
     ok: true,
     text: `Delegated to ${assignee.name}: "${t.title}" [${priority}]. Their chain: ${reportChain(assignee)}. Track it with org_status; mark complete with complete_task.`,
@@ -1015,12 +1027,12 @@ function reportChain(member) {
   return `${chain.join(' → ')} → The Genie (CEO)`;
 }
 
-function completeTaskTool({ task, result = '', notes = '' } = {}) {
+function completeTaskTool({ task, result = '', notes = '', evidence = null } = {}) {
   if (!task) throw new Error('A task id or title is required.');
   const org = readOrg();
   const t = org.tasks.find((x) => x.id === task || x.title.toLowerCase() === String(task).toLowerCase());
   if (!t) throw new Error(`Task "${task}" not found.`);
-  const done = setTaskStatus(t.id, 'done', { result, notes });
+  const done = setTaskStatus(t.id, 'done', { result, notes, evidence });
   const assignee = org.members.find((m) => m.id === t.assigneeId);
   return {
     ok: true,
@@ -1258,10 +1270,13 @@ async function executeWorkforceTaskTool({ task, member = '', topic = '', platfor
   const assignee = member
     ? org.members.find((m) => wfNormalise(m.name) === wfNormalise(member))
     : org.members.find((m) => m.id === delegated.assigneeId);
+  if (delegated.taskType !== 'social_draft') throw new Error('This executor runs social drafts only. Use the authorised runner for this task type.');
+  if (delegated.status !== 'assigned' && delegated.status !== 'in_progress') throw new Error('This social draft task is not open for execution.');
   if (!assignee) throw new Error('The delegated task has no valid assignee.');
 
   const savedAgent = findSavedAgentForMember(assignee);
   if (!savedAgent) {
+  if (assignee.id !== delegated.assigneeId) throw new Error('Reassign the task before running it as a different worker.');
     throw new Error(`${assignee.name} has no executable saved prompt-agent (agentFile "${assignee.agentFile || 'none'}"). Create or repair that agent file before execution - this tool will not invent one at execution time.`);
   }
 
@@ -1270,7 +1285,8 @@ async function executeWorkforceTaskTool({ task, member = '', topic = '', platfor
   const generated = (run.results || []).filter((x) => x.ok);
   const failed = (run.results || []).filter((x) => !x.ok);
   const qaScore = Number(run.proof?.score ?? (failed.length ? 0 : 100));
-  const qaPassed = failed.length === 0 && (proof === false || (run.proof?.passed === true && qaScore >= Number(minQaScore || 60)));
+  const qaPassed = generated.length > 0 && failed.length === 0 && proof !== false &&
+    run.proof?.passed === true && qaScore >= Number(minQaScore || 60);
 
   if (!qaPassed) {
     // QA rejected it, so the task stays OPEN and a poor review is recorded.
@@ -1290,7 +1306,8 @@ async function executeWorkforceTaskTool({ task, member = '', topic = '', platfor
   }
 
   const resultText = generated.map((x) => `${x.platform}: ${String(x.content?.caption || '').slice(0, 500)}`).join('\n');
-  const completed = completeTaskTool({ task: delegated.id, result: resultText, notes: `QA passed at ${qaScore}.` });
+  const completed = completeTaskTool({ task: delegated.id, result: resultText, notes: `Draft QA passed at ${qaScore}.`,
+    evidence: { kind: 'draft', reference: `Workforce draft receipt ${delegated.id}` } });
   const review = reviewTeamTool({ member: assignee.name, rating: 5, notes: `Completed ${delegated.id}; QA passed at ${qaScore}.` });
   const storage = await persistOrg();
   return {
@@ -3086,8 +3103,8 @@ export const GENIE_TOOLS = [
   },
   {
     name: 'set_goal',
-    params: '{ goal, metric?, target?, deadline?, priority? ("low"|"medium"|"high"), worker? (name to assign) }',
-    description: 'Create a goal you OWN and are accountable for meeting (e.g. "get 50 new leads this month", "onboard 3 OEM affiliates"). Metric + target make it measurable; deadline keeps it time-bound. Progress is tracked and reviewed — a CEO is judged on results, not effort.',
+    params: '{ goal, metric?, target?, deadline?, priority? ("low"|"medium"|"high"), worker? (name to assign), department? (name or ID) }',
+    description: 'Create a measurable CEO goal or assign a department goal to its active head. Supply a metric, target and deadline, and review progress against evidence.',
   },
   {
     name: 'update_goal',
@@ -3121,13 +3138,13 @@ export const GENIE_TOOLS = [
   },
   {
     name: 'delegate',
-    params: '{ task, to (member name), department?, priority?, goalId?, notes? }',
+    params: '{ task, to (member name), department?, priority?, goalId?, notes?, taskType? (social_draft, rd_feasibility, rd_review, rd_implementation) }',
     description: 'Delegate a task to any member of your org. The member appears in the task ledger and their reporting chain is shown. Follow up with org_status, close with complete_task, and judge quality with review_team.',
   },
   {
     name: 'complete_task',
-    params: '{ task (id or title), result?, notes? }',
-    description: 'Mark a delegated task done and record what the member delivered. Their stats update; report the outcome to the Boss.',
+    params: '{ task (id or title), result, evidence { kind, reference }, notes? }',
+    description: 'Close a delegated task only with a result and the verified evidence reference. Use scope-decision for R&D feasibility, release for release-pending work, and draft for social drafts.',
   },
   {
     name: 'review_team',

@@ -12,7 +12,10 @@ import { generateDueBriefs } from './ownerPortal.js';
 import { runIdeation } from './ideation.js';
 import { autoMaintain } from './genieSelf.js';
 import { runRdScout, ceoReviewFindings, readRdScout } from './rdScout.js';
-import { runAllProductQc, runAppEngineer, productOverview } from './productControl.js';
+import { runAllProductQc, productOverview } from './productControl.js';
+import { reviewRdWorkforce, runDelegatedRdEngineering } from './rdWorkforce.js';
+import { reviewDepartmentWorkload } from './departmentWorkforce.js';
+import { runCeoAccountability } from './ceoAccountability.js';
 import { runPcbHardwareScout } from './pcbHardwareScout.js';
 import { runPcbGamerScout } from './pcbGamerScout.js';
 import { runPcbCompetitorScout } from './pcbCompetitorScout.js';
@@ -225,6 +228,8 @@ async function runMarketPulse() {
 }
 
 async function runSelfPlan() {
+  const rdWorkforce = await reviewRdWorkforce();
+  const departmentWorkforce = await reviewDepartmentWorkload();
   await primeOutreach();
   const plan = [];
   const leads = leadsSummary();
@@ -240,6 +245,23 @@ async function runSelfPlan() {
   if (due > 0 && !sent) plan.push('Priority for Sales: work the eligible queue, record actual delivery, and escalate unavailable or restricted channels.');
 
   const genieState = readGenieState();
+  const workforce = readState();
+  const jobRecords = workforceJobsWithMeta(workforce);
+  const nextRuns = workforceNextRuns(workforce);
+  const accountability = await runCeoAccountability({
+    jobs: JOB_DEFS.map(job => {
+      const record = jobRecords[job.id] || jobRecord(job);
+      const next = Date.parse(nextRuns[job.id]?.nextRunAt);
+      const unattended = workforce.mode === 'unattended';
+      const autoEligible = !job.bossTriggeredOnly && hourWindowAllows(job) &&
+        (job.externalSchedule || ((unattended || job.allowedModes.includes(workforce.mode || 'idle')) &&
+          (job.ceoOnly || unattended || job.alwaysWhenOpen) && !(job.wakingHoursOnly && unattended) && !(job.needsBoss && unattended)));
+      return { ...record, requiresManualStart: !!job.bossTriggeredOnly, needsBoss: !!job.needsBoss,
+        overdue: autoEligible && Number.isFinite(next) && Date.now() - next > 60 * 60000 };
+    }),
+    savedWork: genieState, rdWorkforce, salesTargets: sales.targets,
+  });
+  plan.push(`CEO ownership review: ${accountability.ownedWork}/${accountability.openWork} open work items owned, ${accountability.overdue} overdue for follow-up, ${accountability.staffingDecisions} staffing decisions with the CEO.`);
   const focus = genieState.currentFocus || {};
   const queued = genieState.queuedTasks || [];
   const active = genieState.activeTasks || [];
@@ -271,8 +293,8 @@ async function runSelfPlan() {
   fs.mkdirSync(path.dirname(PLAN_FILE()), { recursive: true });
   fs.writeFileSync(PLAN_FILE(), md, 'utf8');
   return {
-    status: sales.complete ? 'ok' : 'partial', targets: sales.targets, salesSources: sales.sources, followupsDue: due, outreachRecorded: sent,
-    note: 'Reviewed three sales targets against source availability. ' + sales.targets.filter(t => t.current != null).length + ' target(s) measured. ' + due + ' follow-ups due; ' + sent + ' outreach deliveries recorded.',
+    status: sales.complete ? 'ok' : 'partial', targets: sales.targets, salesSources: sales.sources, followupsDue: due, outreachRecorded: sent, rdWorkforce, departmentWorkforce, accountability,
+    note: `CEO reviewed ${accountability.departmentReviews.length} departments and ${accountability.functions.length} functions. ${accountability.ownedWork}/${accountability.openWork} work items owned, ${accountability.overdue} overdue, ${accountability.staffingDecisions} CEO staffing decisions. R&D: ${rdWorkforce.open} open, ${rdWorkforce.assigned} delegated. Sales: ${sales.targets.filter(t => t.current != null).length}/3 measured, ${due} follow-ups due.`,
   };
 }
 
@@ -619,7 +641,7 @@ const JOB_DEFS = [
     allowedModes: ['idle', 'active', 'unattended'],
     intervals: { idle: 240, active: 360 },
     run: async () => {
-      const r = await runAppEngineer();
+      const r = await runDelegatedRdEngineering();
       const overview = productOverview();
       const healthy = overview.filter((p) => p.ok).length;
       return { status: r.status, ...r, note: `${r.note} Products now QC-verified: ${healthy}/${overview.length}.` };
@@ -1149,7 +1171,9 @@ const jobs = st.jobs || {};
   const RESERVE_MS = 8000;
   const deadline = tickStart + budgetMs - RESERVE_MS;
 
-  for (const job of JOB_DEFS) {
+  const ceoFirst = [...JOB_DEFS.filter(job => job.id === 'self-plan'), ...JOB_DEFS.filter(job => job.id !== 'self-plan')];
+  for (const job of ceoFirst) {
+    if (job.externalSchedule) continue;
     // Checked before starting the NEXT job, never mid-job: killing a job halfway
     // would leave its record stuck in 'running' and its partial work unwritten.
     if (Date.now() >= deadline) {

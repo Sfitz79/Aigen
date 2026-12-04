@@ -908,7 +908,7 @@ async function verifyAigenBuild() {
     // Next owns the output directory and may delete it. Give the verifier a
     // private project root so it never sees the server's live .next directory.
     staging = fs.mkdtempSync(path.join(os.tmpdir(), 'aigen-engineer-build-'));
-    for (const entry of ['src', 'public', 'package.json', 'package-lock.json', 'next.config.mjs', 'jsconfig.json', 'tsconfig.json', 'postcss.config.mjs']) {
+    for (const entry of ['src', 'public', 'package.json', 'package-lock.json', 'next.config.mjs', 'jsconfig.json', 'tsconfig.json', 'postcss.config.mjs', 'tailwind.config.js']) {
       const from = path.join(source, entry);
       if (!fs.existsSync(from)) continue;
       fs.cpSync(from, path.join(staging, entry), {
@@ -921,8 +921,11 @@ async function verifyAigenBuild() {
     }
     fs.symlinkSync(path.join(source, 'node_modules'), path.join(staging, 'node_modules'), 'junction');
     const nextBin = path.join(staging, 'node_modules', 'next', 'dist', 'bin', 'next');
+    const buildEnv = { ...process.env };
+    delete buildEnv.TURBOPACK;
+    delete buildEnv.IS_TURBOPACK_TEST;
     await execFileAsync(process.execPath, [nextBin, 'build', '--webpack'], {
-      cwd: staging, timeout: 240000, windowsHide: true, maxBuffer: 4 * 1024 * 1024,
+      cwd: staging, env: buildEnv, timeout: 240000, windowsHide: true, maxBuffer: 4 * 1024 * 1024,
     });
     if (!fs.existsSync(path.join(staging, '.next', 'BUILD_ID'))) {
       return { ok: false, error: 'Isolated Next.js build did not emit a BUILD_ID.' };
@@ -938,17 +941,15 @@ async function verifyAigenBuild() {
   }
 }
 
-function stampRefusal(finding, feedback = 'No safe patch was produced.') {
-  try {
-    const rdsPath = dataFile('rd-scout.json');
-    const rds = readJson(rdsPath, { findings: [] });
-    const idx = (rds.findings || []).findIndex((f) => String(f.id) === String(finding.id));
-    if (idx === -1) return;
-    rds.findings[idx].engineerRefusedAt = new Date().toISOString();
-    rds.findings[idx].engineerRefusedAtMs = Date.now();
-    rds.findings[idx].implementationFeedback = String(feedback).slice(0, 600);
-    writeJson(rdsPath, rds);
-  } catch {}
+async function stampRefusal(finding, feedback = 'No safe patch was produced.') {
+  const { recordRdEngineeringOutcome } = await import('./rdScout.js');
+  const now = Date.now();
+  const saved = await recordRdEngineeringOutcome(finding.id, {
+    engineerRefusedAt: new Date(now).toISOString(),
+    engineerRefusedAtMs: now,
+    implementationFeedback: String(feedback).slice(0, 600),
+  });
+  if (!saved.ok) throw new Error(saved.error || 'Could not persist R&D engineering refusal.');
 }
 
 async function buildImplementation(product, finding) {
@@ -1222,8 +1223,16 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   if (level === 'off') {
     return { status: 'ok', applied: 0, note: 'App engineer is OFF (PCTG_ENGINEER_AUTO_APPLY=off). No patches applied.' };
   }
-  const rds = readJson(dataFile('rd-scout.json'), { findings: [] });
+  const { primeScout, readRdScout, recordRdEngineeringOutcome } = await import('./rdScout.js');
+  await primeScout();
+  const rds = readRdScout();
   const findings = Array.isArray(rds.findings) ? rds.findings : [];
+  const { primeOrg, readOrg } = await import('./orgHierarchy.js');
+  const { rdPatchAssignmentBlock } = await import('./rdAssignmentPolicy.js');
+  await primeOrg();
+  const assignments = readOrg().tasks || [];
+  const assignmentBlock = findingId && rdPatchAssignmentBlock(assignments, findingId);
+  if (assignmentBlock) return { status: 'blocked', applied: 0, findingId, note: assignmentBlock };
   const candidateIds = productId ? [productId] : Object.keys(PRODUCTS);
   let target = null;
   const nowMs = Date.now();
@@ -1239,6 +1248,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
       if (findingId && String(f.id) !== String(findingId)) return false;
       const fp = String(f.product || 'aigen');
       if (fp !== pid) return false;
+      if (rdPatchAssignmentBlock(assignments, f.id)) return false;
       if (f.status === 'implemented') return false;
       if (f.engineer?.applied) return false;
       if (String(f.status || '') !== 'approved') {
@@ -1361,7 +1371,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   }
 
   if (!patch) {
-    stampRefusal(finding, skipReason);
+    await stampRefusal(finding, skipReason);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: skipReason || 'no patch' });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: "${finding.title}" auto-skipped â€” ${skipReason || 'no safe patch (already satisfied?)'}.` };
   }
@@ -1376,7 +1386,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   }
   if (!applied.ok) {
     if (applied.backupPath) rollback(applied.backupPath, path.join(productRoot(product), applied.rel ? applied.rel : patch.file));
-    stampRefusal(finding, applied.error);
+    await stampRefusal(finding, applied.error);
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: applied.error });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `Patch refused for ${product.label}: ${applied.error}` };
   }
@@ -1385,7 +1395,7 @@ export async function runAppEngineer({ productId = null, findingId = null, force
   const proof = await verifyTouchedFile(product, filePath);
   if (!proof.ok) {
     rollback(applied.backupPath, filePath);
-    stampRefusal(finding, proof.error || proof.note || 'Touched-file verification failed.');
+    await stampRefusal(finding, proof.error || proof.note || 'Touched-file verification failed.');
     log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: ${proof.error}` });
     return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (${proof.via} failed: ${proof.error}).` };
   }
@@ -1395,18 +1405,17 @@ export async function runAppEngineer({ productId = null, findingId = null, force
     buildProof = await verifyAigenBuild();
     if (!buildProof.ok) {
       rollback(applied.backupPath, filePath);
-      stampRefusal(finding, buildProof.error);
+      await stampRefusal(finding, buildProof.error);
       log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: false, title: finding.title, detail: `rolled back: next build failed â€” ${buildProof.error.slice(0, 160)}` });
       return { status: 'ok', applied: 0, productId: pid, findingId: finding.id, note: `${product.label}: patch rolled back (next build failed: ${buildProof.error.slice(0, 200)}).` };
     }
   }
 
-  const idx = findings.findIndex((f) => String(f.id) === String(finding.id));
-  if (idx !== -1) {
-    findings[idx] = {
-      ...findings[idx],
+  const implementedAt = new Date().toISOString();
+  const saved = await recordRdEngineeringOutcome(finding.id, {
       status: 'implemented',
-      implementedAt: new Date().toISOString(),
+      implementedAt,
+      statusUpdatedAt: implementedAt,
       assignee: 'App Engineer (auto)',
       engineerRefusedAtMs: undefined,
       engineer: {
@@ -1417,15 +1426,10 @@ export async function runAppEngineer({ productId = null, findingId = null, force
         backupPath: applied.backupPath,
         at: new Date().toISOString(),
       },
-    };
-    rds.findings = findings;
-    rds.implementedCount = findings.filter((f) => f.status === 'implemented').length;
-    rds.lastImplementedAt = new Date().toISOString();
-    writeJson(dataFile('rd-scout.json'), rds);
-    try {
-      const { writeMarkdown } = await import('./rdScout.js');
-      writeMarkdown(rds);
-    } catch {}
+  });
+  if (!saved.ok) {
+    rollback(applied.backupPath, filePath);
+    return { status: 'error', applied: 0, productId: pid, findingId: finding.id, note: 'Patch rolled back: ' + (saved.error || 'Could not persist R&D implementation.') };
   }
 
   log({ at: new Date().toISOString(), productId: pid, findingId: finding.id, applied: true, title: finding.title, detail: `${applied.action} added to ${applied.rel} (${proof.via}).` });

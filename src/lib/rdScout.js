@@ -939,6 +939,7 @@ export async function resubmitFinding(findingId) {
   findings[idx] = {
     ...findings[idx],
     status: 'suggested',
+    action: String(findings[idx].revisedAction || '').trim() || findings[idx].action,
     revisedAction: null,
     statusUpdatedAt: now,
     ceoGuidance: findings[idx].ceoGuidance || '',
@@ -992,6 +993,27 @@ export async function markFindingImplemented(findingId, { evidence = [], note = 
 
 export function readRdScout() {
   return readState();
+}
+
+export async function recordRdEngineeringOutcome(findingId, outcome) {
+  await primeScout();
+  const state = readState();
+  const current = state.findings.find(finding => finding.id === findingId);
+  if (!current || current.status !== 'approved') {
+    return { ok: false, error: 'Finding is no longer approved for engineering.' };
+  }
+  const findings = state.findings.map(finding => finding.id === findingId ? { ...finding, ...outcome } : finding);
+  const next = {
+    ...state, findings,
+    ...(outcome.status === 'implemented' ? {
+      implementedCount: findings.filter(finding => finding.status === 'implemented').length,
+      lastImplementedAt: outcome.implementedAt,
+    } : {}),
+  };
+  writeState(next);
+  const persisted = await flushScout();
+  if (persisted.ok && outcome.status === 'implemented') writeMarkdown(next);
+  return persisted;
 }
 
 /**
