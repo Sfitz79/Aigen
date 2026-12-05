@@ -28,8 +28,9 @@ name: aigen workforce heartbeat
 
 on:
   schedule:
-    # Every 5 minutes. Cron in GitHub Actions is UTC.
-    - cron: '*/5 * * * *'
+    # Every five minutes inside the scheduled London work window.
+    - cron: '*/5 0-8,23 * * *'
+      timezone: Europe/London
   # Lets you prove it works from the Actions tab without waiting for the schedule.
   workflow_dispatch:
     inputs:

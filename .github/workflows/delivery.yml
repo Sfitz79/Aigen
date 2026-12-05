@@ -35,7 +35,8 @@ on:
   schedule:
     # Every 6 hours, at :17 rather than :00 - a top-of-hour cron joins every other
     # scheduled job on the planet and GitHub delays queued runs.
-    - cron: '17 */6 * * *'
+    - cron: '17 5,23 * * *'
+      timezone: Europe/London
   workflow_dispatch:
 
 concurrency:
@@ -54,6 +55,11 @@ jobs:
           EXPECT_PORTABLE: '164324198'
         run: |
           set -u
+          hour=$(TZ=Europe/London date +%H)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && (( 10#${hour} >= 9 && 10#${hour} < 23 )); then
+            echo 'Scheduled probe skipped outside 23:00-09:00 Europe/London.'
+            exit 0
+          fi
           fail=0
 
           probe() {
