@@ -1,4 +1,4 @@
-# Keeps the aigen workforce ticking, 24/7, with no browser and no interaction.
+# Keeps the aigen workforce ticking during the London work window without a browser.
 #
 # WHY THIS EXISTS, measured 2026-10-01: the workforce was only ever triggered by
 # the Boss's browser - TopBar, WorkforcePanel, LogsPanel and SocialPanel all POST
@@ -49,9 +49,10 @@ jobs:
   ping:
     name: Tick the workforce
     runs-on: ubuntu-latest
-    # A tick can run many jobs. Give it room, but do not let a hung request sit
-    # for the default 6 minutes burning runner time.
-    timeout-minutes: 5
+    permissions:
+      actions: read
+    # Allow three attempts within the job timeout, including retry delays.
+    timeout-minutes: 12
     steps:
       - name: Test notification only
         # Proves the alert lane without ticking or breaking anything.
@@ -79,6 +80,7 @@ jobs:
           echo "Test notification sent."
 
       - name: Tick aigen workforce
+        id: tick
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test-alert) }}
         env:
           # Read from the repo secret, never echoed. If it is missing the step
@@ -90,40 +92,36 @@ jobs:
             exit 1
           fi
           url="https://aigen.pctechguy.app/api/cron/workforce"
-          # 2026-10-10: the tunnel flaps in short bursts (QUIC keepalive timeouts
-          # produced HTTP 530 for a single scheduled tick at 16:23Z). Retry so a
-          # transient origin flap does not fail the run; still fail loudly - with a
-          # per-attempt cap so three tries fit inside the 5-minute timeout.
+          body=$(mktemp)
+          trap 'rm -f "$body"' EXIT
+          # The app reports a 180-second budget. Give it time to finish and persist.
           for attempt in 1 2 3; do
-            code=$(curl -sS -o /tmp/body.txt -w '%{http_code}' \
-              --max-time 60 \
+            code=$(curl -sS -o "$body" -w '%{http_code}' \
+              --connect-timeout 15 --max-time 195 \
               -H "Authorization: Bearer $CRON_SECRET" \
-              "$url" || echo "000")
+              "$url") || code=000
             echo "attempt $attempt: HTTP $code"
-            if [ "$code" = "200" ]; then
-              cat /tmp/body.txt; echo
-              exit 0
+            case "$code" in
+              200)
+                if jq -e '.ok == true and (.busy == true or .persisted != false)' "$body" >/dev/null; then
+                  jq -c '{busy, persisted, tickCount, lastTickAt}' "$body"
+                  exit 0
+                fi
+                echo "::error::Heartbeat returned HTTP 200 without a successful tick response."
+                exit 1
+                ;;
+              000|429|5??) ;;
+              *)
+                echo "::error::Heartbeat returned unexpected HTTP $code."
+                exit 1
+                ;;
+            esac
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
             fi
-            # Auth and routing failures never heal by retrying - fail immediately.
-            if [ "$code" = "401" ] || [ "$code" = "403" ] || [ "$code" = "404" ]; then
-              echo "::error::Heartbeat returned HTTP $code - the workforce is NOT being ticked."
-              exit 1
-            fi
-            [ "$attempt" -lt 3 ] && sleep 10
           done
-          cat /tmp/body.txt; echo
-          echo "::error::Heartbeat returned HTTP $code after 3 attempts - the workforce is NOT being ticked."
+          echo "::error::Heartbeat returned HTTP $code after 3 attempts."
           exit 1
-
-      - name: Notify on repeated failure
-        # Only worth alerting when it has been broken for a while, not on a single
-        # blip. The condition checks that this run failed AND the previous one did
-        # too, so a transient network error does not page anyone.
-        if: failure() && github.run_attempt == 1
-        uses: actions/github-script@v7
-        with:
-          script: |
-            core.warning('aigen workforce heartbeat failed. Check /api/health/storage and the Vercel deployment.');
 
       - name: Alert the Boss (ntfy push)
         # WHY THIS EXISTED AS A WARNING ONLY, measured 2026-10-16: seven consecutive
@@ -139,18 +137,22 @@ jobs:
         # TWO STRIKES, unlike the delivery probe: this endpoint runs every five
         # minutes against a tunnel that flaps, so one failed run is weather, not
         # news. Two consecutive completed failures is an outage.
-        if: failure() && github.run_attempt == 1
+        if: failure() && steps.tick.outcome == 'failure' && github.event_name == 'schedule' && github.run_attempt == 1
         env:
           NTFY_TOPIC: ${{ secrets.PCTG_NTFY_TOPIC }}
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -u
-          previous=$(gh run list --workflow heartbeat.yml --limit 10 --json conclusion,status \
-            --jq '[.[] | select(.status == "completed")][0].conclusion' 2>/dev/null || echo unknown)
-          echo "previous completed run: ${previous:-unknown}"
-          if [ "${previous:-unknown}" = "success" ]; then
-            echo "Only the first failure in a row - staying quiet."
+          if ! previous=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow heartbeat.yml \
+            --event schedule --branch "$GITHUB_REF_NAME" --status completed --limit 1 \
+            --json conclusion --jq '.[0].conclusion // ""'); then
+            echo "::warning::Could not read the previous scheduled heartbeat run."
+            exit 0
+          fi
+          echo "previous completed scheduled run: ${previous:-none}"
+          if [ "$previous" != "failure" ]; then
+            echo "No consecutive scheduled failures."
             exit 0
           fi
           if [ -z "${NTFY_TOPIC:-}" ]; then
