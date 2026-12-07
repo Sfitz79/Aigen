@@ -21,7 +21,7 @@
 # anonymous customer sees; giving it a token would recreate the exact blind spot
 # it exists to close.
 #
-# PINNED SIZES: these are the sizes of the artifacts in v1.5.0 (the release the
+# PINNED SIZES: these are the sizes of the artifacts in v1.5.1 (the release the
 # storefront serves as "latest"). Bump all three - the two sizes and the tag - when
 # a new release is published. A mismatch fails this job on purpose: a size that is
 # not what we shipped means the customer is downloading something we did not build.
@@ -51,8 +51,8 @@ jobs:
     steps:
       - name: Unauthenticated delivery probe
         env:
-          EXPECT_INSTALLER: '115981741'
-          EXPECT_PORTABLE: '164324198'
+          EXPECT_INSTALLER: '118718980'
+          EXPECT_PORTABLE: '167055997'
         run: |
           set -u
           hour=$(TZ=Europe/London date +%H)
